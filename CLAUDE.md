@@ -2,6 +2,19 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Riscrittura in Rust (ramo `rust`)
+
+Questo ramo ospita la riscrittura in Rust. Il C# qui sotto resta come **riferimento in sola lettura**: non si modifica e non si compila.
+
+- Piano e decisioni: `docs/rust-port/PIANO.md`. Sintesi dell'analisi: `docs/rust-port/ANALISI.md`. Dettaglio per zona, con riferimenti `file:riga` al C#: `docs/rust-port/analisi/`.
+- Codice Rust: workspace Cargo alla radice, un crate per responsabilità in `crates/`. Prove usa e getta in `spikes/`, fuori dal workspace.
+- Port Linux C# di riferimento: `.reference/InfoPanel-linux` (fuori da git; con `rg` va passato il percorso in modo esplicito).
+- Controlli: `tests/run_all_tests.sh <crate>` (fmt, clippy senza avvisi, test, audit, massimo 200 righe per file). Lavorare sempre su un crate (`-p <crate> -j 4`), mai su tutto il workspace: il PC ha poca RAM e si fa una compilazione alla volta.
+- Regole del codice: niente `unwrap`/`expect`/`panic` fuori dai test (clippy li rifiuta), errori con `thiserror` e `?`, `unsafe` vietato salvo nei crate di piattaforma, test scritti prima del codice.
+- Compatibilità: i file XML scritti dal Rust devono essere riletti dal programma C#. Dove il comportamento di .NET è dedotto e non osservato, il test lo dice nel nome o in un commento.
+
+---
+
 ## Build Commands
 
 ```bash

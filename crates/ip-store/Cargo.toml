@@ -1,0 +1,15 @@
+[package]
+name = "ip-store"
+description = "File su disco di InfoPanel: cartelle, scritture atomiche, copie, importazione ed esportazione."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror.workspace = true

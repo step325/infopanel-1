@@ -200,3 +200,6 @@ InnoSetup/Output/
 
 # VS Code workspace files (personal)
 *.code-workspace
+
+# Rust
+/target/

@@ -1,0 +1,38 @@
+# Workspace della riscrittura in Rust. Piano: docs/rust-port/PIANO.md
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["spikes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-only"
+repository = "https://github.com/step325/infopanel-1"
+publish = false
+
+[workspace.dependencies]
+ip-dotnet = { path = "crates/ip-dotnet" }
+ip-model = { path = "crates/ip-model" }
+ip-store = { path = "crates/ip-store" }
+thiserror = "2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+debug = false
