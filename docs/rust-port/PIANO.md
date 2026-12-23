@@ -1,0 +1,133 @@
+# InfoPanel in Rust — piano
+
+Data: 24/12/2026. Si basa su [ANALISI.md](ANALISI.md) e sui documenti di `analisi/`.
+
+## Obiettivo
+
+Lo stesso programma, riscritto in Rust: prima per Windows 10/11 x64 (lo prova un amico sul suo PC), poi per Linux sullo stesso codice. Si sviluppa su Linux, senza pannelli USB.
+
+## Decisioni del titolare
+
+- Windows prima, Linux dopo.
+- LibreHardwareMonitor in due modi: aiutante .NET con la libreria vera (nessun sensore perso) e lettura di un'istanza esterna già aperta.
+- Plugin .NET conservati.
+- Profili e impostazioni XML compatibili con il programma C# nei due sensi.
+
+## Scelte dell'orchestratore
+
+Sono le mie proposte, prese per non fermare il lavoro. Il titolare può ribaltarle.
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Nome | eseguibile `infopanel-rs`, attività pianificata e cartella dati con nome proprio | convivenza con il programma originale sul PC dell'amico |
+| Dati | cartella propria; al primo avvio **copia** quella dell'originale, che non viene mai scritta né ripulita | il C# cancella i profili se trova un file che non legge |
+| Disegno | `skia-safe` con binari già compilati | stesso motore del C#, risultato uguale; da confermare con S1 |
+| Interfaccia | `egui`/`eframe` | la più rapida per editor e pannelli fitti; da confermare con S4 |
+| Overlay | finestra Win32 propria con `UpdateLayeredWindow` | trasparenza per pixel e clic che passa dove è vuoto |
+| USB | `nusb`, `hidapi`, `serialport`, SCSI diretto | da confermare con S5 |
+| XML | `quick-xml` a eventi, scritto a mano | `serde` non regge `xsi:type` e l'ordine di .NET |
+| Privilegi | amministratore per tutto il programma, come oggi | più semplice per le prove; si restringe dopo |
+| Host dei plugin | compilato da noi dagli stessi sorgenti, con il profilo Windows completo | l'host separato così com'è non carica i plugin che usano WPF |
+| Telemetria | nessuna; rapporto degli errori in un file locale | il Sentry nel codice è dell'autore originale |
+| Aggiornamenti | avviso con collegamento alle release del fork | niente eseguibili scaricati senza verifica |
+| Account e catalogo plugin | niente account; catalogo dal file pubblico `plugins.json` | l'API serve solo a voti e conteggi |
+| Difetti del C# | corretti quelli che perdono dati o bloccano; lasciati uguali quelli che cambierebbero l'aspetto dei profili esistenti | un profilo deve apparire come prima |
+| Rimandati | video con audio, gestione memoria dei Turing, XuanFang 3,5", importazione AIDA64, modalità OpenGL | oggi irraggiungibili o secondari |
+| Prima consegna | zip portatile, con `--dump-sensors` e `--render-once` | l'installatore viene dopo |
+
+## Struttura
+
+Un workspace Cargo con crate piccoli, perché ognuno si compili e si provi da solo con poca RAM.
+
+```
+crates/
+  ip-dotnet/     numeri, date e arrotondamenti come .NET
+  ip-model/      elementi, profili, impostazioni, XML
+  ip-store/      file, copie, migrazioni, import/export
+  ip-frame/      fotogramma in memoria, RGB565, trait del codificatore JPEG
+  ip-sensors/    HWiNFO, protocollo dell'aiutante, storico; poi Linux
+  ip-plugins/    pipe, JSON-RPC, processi, memoria condivisa
+  ip-render/     disegno con Skia, immagini, SVG
+  ip-video/      processo ffmpeg
+  ip-transport/  bulk, HID, seriale, SCSI, versioni finte per i test
+  ip-panels/     protocolli e driver, una feature per famiglia
+  ip-platform/   monitor, tasti, avvio, notifiche, istanza singola
+  ip-overlay/    finestre overlay
+  ip-editor/     logica dell'editor senza interfaccia
+  ip-web/        server HTTP
+  ip-ui/         pagine egui
+  ip-app/        eseguibile infopanel-rs
+dotnet/
+  InfoPanel.Sensors.Libre/   aiutante LibreHardwareMonitor (C#)
+  host dei plugin            stessi sorgenti dell'originale, profilo Windows completo
+packaging/windows/           zip, poi installatore
+spikes/                      prove usa e getta, fuori dal workspace
+```
+
+Regole per la RAM:
+
+1. Skia sta in un crate solo (`ip-render`), `egui` in un altro (`ip-ui`). I driver dei pannelli ricevono un fotogramma, non tipi di Skia.
+2. Si lavora con `cargo test -p <crate>`, mai su tutto il workspace per abitudine.
+3. `skia-safe` sempre con la feature `no-compile`: se manca il binario pronto la compilazione si ferma, invece di compilare Skia da sorgente.
+4. Una compilazione alla volta; `free -h` prima di ogni compilazione pesante.
+
+## Prove preliminari
+
+Programmi da 50-150 righe, usa e getta, per chiudere i dubbi che possono cambiare le scelte.
+
+| # | Prova | Dove | Se fallisce |
+|---|---|---|---|
+| S1 | `skia-safe` compilata con `cargo-xwin` scrive un PNG con testo, eseguita con Wine | qui | altra combinazione di feature; poi CI su Windows |
+| S2 | Lo stesso eseguibile parte con un doppio clic | amico | aggiungere le DLL di Visual C++ |
+| S3 | Overlay trasparente: il clic nel vuoto passa, resta sopra | amico | DirectComposition |
+| S4 | `eframe`: pagina di proprietà, albero da 2.000 voci, tela a 30 FPS | qui e amico | renderer `wgpu`; poi Slint |
+| S5 | Elenco dei dispositivi USB e HID con il loro driver | amico | `rusb` |
+| S6 | Registrazione dei byte tra app e host dei plugin | qui | correggere il documento 08 |
+| S7 | Tempo di codifica JPEG 1920×480: Skia contro `jpeg-encoder` | qui | scelta del codificatore |
+
+### Esiti
+
+**S1 — riuscita (24/12/2026).** Programma in `spikes/s1-skia-xwin/`.
+
+- Compilata con `cargo xwin build --release --target x86_64-pc-windows-msvc`, Rust 1.99.1, `skia-safe` 0.159.0 con le feature della combinazione piena più `no-compile`: 17,5 secondi, Skia non è stata compilata da sorgente.
+- Eseguibile di 7,4 MB; cartella di compilazione 342 MB.
+- Eseguita con Wine 11.23 in un prefisso dedicato: uscita 0, PNG 640×200 corretto, con cerchio sfumato ai bordi e testo con `°` e `—`. Skia ha visto 331 famiglie di font attraverso DirectWrite.
+- DLL richieste oltre a quelle di Windows: `MSVCP140.dll` e `VCRUNTIME140.dll`. Sul PC dell'amico vanno messe accanto all'eseguibile, o va installato il pacchetto Visual C++ (prova S2).
+- Non misurato: il picco di RAM della compilazione (troppo leggera per comparire nel registro di `freno`).
+
+Conseguenza: il motore di disegno è `skia-safe`, e le compilazioni per Windows si fanno su questo PC.
+
+## Fasi
+
+Ogni fase finisce con qualcosa di provato: test verdi qui, e dove serve una consegna all'amico.
+
+| Fase | Contenuto | Si vede | Prova |
+|---|---|---|---|
+| 0 | Prove S1, S6, S7 | scelte confermate o cambiate | qui |
+| 1 | `ip-dotnet`, `ip-model`, `ip-store` | un profilo vero letto e riscritto uguale | test con i dati del port Linux e con la cartella dell'amico |
+| 2 | `ip-frame`, `ip-render` | un profilo disegnato in un PNG | confronto con i PNG dell'originale |
+| 3 | `ip-platform` (monitor), `ip-overlay`, `ip-app` minimo | **prima consegna**: un profilo dell'amico sul suo desktop | amico, con S2 e S3 |
+| 4 | `ip-sensors` e aiutante .NET | valori veri di HWiNFO e LibreHardwareMonitor | qui sui byte, amico dal vivo |
+| 5 | `ip-transport`, `ip-panels` | pannelli USB, partendo da quello dell'amico | test sui byte; amico se ha il pannello |
+| 6 | `ip-plugins` e host | plugin funzionanti | qui sul protocollo, amico dal vivo |
+| 7 | `ip-editor`, `ip-ui` | editor e pagine: il programma è usabile da solo | qui con test dell'interfaccia, amico |
+| 8 | `ip-web`, resto di `ip-platform`, aggiornamenti, installatore | pagina web, icona di notifica, tasti globali, avvio con Windows | amico |
+| 9 | `ip-video` | video di sfondo | qui e amico |
+| 10 | Linux: overlay X11 e Wayland, sensori hwmon, udev | la versione Linux | qui |
+
+Le fasi 4, 5 e 6 non dipendono tra loro e possono andare in parallelo. Fino alla fase 7 i profili si disegnano con il programma originale: il formato resta lo stesso.
+
+## Come si verifica senza hardware
+
+- **XML**: ogni file letto e riscritto deve tornare identico; i file scritti dal Rust vanno riaperti dal C# su una copia della cartella, mai sull'originale.
+- **Disegno**: confronto pixel per pixel con i PNG prodotti dal programma originale.
+- **Protocolli USB**: test sui byte attesi, presi dai documenti 05-07; dove possibile una cattura USB dal programma originale.
+- **Sensori**: un campione vero della memoria condivisa di HWiNFO salvato dal PC dell'amico, riletto qui.
+- **Plugin**: protocollo provato con flussi finti e con la registrazione di S6.
+
+## Aperto, da decidere con il titolare
+
+1. Lingua dell'interfaccia: solo inglese come l'originale, o anche italiano.
+2. Nome definitivo del programma.
+3. Dove fare le compilazioni di rilascio: su questo PC o in CI su Windows.
+4. Tutto ciò che dipende dalle risposte dell'amico (vedi la fine di [ANALISI.md](ANALISI.md)).

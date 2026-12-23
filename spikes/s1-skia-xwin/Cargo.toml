@@ -1,0 +1,15 @@
+[package]
+name = "s1-skia-xwin"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Prova usa e getta: resta fuori da ogni workspace.
+[workspace]
+
+[dependencies]
+# "no-compile" ferma la build se manca il binario pronto di Skia, invece di compilarla da sorgente.
+skia-safe = { version = "=0.159.0", features = ["ganesh", "vulkan", "svg", "textlayout", "webp", "no-compile"] }
+
+[profile.release]
+debug = false
