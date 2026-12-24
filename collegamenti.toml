@@ -1,0 +1,46 @@
+versione = 1
+
+[[concetto]]
+id = "tipi_di_elemento"
+descrizione = "Tipi di elemento di un profilo (varianti di DisplayItem)"
+quando = "Aggiungi, togli o rinomini un tipo di elemento del profilo"
+
+[concetto.fonte]
+file = "crates/ip-model/src/item.rs"
+inizio = '^display_items! \{'
+fine = '^\}'
+regex = '^\s+(\w+)\(\w+\) = \w+,'
+
+[[concetto.consumatore]]
+nome = "Disegno: smistamento per tipo"
+file = "crates/ip-render/src/scene.rs"
+cerca = "DisplayItem::{valore}"
+
+[[concetto.consumatore]]
+nome = "Disegno: ingombro per selezione e contorni"
+file = "crates/ip-render/src/decorate/bounds.rs"
+cerca = "DisplayItem::{valore}"
+
+[[concetto.consumatore]]
+nome = "Editor: nome e comportamento per tipo"
+file = "crates/ip-editor/src/item.rs"
+cerca = "DisplayItem::{valore}"
+
+[[concetto.consumatore]]
+nome = "Modello: normalizzazione alla lettura"
+file = "crates/ip-model/src/item/normalize.rs"
+cerca = "{valore}"
+
+[[concetto]]
+id = "crate_del_workspace"
+descrizione = "Crate della riscrittura (dipendenze interne del workspace)"
+quando = "Aggiungi, togli o rinomini un crate del workspace"
+
+[concetto.fonte]
+file = "Cargo.lock"
+regex = '^name = "(ip-[a-z-]+)"'
+
+[[concetto.consumatore]]
+nome = "Piano: struttura dei crate"
+file = "docs/rust-port/PIANO.md"
+cerca = "  {valore}/ "

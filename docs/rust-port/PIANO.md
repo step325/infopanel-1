@@ -51,7 +51,9 @@ crates/
   ip-frame/      fotogramma in memoria, RGB565, trait del codificatore JPEG
   ip-sensors/    HWiNFO, protocollo dell'aiutante, storico; poi Linux
   ip-plugins/    pipe, JSON-RPC, processi, memoria condivisa
-  ip-render/     disegno con Skia, immagini, SVG
+  ip-paths/      giudizio sul testo di un percorso: rete, dispositivo, nome semplice
+  ip-svg/        lettura degli SVG con usvg, nel processo aiutante infopanel-svg
+  ip-render/     disegno con Skia, immagini, SVG già risolti
   ip-video/      processo ffmpeg
   ip-transport/  bulk, HID, seriale, SCSI, versioni finte per i test
   ip-panels/     protocolli e driver, una feature per famiglia

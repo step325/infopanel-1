@@ -186,6 +186,9 @@ prove_video() {
   fi
 }
 
+echo "== collegamenti"
+python3 scripts/collegamenti/collegamenti.py verifica
+
 echo "== fmt"
 cargo fmt --all -- --check
 
