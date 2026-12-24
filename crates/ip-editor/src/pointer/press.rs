@@ -18,7 +18,6 @@ impl Pointer {
         held: Modifiers,
     ) -> Pressed {
         self.release(session, stage);
-        self.on = session.profile().guid;
         match (self.surface, button) {
             (Surface::Overlay, Button::Middle) => choose(session, stage, at, held),
             (Surface::Overlay, Button::Left) => self.press_overlay(session, stage, at),
@@ -27,8 +26,15 @@ impl Pointer {
         }
     }
 
+    /// Keeps the gesture the session has just begun.
+    fn take(&mut self, session: &EditSession, gesture: Gesture) {
+        self.number = session.gesture_number();
+        self.gesture = Some(gesture);
+    }
+
     fn drag(&mut self, session: &mut EditSession, at: Point) -> Pressed {
-        self.gesture = Some(Gesture::Drag(Drag::begin(session, at)));
+        let drag = Drag::begin(session, at);
+        self.take(session, Gesture::Drag(drag));
         Pressed::Drag
     }
 
@@ -57,7 +63,7 @@ impl Pointer {
             && let Some(handle) = session.handle_at(at, stage.handle_reach, stage.measure)
             && let Some(resize) = Resize::begin(session, handle, at, stage.measure)
         {
-            self.gesture = Some(Gesture::Resize(Box::new(resize)));
+            self.take(session, Gesture::Resize(Box::new(resize)));
             return Pressed::Resize(handle);
         }
         let Some(hit) = session.item_at(at, stage.measure) else {

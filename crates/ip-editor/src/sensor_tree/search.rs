@@ -1,11 +1,13 @@
 //! Searching a tree, which the original cannot.
 
+use ip_dotnet::to_lower;
+
 use super::TreeNode;
 
 /// The node with what leads to a match, `None` if nothing under it does. A node whose
 /// names, from the root, hold every word keeps all it has.
 fn kept(node: &TreeNode, words: &[String], path: &str) -> Option<TreeNode> {
-    let path = format!("{path} {}", node.name.to_lowercase());
+    let path = format!("{path} {}", to_lower(&node.name, ""));
     if words.iter().all(|word| path.contains(word.as_str())) {
         return Some(node.clone());
     }
@@ -24,8 +26,7 @@ fn kept(node: &TreeNode, words: &[String], path: &str) -> Option<TreeNode> {
 
 /// What to show for what is typed: every word must be in the names that lead to a node.
 pub fn filter_tree(roots: &[TreeNode], query: &str) -> Vec<TreeNode> {
-    let words: Vec<String> = query
-        .to_lowercase()
+    let words: Vec<String> = to_lower(query, "")
         .split_whitespace()
         .map(str::to_owned)
         .collect();

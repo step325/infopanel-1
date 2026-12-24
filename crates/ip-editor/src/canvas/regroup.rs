@@ -1,5 +1,8 @@
 //! Where the dragged items end up when the pointer is let go.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use super::UnderWay;
 use crate::geometry::{Bounds, Measure};
 use crate::node::{ItemId, Node};
 use crate::session::EditSession;
@@ -19,8 +22,13 @@ fn group_bounds(group: &Node, excluded: &[ItemId], measure: Measure) -> Option<B
 impl EditSession {
     /// Starts a drag: what follows, up to [`EditSession::end_drag`], is one step.
     pub fn begin_drag(&mut self) {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
         self.history.begin_gesture();
-        self.drag_origin = Some(self.tree.clone());
+        self.under_way = Some(UnderWay {
+            number: NEXT.fetch_add(1, Ordering::Relaxed),
+            origin: self.tree.clone(),
+            stopped: false,
+        });
     }
 
     /// The selected items that can change group: not those of a selected group, which
@@ -34,6 +42,13 @@ impl EditSession {
             movable && !group.is_some_and(|group| self.is_selected(group.id))
         };
         self.selected_ids().into_iter().filter(free).collect()
+    }
+
+    /// The dragged items that were there at the start: one added meanwhile was not
+    /// dragged anywhere.
+    fn carried(&self, origin: &Tree) -> Vec<ItemId> {
+        let dragged = self.dragged().into_iter();
+        dragged.filter(|id| origin.find(*id).is_some()).collect()
     }
 
     /// The group the dragged items would enter, to be highlighted: the topmost visible
@@ -68,7 +83,7 @@ impl EditSession {
     fn regrouped(&self, origin: &Tree, measure: Measure) -> Vec<(ItemId, Option<ItemId>)> {
         let target = self.drop_target(measure);
         let mut moves = Vec::new();
-        for id in self.dragged() {
+        for id in self.carried(origin) {
             let group = self.tree.parent(id);
             if group.is_some_and(Node::is_locked) {
                 continue;
@@ -88,8 +103,8 @@ impl EditSession {
             let base = tree.find(id).and_then(|node| node.item.base());
             base.map(|base| (base.x, base.y))
         };
-        let dragged = self.dragged();
-        dragged
+        let carried = self.carried(origin);
+        carried
             .iter()
             .any(|id| place(&self.tree, *id) != place(origin, *id))
     }
@@ -97,10 +112,14 @@ impl EditSession {
     /// Ends a drag: items that moved enter the group they are let go on, or leave the
     /// one they no longer touch. A click that moved nothing changes no group.
     pub fn end_drag(&mut self, measure: Measure) {
-        if let Some(origin) = self.drag_origin.take()
-            && self.moved(&origin)
+        if let Some(gesture) = self.under_way.take()
+            && self.moved(&gesture.origin)
         {
-            let moves = self.regrouped(&origin, measure);
+            let moves = self.regrouped(&gesture.origin, measure);
+            if gesture.stopped {
+                // The groups are part of the step of what stopped the drag.
+                self.history.join_last();
+            }
             self.change(None, |tree, _| {
                 for (id, group) in moves {
                     let Some(node) = tree.remove(id) else {

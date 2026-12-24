@@ -6,6 +6,7 @@
 
 mod common;
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use common::{dump, id, item, select, session, tree};
@@ -140,6 +141,19 @@ fn opening_or_closing_a_group_is_not_a_change() {
     assert!(editor.undo());
     let open = matches!(&editor.items()[0], ip_model::DisplayItem::Group(g) if g.is_expanded);
     assert!(open, "undo keeps what is open now");
+}
+
+#[test]
+fn the_copy_for_drawing_is_replaced_only_when_something_changed() {
+    let mut editor = session("G[a] b");
+    let group = id(&editor, "G");
+    editor.search("a");
+    let one = editor.items();
+    editor.search("a");
+    editor.set_expanded(group, true);
+    assert!(Arc::ptr_eq(&one, &editor.items()));
+    editor.set_expanded(group, false);
+    assert!(!Arc::ptr_eq(&one, &editor.items()));
 }
 
 #[test]

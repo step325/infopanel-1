@@ -7,9 +7,9 @@ mod common;
 
 use std::time::Instant;
 
-use common::{dump, id, item, items, measure, point, profile, session, tree};
+use common::{dump, id, item, items, measure, point, profile, select, session, tree};
 use ip_editor::{
-    Arrow, Button, EditSession, Modifiers, MoveStep, Pointer, Stage, Surface, base_mut,
+    Arrow, Button, EditSession, Modifiers, MoveStep, Pointer, Pressed, Stage, Surface, base_mut,
 };
 use ip_model::{Guid, Profile};
 
@@ -80,28 +80,95 @@ fn a_change_after_a_gesture_left_open_is_a_step_of_its_own() {
 
 type Edit = fn(&mut EditSession);
 
+/// The C# program keeps the drag going after an arrow; here the items stop following,
+/// but letting go still applies the rule of the groups, as observed in `interrupted.tsv`.
 #[test]
-fn an_edit_or_an_arrow_ends_the_drag_under_way() {
-    let edits: [Edit; 2] = [
-        |session| {
-            let a = id(session, "a");
-            session.update_item(a, Instant::now(), |item| {
-                base_mut(item).into_iter().for_each(|base| base.y = 7);
-            });
-        },
-        |session| session.nudge(Arrow::Down, MoveStep::default(), Instant::now()),
+fn an_edit_or_an_arrow_stops_the_items_but_not_the_rule_of_the_groups() {
+    let edits: [(Edit, &str); 2] = [
+        (
+            |session| {
+                let a = id(session, "a");
+                session.update_item(a, Instant::now(), |item| {
+                    base_mut(item).into_iter().for_each(|base| base.y = 7);
+                });
+            },
+            "20,7",
+        ),
+        (
+            |session| session.nudge(Arrow::Down, MoveStep::default(), Instant::now()),
+            "20,5",
+        ),
     ];
-    for edit in edits {
-        let mut first = session("a@0,0");
+    for (edit, at) in edits {
+        let mut first = session("a@0,0 G[b@20,0]");
         let mut pointer = holding(&mut first);
         edit(&mut first);
         let after = dump(&first);
         let held = Modifiers::default();
         pointer.moved(&mut first, &stage(), point("85", "85"), held);
-        assert_eq!(dump(&first), after, "the drag is over");
+        assert_eq!(dump(&first), after, "the items follow no more");
+        pointer.release(&mut first, &stage());
+        assert_eq!(tree(&first), format!("G[b@20,0 a@{at}]"));
+        // The group is entered in the step of what stopped the drag.
         assert!(first.undo());
-        assert_eq!(tree(&first), "a@20,0");
+        assert_eq!(tree(&first), "a@20,0 G[b@20,0]");
         assert!(first.undo());
-        assert_eq!(tree(&first), "a");
+        assert_eq!(tree(&first), "a G[b@20,0]");
+        assert!(!first.can_undo());
+    }
+}
+
+#[test]
+fn an_item_added_during_a_drag_changes_no_group() {
+    let mut first = session("a@0,0 G[b@20,0]");
+    let mut pointer = holding(&mut first);
+    first.add_item(item("n@20,0", false));
+    pointer.release(&mut first, &stage());
+    assert_eq!(tree(&first), "a@20,0 G[b@20,0] n@20,0");
+}
+
+#[test]
+fn an_edit_during_a_resize_is_not_overwritten_by_it() {
+    let mut first = session("a@0,0");
+    select(&mut first, "a");
+    let mut pointer = Pointer::new(Surface::Canvas);
+    let (from, held) = (point("10", "10"), Modifiers::default());
+    let pressed = pointer.press(&mut first, &stage(), from, Button::Left, held);
+    assert!(matches!(pressed, Pressed::Resize(_)));
+    pointer.moved(&mut first, &stage(), point("20", "20"), held);
+    let a = id(&first, "a");
+    first.set_hidden(a, true, Instant::now());
+    let after = first.items();
+    pointer.moved(&mut first, &stage(), point("40", "40"), held);
+    pointer.release(&mut first, &stage());
+    assert_eq!(first.items(), after);
+}
+
+/// The canvas inside the editor and the overlay work on the same session. The canvas
+/// loses its release, and its gesture must not come back with the one of the overlay.
+#[test]
+fn a_finished_gesture_does_not_come_back_with_a_later_one_on_the_same_session() {
+    let arrows: [Edit; 2] = [
+        |_| {},
+        |session| session.nudge(Arrow::Down, MoveStep::default(), Instant::now()),
+    ];
+    for arrow in arrows {
+        let mut first = session("a@0,0 b@40,0");
+        let mut canvas = holding(&mut first);
+        arrow(&mut first);
+        select(&mut first, "a,b");
+        let mut overlay = Pointer::new(Surface::Overlay);
+        let (from, held) = (point("25", "8"), Modifiers::default());
+        let pressed = overlay.press(&mut first, &stage(), from, Button::Left, held);
+        assert_eq!(pressed, Pressed::Drag);
+        overlay.moved(&mut first, &stage(), point("45", "8"), held);
+        let after = dump(&first);
+        canvas.moved(&mut first, &stage(), point("85", "85"), held);
+        assert_eq!(canvas.drop_target(&first, &stage()), None);
+        canvas.release(&mut first, &stage());
+        assert_eq!(dump(&first), after, "the gesture of the canvas is over");
+        overlay.moved(&mut first, &stage(), point("65", "8"), held);
+        assert_ne!(dump(&first), after, "the overlay still drags");
+        overlay.release(&mut first, &stage());
     }
 }

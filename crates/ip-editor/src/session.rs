@@ -6,6 +6,7 @@ use std::sync::{Arc, OnceLock};
 use ip_model::{DisplayItem, DisplayItems, FileFormat, Profile};
 
 use crate::autosave::Autosave;
+use crate::canvas::UnderWay;
 use crate::history::History;
 use crate::node::{IdSource, ItemId, Node};
 use crate::tree::Tree;
@@ -27,8 +28,8 @@ pub struct EditSession {
     pub(crate) dirty: bool,
     pub(crate) published: OnceLock<Arc<[DisplayItem]>>,
     pub(crate) autosave: Autosave,
-    /// The list as it was when a drag on the canvas began.
-    pub(crate) drag_origin: Option<Tree>,
+    /// The drag or resize on a canvas that has not ended.
+    pub(crate) under_way: Option<UnderWay>,
 }
 
 impl EditSession {
@@ -49,7 +50,7 @@ impl EditSession {
             dirty: false,
             published: OnceLock::new(),
             autosave: Autosave::default(),
-            drag_origin: None,
+            under_way: None,
         };
         session.tree = session.grown(list.items);
         session

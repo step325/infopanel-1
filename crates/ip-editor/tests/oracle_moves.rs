@@ -82,3 +82,36 @@ fn the_arrows_and_delete_do_what_the_keys_of_the_overlay_do() {
     }
     assert_eq!(table.lines().count(), 135);
 }
+
+#[test]
+fn an_arrow_during_a_drag_leaves_the_group_rule_to_the_release() {
+    let table = include_str!("data/oracle/interrupted.tsv");
+    for row in table
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+    {
+        let mut session = session(row[0]);
+        select(&mut session, row[1]);
+        let stage = Stage {
+            measure: &measure,
+            step: step(row[2]),
+            handle_reach: 4.0,
+            now: Instant::now(),
+        };
+        let mut pointer = Pointer::new(Surface::Overlay);
+        let (start, held) = (point("5", "5"), Modifiers::default());
+        pointer.press(&mut session, &stage, start, Button::Left, held);
+        pointer.moved(&mut session, &stage, point(row[3], row[4]), held);
+        let arrow = match row[5] {
+            "Up" => EditKey::Up,
+            "Down" => EditKey::Down,
+            "Left" => EditKey::Left,
+            _ => EditKey::Right,
+        };
+        session.key(arrow, stage.step, stage.now);
+        assert_eq!(dump(&session), row[6], "{row:?}");
+        pointer.release(&mut session, &stage);
+        assert_eq!(dump(&session), row[7], "{row:?}");
+    }
+    assert_eq!(table.lines().count(), 6);
+}

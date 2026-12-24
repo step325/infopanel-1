@@ -17,6 +17,7 @@ Save("hits.tsv", Cases.Hits());
 Save("clicks.tsv", Cases.Clicks());
 Save("moves.tsv", Cases.Moves());
 Save("keys.tsv", Cases.Keys());
+Save("interrupted.tsv", Cases.Interrupted());
 Save("foreground.tsv", Programs.Rows());
 
 Console.WriteLine($".NET {Environment.Version}: wrote {output}");

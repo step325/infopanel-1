@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use common::saved::{idle, list, one, opened, rules, setup};
 use common::{item, tree};
-use ip_editor::{AutosaveRules, AutosaveState, EditorError};
+use ip_editor::{AutosaveRules, AutosaveState, CopyOffered, EditorError};
 
 #[test]
 fn the_copy_is_written_after_the_idle_time_when_enabled() {
@@ -56,7 +56,7 @@ fn saving_removes_the_copy() {
     editor.save(&store, &list()).unwrap();
     assert_eq!(editor.autosave_state(), AutosaveState::Idle);
     assert!(!store.dir().autosave_items(&one().guid).exists());
-    assert!(!opened(&store).offers_restore(&store).unwrap());
+    assert_eq!(opened(&store).offers_restore(&store).unwrap(), None);
 }
 
 #[test]
@@ -66,8 +66,9 @@ fn a_copy_left_behind_is_offered_once_and_restored() {
     editor.add_item(item("b", false));
     assert!(idle(&mut editor, &store, rules(true)));
     let mut again = opened(&store);
-    assert!(again.offers_restore(&store).unwrap());
-    assert!(!again.offers_restore(&store).unwrap(), "asked once");
+    let offered = again.offers_restore(&store).unwrap();
+    assert_eq!(offered, Some(CopyOffered::Latest));
+    assert_eq!(again.offers_restore(&store).unwrap(), None, "asked once");
     assert!(again.restore_autosave(&store).unwrap());
     assert_eq!(tree(&again), "a b");
     assert!(again.is_dirty() && !again.can_undo());
@@ -83,12 +84,13 @@ fn a_copy_can_be_discarded_and_an_empty_one_is_not_offered() {
     editor.add_item(item("b", false));
     assert!(idle(&mut editor, &store, rules(true)));
     editor.discard_autosave(&store).unwrap();
-    assert!(!copy.exists() && !opened(&store).offers_restore(&store).unwrap());
+    assert_eq!(opened(&store).offers_restore(&store).unwrap(), None);
+    assert!(!copy.exists());
     editor.delete_item(editor.nodes()[0].id());
     editor.delete_item(editor.nodes()[0].id());
     assert!(idle(&mut editor, &store, rules(true)));
     let mut again = opened(&store);
-    assert!(!again.offers_restore(&store).unwrap());
+    assert_eq!(again.offers_restore(&store).unwrap(), None);
     assert!(!again.restore_autosave(&store).unwrap());
     assert_eq!(tree(&again), "a");
 }
@@ -102,7 +104,7 @@ fn a_copy_that_cannot_be_read_is_an_error_not_an_absence() {
     let mut editor = opened(&store);
     let offered = editor.offers_restore(&store);
     assert!(matches!(offered, Err(EditorError::DamagedCopy { .. })));
-    assert!(!editor.offers_restore(&store).unwrap(), "told once");
+    assert_eq!(editor.offers_restore(&store).unwrap(), None, "told once");
     let restored = editor.restore_autosave(&store);
     assert!(matches!(restored, Err(EditorError::DamagedCopy { .. })));
     assert_eq!(tree(&editor), "a");
@@ -115,6 +117,31 @@ fn a_copy_that_cannot_be_read_is_an_error_not_an_absence() {
         let offered = other.offers_restore(&store);
         assert!(matches!(offered, Err(EditorError::Store(_))), "asked again");
     }
+}
+
+#[test]
+fn a_damaged_copy_gives_way_to_the_one_before_it() {
+    let (_folder, store) = setup();
+    let copy = store.dir().autosave_items(&one().guid);
+    let previous = copy.with_extension("xml.bak");
+    let mut editor = opened(&store);
+    for name in ["b", "c"] {
+        editor.add_item(item(name, false));
+        assert!(idle(&mut editor, &store, rules(true)));
+    }
+    std::fs::write(&copy, "").unwrap();
+    let mut again = opened(&store);
+    let offered = again.offers_restore(&store).unwrap();
+    assert_eq!(offered, Some(CopyOffered::Previous));
+    assert!(again.restore_autosave(&store).unwrap());
+    assert_eq!(tree(&again), "a b");
+    assert!(idle(&mut again, &store, rules(true)), "written again");
+    let offered = opened(&store).offers_restore(&store).unwrap();
+    assert_eq!(offered, Some(CopyOffered::Latest));
+    std::fs::write(&copy, "").unwrap();
+    std::fs::write(&previous, "broken").unwrap();
+    let offered = opened(&store).offers_restore(&store);
+    assert!(matches!(offered, Err(EditorError::DamagedCopy { .. })));
 }
 
 #[test]

@@ -79,5 +79,12 @@ internal static class Scenarios
             var visible = new ListOracle().Visible(items, query).Select(item => item.Name.Replace(' ', '_'));
             yield return $"{tree}\t{query}\t{string.Join(" ", visible)}";
         }
+        // Letters outside ASCII: a capital sigma that ends a word is one of them.
+        const string greek = "ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]";
+        foreach (var query in new[] { "ΟΔΟ", "ΟΔΟΣ", "οδοσ", "ΟΔΟΣΑ", "été", "ΝΗΣΟΣ" })
+        {
+            var visible = new ListOracle().Visible(Trees.Parse(greek), query).Select(item => item.Name.Replace(' ', '_'));
+            yield return $"{greek}\t{query}\t{string.Join(" ", visible)}";
+        }
     }
 }

@@ -6,8 +6,6 @@ mod press;
 
 use std::time::Instant;
 
-use ip_model::Guid;
-
 use crate::arrows::MoveStep;
 use crate::drag::Drag;
 use crate::geometry::{Measure, Point};
@@ -86,13 +84,14 @@ enum Gesture {
 ///
 /// A gesture belongs to the session it began on: before showing another profile the
 /// interface calls [`Pointer::release`] on the one it leaves. Called with another
-/// session, the gesture is dropped and that session is not touched.
+/// session, or once that session has ended the gesture or begun a later one, the
+/// gesture is dropped and the session is not touched.
 #[derive(Debug)]
 pub struct Pointer {
     surface: Surface,
     gesture: Option<Gesture>,
-    /// The profile of the session the gesture is on.
-    on: Guid,
+    /// The number the session gave to the gesture.
+    number: Option<u64>,
 }
 
 impl Pointer {
@@ -101,13 +100,13 @@ impl Pointer {
         Self {
             surface,
             gesture: None,
-            on: Guid::default(),
+            number: None,
         }
     }
 
-    /// Whether the session is still in the gesture that was begun on it.
+    /// Whether the session is still in the gesture this pointer began.
     fn holds(&self, session: &EditSession) -> bool {
-        session.profile().guid == self.on && session.in_gesture()
+        self.number.is_some() && session.gesture_number() == self.number
     }
 
     /// Whether items follow the pointer.
@@ -115,10 +114,14 @@ impl Pointer {
         self.gesture.is_some()
     }
 
-    /// The pointer moved. A gesture whose items were deleted, edited or undone is over.
+    /// The pointer moved. After a change made meanwhile the items stay where they are;
+    /// after Delete, undo or redo the gesture is over.
     pub fn moved(&mut self, session: &mut EditSession, stage: &Stage, to: Point, held: Modifiers) {
         if !self.holds(session) {
             self.gesture = None;
+        }
+        if !session.follows() {
+            return;
         }
         match &mut self.gesture {
             Some(Gesture::Drag(drag)) => {

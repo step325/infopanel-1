@@ -13,8 +13,8 @@ use crate::tree::Tree;
 
 impl EditSession {
     /// Changes the list. A change that leaves it as it was, or that only opens or
-    /// closes groups, is not a step. One made while a drag or a resize is under way ends
-    /// it first, so that a gesture left open never takes in what follows.
+    /// closes groups, is not a step. One made while a drag or a resize is under way is a
+    /// step of its own, and the items follow the pointer no more.
     pub(crate) fn change<R>(
         &mut self,
         joinable: Option<Instant>,
@@ -41,8 +41,8 @@ impl EditSession {
         let before = self.tree.clone();
         let result = edit(&mut self.tree, &mut self.ids);
         if !self.tree.same_but_open_groups(&before) {
-            if !of_gesture && self.in_gesture() {
-                self.finish_gesture();
+            if !of_gesture {
+                self.stop_following();
             }
             self.history.record(before, joinable);
             self.touch();
@@ -114,7 +114,9 @@ impl EditSession {
     /// neither a step of the history nor a change to save.
     pub fn set_expanded(&mut self, id: ItemId, expanded: bool) {
         let item = self.tree.find_mut(id).map(|node| &mut node.item);
-        if let Some(DisplayItem::Group(group)) = item {
+        if let Some(DisplayItem::Group(group)) = item
+            && group.is_expanded != expanded
+        {
             group.is_expanded = expanded;
             self.published = OnceLock::new();
         }
@@ -150,7 +152,7 @@ impl EditSession {
         };
         if moved {
             // A drag under way is over: what it started from is no longer there.
-            self.drag_origin = None;
+            self.under_way = None;
             for (id, expanded) in open {
                 self.set_expanded(id, expanded);
             }

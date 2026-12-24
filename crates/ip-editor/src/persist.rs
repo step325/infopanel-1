@@ -37,7 +37,11 @@ impl EditSession {
     /// [`EditSession::new`] starts one if the user chooses to.
     pub fn open(store: &Store, profile: Profile) -> Result<(Self, Opened), EditorError> {
         let (list, opened) = read(store, &profile.guid)?;
-        Ok((Self::new(profile, list), opened))
+        let mut session = Self::new(profile, list);
+        if matches!(opened, Opened::Restored { .. }) {
+            session.keep_copy(store);
+        }
+        Ok((session, opened))
     }
 
     /// Takes a list from a file in the place of the present one, without history.
@@ -46,7 +50,7 @@ impl EditSession {
         self.format = list.format;
         self.tree = self.grown(list.items);
         self.history = History::default();
-        self.drag_origin = None;
+        self.under_way = None;
         self.clear_selection();
         self.touch();
     }
@@ -62,14 +66,19 @@ impl EditSession {
 
     /// Goes back to the file, forgetting the history and the automatic copy.
     ///
-    /// On [`Opened::Restored`] what was read is older than what had been saved, so the
-    /// copy is kept and offered again: the interface has to tell the user and ask
-    /// [`EditSession::offers_restore`] before anything else is changed.
+    /// On [`Opened::Restored`], here or on opening, what was read is older than what had
+    /// been saved, so the copy is kept and offered again, however many times the file is
+    /// read, until it is restored or discarded or the list is saved: the interface has
+    /// to tell the user and ask [`EditSession::offers_restore`] before anything else is
+    /// changed.
     pub fn reload(&mut self, store: &Store) -> Result<Opened, EditorError> {
         let (list, opened) = read(store, &self.profile.guid)?;
         self.replace_list(list);
         self.settle();
         if matches!(opened, Opened::Restored { .. }) {
+            self.keep_copy(store);
+        }
+        if self.autosave.unanswered {
             self.offer_again();
         } else {
             self.discard_autosave(store)?;

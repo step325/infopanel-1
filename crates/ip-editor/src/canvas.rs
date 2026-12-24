@@ -7,6 +7,18 @@ mod regroup;
 use std::time::Instant;
 
 use crate::session::EditSession;
+use crate::tree::Tree;
+
+/// A drag or a resize that has not ended.
+#[derive(Debug)]
+pub(crate) struct UnderWay {
+    /// Tells it from every other gesture, of this session and of the others.
+    number: u64,
+    /// The list as it was when it began.
+    origin: Tree,
+    /// A change made meanwhile stopped the items from following the pointer.
+    stopped: bool,
+}
 
 impl EditSession {
     /// Moves the selected items that are visible and not locked: between
@@ -28,14 +40,31 @@ impl EditSession {
         });
     }
 
-    /// Whether a drag or a resize is under way; undo ends it.
-    pub(crate) fn in_gesture(&self) -> bool {
-        self.drag_origin.is_some()
+    /// The number of the drag or resize under way, if there is one.
+    pub(crate) fn gesture_number(&self) -> Option<u64> {
+        self.under_way.as_ref().map(|gesture| gesture.number)
     }
 
-    /// Closes the step of a gesture without changing groups.
+    /// Whether the items of the gesture under way still follow the pointer.
+    pub(crate) fn follows(&self) -> bool {
+        self.under_way
+            .as_ref()
+            .is_some_and(|gesture| !gesture.stopped)
+    }
+
+    /// Closes the step of the gesture before another change, so that a gesture left open
+    /// never takes in what follows. Letting go still applies the rule of the groups, as
+    /// the C# program does after an arrow.
+    pub(crate) fn stop_following(&mut self) {
+        if let Some(gesture) = self.under_way.as_mut().filter(|gesture| !gesture.stopped) {
+            gesture.stopped = true;
+            self.history.end_gesture();
+        }
+    }
+
+    /// Ends the gesture without changing groups.
     pub(crate) fn finish_gesture(&mut self) {
-        self.drag_origin = None;
+        self.under_way = None;
         self.history.end_gesture();
     }
 }

@@ -44,7 +44,7 @@ mod snap;
 mod tree;
 
 pub use arrows::{Arrow, MoveStep};
-pub use autosave::{AutosaveRules, AutosaveState};
+pub use autosave::{AutosaveRules, AutosaveState, CopyOffered};
 pub use clipboard::Clipping;
 pub use creation::{NewItem, SensorShape};
 pub use drop::DropAt;

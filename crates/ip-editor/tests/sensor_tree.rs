@@ -5,9 +5,9 @@
 
 mod common;
 
-use common::trees::{leaf, names, tree};
+use common::trees::{leaf, names, plugin, tree};
 use common::{select, session};
-use ip_editor::{NewItem, SensorKey, SensorShape, TreeContent, filter_tree};
+use ip_editor::{NewItem, SensorKey, SensorShape, TreeContent, filter_tree, plugin_tree};
 use ip_model::{DisplayItem, SensorType};
 
 #[test]
@@ -28,6 +28,10 @@ fn search_keeps_the_branches_that_lead_to_a_match() {
         "System_Info[Drives[Used_Space]]"
     );
     assert_eq!(found("cpu"), "");
+    // A capital sigma ending a word is lowered as .NET does, never to the final form.
+    let greek = plugin_tree(&[plugin("/system/disk/greek", "ΟΔΟΣΑ", None)]);
+    let shown = names(&filter_tree(&greek, "ΟΔΟΣ"));
+    assert_eq!(shown, "System_Info[Drives[ΟΔΟΣΑ]]");
 }
 
 #[test]

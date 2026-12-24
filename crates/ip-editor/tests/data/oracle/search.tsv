@@ -25,3 +25,9 @@ CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock
 CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	shape	Sensor_box
 CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	a	CPU_Load gpu_temp Fans Today wall web Drives fill Sensor_box
 CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	zz	
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΟΔΟ	ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΟΔΟΣ	ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	οδοσ	ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΟΔΟΣΑ	ΟΔΟΣΑ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	été	ÉTÉ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΝΗΣΟΣ	G

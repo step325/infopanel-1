@@ -51,6 +51,11 @@ impl History {
         self.gesture = Some(false);
     }
 
+    /// The next change belongs to the step before it.
+    pub(crate) fn join_last(&mut self) {
+        self.gesture = Some(true);
+    }
+
     pub(crate) fn end_gesture(&mut self) {
         self.gesture = None;
         self.burst = None;

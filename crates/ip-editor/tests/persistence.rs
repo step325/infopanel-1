@@ -8,7 +8,7 @@ mod common;
 
 use common::saved::{idle, list, one, opened, rules, setup};
 use common::{item, profile, tree};
-use ip_editor::{EditSession, EditorError, Opened};
+use ip_editor::{CopyOffered, EditSession, EditorError, Opened};
 use ip_model::{Guid, Profile};
 
 #[test]
@@ -63,13 +63,40 @@ fn reloading_over_a_damaged_file_says_so_and_keeps_the_copy() {
     }
     editor.add_item(item("d", false));
     assert!(idle(&mut editor, &store, rules(true)));
-    assert!(!editor.offers_restore(&store).unwrap(), "changes in memory");
+    let offered = editor.offers_restore(&store).unwrap();
+    assert_eq!(offered, None, "changes in memory");
     std::fs::write(store.dir().items(&one().guid), "broken").unwrap();
     let how = editor.reload(&store).unwrap();
     assert!(matches!(how, Opened::Restored { damaged: Some(_) }));
     assert_eq!(tree(&editor), "a b", "the backup is one save behind");
     assert!(!editor.is_dirty() && !editor.can_undo());
-    assert!(editor.offers_restore(&store).unwrap(), "asked again");
+    let offered = editor.offers_restore(&store).unwrap();
+    assert_eq!(offered, Some(CopyOffered::Latest), "asked again");
+    // The question is still open: the file is now the backup, and reading it again
+    // must not take the copy away.
+    assert_eq!(editor.reload(&store).unwrap(), Opened::Read);
+    assert!(editor.offers_restore(&store).unwrap().is_some());
     assert!(editor.restore_autosave(&store).unwrap());
     assert_eq!(tree(&editor), "a b c d");
+    // Answered: from here reload drops the copy, as in the C# program.
+    assert_eq!(editor.reload(&store).unwrap(), Opened::Read);
+    assert_eq!(editor.offers_restore(&store).unwrap(), None);
+    assert!(!store.dir().autosave_items(&one().guid).exists());
+}
+
+#[test]
+fn a_copy_is_kept_when_the_backup_was_read_on_opening() {
+    let (_folder, store) = setup();
+    let mut editor = opened(&store);
+    editor.add_item(item("b", false));
+    assert!(idle(&mut editor, &store, rules(true)));
+    let file = store.dir().items(&one().guid);
+    std::fs::copy(&file, file.with_extension("xml.bak")).unwrap();
+    std::fs::write(&file, "broken").unwrap();
+    let (mut again, how) = EditSession::open(&store, one()).unwrap();
+    assert!(matches!(how, Opened::Restored { .. }));
+    assert_eq!(again.reload(&store).unwrap(), Opened::Read);
+    assert!(again.offers_restore(&store).unwrap().is_some());
+    again.discard_autosave(&store).unwrap();
+    assert_eq!(again.reload(&store).unwrap(), Opened::Read);
 }

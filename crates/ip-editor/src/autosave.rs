@@ -1,15 +1,16 @@
-//! The automatic copy of unsaved changes, and the offer to restore it
-//! (`ConfigModel.cs`, `DisplayItems.xaml.cs`).
+//! The automatic copy of unsaved changes (`ConfigModel.cs`, `DisplayItems.xaml.cs`);
+//! the offer to restore it is in `restore`.
 
-use std::io;
-use std::path::{Path, PathBuf};
+mod restore;
+
 use std::time::{Duration, Instant};
 
-use ip_model::{DisplayItems, EditorSettings, read_display_items};
-use ip_store::{DataDir, Store, StoreError};
+use ip_model::EditorSettings;
+use ip_store::{DataDir, Store};
 
 use crate::EditorError;
 use crate::session::EditSession;
+pub use restore::CopyOffered;
 
 /// What the settings say about the automatic copy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,18 +51,10 @@ pub(crate) struct Autosave {
     /// When the wait began.
     since: Option<Instant>,
     /// The user was already asked about a copy left behind.
-    offered: bool,
-}
-
-fn remove(path: &Path) -> Result<(), StoreError> {
-    match std::fs::remove_file(path) {
-        Err(source) if source.kind() != io::ErrorKind::NotFound => Err(StoreError::Io {
-            action: "remove",
-            path: path.to_path_buf(),
-            source,
-        }),
-        _ => Ok(()),
-    }
+    pub(super) offered: bool,
+    /// A copy older files cannot replace waits for an answer: going back to the file
+    /// must not delete it.
+    pub(crate) unanswered: bool,
 }
 
 impl EditSession {
@@ -118,70 +111,5 @@ impl EditSession {
         copies.save_items(&self.profile.guid, &self.document())?;
         self.autosave.state = AutosaveState::Saved;
         Ok(true)
-    }
-
-    fn copy_path(&self, store: &Store) -> PathBuf {
-        store.dir().autosave_items(&self.profile.guid)
-    }
-
-    /// The copy left on disk, if it holds any item.
-    fn left_behind(&self, store: &Store) -> Result<Option<DisplayItems>, EditorError> {
-        let path = self.copy_path(store);
-        let bytes = match std::fs::read(&path) {
-            Ok(bytes) => bytes,
-            Err(source) if source.kind() == io::ErrorKind::NotFound => return Ok(None),
-            Err(source) => {
-                let action = "read";
-                return Err(StoreError::Io {
-                    action,
-                    path,
-                    source,
-                }
-                .into());
-            }
-        };
-        let list = read_display_items(&bytes)
-            .map_err(|source| EditorError::DamagedCopy { path, source })?;
-        Ok((!list.items.is_empty()).then_some(list))
-    }
-
-    /// Whether to ask the user to restore a copy: once for a session, and not over
-    /// changes already in memory. A damaged copy is an error, given once too; after a
-    /// failure of the disk the question can be asked again.
-    pub fn offers_restore(&mut self, store: &Store) -> Result<bool, EditorError> {
-        if self.autosave.offered {
-            return Ok(false);
-        }
-        if self.dirty {
-            self.autosave.offered = true;
-            return Ok(false);
-        }
-        let found = self.left_behind(store);
-        self.autosave.offered = matches!(found, Ok(Some(_)) | Err(EditorError::DamagedCopy { .. }));
-        Ok(found?.is_some())
-    }
-
-    /// Lets [`EditSession::offers_restore`] ask once more.
-    pub(crate) fn offer_again(&mut self) {
-        self.autosave.offered = false;
-    }
-
-    /// Takes the copy in the place of the list, as an unsaved change without history;
-    /// false if there is nothing to take.
-    pub fn restore_autosave(&mut self, store: &Store) -> Result<bool, EditorError> {
-        let Some(list) = self.left_behind(store)? else {
-            return Ok(false);
-        };
-        self.replace_list(list);
-        self.rest(AutosaveState::Saved);
-        Ok(true)
-    }
-
-    /// Deletes the copy.
-    pub fn discard_autosave(&self, store: &Store) -> Result<(), EditorError> {
-        let path = self.copy_path(store);
-        remove(&path)?;
-        remove(&path.with_extension("xml.bak"))?;
-        Ok(())
     }
 }
