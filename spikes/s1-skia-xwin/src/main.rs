@@ -10,7 +10,7 @@ mod comune;
 const TESTO: &str = "CPU 42 °C — InfoPanel";
 
 fn disegna(percorso: &Path) -> Result<Vec<String>, Box<dyn Error>> {
-    let mut superficie = surfaces::raster_n32_premul((640, 200)).ok_or("superficie non creata")?;
+    let mut superficie = surfaces::raster_n32_premul((760, 200)).ok_or("superficie non creata")?;
     let tela = superficie.canvas();
     tela.clear(Color::from_argb(255, 24, 26, 32));
 
