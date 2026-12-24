@@ -15,6 +15,10 @@ const NOT_LOCAL: &str = "Only files and folders of this computer can be chosen."
 /// What is said of a file, named by a plugin, on a server or on a device.
 const NOT_OPENED: &str = "A file on a server or a device is not opened.";
 
+/// What is said of a file that only an elevated editor can save.
+const SAVED_BY_ADMINISTRATORS: &str = "This file is with the added plugins, which only \
+    administrators change: to save it, open it with an editor run as administrator.";
+
 /// The choices of the user: the windows of Windows, none elsewhere; the tests answer in
 /// their place.
 pub(super) trait Dialogs {
@@ -84,6 +88,10 @@ impl Program {
         if !local(path) {
             let refused = Answer::Failed("Not opened", NOT_OPENED.to_owned());
             return self.reply().send(refused);
+        }
+        if self.plugins.protects(path) {
+            let said = Answer::Told("Open Config File", SAVED_BY_ADMINISTRATORS);
+            self.reply().send(said);
         }
         self.open_target(path.to_string_lossy().into_owned());
     }

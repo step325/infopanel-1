@@ -160,3 +160,32 @@ fn a_plugin_of_the_catalogue_is_installed_with_its_notes_shown() {
     let hub = scratch.path().join("data/plugins/InfoPanel.Clock/.hub");
     assert_eq!(fs::read_to_string(hub).unwrap(), CLOCK_REPO);
 }
+
+/// UI-86: the file of an added plugin of an elevated program is in a folder that only
+/// administrators change, so whoever opens it is told how it can be saved; not so where
+/// the folder is the user's own.
+#[test]
+fn opening_the_file_of_an_added_plugin_says_who_can_save_it() {
+    let _turn = alone();
+    for protected in [true, false] {
+        let scratch = Scratch::new();
+        let system = FakeSystem::new();
+        let mut wiring = program(&scratch, &system, &[]);
+        let external = match protected {
+            true => protect(&scratch, &mut wiring),
+            false => scratch.path().join("data/plugins"),
+        };
+        plugin_folder(&external.join("InfoPanel.Good"), "InfoPanel.Good");
+        play(&wiring, |window, _| {
+            running(window, "InfoPanel.Good");
+            window.state_mut().state_mut().go_to(Page::Plugins);
+            window.run_steps(2);
+            window.get_by_label("Open Config File").click();
+            for _ in 0..30 {
+                windows_fake::frame(window);
+            }
+            let told = shows(window, "editor run as administrator");
+            assert_eq!(told, protected);
+        });
+    }
+}

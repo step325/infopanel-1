@@ -3,14 +3,17 @@
 use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use ip_plugins::{Catalog, Category, Fetch, RegistryEntry, Release};
-use ip_ui::{AppState, PanelFamily, Request};
+use ip_ui::{AppState, Notice, PanelFamily, Request};
 
 use super::Program;
 use crate::mail::Mail;
 use crate::panels::Found;
+
+/// How long a sentence to be read stays on the screen.
+const READ_FOR: Duration = Duration::from_secs(15);
 
 /// Where this program publishes its releases (the page is `ip_ui::RELEASES_URL`).
 const REPOSITORY: &str = "step325/infopanel-1";
@@ -21,6 +24,8 @@ pub(super) enum Answer {
     Panels(PanelFamily, Result<Found, String>),
     /// Something of the system failed, with its title and why.
     Failed(&'static str, String),
+    /// Something the user is to know before going on, with its title.
+    Told(&'static str, &'static str),
     /// The task of the start with Windows was removed, with why.
     Revoked(String),
 }
@@ -99,6 +104,11 @@ impl Program {
                 }
                 Answer::Panels(family, found) => self.searched(state, family, found),
                 Answer::Failed(title, why) => self.failed(state, title, &why),
+                Answer::Told(title, said) => {
+                    let mut notice = Notice::info(title, said);
+                    notice.duration = READ_FOR;
+                    state.notify(notice);
+                }
                 Answer::Revoked(why) => self.startup_revoked(state, why),
             }
         }

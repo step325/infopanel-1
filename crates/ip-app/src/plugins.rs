@@ -20,6 +20,7 @@ mod switches;
 mod system;
 mod workers;
 
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -160,6 +161,15 @@ impl Plugins {
 
     pub(crate) fn notes(&self) -> Vec<String> {
         self.shared.book().notes.clone()
+    }
+
+    /// Whether `file` is among the added plugins of an elevated program, where only
+    /// administrators write.
+    pub(crate) fn protects(&self, file: &Path) -> bool {
+        let places = &self.shared.places;
+        // Windows takes a path in either case.
+        let lower = |path: &Path| PathBuf::from(path.to_string_lossy().to_ascii_lowercase());
+        places.protected && lower(file).starts_with(lower(&places.external))
     }
 
     /// Stops every host within [`CLOSING`] and starts none any more: the end of the
