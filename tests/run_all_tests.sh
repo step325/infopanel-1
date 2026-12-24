@@ -31,6 +31,13 @@ platform_checks() {
     echo "== clippy $crate, Windows, solo $feature"
     cargo xwin clippy "${windows[@]}" --no-default-features --features "$feature" -- -D warnings
   done
+  # Some tests only exist on Windows; wine is enough to run them.
+  if ! command -v wine >/dev/null 2>&1; then
+    saltati+=("test di $crate su Windows (manca wine)")
+    return 0
+  fi
+  echo "== test $crate, Windows (wine)"
+  cargo xwin test "${windows[@]}"
 }
 
 echo "== fmt"

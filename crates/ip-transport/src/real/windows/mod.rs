@@ -7,9 +7,13 @@ mod hid_caps;
 #[cfg(feature = "scsi")]
 mod ioctl;
 mod list;
+#[cfg(feature = "hid")]
+mod overlapped;
 #[cfg(feature = "serial")]
 mod registry;
 
 #[cfg(feature = "scsi")]
 pub(crate) use ioctl::{io_control, storage_descriptor};
 pub(super) use list::list;
+#[cfg(feature = "hid")]
+pub(super) use overlapped::Deadlined;

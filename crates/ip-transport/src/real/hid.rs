@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use hidapi::{HidApi, HidError};
 
-use self::output::Node;
+use self::output::{Node, WRITE_MARGIN};
 
 use crate::deadline::Guarded;
 use crate::fault::{hid_io, hid_message};
@@ -84,8 +84,9 @@ impl HidTransport for Hid {
         check_length(data.len(), self.lengths.output)?;
         let report = with_number(id, data);
         let output = self.lengths.output;
-        self.device
-            .run(timeout, move |node| node.send(&report, output))
+        self.device.run_beyond(timeout, WRITE_MARGIN, move |node| {
+            node.send(&report, output, timeout)
+        })
     }
 
     fn read_report(

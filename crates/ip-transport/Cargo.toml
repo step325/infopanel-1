@@ -32,6 +32,8 @@ hid = [
     "dep:windows-sys",
     "windows-sys/Win32_Devices_DeviceAndDriverInstallation",
     "windows-sys/Win32_Devices_HumanInterfaceDevice",
+    "windows-sys/Win32_Storage_FileSystem",
+    "windows-sys/Win32_System_IO",
 ]
 serial = [
     "dep:serialport",
@@ -61,6 +63,14 @@ windows-sys = { workspace = true, optional = true, features = [
 [target.'cfg(target_os = "linux")'.dependencies]
 hidapi = { workspace = true, optional = true, features = ["linux-native-basic-udev"] }
 libc = { workspace = true, optional = true }
+
+# The named pipe of the tests of the HID write.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Pipes",
+] }
 
 # The tests and clippy see the real transports: `--all-targets` of the runner
 # then checks them too.

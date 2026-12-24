@@ -48,17 +48,35 @@ fn a_device_that_is_not_there_is_disconnected() {
     assert_eq!(SystemOpener.open_scsi(&disk, WAIT).err(), gone);
 }
 
+const KINDS: [TransportKind; 4] = [
+    TransportKind::Bulk,
+    TransportKind::Hid,
+    TransportKind::Serial,
+    TransportKind::Scsi,
+];
+
 #[test]
 fn the_list_of_every_kind_does_not_fail() {
-    let kinds = [
-        TransportKind::Bulk,
-        TransportKind::Hid,
-        TransportKind::Serial,
-        TransportKind::Scsi,
-    ];
-    for kind in kinds {
+    for kind in KINDS {
         let found = SystemEnumerator.devices(kind, WAIT);
         assert!(found.is_ok(), "{kind:?}: {found:?}");
+    }
+}
+
+// A list read from the wrong place is empty and fails nothing: it has to be
+// that of the `/sys` of this computer, with every path there. It says as much as
+// the devices this computer has.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_list_is_that_of_the_sysfs_of_this_computer() {
+    let sysfs = ip_transport::system::Sysfs::new("/sys");
+    for kind in KINDS {
+        let found = SystemEnumerator.devices(kind, WAIT).unwrap();
+        assert_eq!(found, sysfs.devices(kind), "{kind:?}");
+        for device in found {
+            let there = std::path::Path::new(&device.path).exists();
+            assert!(there, "{kind:?}: {}", device.path);
+        }
     }
 }
 
