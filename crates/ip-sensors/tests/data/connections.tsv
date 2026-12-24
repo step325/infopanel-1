@@ -1,0 +1,12 @@
+connection	-1	-		Local
+connection	1	+	[DESKTOP-1A2B] System: ASUS	Remote 1: DESKTOP-1A2B
+connection	2	+	System: ASUS	Remote 2: System: ASUS
+connection	3	+	[] System	Remote 3: [] System
+connection	4	+	[a] x	Remote 4: a
+connection	5	+	[abc	Remote 5: [abc
+connection	6	+	[x]y]z	Remote 6: x
+connection	7	+	[[x]] y	Remote 7: [x
+connection	8	+	 [X] y	Remote 8:  [X] y
+connection	9	+		Remote 9: 
+connection	10	+	[PC di Luca]	Remote 10: PC di Luca
+connection	11	-		Remote 11

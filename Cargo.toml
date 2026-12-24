@@ -17,6 +17,7 @@ ip-dotnet = { path = "crates/ip-dotnet" }
 ip-frame = { path = "crates/ip-frame" }
 ip-model = { path = "crates/ip-model" }
 ip-panels = { path = "crates/ip-panels" }
+ip-sensors = { path = "crates/ip-sensors" }
 ip-store = { path = "crates/ip-store" }
 ip-transport = { path = "crates/ip-transport" }
 thiserror = "2.0"
@@ -27,6 +28,12 @@ jpeg-encoder = "0.7.1"
 zune-jpeg = "0.5.19"
 des = "0.9.0"
 cbc = { version = "0.2.1", default-features = false }
+serde = { version = "1.0", default-features = false, features = ["derive", "rc", "std"] }
+serde_json = { version = "1.0", default-features = false, features = ["float_roundtrip", "std"] }
+encoding_rs = { version = "0.8", default-features = false, features = ["alloc"] }
+windows-sys = "0.61.2"
+ureq = { version = "3.6", default-features = false }
+base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

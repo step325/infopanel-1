@@ -1,0 +1,5 @@
+Content-Length: 932
+
+{"jsonrpc":"2.0","id":2,"error":{"data":{"type":"System.InvalidOperationException","message":"Dependency resolution failed for component /proc/self/cwd/missing/missing.dll with error code -2147450734. Detailed error: Failed to locate managed application [/proc/self/cwd/missing/missing.dll]\n","stack":"   at System.Runtime.Loader.AssemblyDependencyResolver..ctor(String componentAssemblyPath)\n   at InfoPanel.Plugins.Loader.PluginLoadContext..ctor(String pluginPath)\n   at InfoPanel.Plugins.Loader.PluginLoader.LoadPlugin(String pluginPath)\n   at InfoPanel.Plugins.Loader.PluginLoader.InitializePlugin(String pluginPath)\n   at InfoPanel.Plugins.Host.HostService.InitializeAsync()","code":-2146233079},"code":-32000,"message":"Dependency resolution failed for component /proc/self/cwd/missing/missing.dll with error code -2147450734. Detailed error: Failed to locate managed application [/proc/self/cwd/missing/missing.dll]\n"}}Content-Length: 127
+
+{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Non è stato trovato alcun metodo con il nome 'NoSuchMethodAsync'."}}

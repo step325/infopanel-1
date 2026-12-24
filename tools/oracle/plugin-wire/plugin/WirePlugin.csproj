@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The smallest plugin DLL that makes the host send every kind of message. -->
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../api/InfoPanel.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../graphics/InfoPanel.Plugins.Graphics.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

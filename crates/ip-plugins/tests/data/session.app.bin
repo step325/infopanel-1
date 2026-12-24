@@ -1,0 +1,41 @@
+Content-Length: 63
+
+{"jsonrpc":"2.0","id":2,"method":"InitializeAsync","params":[]}Content-Length: 80
+
+{"jsonrpc":"2.0","id":3,"method":"InvokeActionAsync","params":["wire","Change"]}Content-Length: 78
+
+{"jsonrpc":"2.0","id":4,"method":"GetConfigPropertiesAsync","params":["wire"]}Content-Length: 79
+
+{"jsonrpc":"2.0","id":5,"method":"GetConfigPropertiesAsync","params":["ghost"]}Content-Length: 83
+
+{"jsonrpc":"2.0","id":6,"method":"ApplyConfigAsync","params":["wire","flag",false]}Content-Length: 80
+
+{"jsonrpc":"2.0","id":7,"method":"ApplyConfigAsync","params":["wire","count",7]}Content-Length: 83
+
+{"jsonrpc":"2.0","id":8,"method":"ApplyConfigAsync","params":["wire","ratio",0.25]}Content-Length: 82
+
+{"jsonrpc":"2.0","id":9,"method":"ApplyConfigAsync","params":["wire","ratio",2.0]}Content-Length: 119
+
+{"jsonrpc":"2.0","id":10,"method":"ApplyConfigAsync","params":["wire","title","Città °C \"x\" \\ /\n\t\r\b\f\u0001"]}Content-Length: 82
+
+{"jsonrpc":"2.0","id":11,"method":"ApplyConfigAsync","params":["wire","mode","b"]}Content-Length: 84
+
+{"jsonrpc":"2.0","id":12,"method":"ApplyConfigAsync","params":["wire","title",null]}Content-Length: 83
+
+{"jsonrpc":"2.0","id":13,"method":"ApplyConfigAsync","params":["wire","count",2.5]}Content-Length: 83
+
+{"jsonrpc":"2.0","id":14,"method":"ApplyConfigAsync","params":["wire","unknown",1]}Content-Length: 86
+
+{"jsonrpc":"2.0","id":15,"method":"ApplyConfigAsync","params":["wire","title","boom"]}Content-Length: 84
+
+{"jsonrpc":"2.0","id":16,"method":"ApplyConfigAsync","params":["ghost","flag",true]}Content-Length: 79
+
+{"jsonrpc":"2.0","id":17,"method":"InvokeActionAsync","params":["wire","Grow"]}Content-Length: 79
+
+{"jsonrpc":"2.0","id":18,"method":"InvokeActionAsync","params":["wire","Fail"]}Content-Length: 79
+
+{"jsonrpc":"2.0","id":19,"method":"InvokeActionAsync","params":["wire","Nope"]}Content-Length: 82
+
+{"jsonrpc":"2.0","id":20,"method":"InvokeActionAsync","params":["ghost","Change"]}Content-Length: 62
+
+{"jsonrpc":"2.0","id":21,"method":"ShutdownAsync","params":[]}

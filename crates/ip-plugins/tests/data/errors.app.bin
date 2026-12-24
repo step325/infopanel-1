@@ -1,0 +1,5 @@
+Content-Length: 63
+
+{"jsonrpc":"2.0","id":2,"method":"InitializeAsync","params":[]}Content-Length: 65
+
+{"jsonrpc":"2.0","id":3,"method":"NoSuchMethodAsync","params":[]}

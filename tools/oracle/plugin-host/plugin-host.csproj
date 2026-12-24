@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The original InfoPanel.Plugins.Host, command line included, built from its sources so
+       that it runs on the build host: the Rust manager drives it in
+       crates/ip-plugins/tests/host_live.rs (run by tests/run_all_tests.sh ip-plugins). On
+       Linux .NET makes a named pipe out of a Unix socket, CoreFxPipe_<name>, in TMPDIR. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>InfoPanel.Plugins.Host</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel.Plugins.Host/*.cs" />
+    <Compile Include="../../../InfoPanel.Plugins.Ipc/*.cs" />
+    <Compile Include="../../../InfoPanel.Plugins.Loader/*.cs" />
+  </ItemGroup>
+  <!-- The versions of the original projects. -->
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.6" />
+    <PackageReference Include="StreamJsonRpc" Version="2.24.84" />
+    <PackageReference Include="Serilog" Version="4.3.1" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="AsyncKeyedLock" Version="8.0.2" />
+    <PackageReference Include="ini-parser-netstandard" Version="2.5.3" />
+  </ItemGroup>
+  <!-- Pulled in by StreamJsonRpc but unused by its JSON formatter: raised over the versions
+       with known vulnerabilities. -->
+  <ItemGroup>
+    <PackageReference Include="MessagePack" Version="2.5.315" />
+    <PackageReference Include="Nerdbank.MessagePack" Version="1.4.108" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../plugin-wire/api/InfoPanel.Plugins.csproj" />
+    <ProjectReference Include="../plugin-wire/graphics/InfoPanel.Plugins.Graphics.csproj" />
+  </ItemGroup>
+</Project>

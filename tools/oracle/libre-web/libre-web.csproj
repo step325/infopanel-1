@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- From the workspace root:
+         dotnet build -c Release tools/oracle/libre-web
+         dotnet tools/oracle/libre-web/bin/Release/net8.0/win-x64/libre-web.dll crates/ip-sensors/tests/data
+       With "- -serve <port> <user> <password>" it answers like the web server instead. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <!-- The serializer of the web server of 0.9.4. -->
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <!-- The unit converter of the library, in the version 0.9.7-pre742 pulls. -->
+  <ItemGroup>
+    <PackageReference Include="BlackSharp.Core" Version="1.2.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,2 @@
+# The recordings are exact wire bytes (CRLF headers included): never convert them.
+*.bin -text binary
