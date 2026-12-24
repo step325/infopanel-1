@@ -1,0 +1,111 @@
+{
+ "radice": "/home/step325/Projects/infopanelrust/.worktrees/sensori",
+ "corsia": "sensori e plugin (fasi 4 e 6)",
+ "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito).",
+ "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- I crate di questa corsia (ip-sensors, ip-plugins) NON dipendono da ip-model, ip-dotnet, ip-store, ip-frame, ip-transport o ip-panels, che altre corsie stanno scrivendo in altre copie di lavoro: usano tipi propri per identificare i sensori e per le immagini grezze. La trasformazione del valore in testo (formati, unità, scala automatica, soglie) NON è in questa corsia.\n- LibreHardwareMonitor si usa in due modi, entrambi da realizzare: (A) un processo aiutante .NET con la libreria vera dentro; (B) la lettura di un LibreHardwareMonitor esterno già aperto. In entrambi gli identificativi dei sensori devono essere quelli che i profili esistenti hanno salvato.\n- I plugin .NET restano: il programma Rust parla con un host dei plugin compilato da noi dagli stessi sorgenti C# (InfoPanel.Plugins.Host), senza cambiarne il protocollo.\n- I difetti del C# elencati nei documenti come «da correggere» o «da non copiare» si correggono (lettura HWiNFO che si interrompe, riavvii infiniti dei plugin, azioni morte dopo un riavvio, buffer letti senza controlli).\n- Nessuna telemetria, nessun account, nessun nome del computer inviato in rete. Il driver PawnIO non si ridistribuisce: si rileva se manca e si indica il sito ufficiale.\n- Codice legato a Windows: dentro moduli cfg(windows) separati, con la logica pura fuori e provata su Linux. Solo in quei moduli è autorizzato unsafe per le chiamate al sistema (memoria condivisa, pipe, job object, registro), con un commento SAFETY per blocco e il divieto del workspace rilassato solo lì. Ogni compito che tocca codice Windows deve finire anche con «cargo xwin check -p <crate> --target x86_64-pc-windows-msvc -j 4» senza errori, e dire nel resoconto cosa resta da provare solo sul PC Windows.\n- Progetti C# nuovi (aiutante, host): sotto dotnet/ alla radice della copia di lavoro, con EnableWindowsTargeting dove serve per compilare da Linux. Una sola «dotnet build» alla volta.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente (campi presi dal workspace, [lints] workspace = true).",
+ "compiti": [
+  {
+   "id": "4.1",
+   "crate": "ip-sensors",
+   "effort": "high",
+   "titolo": "Modello dei valori, archivio delle letture e analisi dei byte di HWiNFO",
+   "fonti": "docs/rust-port/analisi/04-sensori.md §3.1, §3.2, §3.5, §3.6, §3.8, §6.2, §6.3, §6.5, §7.1, §7.5 e sezione 9. C#: InfoPanel/HWHash/HWHash.cs (per intero), InfoPanel/Models/SensorReading.cs, SensorReader.cs, ISensorItem.cs.",
+   "cosa": "Crea il crate ip-sensors: (a) tipi per identificare un sensore nelle quattro fonti (HWiNFO con id, instance, entryId e indice del remoto; Libre con la stringa identificativa; plugin con il percorso; hwmon del port Linux conservato come testo), lettura con valore, minimo, massimo, media, unità, nome e tipo; (b) archivio delle letture sicuro tra thread, con istantanee coerenti e ricerca per identità, più il ricollegamento per nome descritto al §3.6; (c) buffer circolare dello storico per i grafici con le regole del §3.8; (d) analizzatore puro dei byte della memoria condivisa di HWiNFO: intestazione, blocchi dei sensori e delle letture con le dimensioni del documento, stringhe decodificate dalla code page di Windows (predefinita 1252, configurabile), validazione rigida di offset, passi e conteggi, e i sei difetti del lettore C# corretti. L'oracolo costruisce un blocco di memoria di esempio con le stesse strutture C# (Marshal) e lo salva come file di prova."
+  },
+  {
+   "id": "4.2",
+   "crate": "ip-sensors",
+   "effort": "high",
+   "titolo": "Lettore HWiNFO su Windows, remoti, e campione di diagnosi",
+   "fonti": "docs/rust-port/analisi/04-sensori.md §3.2 (nomi degli oggetti, cadenze, remoti), §6.3, §7.1 e i rischi; docs/rust-port/analisi/12-ecosistema-rust.md §3.7 e §3.0 (versioni del crate windows). C#: InfoPanel/HWHash/HWHash.cs.",
+   "cosa": "Aggiungi a ip-sensors: (a) il lettore vero su Windows: apre la memoria condivisa di HWiNFO in sola lettura, la copia in un buffer e la passa all'analizzatore, ogni 500 ms, cerca i remoti ogni 2,5 s, sopravvive a HWiNFO che si chiude e riparte; un thread proprio con arresto pulito e limite di tempo; (b) una funzione di diagnosi che salva su file un campione della memoria condivisa e una che lo rilegge: servirà all'amico per mandarci un campione vero e a noi per rileggerlo su Linux; (c) una fonte finta per i test e per lo sviluppo su Linux. Prova tutto ciò che non tocca Windows con l'orologio e la fonte finti."
+  },
+  {
+   "id": "4.3",
+   "crate": "ip-sensors",
+   "effort": "high",
+   "titolo": "LibreHardwareMonitor modo A: aiutante .NET e suo client Rust",
+   "fonti": "docs/rust-port/analisi/04-sensori.md §3.3, §3.4, §6.4, §7.2, sezione 9 e i rischi (identificativi, privilegi, versione della libreria). C#: InfoPanel/Monitors/LibreMonitor.cs, InfoPanel/Utils/PawnIoHelper.cs, InfoPanel/Utils/SensorMapping.cs, InfoPanel/InfoPanel.csproj per la versione di LibreHardwareMonitorLib.",
+   "cosa": "(a) Progetto C# dotnet/InfoPanel.Sensors.Libre: programma console che ospita LibreHardwareMonitorLib nella stessa versione del C# (verifica che il pacchetto si scarichi ancora; se no, scegli la più vicina e dichiaralo), abilita le stesse categorie di hardware, visita hardware e sensori nello stesso ordine e manda al programma Rust una riga JSON per messaggio secondo il protocollo del §6.4, con gli Identifier invariati, tipo, nome, unità, valore, minimo e massimo; accetta comandi di arresto e di accensione dei dischi; si chiude se il programma Rust sparisce. Deve compilare da Linux. (b) In ip-sensors il client: avvio e sorveglianza del processo con riavvii limitati e attese crescenti, lettura delle righe, aggiornamento dell'archivio, arresto con limite di tempo; un aiutante finto per i test. (c) Rilevamento del driver PawnIO come nel C# (registro di Windows, versione minima) dietro cfg(windows), con la logica di confronto delle versioni provata su Linux. Prova a eseguire l'aiutante su Linux: se LibreHardwareMonitorLib restituisce qualche sensore qui, usalo come prova dal vivo e dillo; se no, dichiaralo da provare solo su Windows."
+  },
+  {
+   "id": "4.4",
+   "crate": "ip-sensors",
+   "effort": "high",
+   "titolo": "LibreHardwareMonitor modo B: lettura di un'istanza esterna",
+   "fonti": "docs/rust-port/analisi/04-sensori.md §3.3, §3.5 e dove valuta l'alternativa dell'istanza esterna. Il formato NON è nei nostri sorgenti: va letto dal progetto LibreHardwareMonitor stesso (repository GitHub LibreHardwareMonitor/LibreHardwareMonitor: il server web integrato e il suo data.json, e il provider WMI). Usa la ricerca web o gh per leggere quel codice nella versione più vicina a quella usata dal C#.",
+   "cosa": "Aggiungi a ip-sensors la fonte «LibreHardwareMonitor esterno»: legge i sensori dal server web che l'applicazione LibreHardwareMonitor offre (indirizzo e porta configurabili), ricostruisce per ogni sensore lo stesso identificativo che avrebbe nel modo A, e aggiorna lo stesso archivio; gestisce istanza assente, porta chiusa, autenticazione attiva e formato inatteso con errori chiari e nuovi tentativi. Client HTTP piccolo (valuta ureq con context7 e cargo audit, feature minime). Scrivi nel resoconto, con il riferimento al sorgente di LibreHardwareMonitor letto, se l'identificativo è disponibile nel JSON o va ricostruito, e quali sensori o campi il modo B non può dare rispetto al modo A. Test con un JSON di esempio costruito dal formato letto nel sorgente, dichiarato come tale."
+  },
+  {
+   "id": "6.1",
+   "crate": "ip-plugins",
+   "effort": "high",
+   "titolo": "Protocollo dei plugin: registrazione dei byte veri e client JSON-RPC",
+   "fonti": "docs/rust-port/analisi/08-plugin.md §3.2, §3.3, §3.4, §3.5, §3.6, §3.7, §3.8, §6.3, §6.4, §6.9, §7.1, sezione 9. C#: InfoPanel/Monitors/PluginHostConnection.cs, PluginProcessManager.cs, InfoPanel/Program.cs, InfoPanel.Plugins.Host/, InfoPanel.Plugins.Ipc/, InfoPanel.Plugins/, InfoPanel.StopWatch/.",
+   "cosa": "(a) Oracolo tools/oracle/plugin-wire: un programma C# che crea il lato app esattamente come PluginHostConnection (stessa versione di StreamJsonRpc, stesse opzioni) e il lato host con lo stesso servizio e gli stessi DTO di InfoPanel.Plugins.Host e InfoPanel.Plugins.Ipc, collegati da un flusso che registra ogni byte nei due sensi; fa girare ogni metodo e ogni notifica almeno una volta con un plugin di prova minimo, compresi valori nulli, NaN, tabelle e un errore; salva le registrazioni come file di prova committati. Se l'host vero non gira su Linux per via della memoria condivisa, isola quella parte e dichiaralo. (b) Crate ip-plugins: incorniciatura dei messaggi come registrata, JSON-RPC 2.0, i cinque metodi e le cinque notifiche con tutti i DTO, su un flusso astratto così i test rigiocano le registrazioni byte per byte. Scrivi nel resoconto ogni punto in cui i byte veri differiscono da quanto atteso nel documento 08 §6.3."
+  },
+  {
+   "id": "6.2",
+   "crate": "ip-plugins",
+   "effort": "high",
+   "titolo": "Processi host: avvio, pipe con nome, sorveglianza e riavvii",
+   "fonti": "docs/rust-port/analisi/08-plugin.md §3.1, §3.2, §3.3, §3.11, §3.13, §3.14, §3.15, §6.2, §6.5, §6.7 e i rischi; docs/rust-port/analisi/12-ecosistema-rust.md §3.7. C#: InfoPanel/Monitors/PluginProcessManager.cs, PluginMonitor.cs, PluginHostConnection.cs, InfoPanel/Utils/JobObject.cs.",
+   "cosa": "Aggiungi a ip-plugins: (a) il gestore degli host: un processo per cartella di plugin, argomenti come li accetta l'host, il programma Rust come server della pipe con nome, job object che chiude gli host insieme al programma, tutto dietro cfg(windows) con la logica pura fuori; (b) ciclo di vita corretto rispetto al C#: riavvii limitati con attese crescenti, dopo un riavvio la connessione nuova sostituisce davvero la vecchia così azioni e impostazioni funzionano, un plugin caduto non viene salvato come spento, la chiusura tratta come riuscita la risposta che non arriva; (c) azioni dei plugin, lettura e applicazione delle impostazioni, consumi; (d) un host finto in memoria per i test. Scegli il modo più leggero per pipe e thread e motivane la scelta nel resoconto."
+  },
+  {
+   "id": "6.3",
+   "crate": "ip-plugins",
+   "effort": "high",
+   "titolo": "Immagini dei plugin in memoria condivisa e ponte verso i sensori",
+   "fonti": "docs/rust-port/analisi/08-plugin.md §3.8, §3.9, §3.10, §6.6 e i rischi sulle immagini; docs/rust-port/analisi/04-sensori.md §3.5. C#: InfoPanel.Plugins.Graphics/, InfoPanel/Monitors/PluginProxies/, InfoPanel.Plugins.Host/HostService.cs.",
+   "cosa": "Aggiungi a ip-plugins: (a) lettore delle immagini in memoria condivisa: intestazione di 16 byte, doppio buffer, indice attivo, pixel RGBA premoltiplicati restituiti come immagine grezza propria del crate; protezione dai fotogrammi letti a metà (indice riletto dopo la copia) e dal ridimensionamento che arriva prima del caricamento; apertura della memoria condivisa dietro cfg(windows), analisi dei byte pura e provata su Linux; (b) il ponte verso ip-sensors (dipendenza ammessa: è nella stessa copia di lavoro): valori, testi e tabelle dei plugin finiscono nell'archivio con gli identificativi che i profili usano, forma lunga e forma corta del percorso comprese; (c) aggiornamento di nome e unità quando cambiano."
+  },
+  {
+   "id": "6.4",
+   "crate": "ip-plugins",
+   "effort": "high",
+   "titolo": "File dei plugin: attivazione, manifesti, installazione da ZIP, catalogo",
+   "fonti": "docs/rust-port/analisi/08-plugin.md §3.1, §3.12, §3.16, §3.17, §3.18, sezione 9; PLUGINS.md, PLUGIN-REGISTRY.md e plugins.json alla radice. C#: InfoPanel/Utils/PluginStateHelper.cs, InfoPanel/ViewModels/Plugin*.cs.",
+   "cosa": "Aggiungi a ip-plugins, con radici delle cartelle passate dall'esterno: (a) plugins.bin nel formato esatto (testo, un percorso spento per riga) letto e riscritto identico; (b) lettura di PluginInfo.ini e scoperta dei plugin inclusi ed esterni; (c) installazione e aggiornamento da ZIP con rifiuto di ogni percorso che esce dalla cartella, e disinstallazione; (d) catalogo dei plugin dal file pubblico plugins.json e dalle release di GitHub, senza account e senza l'API di infopanel.net, con la rete dietro un trait così i test non escono in rete. Elenca nel resoconto i plugin inclusi, i loro sensori e cosa usano di Windows."
+  },
+  {
+   "id": "6.5",
+   "crate": "ip-plugins",
+   "effort": "high",
+   "titolo": "Host dei plugin e plugin inclusi compilati per Windows da Linux",
+   "fonti": "docs/rust-port/analisi/08-plugin.md §3.2, §6.2 e i rischi sull'host; docs/rust-port/analisi/11-servizi-web-distribuzione.md dove parla dell'host dei plugin, delle dipendenze e della pubblicazione. C#: InfoPanel.Plugins.Host/*.csproj e sorgenti, InfoPanel/Program.cs (ramo --plugin-host), InfoPanel/InfoPanel.csproj (riferimenti ai framework che oggi i plugin trovano), InfoPanel.Extras/, InfoPanel.StopWatch/, InfoPanel.Plugins*/.",
+   "cosa": "Crea dotnet/InfoPanel.Plugins.Host.Rs: un progetto che compila gli STESSI sorgenti dell'host originale (collegati, non copiati) ma con il profilo Windows completo che oggi i plugin trovano dentro InfoPanel.exe (WPF, Windows Forms, ASP.NET dove serve), per win-x64, compilabile da Linux con EnableWindowsTargeting. Aggiungi uno script packaging/windows/build-dotnet.sh che pubblica host, aiutante dei sensori se presente, e i plugin inclusi (Extras, StopWatch) nella disposizione di cartelle che il programma si aspetta, e stampa cosa ha prodotto. Esegui lo script e riporta l'elenco vero dei file prodotti e le loro dimensioni. Decidi e motiva nel resoconto se pubblicare con il runtime .NET incluso o richiederlo installato. Ciò che non si può provare qui (caricamento reale dei plugin su Windows) va elencato come da provare sul PC Windows."
+  }
+ ],
+ "gruppi": [
+  {
+   "crate": "ip-sensors",
+   "ids": [
+    "4.1",
+    "4.2"
+   ]
+  },
+  {
+   "crate": "ip-sensors",
+   "ids": [
+    "4.3",
+    "4.4"
+   ]
+  },
+  {
+   "crate": "ip-plugins",
+   "ids": [
+    "6.1",
+    "6.2"
+   ]
+  },
+  {
+   "crate": "ip-plugins",
+   "ids": [
+    "6.3",
+    "6.4",
+    "6.5"
+   ]
+  }
+ ]
+}

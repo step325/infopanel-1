@@ -10,11 +10,16 @@ Versione Windows completa (fasi 1-9 di [PIANO.md](PIANO.md)), impacchettata in u
 
 Ogni corsia è una copia di lavoro git con un suo ramo. Alla fine di una corsia il ramo si fonde in `rust`.
 
-| Corsia | Copia di lavoro | Ramo | Contenuto | Stato |
-|---|---|---|---|---|
-| 1 | radice del repo | `rust` | fase 1: `ip-dotnet`, `ip-model`, `ip-store` | in corso dal 24/12 |
-| 2 | `.worktrees/pannelli` | `rust-pannelli` | fase 5: `ip-frame`, `ip-transport`, `ip-panels` | in corso dal 24/12 |
-| 3 | `.worktrees/sensori` | `rust-sensori` | fasi 4 e 6: `ip-sensors`, `ip-plugins`, progetti `dotnet/` | in corso dal 24/12 |
+**IN PAUSA dal 24/12/2026 ore 01:25 circa, per ordine del titolare («Devo giocare», riferito dalla sessione collaudopos).** Si riparte al suo «via». Nessun processo delle corsie è rimasto acceso.
+
+| Corsia | Copia di lavoro | Ramo | Contenuto | Fatto prima della pausa | Workflow |
+|---|---|---|---|---|---|
+| 1 | radice del repo | `rust` | fase 1: `ip-dotnet`, `ip-model`, `ip-store` | compiti 1.1 e 1.2 committati (`ip-dotnet`); revisione di `ip-dotnet` interrotta | `wf_b51016a3-414` |
+| 2 | `.worktrees/pannelli` | `rust-pannelli` | fase 5: `ip-frame`, `ip-transport`, `ip-panels` | compito 5.1 e sue correzioni committati (`ip-frame`); il resto interrotto | `wf_a9a10747-6df` |
+| 3 | `.worktrees/sensori` | `rust-sensori` | fasi 4 e 6: `ip-sensors`, `ip-plugins`, progetti `dotnet/` | compito 4.1 committato; 4.2 interrotto con file non committati | `wf_54a2ba17-b9f` |
+| kit | radice, `spikes/` | `rust` | kit di prova per l'amico (S1, S3, S4, S5) | interrotto, nulla committato | agente singolo |
+
+Per riprendere una corsia: rilanciare il suo workflow con lo stesso script e gli stessi parametri, indicando il workflow precedente come punto di ripresa (i compiti già chiusi non vengono rifatti). Script e parametri sono salvati in `docs/rust-port/corsie/`. Nelle copie di lavoro possono esserci file non committati del compito interrotto: l'agente che riprende parte da `git status`.
 
 Dopo la corsia 1: fase 2 (`ip-render`), poi fase 3 (`ip-overlay`, `ip-platform`, `ip-app`), fase 7 (`ip-editor`, `ip-ui`), fase 8 (`ip-web`, installatore), fase 9 (`ip-video`).
 
