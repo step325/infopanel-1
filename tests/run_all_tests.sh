@@ -49,6 +49,59 @@ host_plugin() {
     cargo test -p ip-plugins -j 4 --test host_live -- --ignored
 }
 
+# La distribuzione .NET per Windows: packaging/windows/build-dotnet.sh, poi le prove sul suo
+# risultato. Con Wine l'host distribuito viene anche avviato davvero con i plugin inclusi:
+# dice cosa fa Wine, non cosa fa Windows.
+distribuzione_windows() {
+  echo "== distribuzione .NET per Windows"
+  if ! command -v dotnet >/dev/null; then
+    saltato+=" (SALTATO: distribuzione .NET, dotnet non trovato)"
+    echo "SALTATO: dotnet non trovato, distribuzione .NET non costruita"
+    return
+  fi
+  local registro="$PWD/target/build-dotnet.log"
+  mkdir -p target
+  if ! packaging/windows/build-dotnet.sh >"$registro" 2>&1; then
+    cat "$registro"
+    return 1
+  fi
+  sed -n '/^== totals/,$p' "$registro"
+  IP_DIST="$PWD/target/windows-dist" cargo test -p ip-plugins -j 4 --test dist -- --ignored
+  if [ "$(uname -s)" != Linux ]; then
+    return
+  fi
+  if command -v wine >/dev/null && command -v cargo-xwin >/dev/null; then
+    host_sotto_wine
+  else
+    saltato+=" (SALTATO: host distribuito non avviato, manca wine o cargo-xwin)"
+    echo "SALTATO: host distribuito non avviato, manca wine o cargo-xwin"
+  fi
+}
+
+percorso_wine() {
+  printf 'Z:%s' "$(printf '%s' "$1" | tr '/' '\\')"
+}
+
+host_sotto_wine() {
+  local lavoro="$PWD/target/dotnet-work" plugin
+  dotnet build -c Release tools/oracle/plugin-frameworks --artifacts-path "$lavoro" \
+    --nologo -v quiet --disable-build-servers
+  plugin="$lavoro/bin/FrameworksPlugin/release_win-x64/FrameworksPlugin.dll"
+  (
+    export WINEPREFIX="$PWD/target/wine-dist" WINEDEBUG=-all
+    # Il prefisso nasce senza Mono e Gecko (niente richieste di scaricarli); poi mscoree
+    # deve restare attivo, perché Wine gli affida le librerie .NET di solo IL.
+    [ -d "$WINEPREFIX" ] || WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+    unset WINEDLLOVERRIDES
+    IP_DIST="$(percorso_wine "$PWD/target/windows-dist")" \
+      IP_PLUGIN_FRAMEWORKS="$(percorso_wine "$plugin")" \
+      timeout 600 cargo xwin test -p ip-plugins --target x86_64-pc-windows-msvc -j 4 \
+      --test dist -- --ignored --test-threads=1
+    wineserver -k >/dev/null 2>&1 || true
+  )
+  saltato+=" (host distribuito e suoi plugin avviati SOLO SOTTO WINE)"
+}
+
 # Il codice Windows di ip-plugins (src/host/windows, src/image/windows.rs) su Linux non è
 # compilato né da clippy né dai test: si controlla per il target Windows. Le sue prove
 # (tests/host_windows.rs, tests/image_windows.rs) qui sono vuote e non provano nulla.
@@ -79,6 +132,7 @@ for crate in "${crates[@]}"; do
   fi
   if [ "$crate" = ip-plugins ]; then
     host_plugin
+    distribuzione_windows
     codice_windows
   fi
 done

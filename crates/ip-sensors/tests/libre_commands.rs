@@ -97,3 +97,15 @@ fn a_crash_every_minute_still_ends() {
 
     assert_eq!(restarts, 5);
 }
+
+#[test]
+fn the_helper_shipped_with_the_program_is_in_its_dotnet_folder() {
+    // The layout `packaging/windows/build-dotnet.sh` writes; ip-plugins' `dist.rs` checks
+    // its output.
+    let command = ip_sensors::libre::HelperCommand::beside(std::path::Path::new("app"));
+    let expected = std::path::Path::new("app")
+        .join("dotnet")
+        .join("sensors")
+        .join("InfoPanel.Sensors.Libre.exe");
+    assert_eq!(command.program(), expected);
+}

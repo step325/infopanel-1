@@ -38,6 +38,22 @@ fn the_installed_app_used_as_a_host_wants_its_switch_first() {
 }
 
 #[test]
+fn the_host_shipped_with_the_program_is_in_its_dotnet_folder() {
+    // The layout `packaging/windows/build-dotnet.sh` writes; `dist.rs` checks its output.
+    let program = HostProgram::beside(Path::new("app"));
+    let expected = Path::new("app")
+        .join("dotnet")
+        .join("host")
+        .join("InfoPanel.Plugins.Host.exe");
+    assert_eq!(program.program(), expected);
+    let arguments = program.arguments("name", Path::new("Extras.dll"));
+    assert_eq!(
+        texts(arguments),
+        ["--pipe", "name", "--plugin", "Extras.dll"]
+    );
+}
+
+#[test]
 fn a_pipe_name_has_the_prefix_of_the_original_and_32_random_digits() {
     let (first, second) = (pipe_name(), pipe_name());
     let digits = first.strip_prefix("InfoPanel.Plugin.").unwrap();

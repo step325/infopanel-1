@@ -2,7 +2,7 @@
 
 use std::ffi::OsString;
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{self, Child, ChildStdin, ExitStatus, Stdio};
 use std::sync::mpsc::Sender;
 use std::thread;
@@ -15,6 +15,13 @@ use super::status::Shared;
 /// File the helper is published as on Windows.
 pub const HELPER_FILE_NAME: &str = "InfoPanel.Sensors.Libre.exe";
 
+/// The folder of the program that holds its .NET executables, each in a folder of its own:
+/// self-contained, they bring different copies of a few libraries of the runtime.
+pub const DOTNET_FOLDER: &str = "dotnet";
+
+/// The folder of the helper inside [`DOTNET_FOLDER`].
+const HELPER_FOLDER: &str = "sensors";
+
 /// How often an ending helper is looked at.
 const REAP_STEP: Duration = Duration::from_millis(10);
 
@@ -26,7 +33,18 @@ pub struct HelperCommand {
 }
 
 impl HelperCommand {
-    /// Runs `program`, usually [`HELPER_FILE_NAME`] beside the application.
+    /// The helper shipped with the program installed in `app_folder`.
+    pub fn beside(app_folder: &Path) -> Self {
+        let folder = app_folder.join(DOTNET_FOLDER).join(HELPER_FOLDER);
+        Self::new(folder.join(HELPER_FILE_NAME))
+    }
+
+    /// The executable.
+    pub fn program(&self) -> &Path {
+        &self.program
+    }
+
+    /// Runs `program`, such as [`HELPER_FILE_NAME`].
     pub fn new(program: impl Into<PathBuf>) -> Self {
         Self {
             program: program.into(),

@@ -43,8 +43,8 @@ pub use catalog::{
 pub use client::{Client, connect};
 pub use config_value::ConfigValue;
 pub use discovery::{
-    BUNDLED_PLUGINS, Discovery, Origin, PluginFolders, PluginPackage, Problem, discover_plugins,
-    write_hub,
+    BUNDLED_FOLDER, BUNDLED_PLUGINS, Discovery, Origin, PluginFolders, PluginPackage, Problem,
+    discover_plugins, write_hub,
 };
 pub use dispatcher::Dispatcher;
 pub use dto::{
@@ -55,8 +55,9 @@ pub use error::{Error, Result};
 #[cfg(windows)]
 pub use host::windows::WindowsLauncher;
 pub use host::{
-    Ending, HostError, HostEvent, HostLauncher, HostManager, HostProcess, HostProgram, HostSpec,
-    HostState, HostUsage, Launched, RestartPolicy, Restarts, Timings, pipe_name,
+    Ending, HOST_FILE_NAME, HostError, HostEvent, HostLauncher, HostManager, HostProcess,
+    HostProgram, HostSpec, HostState, HostUsage, Launched, RestartPolicy, Restarts, Timings,
+    pipe_name,
 };
 #[cfg(windows)]
 pub use image::windows::WindowsImageOpener;
@@ -69,6 +70,7 @@ pub use install::{
     ArchivePlan, InstallError, Installed, Limits, inspect_archive, install_archive,
     install_pending_zips, install_zip, recover_installs, uninstall_plugin,
 };
+pub use ip_sensors::libre::DOTNET_FOLDER;
 pub use notification::Notification;
 pub use pending::Pending;
 pub use state::DisabledPlugins;

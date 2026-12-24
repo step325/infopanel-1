@@ -39,6 +39,13 @@ fn only_the_two_bundled_packages_are_taken_from_the_folder_of_the_program() {
 }
 
 #[test]
+fn the_bundled_plugins_are_looked_for_beside_the_program() {
+    let folders = PluginFolders::beside(Path::new("app"), "data/plugins");
+    assert_eq!(folders.bundled, Path::new("app").join("plugins"));
+    assert_eq!(folders.external, Path::new("data/plugins"));
+}
+
+#[test]
 fn a_bundled_plugin_is_saved_with_the_relative_path_the_original_writes() {
     let root = TempDir::new();
     root.write("app/plugins/InfoPanel.Extras/InfoPanel.Extras.dll", "");

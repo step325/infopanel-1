@@ -4,7 +4,7 @@ use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
-use super::Problem;
+use super::{BUNDLED_FOLDER, Problem};
 use crate::{HostSpec, PluginInfo};
 
 /// The file that says a plugin came from the catalogue.
@@ -47,7 +47,7 @@ impl PluginPackage {
     ) -> Self {
         let dll_name = format!("{folder_name}.dll");
         let saved_folder = match origin {
-            Origin::Bundled => Path::new("plugins").join(&folder_name),
+            Origin::Bundled => Path::new(BUNDLED_FOLDER).join(&folder_name),
             Origin::External => folder.clone(),
         };
         let info = optional(folder.join("PluginInfo.ini"), problems);

@@ -30,4 +30,4 @@ pub use event::{HostEvent, HostState};
 pub use launch::{HostLauncher, HostProcess, Launched};
 pub use manager::{Ending, HostManager};
 pub use restart::{RestartPolicy, Restarts, Timings};
-pub use spec::{HostProgram, HostSpec, pipe_name};
+pub use spec::{HOST_FILE_NAME, HostProgram, HostSpec, pipe_name};

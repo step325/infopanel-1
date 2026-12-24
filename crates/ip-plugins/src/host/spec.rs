@@ -6,6 +6,14 @@ use std::hash::{BuildHasher, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use ip_sensors::libre::DOTNET_FOLDER;
+
+/// The plugin host built by `dotnet/InfoPanel.Plugins.Host.Rs`.
+pub const HOST_FILE_NAME: &str = "InfoPanel.Plugins.Host.exe";
+
+/// The folder of the host inside [`DOTNET_FOLDER`].
+const HOST_FOLDER: &str = "host";
+
 /// One plugin folder to run, in a host process of its own.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostSpec {
@@ -40,6 +48,12 @@ impl HostProgram {
             program: program.into(),
             leading: Vec::new(),
         }
+    }
+
+    /// The host shipped with the program installed in `app_folder`.
+    pub fn beside(app_folder: &Path) -> Self {
+        let folder = app_folder.join(DOTNET_FOLDER).join(HOST_FOLDER);
+        Self::new(folder.join(HOST_FILE_NAME))
     }
 
     /// The `InfoPanel.exe` of an installation of the original, the emergency way: its host

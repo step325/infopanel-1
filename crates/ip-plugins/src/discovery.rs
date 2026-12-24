@@ -9,6 +9,9 @@ use std::path::{Path, PathBuf};
 
 pub use package::{Origin, PluginPackage, write_hub};
 
+/// The folder of the program that holds the plugins shipped with it.
+pub const BUNDLED_FOLDER: &str = "plugins";
+
 /// The only packages taken from the folder of the program.
 pub const BUNDLED_PLUGINS: [&str; 2] = ["InfoPanel.Extras", "InfoPanel.StopWatch"];
 
@@ -19,6 +22,17 @@ pub struct PluginFolders {
     pub bundled: PathBuf,
     /// The folder of the added plugins, `%ProgramData%\InfoPanel\plugins` in the original.
     pub external: PathBuf,
+}
+
+impl PluginFolders {
+    /// The folders of the program installed in `app_folder`; the added plugins are in
+    /// `external`.
+    pub fn beside(app_folder: &Path, external: impl Into<PathBuf>) -> Self {
+        Self {
+            bundled: app_folder.join(BUNDLED_FOLDER),
+            external: external.into(),
+        }
+    }
 }
 
 /// Something that could not be read.
