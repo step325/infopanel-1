@@ -4,6 +4,8 @@ use ip_render::ImageLoadError;
 
 use super::{picture_not_loaded, words};
 
+mod spaces;
+
 fn told(source: &str, reason: &str) -> String {
     picture_not_loaded(&ImageLoadError {
         source: source.to_owned(),

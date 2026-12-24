@@ -5,10 +5,12 @@
 mod address;
 #[cfg(test)]
 mod tests;
+mod words;
 
 use ip_render::ImageLoadError;
 
-use address::{is_address, one, words_of};
+use address::{is_address, one};
+use words::words_of;
 
 const HIDDEN: &str = "***";
 

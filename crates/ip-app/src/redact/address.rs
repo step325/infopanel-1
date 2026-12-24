@@ -1,6 +1,7 @@
-//! One address: its user and password, its query and its fragment; and the words of a
-//! text that are an address with no scheme.
+//! One address: its user and password, its query and its fragment; and whether a text
+//! with no scheme is one.
 
+use super::words::words_of;
 use super::{HIDDEN, SEPARATORS};
 
 /// The endings of the files a profile shows: `name@2x.png` is one, not an address.
@@ -9,17 +10,49 @@ const MEDIA: [&str; 11] = [
 ];
 
 /// Punctuation that may stand after an address.
-fn around(c: char) -> bool {
+pub(super) fn around(c: char) -> bool {
     c.is_whitespace() || SEPARATORS.contains(&c) || matches!(c, ':' | '.' | '?')
 }
 
+/// The first word of a text, the space after it left out.
+fn first_word(text: &str) -> &str {
+    &text[..text.find(char::is_whitespace).unwrap_or(text.len())]
+}
+
+/// Whether `word` opens with a drive of Windows.
+fn is_drive(word: &str) -> bool {
+    matches!(word.as_bytes(), [letter, b':', b'\\' | b'/', ..] if letter.is_ascii_alphabetic())
+}
+
+/// Whether `word`, the text up to a first space, opens with `user:`: what follows the
+/// space may then be the rest of a password, and its `@` is looked for further on.
+pub(super) fn opens_a_password(word: &str) -> bool {
+    let apart = !is_drive(word) && !word.starts_with('[') && !word.contains(['/', '?', '#']);
+    apart && word.contains(':')
+}
+
+/// Whether every `@` of `address` is of its path, as in `cam/@scope/pkg`: each follows a
+/// `/`, and the host before the first holds no password.
+fn in_path(address: &str) -> bool {
+    let host = &address[..address.find(['/', '?', '#']).unwrap_or(address.len())];
+    let after_slash = |(at, _): (usize, &str)| address[..at].ends_with('/');
+    !host.contains([':', '@']) && address.match_indices('@').all(after_slash)
+}
+
 /// `address`, what follows the mark of its scheme and possibly more text. All up to the
-/// last `@` is user and password, spaces included; with `/`, `?` or `#` among it there is
-/// no telling where the address is, and nothing is written.
+/// last `@` is user and password, spaces included when `address` is `whole` or opens with
+/// `user:`; else only those of its first word are. With `/`, `?` or `#` among them there
+/// is no telling where the address is, and nothing is written.
 pub(super) fn one(address: &str, whole: bool) -> String {
-    let Some((hidden, rest)) = address.rsplit_once('@') else {
+    let first = first_word(address);
+    let span = match whole || opens_a_password(first) {
+        true => address,
+        false => first,
+    };
+    let Some(at) = span.rfind('@').filter(|_| !in_path(span)) else {
         return tail(address, whole);
     };
+    let (hidden, rest) = (&address[..at], &address[at + 1..]);
     if hidden.contains(['/', '?', '#']) {
         return HIDDEN.to_owned();
     }
@@ -61,10 +94,15 @@ fn bare(address: &str) -> String {
     }
 }
 
-/// A drive, a path from the root or one with the separators of Windows.
+/// A drive, a path from the root or one with the separators of Windows. Not what opens
+/// with `user:password@`, as the user of a domain does, `DOMAIN\name:password@host`.
 fn is_path(word: &str) -> bool {
-    let drive = word.get(1..3).is_some_and(|s| s == ":\\" || s == ":/");
-    drive || word.starts_with('/') || word.contains('\\')
+    if is_drive(word) || word.starts_with(['/', '\\']) {
+        return true;
+    }
+    let user = word.split_once('@').map(|(user, _)| user);
+    let password = user.is_some_and(|user| user.contains(':') && !user.contains('/'));
+    !password && word.contains('\\')
 }
 
 fn is_media(word: &str) -> bool {
@@ -72,8 +110,36 @@ fn is_media(word: &str) -> bool {
     ending.is_some_and(|ending| MEDIA.iter().any(|one| one.eq_ignore_ascii_case(ending)))
 }
 
+/// A picture or a video two folders deep or more, the first named with an `@`, as
+/// `me@home/pics/a.png`: a file, not an address.
+fn is_file_in_folders(word: &str) -> bool {
+    is_media(word) && !word.contains([':', '?', '#']) && word.matches('/').count() >= 2
+}
+
+/// `host:port/...#key`, which no file is named like.
+fn is_keyed(word: &str) -> bool {
+    let Some((host, rest)) = word.split_once('/') else {
+        return false;
+    };
+    let port = host.rsplit_once(':').map(|(_, port)| port);
+    let number = |port: &str| !port.is_empty() && port.bytes().all(|b| b.is_ascii_digit());
+    let fragment = rest.split_once('#').map(|(_, fragment)| fragment);
+    port.is_some_and(number) && fragment.is_some_and(|fragment| !fragment.is_empty())
+}
+
+/// Whether what has no user holds a query or a fragment to hide: a query that names a
+/// value, or follows what reads as an address.
+fn has_secret_tail(word: &str) -> bool {
+    let query = word.split_once('?');
+    let asked = query.is_some_and(|(before, query)| {
+        query.contains('=') || !query.is_empty() && before.contains(['/', '.'])
+    });
+    asked || is_keyed(word)
+}
+
 /// Whether a text with no scheme is an address with something to hide: a user before an
-/// `@`, or a query. A name with an `@` in a later folder, or one of a picture, is a path.
+/// `@`, a query or a fragment. A name with an `@` in a later folder, or one of a picture,
+/// is a path.
 pub(super) fn is_address(word: &str) -> bool {
     if let Some(rest) = word.strip_prefix("//") {
         return rest.contains(['@', '?']);
@@ -82,30 +148,8 @@ pub(super) fn is_address(word: &str) -> bool {
         return false;
     }
     let Some((user, _)) = word.split_once('@') else {
-        let query = word.split_once('?').map(|(_, query)| query);
-        return query.is_some_and(|query| query.contains('='));
+        return has_secret_tail(word);
     };
     let name = !word.contains(['/', ':']) && is_media(word);
-    user.contains(':') || !user.contains('/') && !name
-}
-
-/// One word, the space after it included.
-fn word(word: &str) -> String {
-    let core = word.trim_start_matches(SEPARATORS);
-    let before = &word[..word.len() - core.len()];
-    let trimmed = core.trim_end_matches(around);
-    if !is_address(trimmed) {
-        return word.to_owned();
-    }
-    let after = &core[trimmed.len()..];
-    let slashes = if trimmed.starts_with("//") { "//" } else { "" };
-    let hidden = one(&trimmed[slashes.len()..], true);
-    format!("{before}{slashes}{hidden}{after}")
-}
-
-/// A text with no scheme, each address in it redacted.
-pub(super) fn words_of(text: &str) -> String {
-    text.split_inclusive(char::is_whitespace)
-        .map(word)
-        .collect()
+    user.contains(':') || !user.contains('/') && !name && !is_file_in_folders(word)
 }
