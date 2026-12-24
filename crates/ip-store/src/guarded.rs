@@ -1,12 +1,13 @@
 //! The writes, moves and removals of the data folder, each behind the rule about links.
 //! Without the strict mode they are the plain ones.
 
-use std::fs;
-use std::io;
+use std::fs::{self, File};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use crate::atomic::read_optional;
 use crate::error::io_error;
-use crate::guard::{folders, levels, look, not_barred};
+use crate::guard::{Entry, folders, levels, look, not_barred};
 use crate::layout::leads_to;
 use crate::{DataDir, StoreError};
 
@@ -55,14 +56,45 @@ impl DataDir {
         let Some(led) = &self.led else {
             return Ok(());
         };
-        if leads_to(self.root()) == *led {
+        // Before the comparison, which a link to nowhere would pass. What cannot be told
+        // now, as with a disk taken away, may pass later: only a folder that leads
+        // elsewhere is a link to remove.
+        let whole = std::path::absolute(self.root()).map_err(io_error("reach", self.root()))?;
+        followable(&whole).map_err(io_error("reach", self.root()))?;
+        if leads_to(self.root()) != *led {
+            return Err(StoreError::LinkInTheWay(self.root().to_path_buf()));
+        }
+        Ok(())
+    }
+
+    /// The content of a file of the data folder, `None` when there is none. The one way to
+    /// read there: in the strict mode nothing is read through a link, since what is read
+    /// reaches the user, in the log or saved again.
+    pub fn read(&self, path: &Path) -> Result<Option<Vec<u8>>, StoreError> {
+        self.check_no_link(path)?;
+        read_optional(path)
+    }
+
+    /// Writes `bytes` as a new file beside the data folder, `<folder>.suffix`. No folder is
+    /// made, and the data folder must still lead where it did. A link at that name, or
+    /// anything that is not a plain file, is left alone and nothing is written; so is a
+    /// file that cannot be removed, which is an error.
+    pub fn write_beside(&self, suffix: &str, bytes: &[u8]) -> Result<(), StoreError> {
+        self.still_leads()?;
+        let file = self.beside(suffix).root().to_path_buf();
+        if !matches!(look(&file), Ok(Entry::Nothing | Entry::File)) {
             return Ok(());
         }
-        // It leads elsewhere, or where it leads cannot be told now, as with a disk taken
-        // away: only the first is a link to remove, the second may pass.
-        let whole = std::path::absolute(self.root()).map_err(io_error("reach", self.root()))?;
-        reach(&whole).map_err(io_error("reach", self.root()))?;
-        Err(StoreError::LinkInTheWay(self.root().to_path_buf()))
+        match fs::remove_file(&file) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => {
+                return Err(io_error("remove", &file)(error));
+            }
+            _ => {}
+        }
+        // Always a new file: whatever took the name meanwhile is not opened.
+        File::create_new(&file)
+            .and_then(|mut new| new.write_all(bytes))
+            .map_err(io_error("write", &file))
     }
 
     fn make_each(&self, steps: &[PathBuf]) -> Result<(), StoreError> {
@@ -102,21 +134,20 @@ impl DataDir {
     }
 }
 
-/// Whether where `path` leads can be told: it, or the deepest folder above it when it
-/// is not made yet, resolves.
-fn reach(path: &Path) -> io::Result<()> {
-    let Err(error) = path.canonicalize() else {
-        return Ok(());
-    };
-    // A part that is there and does not resolve, as a link to a missing disk, is not one
-    // yet to be made.
-    let gone = |found: io::Error| found.kind() == io::ErrorKind::NotFound;
-    let absent =
-        error.kind() == io::ErrorKind::NotFound && fs::symlink_metadata(path).is_err_and(gone);
-    match path.parent().filter(|_| absent) {
-        Some(parent) => reach(parent),
-        None => Err(error),
+/// Whether where each part of `path` leads can be told. A part that is there and does
+/// not resolve, as a link to nowhere or a junction to a volume with no letter, could lead
+/// anywhere, and a path is then compared as it is written: it is an error. A part not made
+/// yet is none, unless it is the root itself, as a disk taken away.
+pub fn followable(path: &Path) -> io::Result<()> {
+    let parts = path.ancestors().filter(|part| !part.as_os_str().is_empty());
+    for part in parts {
+        match fs::symlink_metadata(part) {
+            Ok(_) => drop(part.canonicalize()?),
+            Err(error) if error.kind() == io::ErrorKind::NotFound && part.parent().is_some() => {}
+            Err(error) => return Err(error),
+        }
     }
+    Ok(())
 }
 
 fn make_all(folder: &Path) -> Result<(), StoreError> {

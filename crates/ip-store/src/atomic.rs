@@ -40,7 +40,7 @@ pub(crate) fn temporary_of(path: &Path) -> PathBuf {
 /// Replaces the content of `path`, keeping the previous one in [`backup_of`]. Content
 /// that does not change is not written, so that the backup stays an older version.
 pub(crate) fn save(dir: &DataDir, path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
-    let previous = read_optional(path)?;
+    let previous = dir.read(path)?;
     if previous.as_deref() == Some(bytes) {
         return Ok(());
     }

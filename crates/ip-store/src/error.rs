@@ -40,11 +40,11 @@ pub enum StoreError {
     )]
     LinkInTheWay(PathBuf),
     /// In the strict mode, a link in the place of what the first copy must not do without:
-    /// the folder of the C# program, its settings or its profiles. Nothing is created, so
+    /// the folder of the C# program, its settings, its profiles or its pictures. Nothing is created, so
     /// the copy is still to come.
     #[error(
         "{} is a link, a junction or cannot be read, and this program, which runs as \
-         administrator, copies no settings or profiles through one: put a real file or \
+         administrator, copies no settings, profiles or pictures through one: put a real file or \
          folder there with what it leads to and start again, or, to start without the \
          old data, create the empty folder {} first",
         .link.display(),

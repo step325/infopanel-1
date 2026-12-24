@@ -5,7 +5,7 @@
 
 mod files_common;
 
-use files_common::{TempDir, observed};
+use files_common::observed;
 use ip_plugins::DisabledPlugins;
 
 const EXTRAS: &str = r"plugins\InfoPanel.Extras\InfoPanel.Extras.dll";
@@ -57,25 +57,13 @@ fn switching_off_adds_one_line_at_the_end_and_switching_on_removes_it() {
 }
 
 #[test]
-fn a_missing_file_leaves_every_plugin_on() {
-    let folder = TempDir::new();
-    let state = DisabledPlugins::load(&folder.path().join("plugins.bin")).unwrap();
-    assert!(state.keys().is_empty());
+fn no_bytes_leave_every_plugin_on() {
+    assert!(DisabledPlugins::parse(b"").keys().is_empty());
 }
 
 #[test]
-fn a_file_of_these_bytes_is_read_back() {
-    let folder = TempDir::new();
-    let file = folder.path().join("plugins.bin");
+fn the_bytes_of_a_list_are_read_back() {
     let mut state = DisabledPlugins::default();
     state.set_enabled(EXTRAS, false);
-    std::fs::write(&file, state.to_bytes()).unwrap();
-    assert_eq!(DisabledPlugins::load(&file).unwrap(), state);
-}
-
-#[test]
-fn a_file_that_cannot_be_read_is_an_error_and_not_an_empty_list() {
-    // The original swallows it and then rewrites the file with everything on.
-    let folder = TempDir::new();
-    assert!(DisabledPlugins::load(folder.path()).is_err());
+    assert_eq!(DisabledPlugins::parse(&state.to_bytes()), state);
 }

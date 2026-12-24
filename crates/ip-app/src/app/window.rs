@@ -63,6 +63,11 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     let (store, first) = startup::open_store(&wiring.folders)?;
     // Only now: a log written before the first run would stop the copy.
     let log = log_of(wiring, store.dir());
+    // Only here, where the folder has been checked: for a second start, which finds no
+    // number before this.
+    if let Err(error) = ip_platform::record_process(store.dir()) {
+        log.warning(SOURCE, &format!("process number not written: {error}"));
+    }
     let version = env!("CARGO_PKG_VERSION");
     let data = wiring.folders.data.display();
     let started = format!("infopanel-rs {version}, data in {data}, {first:?}");

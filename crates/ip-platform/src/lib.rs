@@ -50,7 +50,9 @@ pub use hotkeys::{
     Hotkey, HotkeyAction, HotkeyPlan, STOPWATCH_PLUGIN_ID, SkipReason, Skipped, StopwatchAction,
     SwitchError, hotkey_plan, modifier_bits, switch_profile, virtual_key,
 };
-pub use instance::{ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, instance_name};
+pub use instance::{
+    ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, instance_name, record_process,
+};
 pub use linked::has_other_names;
 pub use monitor::{Monitor, Rect};
 pub use names::{apply_friendly_names, from_wide, picker_order};

@@ -24,6 +24,7 @@ fn refused_original(scene: &Scene, original: &std::path::Path, at: &std::path::P
             panic!("start {start}: {said}");
         };
         assert_eq!((link.as_path(), own.as_path()), (at, data.root()));
+        assert!(said.contains("pictures"), "{said}");
         for path in [at, data.root()] {
             assert!(said.contains(path.to_str().unwrap()), "{said}");
         }

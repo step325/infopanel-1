@@ -140,3 +140,26 @@ fn a_data_folder_that_cannot_be_reached_is_an_error_of_the_system() {
     std::fs::rename(folder.join("unplugged"), folder.join("disk")).unwrap();
     data.prepare_write(&log).unwrap();
 }
+
+/// Where a link to nowhere leads is written as before it was there: it must not pass for
+/// the folder that was judged. As a junction to a volume with no letter on Windows.
+#[cfg(unix)]
+#[test]
+fn a_folder_above_swapped_for_a_link_to_nowhere_is_refused() {
+    let folder = TempDir::new();
+    let root = folder.join("user/evil/data");
+    std::fs::create_dir_all(&root).unwrap();
+    let judged = leads_to(&root);
+    let data = DataDir::strict(&root);
+    std::fs::rename(folder.join("user/evil"), folder.join("user/old")).unwrap();
+    std::os::unix::fs::symlink(folder.join("gone"), folder.join("user/evil")).unwrap();
+    let log = root.join("today.log");
+    for refused in [
+        DataDir::strict_at(&root, &judged).map(drop),
+        data.check_no_link(&log),
+        data.prepare_write(&log),
+    ] {
+        assert!(matches!(refused, Err(StoreError::Io { .. })), "{refused:?}");
+    }
+    assert!(!folder.join("gone").exists());
+}

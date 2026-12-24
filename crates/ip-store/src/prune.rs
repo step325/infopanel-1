@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use ip_model::{Guid, Listed, Profiles, read_profiles};
 
 use crate::aside::{aside_name, kept_aside};
-use crate::atomic::{read_optional, replace};
+use crate::atomic::replace;
 use crate::error::io_error;
 use crate::trash::{PruneReport, Trash};
 use crate::unused::unused_assets;
@@ -39,8 +39,9 @@ pub enum Prune {
 }
 
 /// The profiles of `profiles.xml` itself, never of its backup.
-fn listed(path: &Path) -> Result<Result<Vec<Guid>, PruneSkip>, StoreError> {
-    let Some(bytes) = read_optional(path)? else {
+fn listed(dir: &DataDir) -> Result<Result<Vec<Guid>, PruneSkip>, StoreError> {
+    let path = &dir.profile_list();
+    let Some(bytes) = dir.read(path)? else {
         return Ok(Err(PruneSkip::NoProfileList));
     };
     let Ok(list) = read_profiles(&bytes) else {
@@ -105,7 +106,7 @@ impl Store {
     /// no longer holds, and the assets no item of a listed profile mentions. To be
     /// called after saving the list, and when nothing unsaved is left.
     pub fn prune(&self) -> Result<Prune, StoreError> {
-        let listed = match listed(&self.dir().profile_list())? {
+        let listed = match listed(self.dir())? {
             Ok(listed) => listed,
             Err(why) => return Ok(Prune::Skipped(why)),
         };

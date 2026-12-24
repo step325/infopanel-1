@@ -6,7 +6,8 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
-use ip_platform::{Answer, Claim, Instance, claim_within};
+use ip_platform::{Answer, Claim, Instance, claim_within, record_process};
+use ip_store::DataDir;
 
 /// Long enough for anything that should happen.
 pub const SOON: Duration = Duration::from_secs(10);
@@ -40,9 +41,17 @@ impl Drop for Data {
     }
 }
 
+/// As the program does once its data folder is open.
+pub fn record(data: &Data) {
+    record_process(&DataDir::new(data.folder())).unwrap();
+}
+
 pub fn first(data: &Data) -> Instance {
     match claim_within(&data.folder(), QUIET).unwrap() {
-        Claim::First(instance) => instance,
+        Claim::First(instance) => {
+            record(data);
+            instance
+        }
         Claim::Running { .. } => panic!("taken"),
     }
 }

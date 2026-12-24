@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use ip_model::ModelError;
 
 use crate::aside::{aside_name, kept_aside, set_aside};
-use crate::atomic::{backup_of, keep_date, read_optional, replace};
+use crate::atomic::{backup_of, keep_date, replace};
 use crate::{DataDir, StoreError};
 
 /// Why a file cannot be used.
@@ -68,17 +68,18 @@ pub enum Peeked<T> {
 
 /// Reads `path`, else its backup, for who does not hold the data folder.
 pub(crate) fn peek<T>(
+    dir: &DataDir,
     path: &Path,
     parse: impl Fn(&[u8]) -> Result<T, Damage>,
 ) -> Result<Peeked<T>, StoreError> {
-    let damage = match read_optional(path)? {
+    let damage = match dir.read(path)? {
         Some(bytes) => match parse(&bytes) {
             Ok(value) => return Ok(Peeked::Read(value)),
             Err(damage) => Some(damage),
         },
         None => None,
     };
-    let backup = read_optional(&backup_of(path))?;
+    let backup = dir.read(&backup_of(path))?;
     if let Some(value) = backup.and_then(|bytes| parse(&bytes).ok()) {
         return Ok(Peeked::Backup(value));
     }
@@ -96,9 +97,7 @@ fn restore<T>(
     gone: bool,
     parse: &impl Fn(&[u8]) -> Result<T, Damage>,
 ) -> Result<Option<T>, StoreError> {
-    // A backup that leads elsewhere would be copied from there.
-    dir.check_no_link(&backup_of(path))?;
-    let Some(bytes) = read_optional(&backup_of(path))? else {
+    let Some(bytes) = dir.read(&backup_of(path))? else {
         return Ok(None);
     };
     let Ok(value) = parse(&bytes) else {
@@ -119,7 +118,7 @@ pub(crate) fn load<T>(
     path: &Path,
     parse: impl Fn(&[u8]) -> Result<T, Damage>,
 ) -> Result<Loaded<T>, StoreError> {
-    let damage = match read_optional(path)? {
+    let damage = match dir.read(path)? {
         Some(bytes) => match parse(&bytes) {
             Ok(value) => return Ok(Loaded::Read(value)),
             Err(damage) => Some(damage),

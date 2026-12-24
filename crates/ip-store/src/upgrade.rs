@@ -6,7 +6,6 @@ use ip_model::{DisplayItem, Guid, ImageProperties, Settings, read_display_items}
 use ip_paths::is_remote_or_device;
 
 use crate::assets::add_file;
-use crate::atomic::read_optional;
 use crate::guard::no_link_anywhere;
 use crate::prune::entries;
 use crate::{DataDir, Store, StoreError, migrate_settings};
@@ -101,7 +100,7 @@ impl Store {
             let Some(profile) = profile_of(&path) else {
                 continue;
             };
-            let Some(bytes) = read_optional(&path)? else {
+            let Some(bytes) = self.dir().read(&path)? else {
                 continue;
             };
             let Ok(mut list) = read_display_items(&bytes) else {

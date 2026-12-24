@@ -12,7 +12,7 @@ use zip::ZipWriter;
 use zip::write::SimpleFileOptions;
 
 use crate::aside::{kept_aside, now};
-use crate::atomic::{backup_of, read_optional, write_through};
+use crate::atomic::{backup_of, write_through};
 use crate::error::io_error;
 use crate::name::sanitize;
 use crate::prune::entries;
@@ -104,9 +104,7 @@ impl Store {
     /// is restored or moved: that is for [`Store::load_items`], which says so.
     fn exported_items(&self, profile: &Profile) -> Result<Vec<u8>, StoreError> {
         let path = self.dir().items(&profile.guid);
-        // What the archive takes is read for the user.
-        self.dir().check_no_link(&path)?;
-        if let Some(saved) = read_optional(&path)? {
+        if let Some(saved) = self.dir().read(&path)? {
             return match read_display_items(&saved) {
                 Ok(_) => Ok(saved),
                 Err(_) => Err(StoreError::DamagedItems(path)),

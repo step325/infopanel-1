@@ -2,9 +2,10 @@
 //! has asked.
 
 use std::ffi::OsString;
-use std::fs::{self, File};
-use std::io::{ErrorKind, Write};
+use std::fs;
 use std::path::{Path, PathBuf};
+
+use ip_store::{DataDir, StoreError};
 
 /// The name under which `data` is claimed: the same for every spelling of the path with
 /// trailing separators and, on Windows, any case.
@@ -29,24 +30,15 @@ pub(super) fn beside(data: &Path, suffix: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// Writes the number of this process beside the claim, for a later start to read. Best
-/// effort: without it a program that does not answer is reported with no number.
+/// Writes the number of this process beside the claim, for a later start to read. To be
+/// called once the data folder is open, never by the claim: the program is elevated, and
+/// only `data` knows whether the folder still leads where it was judged to. Best effort:
+/// a start that comes between the claim and this finds no number, or that of an earlier
+/// run, and without it a program that does not answer is reported with none.
 ///
-/// The program is elevated and anyone of the user can put a link at this name, and keep it
-/// from being removed: nothing already there is ever written into.
-pub(super) fn record_process(data: &Path) {
-    let file = beside(data, ".pid");
-    if let Some(parent) = file.parent() {
-        drop(fs::create_dir_all(parent));
-    }
-    // What cannot be removed is left alone, with the number it has.
-    if fs::remove_file(&file).is_err_and(|error| error.kind() != ErrorKind::NotFound) {
-        return;
-    }
-    // Always a new file: whatever took the name meanwhile is not opened.
-    if let Ok(mut new) = File::create_new(file) {
-        drop(write!(new, "{}", std::process::id()));
-    }
+/// Anyone of the user can put a link at this name: see [`DataDir::write_beside`].
+pub fn record_process(data: &DataDir) -> Result<(), StoreError> {
+    data.write_beside("pid", std::process::id().to_string().as_bytes())
 }
 
 pub(super) fn recorded_process(data: &Path) -> Option<u32> {

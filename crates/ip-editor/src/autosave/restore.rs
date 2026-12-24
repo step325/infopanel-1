@@ -1,10 +1,9 @@
 //! The copy left behind: whether to offer it, taking it and deleting it.
 
-use std::io;
 use std::path::{Path, PathBuf};
 
 use ip_model::{DisplayItems, read_display_items};
-use ip_store::{Store, StoreError};
+use ip_store::{DataDir, Store};
 
 use super::AutosaveState;
 use crate::EditorError;
@@ -19,22 +18,10 @@ pub enum CopyOffered {
     Previous,
 }
 
-fn failed(action: &'static str, path: &Path, source: io::Error) -> EditorError {
-    let path = path.to_path_buf();
-    StoreError::Io {
-        action,
-        path,
-        source,
-    }
-    .into()
-}
-
 /// The list in a copy; `None` when there is no file.
-fn read_copy(path: &Path) -> Result<Option<DisplayItems>, EditorError> {
-    let bytes = match std::fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(source) if source.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(source) => return Err(failed("read", path, source)),
+fn read_copy(dir: &DataDir, path: &Path) -> Result<Option<DisplayItems>, EditorError> {
+    let Some(bytes) = dir.read(path)? else {
+        return Ok(None);
     };
     let damaged = |source| EditorError::DamagedCopy {
         path: path.to_path_buf(),
@@ -50,14 +37,17 @@ fn previous_of(path: &Path) -> PathBuf {
 
 /// The copy left on disk, if it holds any item: the one before it when the last one
 /// cannot be read.
-fn left_behind(path: &Path) -> Result<Option<(DisplayItems, CopyOffered)>, EditorError> {
+fn left_behind(
+    dir: &DataDir,
+    path: &Path,
+) -> Result<Option<(DisplayItems, CopyOffered)>, EditorError> {
     let held = |list: &DisplayItems| !list.items.is_empty();
-    let damaged = match read_copy(path) {
+    let damaged = match read_copy(dir, path) {
         Ok(found) => return Ok(found.filter(held).map(|list| (list, CopyOffered::Latest))),
         Err(damaged @ EditorError::DamagedCopy { .. }) => damaged,
         Err(other) => return Err(other),
     };
-    match read_copy(&previous_of(path)) {
+    match read_copy(dir, &previous_of(path)) {
         Ok(Some(list)) if held(&list) => Ok(Some((list, CopyOffered::Previous))),
         Err(other @ EditorError::Store(_)) => Err(other),
         _ => Err(damaged),
@@ -82,7 +72,7 @@ impl EditSession {
             self.autosave.offered = true;
             return Ok(None);
         }
-        let found = left_behind(&self.copy_path(store));
+        let found = left_behind(store.dir(), &self.copy_path(store));
         self.autosave.offered = matches!(found, Ok(Some(_)) | Err(EditorError::DamagedCopy { .. }));
         self.autosave.unexamined = matches!(found, Ok(Some(_)) | Err(EditorError::Store(_)));
         Ok(found?.map(|(_, which)| which))
@@ -117,7 +107,7 @@ impl EditSession {
     /// Takes the copy in the place of the list, as an unsaved change without history;
     /// false if there is nothing to take.
     pub fn restore_autosave(&mut self, store: &Store) -> Result<bool, EditorError> {
-        let found = left_behind(&self.copy_path(store));
+        let found = left_behind(store.dir(), &self.copy_path(store));
         // After a failure of the disk the copy waits still, and the question is asked
         // again.
         let failed = matches!(found, Err(EditorError::Store(_)));

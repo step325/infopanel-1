@@ -4,12 +4,10 @@
 //! and no drive of the network. What cannot be told refuses. All of it is what is there
 //! at the start: where the folder led is given back, to hold the program to it later.
 
-use std::fs;
-use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use ip_paths::is_remote_or_device;
-use ip_store::{leads_to, resolved};
+use ip_store::{followable, leads_to, resolved};
 
 use super::{AppFolders, meet, within};
 use crate::PlatformError;
@@ -61,16 +59,6 @@ impl SystemFolders {
     }
 }
 
-/// Whether where each part of `path` leads can be told: a link that leads nowhere could
-/// lead anywhere once its end is made. A part that is not there at all leads nowhere else.
-fn followable(path: &Path) -> bool {
-    let mut parts = path.ancestors().filter(|part| !part.as_os_str().is_empty());
-    parts.all(|part| match fs::symlink_metadata(part) {
-        Ok(_) => part.canonicalize().is_ok(),
-        Err(error) => error.kind() == ErrorKind::NotFound,
-    })
-}
-
 /// Whether `data` is below `profile`, not the folder itself, for where both lead.
 fn inside(data: &Path, profile: &Path) -> bool {
     let (data, profile) = (resolved(data), resolved(profile));
@@ -108,15 +96,27 @@ pub(super) fn judge(
     asked: bool,
 ) -> Result<PathBuf, PlatformError> {
     let data = &folders.data;
-    if is_remote_or_device(&data.to_string_lossy()) || !followable(data) {
+    if is_remote_or_device(&data.to_string_lossy()) || followable(data).is_err() {
         return Err(PlatformError::UnclearDataFolder(data.clone()));
     }
-    // Asked once: what is judged below is what the program is later held to.
+    // Asked once: what is judged is what the program is later held to.
     let led = leads_to(data);
-    if on_server(&led) || system.on_network.is_some_and(|on_network| on_network(&led)) {
+    judge_led(folders, system, asked, &led)?;
+    Ok(led)
+}
+
+/// [`judge`] of where the data folder leads.
+fn judge_led(
+    folders: &AppFolders,
+    system: &SystemFolders,
+    asked: bool,
+    led: &Path,
+) -> Result<(), PlatformError> {
+    let data = &folders.data;
+    if on_server(led) || system.on_network.is_some_and(|on_network| on_network(led)) {
         return Err(PlatformError::UnclearDataFolder(data.clone()));
     }
-    let meets = |folder: &Path| meet(data, folder) || meet(&led, folder);
+    let meets = |folder: &Path| meet(data, folder) || meet(led, folder);
     if folders.plugins.parent().is_some_and(meets) {
         return Err(PlatformError::DataAmongPlugins(data.clone()));
     }
@@ -128,25 +128,25 @@ pub(super) fn judge(
         });
     }
     if asked {
-        return Ok(led);
+        return Ok(());
     }
     let profile = system.profile.as_ref().filter(|profile| profile.has_root());
     let unknown = PlatformError::SystemFolderUnknown("of this user");
     let profile = profile.ok_or(unknown)?;
-    if !inside(&led, profile) {
+    if !inside(led, profile) {
         return Err(PlatformError::DataOutsideProfile {
             data: data.clone(),
             profile: profile.clone(),
         });
     }
-    Ok(led)
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use std::path::Path;
 
-    use super::on_server;
+    use super::{AppFolders, PlatformError, SystemFolders, judge_led, on_server};
 
     /// The forms Windows resolves to, which start with `\\?\` for a disk too.
     #[test]
@@ -157,5 +157,30 @@ mod tests {
         for drive in [r"\\?\c:\users\x", r"\\?\C:\unc\data", "/home/x/unc"] {
             assert!(!on_server(Path::new(drive)), "{drive}");
         }
+    }
+
+    /// Only a test of the whole judgement would not see the rule taken out of it: no path
+    /// resolves to a server on Linux.
+    #[test]
+    fn a_data_folder_that_leads_to_a_server_is_refused() {
+        let folders = AppFolders {
+            data: "/own/data".into(),
+            original: "/local/InfoPanel".into(),
+            logs: "/own/data/logs".into(),
+            plugins: "/all/infopanel-rs/plugins".into(),
+            program: "/apps/infopanel-rs".into(),
+            protected_plugins: true,
+            data_leads: None,
+        };
+        let system = SystemFolders {
+            program_files: vec!["/disk/Program Files".into()],
+            windows: Some("/disk/Windows".into()),
+            ..SystemFolders::default()
+        };
+        let judged = |led| judge_led(&folders, &system, true, Path::new(led));
+        assert!(judged("/own/data").is_ok());
+        let refused = judged(r"\\?\unc\server\share\data");
+        let unclear = matches!(refused, Err(PlatformError::UnclearDataFolder(_)));
+        assert!(unclear, "{refused:?}");
     }
 }

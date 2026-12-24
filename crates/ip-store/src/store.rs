@@ -8,7 +8,7 @@ use ip_model::{
 };
 
 use crate::aside::set_aside;
-use crate::atomic::{read_optional, replace, save};
+use crate::atomic::{replace, save};
 use crate::load::{load, peek};
 use crate::prune::mark_lost_list;
 use crate::{Damage, DataDir, Loaded, Peeked, StoreError};
@@ -39,7 +39,10 @@ pub(crate) fn save_over<T>(
 ) -> Result<(), StoreError> {
     // Before the present content is read, which would be copied into the backup.
     dir.prepare_write(path)?;
-    if read_optional(path)?.is_some_and(|present| parse(&present).is_err()) {
+    if dir
+        .read(path)?
+        .is_some_and(|present| parse(&present).is_err())
+    {
         set_aside(dir, path)?;
     }
     save(dir, path, bytes)
@@ -70,7 +73,7 @@ impl Store {
 
     /// Reads `settings.xml`, moving nothing.
     pub fn peek_settings(&self) -> Result<Peeked<Settings>, StoreError> {
-        peek(&self.dir.settings(), settings)
+        peek(&self.dir, &self.dir.settings(), settings)
     }
 
     /// Writes `settings.xml`.
@@ -90,7 +93,7 @@ impl Store {
 
     /// Reads `profiles.xml`, moving nothing.
     pub fn peek_profiles(&self) -> Result<Peeked<Profiles>, StoreError> {
-        peek(&self.dir.profile_list(), profile_list)
+        peek(&self.dir, &self.dir.profile_list(), profile_list)
     }
 
     /// Writes `profiles.xml`. No other file is touched: see [`Store::prune`].
@@ -110,13 +113,19 @@ impl Store {
 
     /// Reads the display items of a profile, moving nothing.
     pub fn peek_items(&self, profile: &Guid) -> Result<Peeked<DisplayItems>, StoreError> {
-        peek(&self.dir.items(profile), items)
+        peek(&self.dir, &self.dir.items(profile), items)
     }
 
     /// Writes the display items of a profile.
     pub fn save_items(&self, profile: &Guid, list: &DisplayItems) -> Result<(), StoreError> {
         let bytes = write_display_items(list);
         save_over(&self.dir, &self.dir.items(profile), &bytes, items)
+    }
+
+    /// The bytes of `plugins.bin`, none when there is no file.
+    pub fn load_plugin_states(&self) -> Result<Vec<u8>, StoreError> {
+        let found = self.dir.read(&self.dir.plugin_states())?;
+        Ok(found.unwrap_or_default())
     }
 
     /// Replaces `plugins.bin` with these bytes. The one way the program has to write it:

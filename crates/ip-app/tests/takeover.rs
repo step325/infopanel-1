@@ -11,7 +11,8 @@ use std::time::Duration;
 
 use common::Scratch;
 use ip_app::takeover::{OtherProgram, claim_or_end_other, same_program};
-use ip_platform::{Answer, Claim, Instance, claim_within};
+use ip_platform::{Answer, Claim, Instance, claim_within, record_process};
+use ip_store::DataDir;
 
 /// How long a start waits here for a first that will not answer.
 const WAIT: Duration = Duration::from_millis(600);
@@ -49,6 +50,7 @@ fn second(ours: bool, agrees: bool) -> (Option<Claim>, Vec<u32>) {
     let Claim::First(first) = claim_within(&data, WAIT).unwrap() else {
         unreachable!("a folder of this test alone");
     };
+    record_process(&DataDir::new(&data)).unwrap();
     let hung = Hung {
         held: RefCell::new(Some(first)),
         ours,

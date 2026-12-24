@@ -9,7 +9,7 @@
 use ip_model::{Guid, read_display_items, write_display_items};
 
 use crate::aside::kept_aside;
-use crate::atomic::{backup_of, read_optional};
+use crate::atomic::backup_of;
 use crate::prune::entries;
 use crate::trash::{PruneReport, Trash};
 use crate::{DataDir, StoreError};
@@ -24,7 +24,7 @@ fn saved_texts(dir: &DataDir, profile: &Guid) -> Result<Option<Vec<String>>, Sto
     }
     let mut texts = Vec::new();
     for path in [backup_of(&items), dir.autosave_items(profile), items] {
-        let Some(bytes) = read_optional(&path)? else {
+        let Some(bytes) = dir.read(&path)? else {
             continue;
         };
         let Ok(list) = read_display_items(&bytes) else {

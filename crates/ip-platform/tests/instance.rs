@@ -7,8 +7,11 @@ mod claim;
 
 use std::path::PathBuf;
 
+#[cfg(unix)]
+use claim::record;
 use claim::{Data, QUIET, SOON, first, listen, second};
-use ip_platform::{Answer, Claim, claim_within, instance_name};
+use ip_platform::{Answer, Claim, claim_within, instance_name, record_process};
+use ip_store::DataDir;
 
 #[test]
 fn a_second_start_asks_the_first_to_show_itself_and_every_time() {
@@ -108,6 +111,8 @@ fn nothing_is_written_through_a_link_that_cannot_be_removed() {
         let mode = |mode| std::fs::set_permissions(&data.0, PermissionsExt::from_mode(mode));
         mode(0o555).unwrap();
         let claimed = claim_within(&data.folder(), QUIET);
+        // Not written: whether that is told as an error depends on what is at the name.
+        drop(record_process(&DataDir::strict(data.folder())));
         mode(0o755).unwrap();
         assert!(matches!(claimed, Ok(Claim::First(_))), "{claimed:?}");
         let found = std::fs::read_to_string(&outside).unwrap();
@@ -144,9 +149,26 @@ fn nothing_is_written_through_a_link_that_is_held_open() {
             .unwrap();
         assert!(std::fs::remove_file(data.number()).is_err(), "it is held");
         let claimed = claim_within(&data.folder(), QUIET);
+        drop(record_process(&DataDir::strict(data.folder())));
         drop(held);
         assert!(matches!(claimed, Ok(Claim::First(_))), "{claimed:?}");
         let found = std::fs::read_to_string(&outside).unwrap();
         assert_eq!(found, "kept", "hard link: {hard}");
     }
+}
+
+/// Nearest: the test above of the older file. Here the claim alone makes none, and a link
+/// at the name is left where it is.
+#[cfg(unix)]
+#[test]
+fn the_claim_writes_no_number_and_a_link_at_its_name_is_left_alone() {
+    let data = Data::new("claim-only");
+    let _running = claim_within(&data.folder(), QUIET).unwrap();
+    assert!(!data.number().exists(), "written by the claim");
+    let outside = data.0.join("outside");
+    std::fs::write(&outside, "kept").unwrap();
+    std::os::unix::fs::symlink(&outside, data.number()).unwrap();
+    record(&data);
+    assert!(data.number().is_symlink());
+    assert_eq!(std::fs::read_to_string(&outside).unwrap(), "kept");
 }

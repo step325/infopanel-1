@@ -1,17 +1,19 @@
 //! `plugins.bin`, which despite its name is text: the DLL paths of the plugins the user
 //! turned off, one per line (`PluginMonitor.cs:48-80`, `File.WriteAllLines`).
 
-use std::fs;
-use std::io::{self, ErrorKind};
-use std::path::Path;
-
 /// The plugins that are off, in the order of the file.
 ///
-/// It does not write the file: its bytes ([`DisabledPlugins::to_bytes`]) go through
+/// No bytes turn nothing off. It does not write the file: its bytes ([`DisabledPlugins::to_bytes`]) go through
 /// `ip_store::Store::save_plugin_states`, behind the rule about links.
 ///
 /// ```compile_fail
 /// ip_plugins::DisabledPlugins::default().save(std::path::Path::new("plugins.bin"));
+/// ```
+///
+/// Nor does it read it: the bytes are those of `ip_store::Store::load_plugin_states`.
+///
+/// ```compile_fail
+/// ip_plugins::DisabledPlugins::load(std::path::Path::new("plugins.bin"));
 /// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DisabledPlugins {
@@ -39,16 +41,6 @@ impl DisabledPlugins {
     pub fn to_bytes(&self) -> Vec<u8> {
         let lines = self.keys.iter().map(|key| format!("{key}\r\n"));
         lines.collect::<String>().into_bytes()
-    }
-
-    /// Reads the file; one that is not there turns nothing off. Any other failure is an
-    /// error, so that a list that was not read is not saved over.
-    pub fn load(path: &Path) -> io::Result<Self> {
-        match fs::read(path) {
-            Ok(bytes) => Ok(Self::parse(&bytes)),
-            Err(error) if error.kind() == ErrorKind::NotFound => Ok(Self::default()),
-            Err(error) => Err(error),
-        }
     }
 
     /// Whether the plugin saved as `key` is on. The comparison is exact, case included.

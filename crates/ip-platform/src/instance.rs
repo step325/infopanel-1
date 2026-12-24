@@ -30,7 +30,8 @@ use windows as system;
 #[cfg(not(windows))]
 use files::beside;
 pub use files::instance_name;
-use files::{Ask, Asking, record_process, recorded_process};
+pub use files::record_process;
+use files::{Ask, Asking, recorded_process};
 
 /// How long [`claim`] waits for the program that runs to answer: the time the C# gives a
 /// process it ends (`App.xaml.cs:295`).
@@ -121,13 +122,10 @@ pub fn claim(data: &Path) -> Result<Claim, PlatformError> {
 /// asked too.
 pub fn claim_within(data: &Path, wait: Duration) -> Result<Claim, PlatformError> {
     Ok(match system::claim(data, wait.min(LONGEST_WAIT))? {
-        system::Found::Free(held) => {
-            record_process(data);
-            Claim::First(Instance {
-                listener: None,
-                held,
-            })
-        }
+        system::Found::Free(held) => Claim::First(Instance {
+            listener: None,
+            held,
+        }),
         system::Found::Taken(answer) => Claim::Running {
             answer,
             process: recorded_process(data),
