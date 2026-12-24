@@ -1,0 +1,33 @@
+//! Errors of the drivers and of their lifecycle.
+
+use ip_frame::FrameError;
+use ip_transport::TransportError;
+
+/// Why a panel could not be driven.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum PanelError {
+    /// No connected device is the configured panel.
+    #[error("panel not found")]
+    NotFound,
+    /// The transport failed.
+    #[error("transport: {0}")]
+    Transport(#[from] TransportError),
+    /// The frame cannot be sent as it is.
+    #[error("frame: {0}")]
+    Frame(#[from] FrameError),
+    /// The frame has the wrong pixel format or alpha type for this panel.
+    #[error("frame pixel format not taken by this panel")]
+    Format,
+    /// A message cannot be built.
+    #[error("invalid message: {0}")]
+    Message(&'static str),
+    /// The panel did not introduce itself as expected.
+    #[error("handshake failed: {0}")]
+    Handshake(&'static str),
+    /// The renderer failed.
+    #[error("drawing failed: {0}")]
+    Draw(String),
+    /// A stop was requested while the panel was being opened.
+    #[error("stopped")]
+    Stopped,
+}

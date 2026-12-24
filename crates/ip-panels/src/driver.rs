@@ -1,0 +1,97 @@
+//! What every panel family offers to the lifecycle.
+
+use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
+use ip_transport::DeviceInfo;
+
+use crate::{Cadence, ExitBudget, PanelError, RunContext};
+
+/// What to do with a picture identical to the one on the panel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RepeatPolicy {
+    /// Send it again: the panel takes a slow stream for a stopped one.
+    Resend,
+    /// Send nothing: the panel keeps showing it.
+    Skip,
+}
+
+/// The model of an open panel: what it takes and how fast.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PanelDescription {
+    /// Name of the model.
+    pub model: &'static str,
+    /// Width of the frames in pixels.
+    pub width: u32,
+    /// Height of the frames in pixels.
+    pub height: u32,
+    /// Pixel format of the frames.
+    pub format: PixelFormat,
+    /// Alpha type of the frames.
+    pub alpha: AlphaType,
+    /// Whether unchanged pictures are sent again.
+    pub repeat: RepeatPolicy,
+    /// Pace of the frames.
+    pub cadence: Cadence,
+    /// Largest encoded frame the panel takes, for those fed with JPEG.
+    pub max_frame_bytes: Option<usize>,
+    /// Highest frame rate.
+    pub max_fps: u32,
+}
+
+/// What the renderer has to produce. It fits and rotates the picture; the
+/// drivers never scale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FramePlan {
+    /// Width in pixels, after the rotation.
+    pub width: u32,
+    /// Height in pixels, after the rotation.
+    pub height: u32,
+    /// Pixel format.
+    pub format: PixelFormat,
+    /// Alpha type.
+    pub alpha: AlphaType,
+    /// Turn applied to the profile while fitting it.
+    pub rotation: Rotation,
+}
+
+/// The driver of one configured panel.
+pub trait PanelDriver: Send {
+    /// Whether a listed device may be a panel of this family.
+    fn recognizes(&self, info: &DeviceInfo) -> bool;
+
+    /// Finds the configured panel, opens it and performs the handshake, with
+    /// `brightness` in percent. Answers [`PanelError::Stopped`] if the stop is
+    /// raised meanwhile, after undoing what it had started on the panel.
+    fn open(
+        &mut self,
+        brightness: u8,
+        context: RunContext<'_>,
+    ) -> Result<Box<dyn PanelSession>, PanelError>;
+}
+
+/// One open panel. Dropping it closes the device without the exit sequence.
+pub trait PanelSession: Send {
+    /// The model that answered.
+    fn description(&self) -> &PanelDescription;
+
+    /// The frames to render for a rotation. A family that rotates in hardware
+    /// overrides it; none of InfoPanel does.
+    fn frame_plan(&self, rotation: Rotation) -> FramePlan {
+        let description = self.description();
+        FramePlan {
+            width: description.width,
+            height: description.height,
+            format: description.format,
+            alpha: description.alpha,
+            rotation,
+        }
+    }
+
+    /// Shows a frame. A frame of another size or format is an error.
+    fn send(&mut self, frame: &Frame) -> Result<(), PanelError>;
+
+    /// Changes the brightness, in percent.
+    fn set_brightness(&mut self, percent: u8) -> Result<(), PanelError>;
+
+    /// Sends the exit sequence within `budget` and closes the panel.
+    fn close(self: Box<Self>, budget: &ExitBudget<'_>) -> Result<(), PanelError>;
+}

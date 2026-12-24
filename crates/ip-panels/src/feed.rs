@@ -1,0 +1,65 @@
+//! What the application gives to a running panel and hears from it.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use ip_frame::{Frame, Rotation};
+
+use crate::{FramePlan, PanelDescription, PanelError};
+
+/// The settings that can change while a panel runs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PanelSettings {
+    /// Brightness in percent; above 100 counts as 100.
+    pub brightness: u8,
+    /// Turn applied while rendering.
+    pub rotation: Rotation,
+    /// Wanted frames per second.
+    pub target_fps: u32,
+}
+
+impl Default for PanelSettings {
+    /// The defaults of the C# program.
+    fn default() -> Self {
+        Self {
+            brightness: 100,
+            rotation: Rotation::None,
+            target_fps: 15,
+        }
+    }
+}
+
+/// The pictures and settings of one panel.
+pub trait PanelFeed: Send {
+    /// The settings now; asked before every frame.
+    fn settings(&mut self) -> PanelSettings;
+
+    /// The picture to show, or none when there is nothing (no profile). The same
+    /// [`Frame`] is returned as long as the content does not change. It may be
+    /// rendered here or taken from another thread. An error restarts the panel.
+    fn frame(&mut self, plan: &FramePlan) -> Result<Option<Arc<Frame>>, String>;
+}
+
+/// Something that happened to a panel.
+#[derive(Debug)]
+pub enum PanelEvent<'a> {
+    /// The panel is open and takes frames.
+    Opened(&'a PanelDescription),
+    /// A frame left.
+    Sent {
+        /// Frames per second.
+        fps: u32,
+        /// Mean time of a send.
+        frame_time: Duration,
+    },
+    /// The panel failed; it will be opened again.
+    Failed(&'a PanelError),
+    /// The panel has been closed.
+    Closed,
+}
+
+/// Hears about one panel.
+pub trait PanelObserver: Send {
+    /// Takes note of an event.
+    fn event(&mut self, event: PanelEvent<'_>);
+}

@@ -26,6 +26,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ip-panels"
+version = "0.1.0"
+dependencies = [
+ "ip-frame",
+ "ip-transport",
+ "thiserror",
+]
+
+[[package]]
 name = "ip-store"
 version = "0.1.0"
 dependencies = [

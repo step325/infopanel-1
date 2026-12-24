@@ -1,0 +1,21 @@
+[package]
+name = "ip-panels"
+description = "Protocolli, driver e ciclo di vita dei pannelli USB, una feature per famiglia."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["beada"]
+beada = []
+
+[dependencies]
+ip-frame.workspace = true
+ip-transport.workspace = true
+thiserror.workspace = true

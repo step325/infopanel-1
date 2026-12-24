@@ -16,6 +16,7 @@ publish = false
 ip-dotnet = { path = "crates/ip-dotnet" }
 ip-frame = { path = "crates/ip-frame" }
 ip-model = { path = "crates/ip-model" }
+ip-panels = { path = "crates/ip-panels" }
 ip-store = { path = "crates/ip-store" }
 ip-transport = { path = "crates/ip-transport" }
 thiserror = "2.0"
