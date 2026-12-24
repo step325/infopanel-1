@@ -2,6 +2,7 @@
 
 mod control;
 mod endpoints;
+mod halt;
 mod transport;
 
 use nusb::MaybeFuture;

@@ -1,11 +1,18 @@
 //! HID reports over `hidapi`, whose writes and feature reports have no deadline
 //! of their own: every call runs on the thread of the device.
 
-use std::ffi::CString;
+mod output;
 
-use hidapi::{HidApi, HidDevice, HidError};
+use std::ffi::CString;
+use std::time::Duration;
+
+use hidapi::{HidApi, HidError};
+
+use self::output::Node;
 
 use crate::deadline::Guarded;
+use crate::fault::{hid_io, hid_message};
+use crate::real::refusal;
 use crate::wire::{report_layout, split_report, with_number};
 use crate::{
     DeviceInfo, HidTransport, InputReport, ReportId, ReportLengths, Timeout, TransportError,
@@ -14,24 +21,25 @@ use crate::{
 /// Longest report descriptor of HID.
 const DESCRIPTOR: usize = 4096;
 /// What the thread is given beyond the deadline `hidapi` itself keeps.
-const MARGIN: u32 = 500;
+const MARGIN: Duration = Duration::from_millis(500);
 
 struct Hid {
-    device: Guarded<HidDevice>,
+    device: Guarded<Node>,
     lengths: ReportLengths,
     numbered: bool,
 }
 
 fn hid_error(error: HidError) -> TransportError {
     match error {
-        HidError::IoError { error } => TransportError::from_io(&error),
+        HidError::IoError { error } => hid_io(&error),
         HidError::IncompleteSendError { sent, all } => TransportError::ShortWrite {
             expected: all,
             written: sent,
         },
-        // The message of the Linux backend for a device unplugged.
-        other if other.to_string().contains("disconnected") => TransportError::Disconnected,
-        other => TransportError::System(other.to_string()),
+        other => {
+            let message = other.to_string();
+            hid_message(&message).unwrap_or(TransportError::System(message))
+        }
     }
 }
 
@@ -39,14 +47,17 @@ pub(super) fn open(info: &DeviceInfo) -> Result<Box<dyn HidTransport>, Transport
     let path = CString::new(info.path.as_str());
     let path = path.map_err(|_| TransportError::InvalidRequest("path with a zero byte"))?;
     let api = HidApi::new().map_err(hid_error)?;
-    let device = api.open_path(&path).map_err(hid_error)?;
+    // `hidapi` loses the code of a failed opening.
+    let device = api
+        .open_path(&path)
+        .map_err(|error| refusal(&info.path).unwrap_or_else(|| hid_error(error)))?;
     let mut descriptor = [0; DESCRIPTOR];
     let length = device.get_report_descriptor(&mut descriptor);
     let layout = report_layout(&descriptor[..length.map_err(hid_error)?]);
     Ok(Box::new(Hid {
         lengths: info.report_lengths.unwrap_or(layout.lengths),
         numbered: layout.numbered,
-        device: Guarded::new(device),
+        device: Guarded::new(Node::new(device, &info.path)),
     }))
 }
 
@@ -72,17 +83,9 @@ impl HidTransport for Hid {
     ) -> Result<(), TransportError> {
         check_length(data.len(), self.lengths.output)?;
         let report = with_number(id, data);
-        self.device.run(timeout, move |device| {
-            let written = device.write(&report).map_err(hid_error)?;
-            // Zero is what Windows says of a write that ended at once.
-            match written > 0 && written < report.len() {
-                true => Err(TransportError::ShortWrite {
-                    expected: report.len() - 1,
-                    written: written - 1,
-                }),
-                false => Ok(()),
-            }
-        })
+        let output = self.lengths.output;
+        self.device
+            .run(timeout, move |node| node.send(&report, output))
     }
 
     fn read_report(
@@ -91,12 +94,11 @@ impl HidTransport for Hid {
         timeout: Timeout,
     ) -> Result<InputReport, TransportError> {
         let size = self.lengths.input.max(buffer.len()) + 1;
-        let millis = timeout.as_millis();
-        let outer = Timeout::from_millis(millis + MARGIN);
-        let raw = self.device.run(outer, move |device| {
+        let wait = i32::try_from(timeout.as_millis()).unwrap_or(i32::MAX);
+        let raw = self.device.run_beyond(timeout, MARGIN, move |node| {
             let mut raw = vec![0; size];
-            let wait = i32::try_from(millis).unwrap_or(i32::MAX);
-            let length = device.read_timeout(&mut raw, wait).map_err(hid_error)?;
+            let length = node.device.read_timeout(&mut raw, wait);
+            let length = length.map_err(hid_error)?;
             raw.truncate(length);
             match length {
                 0 => Err(TransportError::Timeout { transferred: 0 }),
@@ -117,8 +119,9 @@ impl HidTransport for Hid {
     ) -> Result<(), TransportError> {
         check_length(data.len(), self.lengths.feature)?;
         let report = with_number(id, data);
-        self.device.run(timeout, move |device| {
-            device.send_feature_report(&report).map_err(hid_error)
+        self.device.run(timeout, move |node| {
+            let sent = node.device.send_feature_report(&report);
+            sent.map_err(hid_error)
         })
     }
 
@@ -129,10 +132,11 @@ impl HidTransport for Hid {
         timeout: Timeout,
     ) -> Result<usize, TransportError> {
         let size = self.lengths.feature.max(buffer.len()) + 1;
-        let raw = self.device.run(timeout, move |device| {
+        let raw = self.device.run(timeout, move |node| {
             let mut raw = vec![0; size];
             raw[0] = id.number_byte();
-            let length = device.get_feature_report(&mut raw).map_err(hid_error)?;
+            let length = node.device.get_feature_report(&mut raw);
+            let length = length.map_err(hid_error)?;
             raw.truncate(length);
             Ok(raw)
         })?;

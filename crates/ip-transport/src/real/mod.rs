@@ -29,6 +29,17 @@ fn built(kind: TransportKind) -> bool {
     }
 }
 
+/// Why the system refuses to open `path` now, asked to it directly because the
+/// libraries lose its code; none if it opens.
+#[cfg(any(feature = "hid", all(windows, feature = "serial")))]
+fn refusal(path: &str) -> Option<TransportError> {
+    let opened = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path);
+    opened.err().map(|error| TransportError::from_io(&error))
+}
+
 #[cfg(target_os = "linux")]
 fn list(kind: TransportKind) -> Result<Vec<DeviceInfo>, TransportError> {
     Ok(crate::system::Sysfs::new("/sys").devices(kind))

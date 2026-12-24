@@ -3,7 +3,7 @@
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
-use ip_transport::deadline::{Guarded, send_all, within};
+use ip_transport::deadline::{Guarded, lend, limit, send_all, within};
 use ip_transport::{Timeout, TransportError};
 
 const SHORT: Timeout = Timeout::from_millis(20);
@@ -123,4 +123,38 @@ fn a_disconnected_device_stays_disconnected_and_is_still_closed() {
         device.run(LONG, |()| Ok(1)),
         Err(TransportError::Disconnected)
     );
+}
+
+// The margin is added after the deadline, so that the longest one keeps it.
+#[test]
+fn the_margin_of_a_call_is_not_cut_with_its_deadline() {
+    let margin = Duration::from_millis(500);
+    let longest = limit(Timeout::MAX, margin);
+    assert_eq!(longest, Duration::from_millis(60_500));
+    let mut device = Guarded::new(());
+    let slow = device.run_beyond(SHORT, margin, |()| {
+        std::thread::sleep(Duration::from_millis(100));
+        Ok(1)
+    });
+    assert_eq!(slow, Ok(1));
+}
+
+#[test]
+fn what_is_lent_comes_back_with_the_answer() {
+    let failed = TransportError::Stalled;
+    let (item, outcome) = lend(vec![1u8], LONG, move |bytes| {
+        bytes.push(2);
+        Err::<(), _>(failed)
+    });
+    assert_eq!(item, Some(vec![1, 2]));
+    assert_eq!(outcome, Err(TransportError::Stalled));
+}
+
+#[test]
+fn what_is_lent_to_a_late_call_is_lost() {
+    let (open, gate) = channel();
+    let (item, outcome) = lend((), SHORT, move |()| stuck(gate));
+    assert_eq!(item, None);
+    assert_eq!(outcome, Err(TransportError::Timeout { transferred: 0 }));
+    drop(open);
 }

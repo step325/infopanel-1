@@ -4,8 +4,8 @@
 
 #![allow(clippy::unwrap_used, reason = "helpers of the tests")]
 
-use ip_transport::wire::{report_layout, split_report, with_number};
-use ip_transport::{ReportId, ReportLengths};
+use ip_transport::wire::{report_layout, split_report, with_number, write_whole};
+use ip_transport::{ReportId, ReportLengths, TransportError};
 
 fn bytes(hex: &str) -> Vec<u8> {
     let pairs = (0..hex.len()).step_by(2);
@@ -73,4 +73,50 @@ fn the_number_byte_is_added_and_taken_away() {
         (ReportId::Unnumbered, &[2, 7][..])
     );
     assert_eq!(split_report(true, &[]), (ReportId::Unnumbered, &[][..]));
+}
+
+/// Takes at most `room` bytes of each write, and keeps what it was given.
+struct Sink {
+    room: usize,
+    writes: Vec<Vec<u8>>,
+}
+
+impl std::io::Write for Sink {
+    fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+        self.writes.push(data.to_vec());
+        Ok(data.len().min(self.room))
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+// `WriteFile` of Windows wants the length of the longest output report, number
+// byte included; `hidapi` 2.6.7 pads with zeros in the same way (read in its
+// source, `windows_native/mod.rs`).
+#[test]
+fn a_report_is_one_write_as_long_as_the_longest_one() {
+    let mut sink = Sink {
+        room: 64,
+        writes: Vec::new(),
+    };
+    assert_eq!(write_whole(&mut sink, &[0, 7, 8], 4), Ok(()));
+    assert_eq!(write_whole(&mut sink, &[0, 7, 8], 0), Ok(()));
+    assert_eq!(sink.writes, [vec![0, 7, 8, 0, 0], vec![0, 7, 8]]);
+}
+
+#[test]
+fn a_report_only_partly_taken_is_a_short_write() {
+    let mut sink = Sink {
+        room: 2,
+        writes: Vec::new(),
+    };
+    let cut = write_whole(&mut sink, &[0, 7, 8], 4);
+    let expected = TransportError::ShortWrite {
+        expected: 2,
+        written: 1,
+    };
+    assert_eq!(cut, Err(expected));
+    assert_eq!(sink.writes.len(), 1);
 }

@@ -5,6 +5,7 @@
 use std::fs::{File, OpenOptions};
 use std::os::windows::fs::OpenOptionsExt;
 
+use crate::deadline::within;
 use crate::real::windows::{io_control, storage_descriptor};
 use crate::wire::{Direction, sptd_buffer, sptd_outcome};
 use crate::{DeviceInfo, ScsiData, ScsiDescriptor, ScsiTransport, Timeout, TransportError};
@@ -15,6 +16,17 @@ const SHARE: u32 = 3;
 
 struct Disk {
     file: File,
+    /// A query past its deadline still holds the handle.
+    lost: bool,
+}
+
+impl Disk {
+    fn alive(&self) -> Result<(), TransportError> {
+        match self.lost {
+            true => Err(TransportError::Disconnected),
+            false => Ok(()),
+        }
+    }
 }
 
 pub(crate) fn open(info: &DeviceInfo) -> Result<Box<dyn ScsiTransport>, TransportError> {
@@ -22,12 +34,18 @@ pub(crate) fn open(info: &DeviceInfo) -> Result<Box<dyn ScsiTransport>, Transpor
     options.read(true).write(true).share_mode(SHARE);
     let file = options.open(&info.path);
     let file = file.map_err(|error| TransportError::from_io(&error))?;
-    Ok(Box::new(Disk { file }))
+    Ok(Box::new(Disk { file, lost: false }))
 }
 
 impl ScsiTransport for Disk {
-    fn describe(&mut self, _: Timeout) -> Result<ScsiDescriptor, TransportError> {
-        storage_descriptor(&self.file).map_err(|error| TransportError::from_io(&error))
+    /// The query takes no deadline of its own: it runs on a thread.
+    fn describe(&mut self, timeout: Timeout) -> Result<ScsiDescriptor, TransportError> {
+        self.alive()?;
+        let failed = |error: std::io::Error| TransportError::from_io(&error);
+        let file = self.file.try_clone().map_err(failed)?;
+        let answer = within(timeout, move || storage_descriptor(&file).map_err(failed));
+        self.lost = matches!(answer, Err(TransportError::Timeout { .. }));
+        answer
     }
 
     fn execute(
@@ -36,6 +54,7 @@ impl ScsiTransport for Disk {
         data: ScsiData<'_>,
         timeout: Timeout,
     ) -> Result<usize, TransportError> {
+        self.alive()?;
         let (address, length, direction) = match data {
             ScsiData::None => (0, 0, Direction::None),
             ScsiData::In(buffer) => (buffer.as_mut_ptr() as u64, buffer.len(), Direction::In),

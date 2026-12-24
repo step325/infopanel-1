@@ -13,6 +13,7 @@ mod device;
 mod endpoint;
 mod error;
 mod fake;
+pub mod fault;
 mod hid;
 mod opener;
 pub mod pipe;

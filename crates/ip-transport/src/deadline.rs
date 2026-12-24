@@ -25,10 +25,10 @@ fn spawn(run: impl FnOnce() + Send + 'static) {
 /// The answer of a call, or none if the deadline passed first.
 fn answer<T>(
     reply: &Receiver<Result<T, TransportError>>,
-    timeout: Timeout,
+    limit: Duration,
 ) -> Option<Result<T, TransportError>> {
     let failed = || TransportError::System("the system call did not run".to_owned());
-    match reply.recv_timeout(timeout.as_duration()) {
+    match reply.recv_timeout(limit) {
         Ok(outcome) => Some(outcome),
         Err(RecvTimeoutError::Timeout) => None,
         Err(RecvTimeoutError::Disconnected) => Some(Err(failed())),
@@ -43,7 +43,27 @@ pub fn within<T: Send + 'static>(
 ) -> Result<T, TransportError> {
     let (send, reply) = channel();
     spawn(move || drop(send.send(job())));
-    answer(&reply, timeout).unwrap_or(Err(LATE))
+    answer(&reply, timeout.as_duration()).unwrap_or(Err(LATE))
+}
+
+/// [`within`] for a call that needs something of its owner, which comes back
+/// with the answer; past the deadline it is lost.
+pub fn lend<D: Send + 'static, T: Send + 'static>(
+    mut item: D,
+    timeout: Timeout,
+    job: impl FnOnce(&mut D) -> Result<T, TransportError> + Send + 'static,
+) -> (Option<D>, Result<T, TransportError>) {
+    match within(timeout, move || Ok((job(&mut item), item))) {
+        Ok((outcome, item)) => (Some(item), outcome),
+        Err(error) => (None, Err(error)),
+    }
+}
+
+/// How long a call is waited for when its thread is given `margin` beyond the
+/// deadline the system keeps: a sum that [`Timeout::MAX`] does not cut.
+#[must_use]
+pub const fn limit(timeout: Timeout, margin: Duration) -> Duration {
+    timeout.as_duration().saturating_add(margin)
 }
 
 /// An open device whose every call has a deadline. One call past it and the
@@ -85,13 +105,24 @@ impl<D: Send + 'static> Guarded<D> {
         timeout: Timeout,
         job: impl FnOnce(&mut D) -> Result<T, TransportError> + Send + 'static,
     ) -> Result<T, TransportError> {
+        self.run_beyond(timeout, Duration::ZERO, job)
+    }
+
+    /// Runs one call that keeps `timeout` by itself, and waits for it `margin`
+    /// longer.
+    pub fn run_beyond<T: Send + 'static>(
+        &mut self,
+        timeout: Timeout,
+        margin: Duration,
+        job: impl FnOnce(&mut D) -> Result<T, TransportError> + Send + 'static,
+    ) -> Result<T, TransportError> {
         let usable = !self.late && !self.gone;
         let jobs = self.jobs.as_ref().filter(|_| usable);
         let jobs = jobs.ok_or(TransportError::Disconnected)?;
         let (send, reply) = channel();
         let boxed: Job<D> = Box::new(move |device| drop(send.send(job(device))));
         jobs.send(boxed).map_err(|_| TransportError::Disconnected)?;
-        let outcome = answer(&reply, timeout);
+        let outcome = answer(&reply, limit(timeout, margin));
         self.late = outcome.is_none();
         self.gone = matches!(outcome, Some(Err(TransportError::Disconnected)));
         outcome.unwrap_or(Err(LATE))

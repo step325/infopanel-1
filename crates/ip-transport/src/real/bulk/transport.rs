@@ -9,6 +9,7 @@ use nusb::transfer::{In, Out};
 
 use super::control;
 use super::endpoints::{self, Endpointed};
+use super::halt::clear;
 use crate::pipe::{InQueue, send};
 use crate::{
     BulkRead, BulkTransport, BulkWrite, ControlRequest, Endpoint, EndpointInfo, InEndpoint,
@@ -22,6 +23,8 @@ pub(super) struct Usb {
     interface: nusb::Interface,
     outs: HashMap<u8, Box<dyn Endpointed>>,
     ins: HashMap<u8, Reader>,
+    /// A call past its deadline is still under way: nothing else is sent.
+    lost: bool,
 }
 
 /// An endpoint with a transfer that never came back is given up.
@@ -39,10 +42,19 @@ impl Usb {
             interface,
             outs: HashMap::new(),
             ins: HashMap::new(),
+            lost: false,
+        }
+    }
+
+    fn alive(&self) -> Result<(), TransportError> {
+        match self.lost {
+            true => Err(TransportError::Disconnected),
+            false => Ok(()),
         }
     }
 
     fn writer(&mut self, endpoint: OutEndpoint) -> Result<&mut dyn Endpointed, TransportError> {
+        self.alive()?;
         let known = endpoints::listed(&self.device);
         let pipe = match self.outs.entry(endpoint.address()) {
             Entry::Occupied(open) => open.into_mut(),
@@ -56,6 +68,7 @@ impl Usb {
     }
 
     fn reader(&mut self, endpoint: InEndpoint) -> Result<&mut Reader, TransportError> {
+        self.alive()?;
         let known = endpoints::listed(&self.device);
         let reader = match self.ins.entry(endpoint.address()) {
             Entry::Occupied(open) => open.into_mut(),
@@ -123,6 +136,7 @@ impl BulkTransport for Usb {
         buffer: &mut [u8],
         timeout: Timeout,
     ) -> Result<usize, TransportError> {
+        self.alive()?;
         let length = u16::try_from(buffer.len()).unwrap_or(u16::MAX);
         let data = control::input(&self.interface, request, length, timeout)?;
         let length = data.len().min(buffer.len());
@@ -136,16 +150,26 @@ impl BulkTransport for Usb {
         data: &[u8],
         timeout: Timeout,
     ) -> Result<(), TransportError> {
+        self.alive()?;
         control::output(&self.interface, request, data, timeout)
     }
 
-    fn clear_halt(&mut self, endpoint: Endpoint, _: Timeout) -> Result<(), TransportError> {
+    fn clear_halt(&mut self, endpoint: Endpoint, timeout: Timeout) -> Result<(), TransportError> {
         match endpoint {
-            Endpoint::Out(out) => self.writer(out)?.halt_cleared(),
+            Endpoint::Out(out) => {
+                self.writer(out)?;
+                let (lost, address) = (&mut self.lost, out.address());
+                clear(&mut self.outs, address, lost, timeout, |pipe| {
+                    pipe.halt_cleared()
+                })
+            }
             Endpoint::In(incoming) => {
-                let (pipe, queue) = self.reader(incoming)?;
-                queue.clear();
-                pipe.halt_cleared()
+                self.reader(incoming)?;
+                let (lost, address) = (&mut self.lost, incoming.address());
+                clear(&mut self.ins, address, lost, timeout, |(pipe, queue)| {
+                    queue.clear();
+                    pipe.halt_cleared()
+                })
             }
         }
     }
