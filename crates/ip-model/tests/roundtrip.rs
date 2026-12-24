@@ -9,10 +9,12 @@ use ip_model::{DisplayItem, write_display_items};
 
 fn assert_identical(name: &str) {
     let written = write_display_items(&load(name));
-    assert_eq!(
+    let expected = data(name);
+    assert!(
+        written == expected,
+        "{name}\nwritten:\n{}\nexpected:\n{}",
         String::from_utf8_lossy(&written),
-        String::from_utf8_lossy(&data(name)),
-        "{name}"
+        String::from_utf8_lossy(&expected)
     );
 }
 

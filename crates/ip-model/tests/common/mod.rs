@@ -101,7 +101,11 @@ pub fn assert_read_like_dotnet(case: &str, items: Vec<DisplayItem>) {
 /// Writing a read document gives back these very bytes.
 pub fn assert_kept(source: &str) {
     let written = write_display_items(&parse(source));
-    assert_eq!(String::from_utf8_lossy(&written), source);
+    assert!(
+        written == source.as_bytes(),
+        "written:\n{}\nexpected:\n{source}",
+        String::from_utf8_lossy(&written)
+    );
 }
 
 /// Default style with the font the oracle gives new items.
