@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use ip_svg::{Picture, Reader, Request};
+use ip_svg::{Reader, Request};
 
 use super::animation::Animation;
 use super::vector::Vector;
@@ -18,21 +18,26 @@ pub(crate) const NO_READER: &str = "no SVG reader is set";
 pub(crate) enum Prepared {
     /// For the codecs of Skia.
     Raster(Vec<u8>),
-    /// An SVG the helper has drawn, with its file for the sizes to come.
-    Svg { bytes: Arc<[u8]>, picture: Picture },
+    /// An SVG the helper has measured, with its file for the drawings to come.
+    Svg {
+        bytes: Arc<[u8]>,
+        natural: (i32, i32),
+    },
 }
 
 impl Prepared {
-    /// Drawing an SVG may take long: not for the drawing thread.
-    pub(crate) fn new(bytes: Vec<u8>, svg: Option<&Reader>) -> Result<Self, String> {
-        if !is_svg(&bytes) {
-            return Ok(Self::Raster(bytes));
-        }
+    /// Asks the helper the size of the SVG `source` gives, once it has a place for it.
+    /// No pixels are asked: at its natural size a picture may take far more than at the
+    /// sizes it is shown at. It may take long: not for the drawing thread.
+    pub(crate) fn measured<B: AsRef<[u8]> + Into<Arc<[u8]>>>(
+        source: impl FnOnce() -> Result<B, String>,
+        svg: Option<&Reader>,
+    ) -> Result<Self, String> {
         let svg = svg.ok_or(NO_READER)?;
-        let picture = svg.draw(&bytes, Request::Natural)?;
+        let (bytes, picture) = svg.draw_from(source, Request::Measure)?;
         Ok(Self::Svg {
             bytes: bytes.into(),
-            picture,
+            natural: picture.natural,
         })
     }
 }
@@ -59,9 +64,8 @@ pub(crate) fn is_svg(bytes: &[u8]) -> bool {
 impl Asset {
     pub(crate) fn decode(prepared: Prepared, now: Duration) -> Result<Self, String> {
         match prepared {
-            Prepared::Svg { bytes, picture } => {
-                let vector = Vector::new(bytes, &picture);
-                vector.map(|vector| Self::Svg(Box::new(vector)))
+            Prepared::Svg { bytes, natural } => {
+                Ok(Self::Svg(Box::new(Vector::new(bytes, natural))))
             }
             Prepared::Raster(bytes) => {
                 let animation = Animation::new(&bytes, now);
@@ -89,10 +93,10 @@ impl Asset {
     }
 
     /// Drops the resized frames and sizes nobody has drawn for a while.
-    pub(crate) fn sweep(&mut self, now: Duration) {
+    pub(crate) fn sweep(&mut self, now: Duration, persistent: bool) {
         match self {
             Self::Raster(animation) => animation.sweep(now),
-            Self::Svg(vector) => vector.sweep(now),
+            Self::Svg(vector) => vector.sweep(now, persistent),
             Self::Failed => {}
         }
     }

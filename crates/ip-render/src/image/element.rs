@@ -92,7 +92,11 @@ impl Painter<'_, '_> {
             draw::picture(self.canvas, &card, &place);
             return Ok(());
         };
-        self.put(found, &place, image.cache)?;
+        if !self.put(found, &place, image.cache)? {
+            let card = placeholder(place.width, place.height)?;
+            draw::picture(self.canvas, &card, &place);
+            return Ok(());
+        }
         // Over a failed load too.
         if image.layer {
             draw::layer(self.canvas, color(&image.layer_color)?, &place);

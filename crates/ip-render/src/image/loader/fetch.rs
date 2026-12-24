@@ -1,14 +1,14 @@
-//! A first load: from the disk or the web, and through the SVG helper when it is one.
+//! A first load: from the disk or the web, and what is told of an SVG by the helper.
 
 use std::fs::{self, File, Metadata};
-use std::io::Read;
+use std::io::Read as _;
 use std::sync::Arc;
 
 use ip_paths::is_remote_or_device;
-use ip_svg::{Reader, Request};
+use ip_svg::Reader;
 
 use crate::image::Network;
-use crate::image::asset::{HEAD, NO_READER, Prepared, is_svg};
+use crate::image::asset::{HEAD, Prepared, is_svg};
 use crate::image::source::{NOT_LOCAL, is_url};
 
 /// No picture comes close; a larger file is refused rather than held in memory.
@@ -43,39 +43,49 @@ fn rest(file: &mut File, mut head: Vec<u8>, largest: usize) -> Result<Vec<u8>, S
     Ok(head)
 }
 
-/// A file of the disk. An SVG is read whole only once the helper has a place for it, so
-/// that the loads waiting for one hold no files.
-fn file(path: &str, svg: Option<&Reader>) -> Result<Prepared, String> {
-    let mut file = open(path)?;
+/// What a first load has in hand: a raster picture, or an SVG for the helper.
+pub(super) enum Read {
+    Raster(Vec<u8>),
+    /// The file is an SVG: it is read whole only once the helper has a place for it,
+    /// so that the loads waiting for one hold no files.
+    SvgFile,
+    SvgBytes(Vec<u8>),
+}
+
+fn head(file: &mut File) -> Result<Vec<u8>, String> {
     let mut head = Vec::with_capacity(HEAD);
-    let read = (&mut file).take(HEAD as u64).read_to_end(&mut head);
+    let read = file.take(HEAD as u64).read_to_end(&mut head);
     read.map_err(|error| error.to_string())?;
-    if !is_svg(&head) {
-        return rest(&mut file, head, LARGEST).map(Prepared::Raster);
-    }
-    let svg = svg.ok_or(NO_READER)?;
-    let whole = || rest(&mut file, head, ip_svg::LARGEST);
-    let (bytes, picture) = svg.draw_from(whole, Request::Natural)?;
-    Ok(Prepared::Svg {
-        bytes: Arc::from(bytes),
-        picture,
-    })
+    Ok(head)
+}
+
+pub(super) fn measure_file(path: &str, svg: Option<&Reader>) -> Result<Prepared, String> {
+    let whole = || rest(&mut open(path)?, Vec::new(), ip_svg::LARGEST);
+    Prepared::measured(whole, svg)
 }
 
 pub(super) fn first(
     key: &str,
     from_assets: bool,
     network: Option<&Arc<dyn Network>>,
-    svg: Option<&Reader>,
-) -> Result<Prepared, String> {
+) -> Result<Read, String> {
     if !is_url(key) {
         // The last check before the disk for what a profile names. The assets folder
         // is where the program put it, a share included.
         if !from_assets && is_remote_or_device(key) {
             return Err(NOT_LOCAL.to_owned());
         }
-        return file(key, svg);
+        let mut file = open(key)?;
+        let head = head(&mut file)?;
+        if is_svg(&head) {
+            return Ok(Read::SvgFile);
+        }
+        return rest(&mut file, head, LARGEST).map(Read::Raster);
     }
     let bytes = network.ok_or("no network to download from")?.get(key)?;
-    Prepared::new(bytes, svg)
+    Ok(if is_svg(&bytes) {
+        Read::SvgBytes(bytes)
+    } else {
+        Read::Raster(bytes)
+    })
 }

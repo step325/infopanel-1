@@ -15,7 +15,7 @@ pub(super) struct Entry {
     /// When the download of what is shown, or of the last attempt, was asked.
     loaded: Duration,
     pub(super) used: Duration,
-    persistent: bool,
+    pub(super) persistent: bool,
     not_before: Duration,
     /// The ticket and time of the refresh on its way.
     refreshing: Option<(u64, Duration)>,

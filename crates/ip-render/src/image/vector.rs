@@ -1,173 +1,187 @@
-//! An SVG as the renderer holds it: its file and what the helper has drawn of it, at its
-//! natural size and at the sizes elements show it at. Nothing here reads or draws an SVG.
+//! An SVG as the renderer holds it: its file, its natural size and what the helper has
+//! drawn of it at the sizes elements show it at. Nothing here reads or draws an SVG.
+//!
+//! How many bytes all of them may hold is for the store to say (`store/budget.rs`).
+
+mod held;
+mod rendition;
 
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
 use ip_svg::Picture;
-use skia_safe::{AlphaType, ColorType, Data, Image, ImageInfo, images};
 
-/// The most sizes held of one SVG, besides the natural one.
-const KEPT: usize = 4;
-/// A size nobody has drawn for this long makes room for a new one.
-const IDLE: Duration = Duration::from_secs(1);
+pub(crate) use rendition::{Rendition, bytes_of};
+
+/// The most drawings of one SVG on their way at once.
+const ON_THE_WAY: usize = 4;
+/// After this many drawings the helper refused or fell on, with none drawn between them,
+/// no more of the file are asked.
+const REFUSALS: u8 = 3;
+/// After a drawing that may pass nothing is asked for this long, then twice as long at
+/// each one in a row, up to sixty-four times.
+const RETRY: Duration = Duration::from_secs(10);
 /// A size nobody draws is dropped after this long, as the resized frames are.
 const LIFE: Duration = Duration::from_secs(5);
 
-/// The pixels of one drawing.
-pub(crate) struct Rendition {
-    /// `None` when there is nothing to draw.
-    pub(crate) image: Option<Image>,
-    /// The box the SVG was stretched into.
-    pub(crate) size: (u32, u32),
-    /// How far the image goes beyond the box: left, top, right, bottom.
-    pub(crate) margins: [u32; 4],
+/// What is being done about one size.
+#[derive(Clone, Copy, PartialEq)]
+enum State {
+    /// Nothing: what is here is the file at this size.
+    Done,
+    /// To be asked.
+    Due,
+    /// On its way under this ticket, with this many bytes set aside for it.
+    Asked { ticket: u64, reserved: usize },
+    /// The helper does not draw it.
+    Failed,
 }
 
-impl Rendition {
-    fn new(picture: &Picture) -> Result<Self, String> {
-        let (width, height) = (picture.width() as i32, picture.height() as i32);
-        let image = if width > 0 && height > 0 {
-            let color = (ColorType::BGRA8888, AlphaType::Premul);
-            let info = ImageInfo::new((width, height), color.0, color.1, None);
-            let data = Data::new_copy(&picture.pixels);
-            let image = images::raster_from_data(&info, data, width as usize * 4);
-            Some(image.ok_or("cannot make an image of the SVG")?)
-        } else {
-            None
-        };
-        Ok(Self {
-            image,
-            size: picture.size,
-            margins: picture.margins,
-        })
-    }
-}
-
-/// One size beside the natural one.
+/// One size elements show.
 struct Slot {
     drawn: Option<Rendition>,
     used: Duration,
-    /// The ticket of the drawing on its way.
-    pending: Option<u64>,
-    /// What is here, if anything, is not the file at this size.
-    stale: bool,
+    state: State,
 }
 
 /// A loaded SVG.
 pub(crate) struct Vector {
-    bytes: Arc<[u8]>,
+    file: Arc<[u8]>,
     natural: (i32, i32),
-    base: Rendition,
     sizes: HashMap<(u32, u32), Slot>,
+    refused: u8,
+    /// Drawings in a row that did not come for reasons that may pass.
+    passed: u8,
+    /// Nothing is asked before this.
+    not_before: Duration,
 }
 
 impl Vector {
-    /// The file and its drawing at the natural size.
-    pub(crate) fn new(bytes: Arc<[u8]>, picture: &Picture) -> Result<Self, String> {
-        Ok(Self {
-            bytes,
-            natural: picture.natural,
-            base: Rendition::new(picture)?,
+    pub(crate) fn new(file: Arc<[u8]>, natural: (i32, i32)) -> Self {
+        Self {
+            file,
+            natural,
             sizes: HashMap::new(),
-        })
+            refused: 0,
+            passed: 0,
+            not_before: Duration::ZERO,
+        }
     }
 
     pub(crate) fn size(&self) -> (i32, i32) {
         self.natural
     }
 
-    /// Notes that `size` is shown at `now`, and gives the file back when a drawing at
-    /// that size is to be asked for. With no room for one more, the picture is stretched.
-    pub(crate) fn want(&mut self, size: (u32, u32), now: Duration) -> Option<Arc<[u8]>> {
-        // A picture without a natural size has nothing to show at any other.
+    pub(crate) fn file(&self) -> Arc<[u8]> {
+        self.file.clone()
+    }
+
+    fn on_the_way(&self) -> usize {
+        let asked = |slot: &&Slot| matches!(slot.state, State::Asked { .. });
+        self.sizes.values().filter(asked).count()
+    }
+
+    /// Whether something is still to arrive.
+    pub(crate) fn waiting(&self) -> bool {
+        self.on_the_way() > 0
+    }
+
+    /// Notes that `size` is shown at `now`: whether a drawing of it is to be asked.
+    pub(crate) fn want(&mut self, size: (u32, u32), now: Duration) -> bool {
+        let slot = self.sizes.get_mut(&size);
+        let due = slot.is_none_or(|slot| {
+            slot.used = now;
+            slot.state == State::Due
+        });
+        // A picture without a natural size has nothing to show at any.
         let empty = ip_svg::fit(self.natural.0, self.natural.1) == (0, 0);
-        if empty || size == self.base.size {
-            return None;
-        }
-        if !self.sizes.contains_key(&size) && !self.make_room(now) {
-            return None;
-        }
+        let may = !empty && self.refused < REFUSALS && now >= self.not_before;
+        due && may && self.on_the_way() < ON_THE_WAY
+    }
+
+    /// The drawing of `size` is on its way.
+    pub(crate) fn asked(&mut self, size: (u32, u32), ticket: u64, reserved: usize, now: Duration) {
+        let state = State::Asked { ticket, reserved };
         let slot = self.sizes.entry(size).or_insert(Slot {
             drawn: None,
             used: now,
-            pending: None,
-            stale: true,
+            state,
         });
-        slot.used = now;
-        (slot.stale && slot.pending.is_none()).then(|| self.bytes.clone())
+        slot.state = state;
     }
 
-    /// Whether one more size fits, after dropping the longest unused if it may go.
-    fn make_room(&mut self, now: Duration) -> bool {
-        if self.sizes.len() < KEPT {
-            return true;
-        }
-        let idle = self
-            .sizes
-            .iter()
-            .filter(|(_, slot)| slot.pending.is_none() && now.saturating_sub(slot.used) >= IDLE);
-        let oldest = idle.min_by_key(|(_, slot)| slot.used);
-        let oldest = oldest.map(|(&size, _)| size);
-        oldest.is_some_and(|size| self.sizes.remove(&size).is_some())
+    fn waited(&mut self, ticket: u64) -> Option<&mut Slot> {
+        let mine =
+            |slot: &&mut Slot| matches!(slot.state, State::Asked { ticket: t, .. } if t == ticket);
+        self.sizes.values_mut().find(mine)
     }
 
-    /// The drawing of `size` is on its way, under `ticket`.
-    pub(crate) fn asked(&mut self, size: (u32, u32), ticket: u64) {
-        if let Some(slot) = self.sizes.get_mut(&size) {
-            slot.pending = Some(ticket);
-            slot.stale = false;
+    /// The bytes set aside for `ticket`, or `None` when it is not waited for.
+    pub(crate) fn reserved(&mut self, ticket: u64) -> Option<usize> {
+        match self.waited(ticket)?.state {
+            State::Asked { reserved, .. } => Some(reserved),
+            _ => None,
         }
     }
 
-    /// Whether the drawing of `size` under `ticket` is still waited for.
-    pub(crate) fn expects(&self, size: (u32, u32), ticket: u64) -> bool {
-        let slot = self.sizes.get(&size);
-        slot.is_some_and(|slot| slot.pending == Some(ticket))
-    }
-
-    /// Takes the drawing of `size`.
-    pub(crate) fn accept(&mut self, size: (u32, u32), picture: &Picture) -> Result<(), String> {
-        let drawn = Rendition::new(picture)?;
-        if let Some(slot) = self.sizes.get_mut(&size) {
-            slot.pending = None;
+    /// Takes the drawing asked under `ticket`, which has `room` bytes to go into.
+    pub(crate) fn accept(
+        &mut self,
+        ticket: u64,
+        picture: &Picture,
+        room: usize,
+    ) -> Result<(), String> {
+        let drawn = Rendition::new(picture, room)?;
+        if let Some(slot) = self.waited(ticket) {
+            slot.state = State::Done;
             slot.drawn = Some(drawn);
+            (self.refused, self.passed) = (0, 0);
+            self.not_before = Duration::ZERO;
         }
         Ok(())
     }
 
-    /// What to show in a box of `size`: its own drawing, or meanwhile the smallest one
-    /// that covers it, or else the largest.
-    pub(crate) fn shown(&self, size: (u32, u32)) -> &Rendition {
-        if let Some(drawn) = self.sizes.get(&size).and_then(|slot| slot.drawn.as_ref()) {
-            return drawn;
+    /// The drawing asked under `ticket` did not come. What is shown stays.
+    pub(crate) fn fail(&mut self, ticket: u64, may_pass: bool, now: Duration) {
+        let Some(slot) = self.waited(ticket) else {
+            return;
+        };
+        if may_pass {
+            slot.state = State::Due;
+            self.not_before = now + RETRY * (1 << self.passed.min(6));
+            self.passed = self.passed.saturating_add(1);
+        } else {
+            slot.state = State::Failed;
+            self.refused = self.refused.saturating_add(1);
         }
-        if size == self.base.size {
-            return &self.base;
-        }
-        let others = self.sizes.values().filter_map(|slot| slot.drawn.as_ref());
-        let all = std::iter::once(&self.base).chain(others);
-        let area = |drawn: &&Rendition| u64::from(drawn.size.0) * u64::from(drawn.size.1);
-        let covers = |drawn: &&Rendition| drawn.size.0 >= size.0 && drawn.size.1 >= size.1;
-        let covering = all.clone().filter(covers).min_by_key(area);
-        covering
-            .or_else(|| all.max_by_key(area))
-            .unwrap_or(&self.base)
+    }
+
+    /// What to show in a box of `size`: its own drawing, or else the smallest one that
+    /// covers it, or else the largest.
+    pub(crate) fn shown(&mut self, size: (u32, u32), now: Duration) -> Option<&Rendition> {
+        let area = |of: (u32, u32)| u64::from(of.0) * u64::from(of.1);
+        let drawn = self.sizes.iter().filter(|(_, slot)| slot.drawn.is_some());
+        let best = drawn.min_by_key(|&(&other, _)| {
+            let covers = other.0 >= size.0 && other.1 >= size.1;
+            match (other == size, covers) {
+                (true, _) => (0, 0),
+                (false, true) => (1, area(other)),
+                (false, false) => (2, u64::MAX - area(other)),
+            }
+        });
+        let best = best.map(|(&size, _)| size)?;
+        let slot = self.sizes.get_mut(&best)?;
+        slot.used = now;
+        slot.drawn.as_ref()
     }
 
     /// Keeps showing the sizes of `older`, the file as it was, until each is drawn anew.
     pub(crate) fn adopt(&mut self, older: &mut Self) {
         self.sizes = std::mem::take(&mut older.sizes);
         for slot in self.sizes.values_mut() {
-            slot.pending = None;
-            slot.stale = true;
+            slot.state = State::Due;
         }
-    }
-
-    pub(crate) fn sweep(&mut self, now: Duration) {
-        self.sizes
-            .retain(|_, slot| now.saturating_sub(slot.used) < LIFE);
     }
 }
 

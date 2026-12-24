@@ -19,14 +19,14 @@ fn answer(loader: &mut Loader) -> Result<Prepared, String> {
     let [loaded] = <[_; 1]>::try_from(loader.take()).ok().unwrap();
     match loaded.content {
         Content::First(content) => content,
-        Content::Sized(..) => panic!("another size"),
+        Content::Sized(_) => panic!("a drawing"),
     }
 }
 
-/// Reading and drawing an SVG may take long: it is done here, as the C# does it in a
-/// task, so that the drawing thread only gets pixels.
+/// Reading an SVG may take long: it is done here, as the C# does it in a task, and
+/// nothing is drawn before an element says how large.
 #[test]
-fn an_svg_arrives_already_drawn() {
+fn an_svg_arrives_already_measured() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/images/assets");
     let file = folder.join("00000000-0000-0000-0000-000000000000/shape.svg");
     let mut loader = Loader {
@@ -34,10 +34,10 @@ fn an_svg_arrives_already_drawn() {
         ..Loader::default()
     };
     loader.request(&file.to_string_lossy(), false);
-    let Ok(Prepared::Svg { picture, .. }) = answer(&mut loader) else {
-        panic!("no picture");
+    let Ok(Prepared::Svg { natural, .. }) = answer(&mut loader) else {
+        panic!("not measured");
     };
-    assert_eq!(picture.size, (60, 40));
+    assert_eq!(natural, (60, 40));
 }
 
 /// What no check before has stopped is stopped where the file would be opened.
@@ -108,4 +108,76 @@ fn loads_past_the_limit_wait_without_a_thread() {
     gate.moved.notify_all();
     assert!(loader.wait(TIME));
     assert_eq!(loader.take().len(), 3 * THREADS);
+}
+
+/// Waits until the answer for `key` arrives, whatever else is still on its way.
+fn arrives(loader: &mut Loader, key: &str) -> bool {
+    let started = Instant::now();
+    while started.elapsed() < Duration::from_secs(20) {
+        if loader.take().iter().any(|loaded| loaded.key == key) {
+            return true;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
+fn picture_file() -> String {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/images/assets");
+    let file = folder.join("00000000-0000-0000-0000-000000000000/broken.png");
+    file.to_string_lossy().into_owned()
+}
+
+#[test]
+fn addresses_that_do_not_answer_hold_up_no_file() {
+    let gate = Arc::new(Gate::default());
+    let mut loader = Loader {
+        network: Some(gate.clone()),
+        ..Loader::default()
+    };
+    for i in 0..2 * THREADS {
+        loader.request(&format!("http://example.test/{i}"), false);
+    }
+    loader.request(&picture_file(), false);
+    assert!(arrives(&mut loader, &picture_file()));
+    gate.state.lock().unwrap().1 = true;
+    gate.moved.notify_all();
+    assert!(loader.wait(TIME));
+}
+
+/// A helper that says nothing until the file `release` is there.
+#[cfg(unix)]
+#[test]
+fn svgs_that_stall_hold_up_no_other_picture() {
+    use std::os::unix::fs::PermissionsExt;
+    let named = |name: &str| {
+        let name = format!("ip-render-stall-{}-{name}", std::process::id());
+        std::env::temp_dir().join(name)
+    };
+    let (helper, release, svg) = (named("helper"), named("release"), named("a.svg"));
+    let script = format!(
+        "#!/bin/sh\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 1200 ]; do sleep 0.05; i=$((i + 1)); done\n\
+         echo 'error late'\n",
+        release.display()
+    );
+    std::fs::write(&helper, script).unwrap();
+    std::fs::set_permissions(&helper, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::write(&svg, format!("<svg><!--{}--></svg>", " ".repeat(512))).unwrap();
+    let mut loader = Loader {
+        svg: Some(Reader::new(helper.clone()).with_limit(2 * TIME)),
+        ..Loader::default()
+    };
+    for i in 0..2 * THREADS {
+        // One file under as many names: each is a picture of its own.
+        let name = format!("{}{}", "./".repeat(i), svg.file_name().unwrap().display());
+        loader.request(&format!("{}/{name}", std::env::temp_dir().display()), false);
+    }
+    loader.request(&picture_file(), false);
+    let arrived = arrives(&mut loader, &picture_file());
+    std::fs::write(&release, "").unwrap();
+    assert!(loader.wait(TIME));
+    assert!(arrived);
+    for file in [helper, release, svg] {
+        std::fs::remove_file(file).unwrap();
+    }
 }

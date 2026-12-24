@@ -11,6 +11,9 @@ internal static class Cases
     private const string Full = "<rect width=\"40\" height=\"30\" fill=\"#ffffff\"/>";
     private const string BadPng = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8AARAwMDP//MzAwAAAf7gP9y5pJpwAAAABJRU5ErkJggg==";
 
+    private const string Out = "<rect x=\"-10\" y=\"5\" width=\"30\" height=\"10\" fill=\"#22aa44\"/>";
+    private const string Png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR42mP4z8AAREDw/z8DAwAd8AP9ueg5QQAAAABJRU5ErkJggg==";
+
     private static string Text(string attributes) => string.Format(Letters, attributes);
 
     private static string Filtered(string primitives, string space = "") =>
@@ -79,5 +82,26 @@ internal static class Cases
         ("non_scaling_stroke", "width=\"40\" height=\"30\" viewBox=\"0 0 4 3\"", "<path d=\"M0.5 1.5H3.5\" stroke=\"#dd2222\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>"),
         ("paint_order", Sized, "<rect x=\"8\" y=\"8\" width=\"24\" height=\"14\" fill=\"#dd2222\" stroke=\"#22aa44\" stroke-width=\"6\" paint-order=\"stroke\"/>"),
         ("blend_mode", Sized, Box + "<rect x=\"15\" y=\"10\" width=\"20\" height=\"15\" fill=\"#22aa44\" style=\"mix-blend-mode:screen\"/>"),
+        ("overflow_hidden", Sized + " overflow=\"hidden\"", Out),
+        ("overflow_hidden_style", Sized + " style=\"overflow:hidden\"", Out),
+        ("overflow_hidden_capitals", Sized + " overflow=\"HIDDEN\"", Out),
+        ("overflow_scroll", Sized + " overflow=\"scroll\"", Out),
+        ("overflow_auto", Sized + " overflow=\"auto\"", Out),
+        ("overflow_visible", Sized + " overflow=\"visible\"", Out),
+        ("overflow_sheet", Sized, "<style>svg{overflow:hidden}</style>" + Out),
+        ("overflow_style_wins", Sized + " overflow=\"hidden\" style=\"overflow:visible\"", Out),
+        ("root_display_none", Sized + " display=\"none\"", Box),
+        ("root_display_none_style", Sized + " style=\"display:none\"", Box),
+        ("root_display_none_sheet", Sized, "<style>svg{display:none}</style>" + Box),
+        ("font_size_percent", Sized, "<g font-size=\"10\"><text x=\"4\" y=\"20\" font-family=\"Liberation Sans\" font-size=\"140%\" fill=\"#dddddd\">Agb</text></g>"),
+        ("font_size_em", Sized, "<g font-size=\"10\"><text x=\"4\" y=\"20\" font-family=\"Liberation Sans\" font-size=\"1.4em\" fill=\"#dddddd\">Agb</text></g>"),
+        ("font_size_keyword", Sized, "<text x=\"4\" y=\"20\" font-family=\"Liberation Sans\" font-size=\"large\" fill=\"#dddddd\">Agb</text>"),
+        ("font_shorthand_quoted", Sized, "<text x=\"2\" y=\"20\" style=\"font:14px 'Liberation Mono'\" fill=\"#dddddd\">illi.il</text>"),
+        ("color_in_four_digits", Sized, Box.Replace("#dd2222", "#d228")),
+        ("animate_at_its_start", Sized, Box.Replace("/>", "><animate attributeName=\"x\" from=\"12\" to=\"20\" dur=\"1s\"/></rect>")),
+        ("ellipse_with_one_radius", Sized, "<ellipse cx=\"20\" cy=\"15\" rx=\"12\" fill=\"#dd2222\"/>"),
+        ("mask_type_alpha", Sized, "<mask id=\"m\" mask-type=\"alpha\"><rect width=\"20\" height=\"30\" fill=\"#000000\"/></mask><g mask=\"url(#m)\">" + Box + "</g>"),
+        ("image_rendering_speed", Sized, $"<image x=\"5\" y=\"5\" width=\"20\" height=\"20\" image-rendering=\"optimizeSpeed\" xlink:href=\"data:image/png;base64,{Png}\"/>"),
+        ("pattern_transform", Sized, "<pattern id=\"p\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\" patternTransform=\"translate(3 0) rotate(30)\"><rect width=\"5\" height=\"5\" fill=\"#22aa44\"/></pattern>" + Box.Replace("#dd2222", "url(#p)")),
     };
 }

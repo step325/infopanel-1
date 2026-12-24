@@ -10,7 +10,7 @@ use super::plugin;
 use super::source::{
     NOT_LOCAL, NOT_PLAIN, NOT_STREAM, NOT_WEB, Origin, is_stream, is_url, is_video,
 };
-use super::store::Wanted;
+use super::store::{Drawing, Wanted};
 use crate::RenderError;
 use crate::scene::Painter;
 
@@ -119,16 +119,17 @@ impl Painter<'_, '_> {
         }
     }
 
-    /// `DrawImage` of a cached or plugin picture.
+    /// `DrawImage` of a cached or plugin picture. `false` while there is nothing of it
+    /// to draw yet, as for an SVG whose first drawing is on its way.
     pub(crate) fn put(
         &mut self,
         found: Found,
         place: &Placement,
         keep: bool,
-    ) -> Result<(), RenderError> {
+    ) -> Result<bool, RenderError> {
         let size = (place.width, place.height);
         if size.0 <= 0 || size.1 <= 0 {
-            return Ok(());
+            return Ok(true);
         }
         let now = self.context.charts.now;
         match found {
@@ -146,13 +147,15 @@ impl Painter<'_, '_> {
                 }
                 Some(Asset::Svg(_)) => {
                     let fitted = ip_svg::fit(place.width, place.height);
-                    if let Some(rendition) = self.images.store.svg(&key, fitted, now) {
-                        draw::svg(self.canvas, rendition, place);
+                    match self.images.store.svg(&key, fitted, now) {
+                        Drawing::Shown(rendition) => draw::svg(self.canvas, rendition, place),
+                        Drawing::Loading => return Ok(false),
+                        Drawing::Nothing => {}
                     }
                 }
                 Some(Asset::Failed) | None => {}
             },
         }
-        Ok(())
+        Ok(true)
     }
 }

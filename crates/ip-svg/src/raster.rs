@@ -59,7 +59,9 @@ pub(crate) fn draw(document: &Document, request: Request) -> Result<(Header, Vec
     );
     let drawn = (!document.blank).then_some(&document.tree);
     let bounds = drawn.and_then(|tree| tree.root().abs_layer_bounding_box());
-    header.margins = margins(bounds, scale, size);
+    if !document.clipped {
+        header.margins = margins(bounds, scale, size);
+    }
     let [left, top, right, bottom] = header.margins;
     let surface = Pixmap::new(left + size.0 + right, top + size.1 + bottom);
     let mut surface = surface.ok_or("no surface of that size")?;

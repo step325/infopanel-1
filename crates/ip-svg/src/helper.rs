@@ -1,7 +1,8 @@
 //! The side of the helper process: the request and the file on standard input, the answer
 //! on standard output, as `protocol.rs` says:
 //!
-//! - request: one line, `natural` or `size <width> <height>`, then the file up to the end;
+//! - request: one line, `measure`, `natural` or `size <width> <height>`, then the file up
+//!   to the end;
 //! - answer: `ok <natural width> <natural height> <width> <height> <left> <top> <right>
 //!   <bottom>` on one line, then `(left + width + right) * (top + height + bottom) * 4`
 //!   bytes of BGRA with premultiplied alpha; or `error <reason>` on one line.

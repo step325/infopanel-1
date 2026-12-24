@@ -3,6 +3,7 @@
 //! draws them.
 
 mod arrival;
+mod budget;
 mod entry;
 
 use std::collections::{HashMap, HashSet};
@@ -10,7 +11,8 @@ use std::time::Duration;
 
 use super::asset::Asset;
 use super::loader::Loader;
-use super::vector::Rendition;
+use super::vector::{Rendition, Vector, bytes_of};
+use budget::Budget;
 use entry::Entry;
 
 /// Failures kept for whoever writes the log.
@@ -37,6 +39,15 @@ pub(crate) struct Wanted {
     pub(crate) from_assets: bool,
 }
 
+/// What there is of an SVG for a box.
+pub(crate) enum Drawing<'a> {
+    Shown(&'a Rendition),
+    /// The first one is on its way.
+    Loading,
+    /// The helper gives none.
+    Nothing,
+}
+
 /// A first load that has not arrived.
 struct Pending {
     ticket: u64,
@@ -52,6 +63,7 @@ pub(crate) struct ImageStore {
     errors: Vec<ImageLoadError>,
     /// The sources already reported as not to be opened.
     refused: HashSet<String>,
+    budget: Budget,
 }
 
 impl ImageStore {
@@ -87,16 +99,45 @@ impl ImageStore {
         self.entries.get_mut(key).map(|entry| &mut entry.asset)
     }
 
+    fn vector(&mut self, key: &str) -> Option<&mut Vector> {
+        match &mut self.entries.get_mut(key)?.asset {
+            Asset::Svg(vector) => Some(vector),
+            _ => None,
+        }
+    }
+
     /// What to show of the SVG of `key` in a box of `size`, asking for a drawing at that
     /// size when there is none.
-    pub(crate) fn svg(&mut self, key: &str, size: (u32, u32), now: Duration) -> Option<&Rendition> {
-        let Asset::Svg(vector) = &mut self.entries.get_mut(key)?.asset else {
-            return None;
-        };
-        if let Some(bytes) = vector.want(size, now) {
-            vector.asked(size, self.loader.redraw(key, bytes, size));
+    pub(crate) fn svg(&mut self, key: &str, size: (u32, u32), now: Duration) -> Drawing<'_> {
+        if self
+            .vector(key)
+            .is_some_and(|vector| vector.want(size, now))
+        {
+            self.ask(key, size, now);
         }
-        Some(vector.shown(size))
+        let Some(vector) = self.vector(key) else {
+            return Drawing::Nothing;
+        };
+        let waiting = vector.waiting();
+        match vector.shown(size, now) {
+            Some(shown) => Drawing::Shown(shown),
+            None if waiting => Drawing::Loading,
+            None => Drawing::Nothing,
+        }
+    }
+
+    fn ask(&mut self, key: &str, size: (u32, u32), now: Duration) {
+        let free = self.room(bytes_of(size), now);
+        let Some(asked) = budget::within(size, free) else {
+            return;
+        };
+        let Some(file) = self.vector(key).map(|vector| vector.file()) else {
+            return;
+        };
+        let ticket = self.loader.redraw(key, file, asked);
+        if let Some(vector) = self.vector(key) {
+            vector.asked(size, ticket, bytes_of(asked), now);
+        }
     }
 
     fn report(&mut self, source: String, reason: String) {
@@ -116,7 +157,7 @@ impl ImageStore {
     pub(crate) fn sweep(&mut self, now: Duration) {
         self.entries.retain(|_, entry| !entry.expired(now));
         for entry in self.entries.values_mut() {
-            entry.asset.sweep(now);
+            entry.asset.sweep(now, entry.persistent);
         }
     }
 

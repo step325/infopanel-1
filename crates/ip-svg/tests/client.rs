@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use common::{SQUARE, assert_draws_again, document};
-use ip_svg::{Reader, Request};
+use ip_svg::{Reader, Request, may_pass};
 
 fn folder() -> PathBuf {
     PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -29,50 +29,79 @@ fn script(name: &str, body: &str) -> PathBuf {
 /// A header for a box of 2 by 1, and its eight bytes.
 const GOOD: &str = "printf 'ok 2 1 2 1 0 0 0 0\\n12345678'";
 
-/// Name, script and what the reason must say, for a picture asked at 2 by 1.
-const CASES: [(&str, &str, &str); 15] = [
+/// Name, script, what the reason must say and whether the same file may be drawn another
+/// time, for a picture asked at 2 by 1.
+const CASES: [(&str, &str, &str, bool); 16] = [
     (
         "huge",
         "printf 'ok 2 1 999999 999999 0 0 0 0\\n'",
         "invalid",
+        false,
     ),
     (
         "other-size",
         "printf 'ok 2 1 1 2 0 0 0 0\\n12345678'",
         "invalid",
+        false,
     ),
     (
         "other-width",
         "printf 'ok 2 1 3 1 0 0 0 0\\n123456789012'",
         "invalid",
+        false,
     ),
     (
         "margins",
         "printf 'ok 2 1 2 1 4294967295 0 0 0\\n'",
         "invalid",
+        false,
     ),
-    ("wide-margin", "printf 'ok 2 1 2 1 3 0 0 0\\n'", "invalid"),
+    (
+        "wide-margin",
+        "printf 'ok 2 1 2 1 3 0 0 0\\n'",
+        "invalid",
+        false,
+    ),
     (
         "empty-with-size",
         "printf 'ok 0 0 2 1 0 0 0 0\\n12345678'",
         "invalid",
+        false,
     ),
-    ("fewer", "printf 'ok 2 1 2 1 0 0 0 0\\n1234567'", "invalid"),
-    ("more", "printf 'ok 2 1 2 1 0 0 0 0\\n123456789'", "invalid"),
-    ("fields", "printf 'ok 2 1 2 1\\n12345678'", "invalid"),
-    ("nonsense", "printf 'hello\\n'", "invalid"),
-    ("endless-line", "exec cat /dev/zero", "invalid"),
-    ("open-line", "printf 'ok 2 1'", "invalid"),
-    ("reported", "printf 'error no such luck\\n'", "no such luck"),
-    ("crash", "kill -9 $$", "crashed"),
-    ("own-time", "exit 3", "timed out"),
+    (
+        "fewer",
+        "printf 'ok 2 1 2 1 0 0 0 0\\n1234567'",
+        "invalid",
+        false,
+    ),
+    (
+        "more",
+        "printf 'ok 2 1 2 1 0 0 0 0\\n123456789'",
+        "invalid",
+        false,
+    ),
+    ("fields", "printf 'ok 2 1 2 1\\n12345678'", "invalid", false),
+    ("nonsense", "printf 'hello\\n'", "invalid", false),
+    ("endless-line", "exec cat /dev/zero", "invalid", false),
+    ("open-line", "printf 'ok 2 1'", "invalid", false),
+    (
+        "reported",
+        "printf 'error no such luck\\n'",
+        "no such luck",
+        false,
+    ),
+    // Killed from outside, as by a system short of memory.
+    ("killed", "kill -9 $$", "crashed", true),
+    // How the helper ends on a file that takes more than it has.
+    ("aborted", "kill -ABRT $$", "crashed", false),
+    ("own-time", "exit 3", "timed out", true),
 ];
 
 #[test]
 fn a_helper_that_misbehaves_only_costs_the_picture() {
     let cases: Vec<_> = CASES
         .iter()
-        .map(|&(name, body, expected)| (name, script(name, body), expected))
+        .map(|&(name, body, expected, passes)| (name, script(name, body), expected, passes))
         .collect();
     let good = script("good", GOOD);
     let status = script("status", &format!("{GOOD}; exit 1"));
@@ -86,10 +115,11 @@ fn a_helper_that_misbehaves_only_costs_the_picture() {
     assert_eq!(picture.pixels, b"12345678");
     #[cfg(target_os = "linux")]
     let before = common::peak();
-    for (name, program, expected) in cases {
+    for (name, program, expected, passes) in cases {
         let reason = Reader::new(program).draw(b"<svg/>", asked);
         let reason = reason.err().unwrap_or_default();
         assert!(reason.contains(expected), "{name}: {reason}");
+        assert_eq!(may_pass(&reason), passes, "{name}: {reason}");
     }
     // What a header declares is not allocated before it is found to be what was asked.
     #[cfg(target_os = "linux")]
@@ -102,7 +132,10 @@ fn a_helper_that_misbehaves_only_costs_the_picture() {
     let reader = Reader::new(silent).with_limit(Duration::from_millis(300));
     let started = Instant::now();
     let reason = reader.draw(&large, asked).err().unwrap_or_default();
-    assert!(reason.contains("timed out"), "{reason}");
+    assert!(
+        reason.contains("timed out") && may_pass(&reason),
+        "{reason}"
+    );
     assert!(started.elapsed() < Duration::from_secs(10));
     // Killed and collected: not even a zombie is left.
     let number = fs::read_to_string(pid).unwrap();
@@ -111,7 +144,10 @@ fn a_helper_that_misbehaves_only_costs_the_picture() {
 
     let reason = Reader::new(folder().join("absent")).draw(b"<svg/>", asked);
     let reason = reason.err().unwrap_or_default();
-    assert!(reason.contains("not found"), "{reason}");
+    assert!(
+        reason.contains("not found") && may_pass(&reason),
+        "{reason}"
+    );
     assert_draws_again();
 }
 

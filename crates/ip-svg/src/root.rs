@@ -56,11 +56,25 @@ fn length(written: &str) -> Option<Length> {
 }
 
 /// The last value of `name` in a `style` that can be read.
-fn styled<'a>(style: &'a str, name: &str) -> Option<&'a str> {
+fn styled<'a>(style: &'a str, name: &str, readable: fn(&str) -> bool) -> Option<&'a str> {
     style.split(';').rev().find_map(|declaration| {
         let (found, value) = declaration.split_once(':')?;
-        let fits = found.trim().eq_ignore_ascii_case(name) && length(value).is_some();
+        let fits = found.trim().eq_ignore_ascii_case(name) && readable(value);
         fits.then_some(value)
+    })
+}
+
+/// The values of `overflow` that keep the picture within its box. A sheet is not asked,
+/// as `Svg.Skia` does not ask it for the root (observed).
+fn clips(root: Node<'_, '_>) -> bool {
+    let style = root.attribute("style");
+    let style = style.and_then(|style| styled(style, "overflow", |_| true));
+    let written = style.or_else(|| root.attribute("overflow"));
+    written.is_some_and(|written| {
+        let written = written.trim();
+        ["hidden", "scroll"]
+            .iter()
+            .any(|way| written.eq_ignore_ascii_case(way))
     })
 }
 
@@ -68,7 +82,9 @@ fn styled<'a>(style: &'a str, name: &str) -> Option<&'a str> {
 /// the far edge of the view box (origin plus side, not the side alone), and there is no
 /// size without one.
 fn side(root: Node<'_, '_>, name: &str, edge: Option<f32>) -> (Option<f32>, bool) {
-    let style = root.attribute("style").and_then(|s| styled(s, name));
+    let readable = |value: &str| length(value).is_some();
+    let style = root.attribute("style");
+    let style = style.and_then(|style| styled(style, name, readable));
     let written = style.or_else(|| root.attribute(name));
     let said = written.and_then(length).unwrap_or(Length::Percent(100.0));
     let pixels = match said {
@@ -90,6 +106,8 @@ pub(crate) struct Root {
     pub(crate) sides: (Option<f32>, Option<f32>),
     /// Nothing of the picture is to be drawn.
     pub(crate) blank: bool,
+    /// What leaves the box of the picture is not to be drawn.
+    pub(crate) clipped: bool,
     /// Where each of `width` and `height` is written.
     places: [Option<Range<usize>>; 2],
     /// Where an attribute can be added: after the name of the root.
@@ -116,6 +134,7 @@ impl Root {
         Self {
             sides: (width.0, height.0),
             blank: width.1 || height.1,
+            clipped: clips(root),
             places: [place("width"), place("height")],
             after_name: start + name.unwrap_or(0),
         }

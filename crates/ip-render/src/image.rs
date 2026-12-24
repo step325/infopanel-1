@@ -9,8 +9,12 @@
 //! picture like any other. An SVG built to stall or to end whoever draws it costs its
 //! own picture only.
 //!
+//! An SVG is first only measured, then drawn at the sizes its elements show it at; what
+//! fails at one size leaves on screen what there is.
+//!
 //! What the program itself guards: which files and addresses are opened (below), that
-//! only regular files are read, how large they are and how many are read at once.
+//! only regular files are read, how large they are, how many are read at once and how
+//! many bytes of SVG files and drawings are held (`store/budget.rs`).
 //!
 //! Unlike the original, which opens whatever path an element names, a relative one has to
 //! be a plain file name of the assets, an element of the web or of a stream goes to the

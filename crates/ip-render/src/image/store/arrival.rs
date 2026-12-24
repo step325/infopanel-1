@@ -6,6 +6,7 @@ use ip_svg::Picture;
 
 use super::super::asset::{Asset, Prepared};
 use super::super::loader::{Content, Loaded};
+use super::super::vector::Vector;
 use super::{Entry, ImageStore};
 
 impl ImageStore {
@@ -24,32 +25,37 @@ impl ImageStore {
         } = loaded;
         match content {
             Content::First(content) => self.first(key, ticket, content, now),
-            Content::Sized(size, picture) => self.sized(key, ticket, size, picture),
+            Content::Sized(picture) => self.sized(key, ticket, picture, now),
         }
     }
 
-    /// A size the helper cannot draw leaves the whole picture failed: neither the next
-    /// frame nor another size asks again.
-    fn sized(
-        &mut self,
-        key: String,
-        ticket: u64,
-        size: (u32, u32),
-        picture: Result<Picture, String>,
-    ) {
-        let Some(entry) = self.entries.get_mut(&key) else {
-            return;
-        };
-        let Asset::Svg(vector) = &mut entry.asset else {
-            return;
-        };
+    /// A drawing, or why there is none: then what is on screen stays.
+    fn sized(&mut self, key: String, ticket: u64, picture: Result<Picture, String>, now: Duration) {
         // Anything else was asked of a file or of a size no longer held.
-        if !vector.expects(size, ticket) {
+        let Some(reserved) = self.vector(&key).and_then(|v| v.reserved(ticket)) else {
             return;
-        }
-        if let Err(reason) = picture.and_then(|picture| vector.accept(size, &picture)) {
-            entry.asset = Asset::Failed;
+        };
+        let taken = picture.and_then(|picture| {
+            let free = self.room(picture.pixels.len().saturating_sub(reserved), now);
+            let vector: Option<&mut Vector> = self.vector(&key);
+            let room = free.saturating_add(reserved);
+            vector.map_or(Ok(()), |vector| vector.accept(ticket, &picture, room))
+        });
+        if let Err(reason) = taken {
+            if let Some(vector) = self.vector(&key) {
+                vector.fail(ticket, ip_svg::may_pass(&reason), now);
+            }
             self.report(key, reason);
+        }
+    }
+
+    /// Refuses an SVG whose file cannot be held with the others.
+    fn admitted(&self, key: &str, content: Prepared) -> Result<Prepared, String> {
+        match &content {
+            Prepared::Svg { bytes, .. } if !self.file_fits(key, bytes.len()) => {
+                Err("the SVG files held are too large".to_owned())
+            }
+            _ => Ok(content),
         }
     }
 
@@ -60,6 +66,7 @@ impl ImageStore {
         content: Result<Prepared, String>,
         now: Duration,
     ) {
+        let content = content.and_then(|content| self.admitted(&key, content));
         let mut asset = content.and_then(|content| Asset::decode(content, now));
         let first = self.pending.get(&key).filter(|p| p.ticket == ticket);
         let failure = if let Some(pending) = first {

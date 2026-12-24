@@ -1,8 +1,9 @@
 //! Reading files, downloading and asking the SVG helper on threads of their own, so that
-//! a frame never waits. No more than eight of them run (`pool`): what is asked past that
-//! waits in line.
+//! a frame never waits. Each of the three has its line and its threads (`pool`), so that
+//! what stalls one holds up nothing of the others.
 
 mod fetch;
+mod job;
 mod pool;
 
 use std::sync::Arc;
@@ -13,14 +14,15 @@ use ip_svg::{Picture, Reader};
 
 use super::Network;
 use super::asset::Prepared;
-use pool::{Job, Pool, Task};
+use job::{Job, Task};
+use pool::Pool;
 
 /// What has arrived.
 pub(crate) enum Content {
     /// A first load or a refresh: a picture ready to be decoded, or why there is none.
     First(Result<Prepared, String>),
-    /// An SVG drawn at another size, or why it was not.
-    Sized((u32, u32), Result<Picture, String>),
+    /// A drawing of an SVG, or why there is none.
+    Sized(Result<Picture, String>),
 }
 
 /// An answer to a request.

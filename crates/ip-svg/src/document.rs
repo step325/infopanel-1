@@ -16,6 +16,8 @@ pub(crate) struct Document {
     pub(crate) natural: (i32, i32),
     /// Nothing of the picture is to be drawn.
     pub(crate) blank: bool,
+    /// Nothing is drawn beyond the box.
+    pub(crate) clipped: bool,
 }
 
 /// A raster picture carried by the document itself, by its type or by its first bytes.
@@ -92,5 +94,6 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Document, String> {
         tree,
         natural,
         blank: root.blank,
+        clipped: root.clipped,
     })
 }

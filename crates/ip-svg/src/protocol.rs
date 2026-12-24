@@ -1,7 +1,8 @@
 //! What goes between the program and the helper.
 //!
-//! The request is one line on the standard input of the helper, `natural` or
-//! `size <width> <height>`, followed by the file up to the end.
+//! The request is one line on the standard input of the helper, `measure`, `natural` or
+//! `size <width> <height>`, followed by the file up to the end. The answer to `measure`
+//! is a box of nothing and no pixels: only the natural size is told.
 //!
 //! The answer is one line,
 //! `ok <natural width> <natural height> <width> <height> <left> <top> <right> <bottom>`,
@@ -17,6 +18,8 @@ pub const MAX_SIDE: u32 = 4096;
 /// The size a picture is asked at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Request {
+    /// No pixels: only what the natural size is, which costs no surface.
+    Measure,
     /// Its natural size, reduced in proportion when beyond [`MAX_SIDE`].
     Natural,
     /// A box of this width and height, both from 1 to [`MAX_SIDE`].
@@ -67,6 +70,7 @@ pub fn fit(width: i32, height: i32) -> (u32, u32) {
 impl Request {
     pub(crate) fn line(self) -> String {
         match self {
+            Self::Measure => "measure\n".to_owned(),
             Self::Natural => "natural\n".to_owned(),
             Self::Size(width, height) => format!("size {width} {height}\n"),
         }
@@ -75,6 +79,7 @@ impl Request {
     pub(crate) fn parse(line: &str) -> Option<Self> {
         let mut fields = line.strip_suffix('\n')?.split(' ');
         let request = match fields.next()? {
+            "measure" => Self::Measure,
             "natural" => Self::Natural,
             "size" => Self::Size(fields.next()?.parse().ok()?, fields.next()?.parse().ok()?),
             _ => return None,
@@ -85,7 +90,7 @@ impl Request {
     pub(crate) fn within_limits(self) -> bool {
         let side = |side| (1..=MAX_SIDE).contains(&side);
         match self {
-            Self::Natural => true,
+            Self::Measure | Self::Natural => true,
             Self::Size(width, height) => side(width) && side(height),
         }
     }
@@ -94,6 +99,7 @@ impl Request {
     pub(crate) fn box_of(self, natural: (i32, i32)) -> (u32, u32) {
         let fitted = fit(natural.0, natural.1);
         match self {
+            Self::Measure => (0, 0),
             Self::Size(width, height) if fitted != (0, 0) => (width, height),
             _ => fitted,
         }
@@ -157,7 +163,12 @@ mod tests {
 
     #[test]
     fn a_request_is_read_as_it_is_written() {
-        for request in [Request::Natural, Request::Size(1, MAX_SIDE)] {
+        let asked = [
+            Request::Measure,
+            Request::Natural,
+            Request::Size(1, MAX_SIDE),
+        ];
+        for request in asked {
             assert_eq!(Request::parse(&request.line()), Some(request));
         }
         for line in ["natural", "size 1\n", "size 1 2 3\n", "size -1 2\n", "\n"] {

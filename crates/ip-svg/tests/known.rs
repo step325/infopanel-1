@@ -6,22 +6,21 @@
 #![allow(clippy::unwrap_used, clippy::print_stdout)]
 
 mod common;
+mod look;
 
 use std::fs;
 use std::path::PathBuf;
 
 use common::reader;
-use ip_svg::{Picture, Request};
-
-/// The canvas of the oracle, its background and where the box is on it.
-const CANVAS: (i32, i32) = (100, 80);
-const BACKGROUND: [u8; 3] = [0x10, 0x14, 0x18];
-const PLACE: (i32, i32) = (30, 20);
+use ip_svg::Request;
+use look::{BACKGROUND, CANVAS, composed, expected, unmatched};
 
 /// The cases known to differ, as `lib.rs` says. All the others look alike.
 const DIFFERENT: &[&str] = &[
     "alpha_in_eight_digits",
+    "animate_at_its_start",
     "baseline_sub",
+    "color_in_four_digits",
     "color_matrix_constant",
     "color_matrix_constant_srgb",
     "context_stroke",
@@ -31,65 +30,23 @@ const DIFFERENT: &[&str] = &[
     "direction_rtl",
     "drop_shadow",
     "drop_shadow_beside",
+    "ellipse_with_one_radius",
     "far_outside",
+    "font_shorthand_quoted",
+    "font_size_em",
+    "font_size_keyword",
+    "font_size_percent",
+    "image_rendering_speed",
     "important",
+    "mask_type_alpha",
+    "pattern_transform",
     "picture_with_wrong_checksums",
+    "root_display_none_sheet",
     "root_view_box_of_five",
     "small_caps",
     "writing_mode_tb",
     "xml_1_1",
 ];
-
-/// Red, green and blue of the canvas of the oracle.
-fn expected(file: &PathBuf) -> Vec<[u8; 3]> {
-    let decoder = png::Decoder::new(std::io::BufReader::new(fs::File::open(file).unwrap()));
-    let mut reader = decoder.read_info().unwrap();
-    let mut data = vec![0; reader.output_buffer_size().unwrap()];
-    let info = reader.next_frame(&mut data).unwrap();
-    assert_eq!((info.width as i32, info.height as i32), CANVAS);
-    let step = info.color_type.samples();
-    let pixels = data[..info.buffer_size()].chunks_exact(step);
-    pixels.map(|p| [p[0], p[1], p[2]]).collect()
-}
-
-/// The picture over the background, where the program would put it.
-fn composed(picture: &Picture) -> Vec<[u8; 3]> {
-    let mut canvas = vec![BACKGROUND; (CANVAS.0 * CANVAS.1) as usize];
-    let [left, top, ..] = picture.margins.map(|margin| margin as i32);
-    let width = picture.width() as usize;
-    for (at, pixel) in picture.pixels.as_chunks::<4>().0.iter().enumerate() {
-        let x = PLACE.0 - left + (at % width) as i32;
-        let y = PLACE.1 - top + (at / width) as i32;
-        if (0..CANVAS.0).contains(&x) && (0..CANVAS.1).contains(&y) {
-            let under = &mut canvas[(y * CANVAS.0 + x) as usize];
-            let left_of = 255 - u32::from(pixel[3]);
-            for channel in 0..3 {
-                // Premultiplied BGRA over an opaque color.
-                let over = u32::from(pixel[2 - channel]);
-                let value = over + (u32::from(under[channel]) * left_of + 127) / 255;
-                under[channel] = value.min(255) as u8;
-            }
-        }
-    }
-    canvas
-}
-
-/// How many pixels of `one` have nothing like them within one pixel in `other`: edges
-/// antialiased otherwise do not count, shapes, colors and places do.
-fn unmatched(one: &[[u8; 3]], other: &[[u8; 3]]) -> usize {
-    let near = |a: [u8; 3], b: [u8; 3]| (0..3).all(|c| a[c].abs_diff(b[c]) <= 48);
-    let found = |at: usize| {
-        let (x, y) = (at as i32 % CANVAS.0, at as i32 / CANVAS.0);
-        (-1..=1).any(|down| {
-            (-1..=1).any(|across| {
-                let (x, y) = (x + across, y + down);
-                let inside = (0..CANVAS.0).contains(&x) && (0..CANVAS.1).contains(&y);
-                inside && near(one[at], other[(y * CANVAS.0 + x) as usize])
-            })
-        })
-    };
-    (0..one.len()).filter(|&at| !found(at)).count()
-}
 
 #[test]
 fn what_differs_from_the_original_is_what_is_said_observed() {
@@ -100,7 +57,7 @@ fn what_differs_from_the_original_is_what_is_said_observed() {
         .filter_map(|name| name.strip_suffix(".svg").map(str::to_owned))
         .collect();
     names.sort();
-    assert!(names.len() >= 39, "{}", names.len());
+    assert!(names.len() >= 60, "{}", names.len());
     let mut wrong = Vec::new();
     for name in &names {
         let bytes = fs::read(folder.join(format!("{name}.svg"))).unwrap();
@@ -120,4 +77,17 @@ fn what_differs_from_the_original_is_what_is_said_observed() {
         }
     }
     assert!(wrong.is_empty(), "not as said: {wrong:?}");
+}
+
+/// Inside a shape there is nothing to antialias: a color or an opacity a few levels off
+/// is another one.
+#[test]
+fn a_flat_area_of_another_color_is_seen() {
+    let shape = |level: u8| {
+        let at = |i: i32| (10..30).contains(&(i % CANVAS.0)) && (10..30).contains(&(i / CANVAS.0));
+        let pixel = |i| if at(i) { [level, 0, 0] } else { BACKGROUND };
+        (0..CANVAS.0 * CANVAS.1).map(pixel).collect::<Vec<_>>()
+    };
+    assert_eq!(unmatched(&shape(200), &shape(203)), 0);
+    assert!(unmatched(&shape(200), &shape(160)) > 24);
 }

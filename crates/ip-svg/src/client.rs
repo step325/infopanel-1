@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use crate::LARGEST;
 use crate::protocol::{Picture, Request};
+pub use process::may_pass;
 
 /// How long a helper may take before it is killed, when not told otherwise.
 pub const DEFAULT_LIMIT: Duration = Duration::from_secs(5);
