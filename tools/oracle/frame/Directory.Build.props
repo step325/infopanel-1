@@ -1,0 +1,2 @@
+<!-- Stops the repository-wide props (win-x64 only) from reaching the oracle. -->
+<Project />
