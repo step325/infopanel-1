@@ -3,11 +3,13 @@
 #![allow(clippy::unwrap_used)]
 
 mod host_common;
+mod image_memory;
 
 use std::time::Duration;
 
 use host_common::{PATIENCE, containers, plugins, rig, rig_with, spec, timings};
-use ip_plugins::{HostEvent, HostState, Notification};
+use image_memory::{TestMemory, TestOpener};
+use ip_plugins::{HostEvent, HostState, Notification, PluginImages};
 use serde_json::json;
 
 #[test]
@@ -59,7 +61,13 @@ fn a_resize_that_arrives_before_the_plugins_are_known_is_not_lost() {
     host.notify("OnImageResize", json!(["p", resized]));
     host.notify("OnPluginsLoaded", json!([plugins("p"), containers("p")]));
     host.reply(&call, plugins("p"));
-    rig.until_running();
+    // The host has closed the first memory: the images ask for the second only.
+    let opener = TestOpener::with("second", TestMemory::filled(6, 3, 0, [0, 0]));
+    let images = PluginImages::new(Box::new(opener.clone()));
+    for event in rig.until_running() {
+        assert!(images.apply(&event).is_empty());
+    }
+    assert_eq!(opener.asked(), [("second".to_owned(), 160)]);
     let image = rig.manager.plugins("p")[0].image_descriptors[0].clone();
     assert_eq!((image.mmf_name.as_str(), image.width), ("second", 6));
     assert_eq!(image.name, "Canvas");

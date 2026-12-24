@@ -74,6 +74,7 @@ dependencies = [
 name = "ip-plugins"
 version = "0.1.0"
 dependencies = [
+ "ip-sensors",
  "serde",
  "serde_json",
  "thiserror",

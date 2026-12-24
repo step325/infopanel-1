@@ -5,8 +5,13 @@
 //! of the host; the [`Dispatcher`] reads, hands each answer to its caller and returns the
 //! five notifications. [`HostManager`] creates the pipes, runs the hosts and watches them.
 //!
-//! Only the `cfg(windows)` module of the launcher calls the system, with `unsafe`.
+//! What the hosts tell goes to the sensor store through [`SensorBridge`], and the images
+//! they draw, which live in shared memory, are read through [`PluginImages`].
+//!
+//! Only the `cfg(windows)` modules of the launcher and of the images call the system, with
+//! `unsafe`.
 
+mod bridge;
 mod client;
 mod config_value;
 mod dispatcher;
@@ -15,10 +20,12 @@ mod error;
 pub mod fake;
 pub mod framing;
 mod host;
+mod image;
 mod message;
 mod notification;
 mod pending;
 
+pub use bridge::SensorBridge;
 pub use client::{Client, connect};
 pub use config_value::ConfigValue;
 pub use dispatcher::Dispatcher;
@@ -32,6 +39,12 @@ pub use host::windows::WindowsLauncher;
 pub use host::{
     Ending, HostError, HostEvent, HostLauncher, HostManager, HostProcess, HostProgram, HostSpec,
     HostState, HostUsage, Launched, RestartPolicy, Restarts, Timings, pipe_name,
+};
+#[cfg(windows)]
+pub use image::windows::WindowsImageOpener;
+pub use image::{
+    ImageError, ImageFailure, ImageMemory, ImageOpener, ImageReader, PluginImages, RgbaImage,
+    plugin_image_uri,
 };
 pub use notification::Notification;
 pub use pending::Pending;

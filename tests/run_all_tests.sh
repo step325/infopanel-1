@@ -49,9 +49,9 @@ host_plugin() {
     cargo test -p ip-plugins -j 4 --test host_live -- --ignored
 }
 
-# Il codice Windows di ip-plugins (src/host/windows) su Linux non è compilato né da clippy
-# né dai test: si controlla per il target Windows. Le sue prove (tests/host_windows.rs) qui
-# sono un main vuoto e non provano nulla.
+# Il codice Windows di ip-plugins (src/host/windows, src/image/windows.rs) su Linux non è
+# compilato né da clippy né dai test: si controlla per il target Windows. Le sue prove
+# (tests/host_windows.rs, tests/image_windows.rs) qui sono vuote e non provano nulla.
 codice_windows() {
   echo "== clippy Windows ip-plugins"
   if command -v cargo-xwin >/dev/null; then
@@ -61,8 +61,8 @@ codice_windows() {
     echo "SALTATO: cargo-xwin non trovato, codice Windows non compilato"
   fi
   if [ "$(uname -s)" = Linux ]; then
-    saltato+=" (SALTATO: prove host_windows, girano solo su Windows)"
-    echo "SALTATO: tests/host_windows.rs non prova nulla fuori da Windows"
+    saltato+=" (SALTATO: prove host_windows e image_windows, girano solo su Windows)"
+    echo "SALTATO: tests/host_windows.rs e tests/image_windows.rs non provano nulla fuori da Windows"
   fi
 }
 

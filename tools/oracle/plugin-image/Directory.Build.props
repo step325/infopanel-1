@@ -1,0 +1,3 @@
+<Project>
+  <!-- Stops the root props, which force win-x64: the oracle runs on the build host. -->
+</Project>

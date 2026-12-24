@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- From the workspace root: dotnet run -c Release with this project, output redirected to
+       crates/ip-plugins/tests/data/image_memory.tsv. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>PluginImageOracle</RootNamespace>
+  </PropertyGroup>
+  <!-- The original writer, compiled as it is, on the file-backed stand-in of the named
+       mappings that the plugin host oracle uses. -->
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel.Plugins.Graphics/IPluginImageWriter.cs" />
+    <Compile Include="../../../InfoPanel.Plugins.Graphics/PluginImageWriter.cs" />
+    <Compile Include="../plugin-wire/graphics/MemoryMappedFileShim.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.2" />
+  </ItemGroup>
+</Project>
