@@ -4,11 +4,14 @@ use ip_transport::{DeviceEnumerator, DeviceInfo, DeviceOpener, Timeout, Transpor
 
 use super::discovery::LIST_TIMEOUT;
 use super::link::Link;
-use super::pictures::Pictures;
+use super::pictures::{Jpeg, Pictures};
 use super::session::DesUsbSession;
 use super::stamp::{TimeBase, lian_li_origin};
-use super::{DesUsbModel, Family, SharedEncoder};
-use crate::{LifecyclePolicy, PanelDriver, PanelError, PanelSession, PanelSettings, RunContext};
+use super::{DesUsbModel, Family};
+use crate::{
+    LifecyclePolicy, PanelDriver, PanelError, PanelSession, PanelSettings, RunContext,
+    SharedEncoder,
+};
 
 const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
 
@@ -92,7 +95,11 @@ impl PanelDriver for DesUsbDriver {
             family: self.family,
             base: self.time_base(context.clock.wall_time()),
         };
-        let pictures = Pictures::new(self.encoder.clone(), self.family.picture_limit());
+        let jpeg = Jpeg {
+            encoder: self.encoder.clone(),
+            limit: self.family.picture_limit(),
+        };
+        let pictures = Pictures::new(jpeg, 90);
         let mut session = DesUsbSession::new(link, pictures, self.model);
         // `TargetFrameRate`, which only a Lian Li is told, at every start.
         let frame_rate = settings.target_fps.clamp(1, 60) as u8;

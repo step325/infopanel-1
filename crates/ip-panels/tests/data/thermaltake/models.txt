@@ -1,0 +1,2 @@
+ToughLiquid6Inch;Thermaltake 6" LCD;1480;720;264a;2347
+AsrockPhantomGaming360LCD;ASRock Phantom Gaming 360 LCD;480;480;26ce;0a10

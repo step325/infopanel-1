@@ -56,7 +56,13 @@ pub struct DeviceInfo {
     pub instance_id: String,
     /// What to open: device path, COM name, `\\.\PhysicalDriveN`.
     pub path: String,
-    /// Physical position (`LocationInformation`).
+    /// Identifier of the physical USB device the entry belongs to, in the form
+    /// the C# saves (`USB\VID_345F&PID_9132\<instance>`): the same for all its
+    /// interfaces and HID collections, equal to `instance_id` for a device of
+    /// one interface. None for what is on no USB device.
+    pub parent_id: Option<String>,
+    /// Physical position (`LocationInformation`): that of the device, the same
+    /// for all its interfaces.
     pub location: Option<String>,
     /// USB serial number.
     pub serial_number: Option<String>,
@@ -79,6 +85,7 @@ impl DeviceInfo {
             usb_id: None,
             instance_id: instance_id.to_owned(),
             path: path.to_owned(),
+            parent_id: None,
             location: None,
             serial_number: None,
             manufacturer: None,
@@ -90,6 +97,11 @@ impl DeviceInfo {
 }
 
 /// Lists the connected devices.
+///
+/// `Hid` lists what the driver of the system shows by itself. `Bulk` lists the
+/// interfaces reachable over bulk: whether one without a usable driver is among
+/// them depends on the system, so the absence of a bulk entry does not mean the
+/// device is absent.
 pub trait DeviceEnumerator: Send {
     /// The devices reached through `kind`, found within `timeout`.
     fn devices(

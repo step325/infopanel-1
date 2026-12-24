@@ -4,11 +4,11 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::time::Duration;
 
-use ip_frame::{Frame, JpegError};
+use ip_frame::{Frame, JpegError, Rotation};
 
 use super::PanelJob;
 use super::backoff::Backoff;
-use super::shown::Shown;
+use super::shown::{Fate, Shown};
 use crate::{
     FpsCounter, FramePlan, PanelError, PanelEvent, PanelFeed, PanelObserver, PanelSession,
     RepeatPolicy, RunContext,
@@ -32,17 +32,10 @@ pub(super) fn stream(
         let started = context.clock.now();
         let settings = job.feed.settings();
         shown.apply(session, settings, context)?;
-        let plan = session.frame_plan(settings.rotation);
-        if let Some(frame) = draw(job.feed, &plan)?
-            && shown.is_due(session, &frame)
-        {
-            let took = offer(job.observer, session, &frame, context)?;
-            shown.offered(&frame, took.is_none());
-            if let Some(took) = took {
-                backoff.reset();
-                if !by_turns {
-                    report(job.observer, &mut counter, context.clock.now(), took);
-                }
+        if let Some(took) = show(job, session, &mut shown, settings.rotation, context)? {
+            backoff.reset();
+            if !by_turns {
+                report(job.observer, &mut counter, context.clock.now(), took);
             }
         }
         if by_turns {
@@ -56,11 +49,54 @@ pub(super) fn stream(
             .period(fps, counter.frame_time());
         let spent = context.clock.now().saturating_sub(started);
         let rest = period.saturating_sub(spent);
-        if rest > Duration::ZERO && !context.wait(rest) {
+        if rest > Duration::ZERO && !pass(session, rest, context)? {
             break;
         }
     }
     Ok(())
+}
+
+/// Waits out the rest of a turn, letting the session speak if its silence runs
+/// out meanwhile. False if the stop ended the wait.
+fn pass(
+    session: &mut dyn PanelSession,
+    rest: Duration,
+    context: RunContext<'_>,
+) -> Result<bool, PanelError> {
+    let end = context.clock.now().saturating_add(rest);
+    if let Some(due) = session.idle_deadline().filter(|&due| due < end) {
+        if !context.wait(due.saturating_sub(context.clock.now())) {
+            return Ok(false);
+        }
+        session.idle(context)?;
+    }
+    Ok(context.wait(end.saturating_sub(context.clock.now())))
+}
+
+/// Draws and offers the picture of one turn; a turn that sends nothing lets the
+/// session speak for itself. Returns the time of the transfer, if any.
+fn show(
+    job: &mut PanelJob<'_>,
+    session: &mut dyn PanelSession,
+    shown: &mut Shown,
+    rotation: Rotation,
+    context: RunContext<'_>,
+) -> Result<Option<Duration>, PanelError> {
+    let plan = session.frame_plan(rotation);
+    let picture = match draw(job.feed, &plan)? {
+        Some(frame) => Some(frame),
+        None => shown.blank(session)?,
+    };
+    let took = match picture {
+        Some(frame) if shown.is_due(session, &frame) => {
+            offer(job.observer, session, shown, &frame, context)?
+        }
+        _ => None,
+    };
+    if took.is_none() {
+        session.idle(context)?;
+    }
+    Ok(took)
 }
 
 /// Counts a frame and tells the figures.
@@ -78,11 +114,12 @@ fn report(
 }
 
 /// Prepares and transfers a frame; returns the time of the transfer alone, which
-/// is what the C# measures. None if the picture was given up: one that does not
-/// fit its limit or cannot be encoded, for which a restart would do nothing.
+/// is what the C# measures. None if the picture was not sent because it does not
+/// fit its limit or was not encoded, for which a restart would do nothing.
 fn offer(
     observer: &mut dyn PanelObserver,
     session: &mut dyn PanelSession,
+    shown: &mut Shown,
     frame: &Frame,
     context: RunContext<'_>,
 ) -> Result<Option<Duration>, PanelError> {
@@ -91,14 +128,19 @@ fn offer(
         session.send(frame, context)?;
         Ok(context.clock.now().saturating_sub(leaving))
     });
-    match sent {
-        Ok(took) => Ok(Some(took)),
-        Err(error @ PanelError::Jpeg(JpegError::TooLarge { .. } | JpegError::Encoder(_))) => {
-            observer.event(PanelEvent::Dropped(&error));
-            Ok(None)
+    let (fate, error) = match sent {
+        Ok(took) => {
+            shown.offered(frame, Fate::Sent);
+            return Ok(Some(took));
         }
-        Err(error) => Err(error),
+        Err(error @ PanelError::Jpeg(JpegError::TooLarge { .. })) => (Fate::Unfit, error),
+        Err(error @ PanelError::Jpeg(JpegError::Encoder(_))) => (Fate::Unencoded, error),
+        Err(error) => return Err(error),
+    };
+    if shown.offered(frame, fate) {
+        observer.event(PanelEvent::Dropped(&error));
     }
+    Ok(None)
 }
 
 /// Asks for the picture. A renderer that panics is a renderer that failed: the

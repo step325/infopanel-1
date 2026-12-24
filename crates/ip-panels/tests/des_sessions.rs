@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use des::{Bench, answer, journal, level, observed, red, saved};
 use fakes::{Journal, ScriptFeed, Step};
-use ip_panels::{LifecyclePolicy, PanelDriver, PanelJob, RunContext, run_panel};
+use ip_panels::{PanelDriver, PanelJob, RunContext, run_panel};
 
 /// Queues one answer for every read of the scenario, chosen by the command
 /// before it and by whether a brightness has been sent.
@@ -51,7 +51,7 @@ fn run_two_frames(lian_li: bool, scenario: &str, rule: fn(&str, bool) -> Option<
         feed: &mut feed,
         observer: &mut observer,
     };
-    run_panel(job, &LifecyclePolicy::default(), bench.context());
+    run_panel(job, bench.context());
     assert!(expected.len() > 30, "{scenario}");
     assert_eq!(journal(&bench.panel), expected, "{scenario}");
 }

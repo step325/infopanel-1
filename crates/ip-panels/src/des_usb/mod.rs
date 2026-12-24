@@ -19,4 +19,3 @@ pub use driver::{DesUsbDriver, UsbLinks};
 pub(crate) use family::Family;
 pub use model::DesUsbModel;
 pub(crate) use packet::command_packet;
-pub use pictures::SharedEncoder;

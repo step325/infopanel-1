@@ -1,6 +1,6 @@
 [package]
 name = "ip-transport"
-description = "Trasporti astratti dei pannelli USB (bulk, HID, seriale, SCSI) e versioni finte per i test."
+description = "Trasporti dei pannelli USB (bulk, HID, seriale, SCSI): astratti, veri e finti per i test."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,8 +8,71 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-[lints]
-workspace = true
+# A copy of the workspace lints, because Cargo cannot override one of them: here
+# `unsafe` is denied and not forbidden, so that the few modules that call the
+# system (SCSI and the device list) can allow it for themselves.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+undocumented_unsafe_blocks = "deny"
+
+[features]
+bulk = ["dep:nusb", "dep:windows-sys", "windows-sys/Win32_Devices_DeviceAndDriverInstallation"]
+hid = [
+    "dep:hidapi",
+    "dep:windows-sys",
+    "windows-sys/Win32_Devices_DeviceAndDriverInstallation",
+    "windows-sys/Win32_Devices_HumanInterfaceDevice",
+    "windows-sys/Win32_Storage_FileSystem",
+    "windows-sys/Win32_System_IO",
+]
+serial = [
+    "dep:serialport",
+    "dep:windows-sys",
+    "windows-sys/Win32_Devices_DeviceAndDriverInstallation",
+    "windows-sys/Win32_System_Registry",
+]
+scsi = [
+    "dep:libc",
+    "dep:windows-sys",
+    "windows-sys/Win32_Devices_DeviceAndDriverInstallation",
+    "windows-sys/Win32_System_IO",
+]
 
 [dependencies]
 thiserror.workspace = true
+nusb = { workspace = true, optional = true }
+serialport = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+hidapi = { workspace = true, optional = true, features = ["windows-native"] }
+windows-sys = { workspace = true, optional = true, features = [
+    "Win32_Devices_Properties",
+    "Win32_Foundation",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+hidapi = { workspace = true, optional = true, features = ["linux-native-basic-udev"] }
+libc = { workspace = true, optional = true }
+
+# The named pipe of the tests of the HID write.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Pipes",
+] }
+
+# The tests and clippy see the real transports: `--all-targets` of the runner
+# then checks them too.
+[dev-dependencies]
+ip-transport = { path = ".", features = ["bulk", "hid", "serial", "scsi"] }

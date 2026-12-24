@@ -1,7 +1,5 @@
-//! The driver of one saved serial panel: port, settings and opening.
-
-use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
+//! The driver of one saved serial panel: port, settings and opening. Nothing is
+//! kept from one opening to the next: each starts from scratch, as in the C#.
 
 use ip_frame::{AlphaType, PixelFormat};
 use ip_transport::{DeviceInfo, SerialSettings, Timeout};
@@ -20,7 +18,7 @@ use crate::{
 const BAUD_RATE: u32 = 115_200;
 const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
 const IO_TIMEOUT: Timeout = Timeout::from_millis(1000);
-const SLOW_TIMEOUT: Timeout = Timeout::from_millis(5000);
+pub(super) const SLOW_TIMEOUT: Timeout = Timeout::from_millis(5000);
 
 /// Drives the panel saved with one model, device identifier and port.
 pub struct TuringSerialDriver {
@@ -29,8 +27,6 @@ pub struct TuringSerialDriver {
     saved_port: String,
     links: SerialLinks,
     variant: SerialVariant,
-    /// Left by a session cut in the middle of a message.
-    owed: Arc<AtomicUsize>,
 }
 
 impl TuringSerialDriver {
@@ -49,7 +45,6 @@ impl TuringSerialDriver {
             saved_port: saved_port.to_owned(),
             links,
             variant: SerialVariant::WINDOWS,
-            owed: Arc::default(),
         }
     }
 
@@ -87,6 +82,7 @@ impl TuringSerialDriver {
         })
     }
 
+    /// The port of the saved panel, ready.
     fn port(&mut self, context: RunContext<'_>) -> Result<Port, PanelError> {
         let settings = self.settings();
         let (saved_id, saved_port) = (&self.saved_id, &self.saved_port);
@@ -101,11 +97,10 @@ impl TuringSerialDriver {
         transport.discard_output(IO_TIMEOUT)?;
         let slow = self.model.revision() == Revision::E && self.variant.rev_e_five_seconds;
         let timeout = if slow { SLOW_TIMEOUT } else { IO_TIMEOUT };
-        let owed = self.owed.clone();
         Ok(Port {
             transport,
             timeout,
-            owed,
+            unfinished: None,
         })
     }
 
@@ -154,7 +149,6 @@ impl PanelDriver for TuringSerialDriver {
         let mut port = self.port(context)?;
         let mut screen = self.screen();
         let mut talk = Talk::running(&mut port, context);
-        talk.realign()?;
         screen.greet(&mut talk)?;
         going(context)?;
         screen.on(&mut talk)?;

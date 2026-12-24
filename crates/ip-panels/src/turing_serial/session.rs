@@ -1,8 +1,6 @@
 //! One open panel: the first picture whole, then only what changed
 //! (`TuringPanelSerialTask.cs:100-207`).
 
-use std::sync::atomic::Ordering;
-
 use ip_frame::{AlphaType, Frame, PixelFormat, changed_rects};
 use ip_transport::{Timeout, TransportError};
 
@@ -63,6 +61,8 @@ impl PanelSession for SerialSession {
     }
 
     fn send(&mut self, frame: &Frame, context: RunContext<'_>) -> Result<(), PanelError> {
+        // A picture with nothing changed would write nothing and pass.
+        self.port.intact()?;
         frame.require_size(self.description.width, self.description.height)?;
         let wanted = (PixelFormat::Bgra8888, AlphaType::Premultiplied);
         if (frame.format(), frame.alpha()) != wanted {
@@ -90,10 +90,7 @@ impl PanelSession for SerialSession {
 
     fn close(mut self: Box<Self>, budget: &ExitBudget<'_>) -> Result<(), PanelError> {
         // The panel would take the command for the rest of the message.
-        let owed = self.port.owed.load(Ordering::Relaxed);
-        if owed > 0 {
-            return Err(PanelError::Unfinished(owed));
-        }
+        self.port.intact()?;
         let mut talk = Talk::closing(&mut self.port, *budget);
         self.screen.off(&mut talk)?;
         if self.discards {

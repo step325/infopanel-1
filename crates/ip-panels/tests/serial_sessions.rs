@@ -11,8 +11,8 @@ use std::sync::Arc;
 
 use ip_frame::Frame;
 use ip_panels::{
-    FramePlan, LifecyclePolicy, PanelDriver, PanelError, PanelEvent, PanelFeed, PanelJob,
-    PanelObserver, PanelSettings, run_panel,
+    FramePlan, PanelDriver, PanelError, PanelEvent, PanelFeed, PanelJob, PanelObserver,
+    PanelSettings, run_panel,
 };
 use ip_transport::{FakeDevice, SerialSettings, StopSignal};
 use serial_bench::{Bench, Scenario, Turn, journal, picture};
@@ -107,7 +107,7 @@ fn session_matches(name: &str) {
         feed: &mut feed,
         observer: &mut Silent,
     };
-    run_panel(job, &LifecyclePolicy::default(), bench.context());
+    run_panel(job, bench.context());
     let mut observed = journal(&bench.port, &feed.marks);
     let mut expected = scenario.expected;
     if name == "a" {

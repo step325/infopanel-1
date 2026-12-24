@@ -12,8 +12,8 @@ use std::time::Duration;
 use fakes::{FakeDriver, Journal, Plan, picture};
 use ip_frame::Frame;
 use ip_panels::{
-    FramePlan, LifecyclePolicy, PanelEvent, PanelFeed, PanelJob, PanelObserver, PanelSettings,
-    RepeatPolicy, RunContext, run_panel,
+    FramePlan, PanelEvent, PanelFeed, PanelJob, PanelObserver, PanelSettings, RepeatPolicy,
+    RunContext, run_panel,
 };
 use ip_transport::{FakeClock, StopSignal};
 
@@ -75,7 +75,7 @@ fn figures(repeat: RepeatPolicy) -> Vec<(u32, u128)> {
         observer: &mut seen,
     };
     let context = RunContext::new(&journal.clock, &stop);
-    run_panel(job, &LifecyclePolicy::default(), context);
+    run_panel(job, context);
     seen.0
 }
 

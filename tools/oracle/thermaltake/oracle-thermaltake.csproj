@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OracleThermaltake</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Original C# sources, compiled as they are (read only, linked, not copied). -->
+    <Compile Include="../../../InfoPanel/ThermaltakePanel/ThermaltakeHidDevice.cs" Link="HidDevice.cs" />
+    <Compile Include="../../../InfoPanel/ThermaltakePanel/ThermaltakePanelHelper.cs" Link="Helper.cs" />
+    <Compile Include="../../../InfoPanel/ThermaltakePanel/ThermaltakePanelModel.cs" Link="Model.cs" />
+    <Compile Include="../../../InfoPanel/ThermaltakePanel/ThermaltakePanelModelInfo.cs" Link="ModelInfo.cs" />
+    <Compile Include="../../../InfoPanel/ThermaltakePanel/ThermaltakePanelModelDatabase.cs" Link="Database.cs" />
+  </ItemGroup>
+</Project>

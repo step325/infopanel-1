@@ -7,7 +7,7 @@ mod fakes;
 
 use std::collections::VecDeque;
 
-use fakes::{Journal, Plan, Step, picture, run, run_with, unplugged};
+use fakes::{Journal, Plan, Step, picture, run, unplugged};
 use ip_panels::{LifecyclePolicy, PanelError};
 
 fn show(value: u8) -> Step {
@@ -39,9 +39,10 @@ fn a_panel_restarted_by_a_supervisor_is_never_waited_for_longer() {
     let journal = Journal::default();
     let plan = Plan {
         openings: VecDeque::from(vec![Err(PanelError::NotFound); 5]),
+        policy: LifecyclePolicy::supervised(),
         ..Plan::default()
     };
-    let lines = run_with(&journal, plan, vec![], &LifecyclePolicy::supervised());
+    let lines = run(&journal, plan, vec![]);
     let expected = ["300", "1600", "2900", "4200", "5500", "6800"];
     assert_eq!(times(&lines, "open"), expected);
 }
@@ -115,4 +116,18 @@ fn a_stop_asked_while_opening_ends_without_a_retry() {
     };
     let lines = run(&journal, plan, vec![show(1)]);
     assert_eq!(lines, ["300 open 100"]);
+}
+
+// A stop is no failure, but what the exit sequence then says is one to tell.
+#[test]
+fn a_failed_exit_sequence_after_a_stop_is_told() {
+    let journal = Journal::default();
+    let plan = Plan {
+        sends: VecDeque::from([Err(PanelError::Stopped)]),
+        closings: VecDeque::from([Err(PanelError::Unfinished(7))]),
+        ..Plan::default()
+    };
+    let lines = run(&journal, plan, vec![show(1)]);
+    let failed = "300 failed message cut short, 7 bytes still expected by the panel";
+    assert_eq!(lines[1..4], ["300 send 1", "300 close", failed]);
 }

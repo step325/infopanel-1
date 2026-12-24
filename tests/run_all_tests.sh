@@ -9,13 +9,14 @@ if [ ${#crates[@]} -eq 0 ]; then
   mapfile -t crates < <(find crates -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
 fi
 
+saltati=()
+
 # L'aiutante di LibreHardwareMonitor è C#: i controlli di ip-sensors compilano ed eseguono
 # anche le sue prove e la catena vera aiutante-client, con hardware simulato.
-saltato=""
 aiutante_libre() {
   echo "== aiutante LibreHardwareMonitor (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltato=" (SALTATO: aiutante C#, dotnet non trovato)"
+    saltati+=("aiutante C# (manca dotnet)")
     echo "SALTATO: dotnet non trovato, aiutante C# non compilato né provato"
     return
   fi
@@ -35,7 +36,7 @@ aiutante_libre() {
 host_plugin() {
   echo "== host dei plugin (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltato=" (SALTATO: host dei plugin C#, dotnet non trovato)"
+    saltati+=("host dei plugin C# (manca dotnet)")
     echo "SALTATO: dotnet non trovato, host C# non compilato né provato"
     return
   fi
@@ -47,6 +48,36 @@ host_plugin() {
   IP_PLUGIN_HOST="$PWD/tools/oracle/plugin-host/$uscita/InfoPanel.Plugins.Host.dll" \
     IP_PLUGIN_DLL="$PWD/tools/oracle/plugin-wire/plugin/$uscita/WirePlugin.dll" \
     cargo test -p ip-plugins -j 4 --test host_live -- --ignored
+}
+
+# Un crate con codice di Windows: ogni feature si compila da sola, e il codice
+# di Windows, la piattaforma principale, si controlla con cargo-xwin.
+platform_checks() {
+  local crate=$1 feature
+  local features
+  features=$(sed -n '/^\[features\]/,/^\[[a-z]/s/^\([a-z0-9_-]*\) *=.*/\1/p' "crates/$crate/Cargo.toml")
+  for feature in $features; do
+    echo "== clippy $crate, solo $feature"
+    cargo clippy -p "$crate" --no-default-features --features "$feature" -j 4 -- -D warnings
+  done
+  if ! cargo xwin --version >/dev/null 2>&1; then
+    saltati+=("$crate su Windows (manca cargo-xwin)")
+    return 0
+  fi
+  local windows=(--target x86_64-pc-windows-msvc -p "$crate" -j 4)
+  echo "== clippy $crate, Windows"
+  cargo xwin clippy "${windows[@]}" --all-targets -- -D warnings
+  for feature in $features; do
+    echo "== clippy $crate, Windows, solo $feature"
+    cargo xwin clippy "${windows[@]}" --no-default-features --features "$feature" -- -D warnings
+  done
+  # Some tests only exist on Windows; wine is enough to run them.
+  if ! command -v wine >/dev/null 2>&1; then
+    saltati+=("test di $crate su Windows (manca wine)")
+    return 0
+  fi
+  echo "== test $crate, Windows (wine)"
+  cargo xwin test "${windows[@]}"
 }
 
 echo "== fmt"
@@ -63,6 +94,9 @@ for crate in "${crates[@]}"; do
   if [ "$crate" = ip-plugins ]; then
     host_plugin
   fi
+  if grep -q "cfg(windows)" "crates/$crate/Cargo.toml"; then
+    platform_checks "$crate"
+  fi
 done
 
 echo "== audit"
@@ -75,4 +109,7 @@ if [ -n "$lunghi" ]; then
   echo "ERRORE: file oltre 200 righe" >&2
   exit 1
 fi
-echo "TUTTO VERDE: ${crates[*]}$saltato"
+if [ ${#saltati[@]} -ne 0 ]; then
+  echo "SALTATI: ${saltati[*]}"
+fi
+echo "TUTTO VERDE: ${crates[*]}"

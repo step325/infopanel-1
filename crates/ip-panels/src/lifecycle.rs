@@ -54,10 +54,11 @@ pub struct PanelJob<'a> {
     pub observer: &'a mut dyn PanelObserver,
 }
 
-/// Drives a panel until the stop is raised. Meant to own a thread: see
-/// [`crate::PanelThread`]. The `policy` of a driver is its
-/// [`PanelDriver::lifecycle_policy`].
-pub fn run_panel(mut job: PanelJob<'_>, policy: &LifecyclePolicy, context: RunContext<'_>) {
+/// Drives a panel until the stop is raised, waiting as its driver says
+/// ([`PanelDriver::lifecycle_policy`]). Meant to own a thread: see
+/// [`crate::PanelThread`].
+pub fn run_panel(mut job: PanelJob<'_>, context: RunContext<'_>) {
+    let policy = job.driver.lifecycle_policy();
     if !context.wait(policy.start_delay) {
         return;
     }
@@ -67,7 +68,8 @@ pub fn run_panel(mut job: PanelJob<'_>, policy: &LifecyclePolicy, context: RunCo
             Ok(()) | Err(PanelError::Stopped) => break,
             Err(error) => job.observer.event(PanelEvent::Failed(&error)),
         }
-        if !context.wait(backoff.next_delay()) {
+        let delay = backoff.next_delay();
+        if !context.wait(job.driver.retry_delay().unwrap_or(delay)) {
             break;
         }
     }
@@ -91,5 +93,9 @@ fn connect(
     let closed = session.close(&context.farewell());
     job.observer.event(PanelEvent::Closed);
     // After a failure the exit sequence is only an attempt: the cause counts.
-    outcome.and(closed)
+    // A stop is not one, and would hide what the exit sequence says.
+    match (outcome, closed) {
+        (Err(PanelError::Stopped), Err(error)) => Err(error),
+        (outcome, closed) => outcome.and(closed),
+    }
 }

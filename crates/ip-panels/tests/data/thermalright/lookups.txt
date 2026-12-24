@@ -1,0 +1,85 @@
+chizhu 1 48 48 LM22
+chizhu 1 49 49 LF14
+chizhu 3 0 255 CoreVision
+chizhu 4 1 1 HyperVision
+chizhu 4 2 2 RP130Vision
+chizhu 4 3 3 LM16SE
+chizhu 4 4 4 LF10V
+chizhu 4 5 5 LM19SE
+chizhu 4 46 46 PhantomSpirit120Vision
+chizhu 5 0 255 MjolnirVision
+chizhu 6 0 0 FrozenVisionV2
+chizhu 6 1 1 FrozenWarframeUltra
+chizhu 6 2 255 FrozenVisionV2
+chizhu 7 0 1 StreamVision
+chizhu 7 2 2 MjolnirVisionPro
+chizhu 7 3 255 StreamVision
+chizhu 9 0 4 LC2JD
+chizhu 9 5 255 LF19
+chizhu 10 0 4 LC3
+chizhu 10 5 5 LF16
+chizhu 10 6 6 LF18
+chizhu 10 7 7 LD6
+chizhu 10 8 255 LC3
+hid 10 0 255 TrofeoVision960x540
+chizhu 11 0 5 LF19
+chizhu 11 6 6 LD8
+chizhu 11 7 255 LF19
+chizhu 12 0 255 LF17
+hid 12 0 255 TrofeoVision800x480
+chizhu 13 0 255 PC1
+chizhu 14 0 1 StreamVision
+chizhu 14 2 2 MjolnirVisionPro
+chizhu 14 3 255 StreamVision
+chizhu 15 0 0 LC8
+chizhu 15 1 1 LC7
+chizhu 15 2 255 LC8
+chizhu 16 0 255 CZ2
+chizhu 17 0 1 PC1
+chizhu 17 2 2 LC9
+chizhu 17 3 255 PC1
+chizhu 32 0 255 ChiZhuVision320x320
+hid 32 0 255 TrofeoVision320
+hid 36 0 255 AssassinSpirit120Vision
+hid 49 0 255 FrozenWarframe49
+hid 50 0 255 AS120Vision
+hid 51 0 255 AS120VisionB
+hid 52 0 255 BA120Vision
+hid 53 0 255 BA120VisionB
+hid 54 0 255 LC5
+hid 58 0 0 FrozenWarframe
+hid 58 1 255 FrozenWarframeLM26
+chizhu 63 1 1 LM22
+chizhu 63 2 2 LM27
+chizhu 63 3 3 LM30
+chizhu 64 1 1 LM22
+chizhu 64 2 2 LM27
+chizhu 64 3 3 LM30
+hid 64 0 255 TrofeoVision1600x720
+chizhu 65 1 2 LF14
+chizhu 65 3 3 LD7
+chizhu 65 4 4 LD10
+chizhu 65 5 5 LD7
+hid 65 0 255 EliteVision1920
+chizhu 66 1 2 LF14
+chizhu 66 3 4 LD7
+chizhu 68 0 255 LM24
+chizhu 69 2 2 LD9
+hid 100 0 255 FrozenWarframePro
+hid 101 0 255 EliteVisionHid
+chizhu 128 0 255 LM24B
+hid 128 0 255 TrofeoVision
+chizhu 129 0 255 GrandVisionBulk
+identifier SSCRM-V1 PeerlessVision360
+identifier SSCRM-V3 WonderVision360
+identifier-sub SSCRM-V3 1 1 WonderVision360
+identifier-sub SSCRM-V3 2 2 RainbowVision360
+identifier-sub SSCRM-V3 3 3 LevitaVision360
+identifier-sub SSCRM-V3 32 32 WonderVision360V2
+identifier SSCRM-V4 TLM10Vision
+identifier BP21940 TrofeoVision
+identifier-sub BP21940 0 0 FrozenWarframe
+identifier SPISCRM-V2 EliteVision360
+identifier-sub SPISCRM-V2 32 32 EliteVision360
+identifier sscrm-v1 -
+identifier SSCRM-V9 -

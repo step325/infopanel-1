@@ -173,7 +173,7 @@ impl PanelSession for DesUsbSession {
     }
 
     fn set_jpeg_quality(&mut self, quality: u8) {
-        self.pictures.set_quality(quality);
+        self.pictures.change(|saved| *saved = quality);
     }
 
     fn close(mut self: Box<Self>, budget: &ExitBudget<'_>) -> Result<(), PanelError> {

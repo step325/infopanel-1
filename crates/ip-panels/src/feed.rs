@@ -55,6 +55,10 @@ pub trait PanelFeed: Send {
     /// The picture to show, or none when there is nothing (no profile). The same
     /// [`Frame`] is returned as long as the content does not change. It may be
     /// rendered here or taken from another thread. An error restarts the panel.
+    ///
+    /// On none the panels that take a JPEG or raw pixels without keeping them
+    /// (Thermalright, Thermaltake, MS9132, serial JPEG) are sent black, so a feed
+    /// still drawing the next picture returns the last one, not none.
     fn frame(&mut self, plan: &FramePlan) -> Result<Option<Arc<Frame>>, String>;
 }
 
@@ -71,7 +75,8 @@ pub enum PanelEvent<'a> {
         /// Mean time of a send; for the serial panels, of a whole turn.
         frame_time: Duration,
     },
-    /// A picture too large for the panel was not sent; the panel stays open.
+    /// A picture was not sent, too large for the panel or not encoded; the panel
+    /// stays open. Said once while the encoder keeps failing.
     Dropped(&'a PanelError),
     /// The panel failed; it will be opened again.
     Failed(&'a PanelError),

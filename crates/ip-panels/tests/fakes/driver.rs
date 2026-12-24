@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 use ip_panels::{
-    Cadence, ExitBudget, PanelDescription, PanelDriver, PanelError, PanelSession, PanelSettings,
-    RepeatPolicy, RunContext,
+    Cadence, ExitBudget, LifecyclePolicy, PanelDescription, PanelDriver, PanelError, PanelSession,
+    PanelSettings, RepeatPolicy, RunContext,
 };
 use ip_transport::{DeviceInfo, FakeClock, TransportError};
 
@@ -17,10 +17,14 @@ use super::Journal;
 #[derive(Clone)]
 pub struct Plan {
     pub repeat: RepeatPolicy,
+    /// What the driver says about opening it again.
+    pub policy: LifecyclePolicy,
     /// Outcomes of the openings, in order; then they succeed.
     pub openings: VecDeque<Result<(), PanelError>>,
     /// Outcomes of the sends, in order; then they succeed.
     pub sends: VecDeque<Result<(), PanelError>>,
+    /// Outcomes of the closings, in order; then they succeed.
+    pub closings: VecDeque<Result<(), PanelError>>,
     /// Time one send takes.
     pub send_takes: Duration,
     /// How many of the first sends leave the panel wanting the picture again.
@@ -31,8 +35,10 @@ impl Default for Plan {
     fn default() -> Self {
         Self {
             repeat: RepeatPolicy::Resend,
+            policy: LifecyclePolicy::default(),
             openings: VecDeque::new(),
             sends: VecDeque::new(),
+            closings: VecDeque::new(),
             send_takes: Duration::ZERO,
             unsettled: 0,
         }
@@ -45,6 +51,7 @@ pub fn unplugged() -> PanelError {
 
 pub struct FakeDriver {
     journal: Journal,
+    policy: LifecyclePolicy,
     openings: VecDeque<Result<(), PanelError>>,
     session: FakeSession,
 }
@@ -55,6 +62,7 @@ struct FakeSession {
     clock: FakeClock,
     description: PanelDescription,
     sends: Arc<Mutex<VecDeque<Result<(), PanelError>>>>,
+    closings: Arc<Mutex<VecDeque<Result<(), PanelError>>>>,
     send_takes: Duration,
     jpeg_quality: u8,
     unsettled: usize,
@@ -81,6 +89,7 @@ impl FakeDriver {
             clock: journal.clock.clone(),
             description,
             sends: Arc::new(Mutex::new(plan.sends)),
+            closings: Arc::new(Mutex::new(plan.closings)),
             send_takes: plan.send_takes,
             jpeg_quality: 90,
             unsettled: plan.unsettled,
@@ -88,6 +97,7 @@ impl FakeDriver {
         };
         Self {
             journal,
+            policy: plan.policy,
             openings: plan.openings,
             session,
         }
@@ -97,6 +107,10 @@ impl FakeDriver {
 impl PanelDriver for FakeDriver {
     fn recognizes(&self, _info: &DeviceInfo) -> bool {
         true
+    }
+
+    fn lifecycle_policy(&self) -> LifecyclePolicy {
+        self.policy.clone()
     }
 
     fn open(
@@ -142,6 +156,6 @@ impl PanelSession for FakeSession {
 
     fn close(self: Box<Self>, _budget: &ExitBudget<'_>) -> Result<(), PanelError> {
         self.journal.note("close");
-        Ok(())
+        self.closings.lock().unwrap().pop_front().unwrap_or(Ok(()))
     }
 }

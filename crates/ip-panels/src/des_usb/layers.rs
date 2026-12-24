@@ -44,7 +44,7 @@ pub(super) fn prepare(
     }
     pause(context)?;
     let black = Frame::black(model.width, model.height, PixelFormat::Bgra8888)?;
-    if let Ok(picture) = pictures.encode(&black, BLACK_QUALITY) {
+    if let Ok(picture) = pictures.make(&black, BLACK_QUALITY) {
         let _ = link.push(PUSH_JPEG, &picture, context);
     }
     pause(context)?;

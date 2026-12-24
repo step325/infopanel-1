@@ -1,6 +1,10 @@
 //! Search of the serial panels (`TuringPanelHelper.cs:61-165`) and choice of
 //! the port of a saved one. Looking for it again at every opening and waking the
 //! sleeping 5" are those of the Linux port (`TuringPanelHelper.cs`).
+//!
+//! Unlike that port, an opening wakes only the 1a86:ca21 ports, for the 5" and
+//! the 2.1": 1a86:5722, which may be a 5" asleep too, is also a 3.5" whose port
+//! may be in use. The search asked by the user wakes both.
 
 use std::time::Duration;
 
@@ -48,8 +52,9 @@ fn names_a_panel(id: &str) -> bool {
 }
 
 /// The port of the saved panel among those of its model: the one with its
-/// identifier, else the saved port as the C# takes it, else the first that is
-/// not known to be another panel's. Port names change across replugs.
+/// identifier, else the saved port, else the first, neither of the two known to
+/// be another panel's (the C# takes the saved port whatever it holds). Port
+/// names change across replugs.
 fn pick(ports: &[DeviceInfo], saved_id: &str, saved_port: &str) -> Option<usize> {
     let ours = |port: &DeviceInfo| port.instance_id.eq_ignore_ascii_case(saved_id);
     let saved = |port: &DeviceInfo| port.path == saved_port;
@@ -60,7 +65,7 @@ fn pick(ports: &[DeviceInfo], saved_id: &str, saved_port: &str) -> Option<usize>
         .iter()
         .position(|port| ours(port) && saved(port))
         .or_else(|| ports.iter().position(ours))
-        .or_else(|| ports.iter().position(saved))
+        .or_else(|| ports.iter().position(|port| saved(port) && !another(port)))
         .or_else(|| ports.iter().position(|port| !another(port)))
 }
 
@@ -84,8 +89,8 @@ impl SerialLinks {
         Ok(ports.swap_remove(at))
     }
 
-    /// The port to open for the saved panel. A 5" that is not there is woken
-    /// first; the other ports, which may be in use, are left alone.
+    /// The port to open for the saved panel. A 5" or 2.1" that is not there is
+    /// woken first; the other ports, which may be in use, are left alone.
     pub(super) fn resolve(
         &mut self,
         model: TuringSerialModel,
@@ -93,8 +98,12 @@ impl SerialLinks {
         saved_port: &str,
         context: RunContext<'_>,
     ) -> Result<DeviceInfo, PanelError> {
+        let may_sleep = matches!(
+            model,
+            TuringSerialModel::Rev5Inch | TuringSerialModel::Rev2Inch
+        );
         match self.choose(model, saved_id, saved_port) {
-            Err(PanelError::NotFound) if model == TuringSerialModel::Rev5Inch => {
+            Err(PanelError::NotFound) if may_sleep => {
                 self.wake(context, is_asleep_5_inch)?;
                 self.choose(model, saved_id, saved_port)
             }

@@ -74,8 +74,11 @@ fn then_the_saved_port_and_then_the_first_of_the_model() {
 // (`TuringPanelSerialTask.cs:105`, deduced).
 #[test]
 fn the_port_of_another_panel_is_not_taken_for_the_saved_one() {
-    let twin = listed("COM4", r"USB\VID_1D6B&PID_0106\PANEL-B", C);
-    assert_eq!(opened_path(vec![twin]), Err(PanelError::NotFound));
+    // Even under the saved name: ports are renumbered (`ttyACM`).
+    for path in ["COM4", "COM3"] {
+        let twin = listed(path, r"USB\VID_1D6B&PID_0106\PANEL-B", C);
+        assert_eq!(opened_path(vec![twin]), Err(PanelError::NotFound));
+    }
 }
 
 // The identifiers of the Linux port name no panel: any port of the model will

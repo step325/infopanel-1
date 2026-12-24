@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same HidSharp version as InfoPanel/InfoPanel.csproj. -->
+    <PackageReference Include="HidSharp" Version="2.6.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Original C# source, compiled as it is (read only, linked, not copied). -->
+    <Compile Include="../../../InfoPanel/ThermalrightPanel/ScsiPanelDevice.cs" Link="ScsiPanelDevice.cs" />
+  </ItemGroup>
+  <!-- kernel32 of ScsiPanelDevice.cs and libc of SgIo.cs. -->
+  <Target Name="Shim" AfterTargets="Build">
+    <Exec Command="gcc -shared -fPIC -o &quot;$(OutDir)libkernel32shim.so&quot; shim.c" />
+  </Target>
+</Project>

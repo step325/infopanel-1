@@ -1,11 +1,11 @@
-//! A stop or a failure in the middle of a picture. The protocols cannot
-//! resynchronize: a panel left waiting takes the commands as pixels. The C#
-//! finishes the picture before `ScreenOff` (`TuringPanelSerialTask.cs:111-207`,
-//! deduced); the padding of a picture cut short is ours and tried on no panel.
-//! The nearest,
+//! A stop in the middle of a picture. The protocols cannot resynchronize: a
+//! panel left waiting takes the commands as pixels. The C# finishes the picture
+//! before `ScreenOff` (`TuringPanelSerialTask.cs:111-207`, deduced); the ceiling
+//! on that is ours. The nearest,
 //! `serial_driver.rs::no_message_starts_once_the_exit_budget_of_a_stop_is_spent`,
-//! stops before the first byte. The lengths of the whole pictures are those of
-//! the sessions observed by `tools/oracle/turing-serial`.
+//! stops before the first byte; what follows a cut is in `serial_cut.rs`. The
+//! lengths of the whole pictures are those of the sessions observed by
+//! `tools/oracle/turing-serial`.
 #![cfg(feature = "turing-serial")]
 #![allow(clippy::unwrap_used, reason = "helpers of the tests")]
 
@@ -13,10 +13,11 @@ mod serial_bench;
 
 use std::time::Duration;
 
-use ip_panels::turing_serial::TuringSerialModel;
+use ip_frame::{AlphaType, Frame, PixelFormat};
+use ip_panels::turing_serial::{self, TuringSerialModel};
 use ip_panels::{PanelDriver, PanelError, PanelSession, PanelSettings};
-use ip_transport::{Clock, TransportError};
-use serial_bench::{Bench, Speed, TIMED_OUT, black, greeting};
+use ip_transport::Clock;
+use serial_bench::{Bench, Speed, black, greeting};
 
 const A: TuringSerialModel = TuringSerialModel::Turing35;
 const C: TuringSerialModel = TuringSerialModel::Rev5Inch;
@@ -24,6 +25,7 @@ const E: TuringSerialModel = TuringSerialModel::Rev8Inch;
 const WHOLE_A: usize = 307_206;
 const WHOLE_C: usize = 1_543_000;
 const WHOLE_E: usize = 3_702_000;
+const CEILING: Duration = Duration::from_secs(30);
 
 fn bytes(bench: &Bench) -> usize {
     bench.port.sent().iter().map(Vec::len).sum()
@@ -42,19 +44,27 @@ fn open_at(bench: &Bench, driver: &mut dyn PanelDriver) -> Box<dyn PanelSession>
         .unwrap()
 }
 
+// A port takes the first writes into its buffer at once and then slows down to
+// the line, so the speed seen at the stop says nothing about what is left.
 #[test]
 fn a_stop_lets_the_picture_under_way_reach_a_slow_panel_whole() {
+    let at = Speed::writes_at;
+    let buffered = |bytes| Speed::slowing(1_000_000_000, bytes, 40_000);
     let cases = [
-        (A, 11_520, WHOLE_A, 6),
-        (A, 60_000, WHOLE_A, 6),
-        (C, 400_000, WHOLE_C, 250),
-        (E, 1_000_000, WHOLE_E, 250),
+        // 115200 baud: 26.7 s for the one message of the whole picture.
+        (A, at(11_520), 100, WHOLE_A, 6),
+        (A, at(60_000), 100, WHOLE_A, 6),
+        (C, at(400_000), 100, WHOLE_C, 250),
+        (E, at(1_000_000), 100, WHOLE_E, 250),
+        (A, buffered(16_390), 1, WHOLE_A, 6),
+        (A, buffered(16_390), 300, WHOLE_A, 6),
+        (A, buffered(65_536), 1500, WHOLE_A, 6),
     ];
-    for (model, rate, whole, off) in cases {
+    for (model, speed, stop_after, whole, off) in cases {
         let bench = Bench::new(model);
-        let mut driver = bench.driver_at(Speed::writes_at(rate));
+        let mut driver = bench.driver_at(speed);
         let mut session = open_at(&bench, &mut driver);
-        let instant = bench.clock.now() + Duration::from_millis(100);
+        let instant = bench.clock.now() + Duration::from_millis(stop_after);
         bench.clock.stop_at(instant, &bench.stop);
         let before = bytes(&bench);
         let sent = send_black(&bench, session.as_mut());
@@ -63,16 +73,21 @@ fn a_stop_lets_the_picture_under_way_reach_a_slow_panel_whole() {
             matches!(sent, Ok(()) | Err(PanelError::Stopped)),
             "{sent:?}"
         );
-        assert_eq!(bytes(&bench) - before, whole, "{model:?} at {rate}");
+        assert_eq!(
+            bytes(&bench) - before,
+            whole,
+            "{model:?} after {stop_after}"
+        );
         session.close(&bench.context().farewell()).unwrap();
         assert_eq!(bytes(&bench) - before, whole + off);
     }
 }
 
-#[test]
-fn a_panel_that_stops_keeping_up_is_given_up_and_not_told_to_switch_off() {
+/// Stops a picture to a panel that slows to `then` bytes a second, and checks
+/// that it is given up and not told to switch off. Returns the time taken.
+fn given_up_at(then: u64) -> Duration {
     let bench = Bench::new(C);
-    let mut driver = bench.driver_at(Speed::slowing(1_000_000, 100_000, 10));
+    let mut driver = bench.driver_at(Speed::slowing(1_000_000, 100_000, then));
     let mut session = open_at(&bench, &mut driver);
     let started = bench.clock.now();
     bench
@@ -80,75 +95,77 @@ fn a_panel_that_stops_keeping_up_is_given_up_and_not_told_to_switch_off() {
         .stop_at(started + Duration::from_millis(50), &bench.stop);
     let before = bytes(&bench);
     let sent = send_black(&bench, session.as_mut());
-    assert_eq!(sent, Err(PanelError::Transport(TIMED_OUT)));
-    // One slow write of 25 s is under way when the limit passes.
-    assert!(bench.clock.now() - started < Duration::from_secs(30));
+    let took = bench.clock.now() - started;
     let left = WHOLE_C - (bytes(&bench) - before);
+    assert_eq!(sent, Err(PanelError::Unfinished(left)));
     let closed = session.close(&bench.context().farewell());
     assert_eq!(closed, Err(PanelError::Unfinished(left)));
     assert_eq!(bytes(&bench) - before, WHOLE_C - left);
-}
-
-/// Cuts a picture at a failed write, then opens again: returns the writes.
-fn reopened_after(bench: &Bench, skip: usize, error: TransportError) -> Vec<Vec<u8>> {
-    let mut driver = bench.driver();
-    let mut session = open_at(bench, &mut driver);
-    bench.port.fail_write(skip, error.clone());
-    let sent = send_black(bench, session.as_mut());
-    assert_eq!(sent, Err(PanelError::Transport(error)));
-    let _ = session.close(&bench.context().farewell());
-    bench.port.reconnect();
-    let before = bench.port.sent().len();
-    open_at(bench, &mut driver);
-    bench.port.sent().split_off(before)
-}
-
-/// The zeros at the start of the writes, and the first write that is not.
-fn filler(writes: &[Vec<u8>]) -> (usize, &[u8]) {
-    let zeros = writes.iter().take_while(|w| w.iter().all(|&b| b == 0));
-    let (count, length) = zeros.fold((0, 0), |(n, sum), w| (n + 1, sum + w.len()));
-    (length, &writes[count])
+    took
 }
 
 #[test]
-fn a_picture_cut_short_is_made_up_with_zeros_before_the_next_greeting() {
-    let writes = reopened_after(&Bench::new(C), 100, TIMED_OUT);
-    let (zeros, first) = filler(&writes);
-    assert_eq!(zeros, WHOLE_C - 100 * 250);
-    assert_eq!(first[..3], [0x01, 0xef, 0x69]);
+fn a_panel_that_stops_keeping_up_is_given_up_at_the_first_late_write() {
+    assert!(given_up_at(10) < Duration::from_secs(5));
 }
 
-// Revision A: the header, one piece and a part of the second got through.
+// Every write is in time, but the whole would take almost five minutes.
 #[test]
-fn the_bytes_of_a_write_cut_half_way_are_not_made_up_again() {
-    let part = TransportError::Timeout { transferred: 96 };
-    let writes = reopened_after(&Bench::new(A), 2, part);
-    let (zeros, first) = filler(&writes);
-    assert_eq!(zeros, 320 * 480 * 2 - 4096 - 96);
-    // Screen on.
-    assert_eq!(first, [0, 0, 0, 0, 0, 109]);
+fn a_panel_too_slow_to_finish_is_given_up_at_the_ceiling() {
+    let took = given_up_at(5_000);
+    let limit = CEILING..CEILING + Duration::from_secs(1);
+    assert!(limit.contains(&took), "{took:?}");
+    assert!(took < turing_serial::STOP_LIMIT);
 }
 
-// A panel that was unplugged starts over and waits for nothing.
+// The exit budget only says whether a message may start: cut to what is left of
+// it, the first write would give up a sound panel.
 #[test]
-fn an_unplugged_panel_is_owed_nothing() {
-    let writes = reopened_after(&Bench::new(C), 100, TransportError::Disconnected);
-    assert_eq!(filler(&writes).0, 0);
-}
-
-#[test]
-fn zeros_that_do_not_leave_are_still_owed() {
-    let bench = Bench::new(A);
-    let mut driver = bench.driver();
+fn a_message_that_starts_late_in_the_exit_budget_has_the_whole_deadline() {
+    let bench = Bench::new(C);
+    // 2.5 ms for each block of 250 bytes.
+    let mut driver = bench.driver_at(Speed::writes_at(100_000));
     let mut session = open_at(&bench, &mut driver);
-    bench.port.fail_write(1, TIMED_OUT);
-    assert!(send_black(&bench, session.as_mut()).is_err());
-    let _ = session.close(&bench.context().farewell());
-    bench.port.fail_write(0, TIMED_OUT);
-    let refused = driver.open(PanelSettings::default(), bench.context()).err();
-    assert_eq!(refused, Some(PanelError::Transport(TIMED_OUT)));
-    let before = bench.port.sent().len();
-    open_at(&bench, &mut driver);
-    let writes = bench.port.sent().split_off(before);
-    assert_eq!(filler(&writes).0, 320 * 480 * 2);
+    bench.stop.stop();
+    let mut context = bench.context();
+    context.exit_budget = Duration::from_millis(1);
+    let before = bytes(&bench);
+    let sent = session.send(&black(800, 480), context);
+    assert!(
+        matches!(sent, Ok(()) | Err(PanelError::Stopped)),
+        "{sent:?}"
+    );
+    assert_eq!(bytes(&bench) - before, WHOLE_C);
+}
+
+/// A black picture of the 3.5" with two pixels far apart changed.
+fn two_dots() -> Frame {
+    let mut data = [0, 0, 0, 255].repeat(320 * 480);
+    data[0] = 255;
+    data[(300 * 320 + 200) * 4] = 255;
+    let (format, alpha) = (PixelFormat::Bgra8888, AlphaType::Premultiplied);
+    Frame::new(320, 480, format, alpha, data).unwrap()
+}
+
+#[test]
+fn a_stop_between_the_rectangles_of_an_update_leaves_each_one_whole() {
+    // A rectangle of 20x20 pixels and its header, at 1000 bytes a second.
+    const RECT: usize = 6 + 800;
+    let cases = [(3000, 2, Ok(())), (500, 1, Err(PanelError::Stopped))];
+    for (budget, rects, outcome) in cases {
+        let bench = Bench::new(A);
+        // At once for the opening and the first picture.
+        let mut driver = bench.driver_at(Speed::slowing(1_000_000_000, 12 + WHOLE_A, 1000));
+        let mut session = open_at(&bench, &mut driver);
+        send_black(&bench, session.as_mut()).unwrap();
+        let at = bench.clock.now() + Duration::from_millis(3);
+        bench.clock.stop_at(at, &bench.stop);
+        let mut context = bench.context();
+        context.exit_budget = Duration::from_millis(budget);
+        let before = bytes(&bench);
+        assert_eq!(session.send(&two_dots(), context), outcome);
+        assert_eq!(bytes(&bench) - before, rects * RECT);
+        session.close(&bench.context().farewell()).unwrap();
+        assert_eq!(bytes(&bench) - before, rects * RECT + 6);
+    }
 }

@@ -1,6 +1,7 @@
 //! A port where every read takes time, for the limits over a whole answer, or
 //! where writes go out at a given speed, for the stop of a slow panel.
 
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use ip_transport::{
@@ -38,19 +39,30 @@ impl Speed {
     }
 }
 
+/// When each write started and ended, and its bytes.
+pub type Log = Arc<Mutex<Vec<(Duration, Duration, Vec<u8>)>>>;
+
 pub struct SlowOpener {
     inner: FakeOpener,
     clock: FakeClock,
     speed: Speed,
+    log: Log,
 }
 
 impl SlowOpener {
     pub fn new(inner: FakeOpener, clock: FakeClock, speed: Speed) -> Self {
+        let log = Log::default();
         Self {
             inner,
             clock,
             speed,
+            log,
         }
+    }
+
+    /// The writes of every port opened from here on.
+    pub fn log(&self) -> Log {
+        self.log.clone()
     }
 }
 
@@ -59,6 +71,7 @@ struct SlowPort {
     clock: FakeClock,
     speed: Speed,
     written: usize,
+    log: Log,
 }
 
 impl SerialTransport for SlowPort {
@@ -67,14 +80,24 @@ impl SerialTransport for SlowPort {
     }
 
     fn send(&mut self, data: &[u8], t: Timeout) -> Result<(), TransportError> {
-        self.inner.send(data, t)?;
-        if let Some(writes) = self.speed.writes {
-            let fast = self.written < writes.after;
-            let rate = if fast { writes.rate } else { writes.then };
-            self.written += data.len();
-            let micros = data.len() as u64 * 1_000_000 / rate;
-            self.clock.advance(Duration::from_micros(micros));
+        let Some(writes) = self.speed.writes else {
+            return self.inner.send(data, t);
+        };
+        let fast = self.written < writes.after;
+        let rate = if fast { writes.rate } else { writes.then };
+        let needed = Duration::from_micros(data.len() as u64 * 1_000_000 / rate);
+        // Past its deadline a write takes it whole and moves nothing.
+        if needed > t.as_duration() {
+            self.clock.advance(t.as_duration());
+            return Err(TransportError::Timeout { transferred: 0 });
         }
+        self.inner.send(data, t)?;
+        self.written += data.len();
+        let started = ip_transport::Clock::now(&self.clock);
+        self.clock.advance(needed);
+        let ended = ip_transport::Clock::now(&self.clock);
+        let mut log = self.log.lock().unwrap_or_else(|held| held.into_inner());
+        log.push((started, ended, data.to_vec()));
         Ok(())
     }
 
@@ -126,6 +149,7 @@ impl DeviceOpener for SlowOpener {
             clock: self.clock.clone(),
             speed: self.speed,
             written: 0,
+            log: self.log.clone(),
         }))
     }
 

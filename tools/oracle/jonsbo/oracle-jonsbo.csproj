@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>OracleJonsbo</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same SkiaSharp version as InfoPanel/InfoPanel.csproj, plus the Linux native library. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Original C# sources, compiled as they are (read only, linked, not copied). -->
+    <Compile Include="../../../InfoPanel/JonsboPanel/JonsboMs9132Device.cs" Link="o/Ms9132.cs" />
+    <Compile Include="../../../InfoPanel/JonsboPanel/JonsboSerialDevice.cs" Link="o/JonsboSerial.cs" />
+    <Compile Include="../../../InfoPanel/JonsboPanel/JonsboPanelModel.cs" Link="o/JonsboModel.cs" />
+    <Compile Include="../../../InfoPanel/JonsboPanel/JonsboPanelModelInfo.cs" Link="o/JonsboModelInfo.cs" />
+    <Compile Include="../../../InfoPanel/JonsboPanel/JonsboPanelModelDatabase.cs" Link="o/JonsboDatabase.cs" />
+    <Compile Include="../../../InfoPanel/JlPanel/JlSerialDevice.cs" Link="o/JlSerial.cs" />
+    <Compile Include="../../../InfoPanel/JlPanel/JlPanelModel.cs" Link="o/JlModel.cs" />
+    <Compile Include="../../../InfoPanel/JlPanel/JlPanelModelInfo.cs" Link="o/JlModelInfo.cs" />
+    <Compile Include="../../../InfoPanel/JlPanel/JlPanelModelDatabase.cs" Link="o/JlDatabase.cs" />
+    <Compile Include="../../../InfoPanel/VmaxPanel/VmaxUsbDevice.cs" Link="o/VmaxUsb.cs" />
+    <Compile Include="../../../InfoPanel/VmaxPanel/VmaxPanelModel.cs" Link="o/VmaxModel.cs" />
+    <Compile Include="../../../InfoPanel/VmaxPanel/VmaxPanelModelInfo.cs" Link="o/VmaxModelInfo.cs" />
+    <Compile Include="../../../InfoPanel/VmaxPanel/VmaxPanelModelDatabase.cs" Link="o/VmaxDatabase.cs" />
+    <Compile Include="../../../InfoPanel/Services/JonsboPanelDeviceTask.cs" Link="o/JonsboTask.cs" />
+    <Compile Include="../../../InfoPanel/Services/JlPanelDeviceTask.cs" Link="o/JlTask.cs" />
+    <Compile Include="../../../InfoPanel/Services/VmaxPanelDeviceTask.cs" Link="o/VmaxTask.cs" />
+    <Compile Include="../../../InfoPanel/Services/BackgroundTask.cs" Link="o/BackgroundTask.cs" />
+    <Compile Include="../../../InfoPanel/Utils/FpsCounter.cs" Link="o/FpsCounter.cs" />
+    <Compile Include="../../../InfoPanel/Extensions/SKBitmapExtensions.cs" Link="o/SKBitmapExtensions.cs" />
+  </ItemGroup>
+</Project>

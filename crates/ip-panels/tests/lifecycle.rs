@@ -109,7 +109,7 @@ fn a_stop_during_the_start_delay_opens_nothing() {
         observer: &mut observer,
     };
     let context = ip_panels::RunContext::new(&journal.clock, &stop);
-    ip_panels::run_panel(job, &ip_panels::LifecyclePolicy::default(), context);
+    ip_panels::run_panel(job, context);
     assert!(journal.lines().is_empty());
 }
 

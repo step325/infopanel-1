@@ -13,7 +13,7 @@ mod feed;
 
 use std::sync::{Arc, Mutex};
 
-use ip_panels::{LifecyclePolicy, PanelJob, RunContext, run_panel};
+use ip_panels::{PanelJob, RunContext, run_panel};
 use ip_transport::{Clock, FakeClock, StopSignal};
 
 pub use driver::{FakeDriver, Plan, unplugged};
@@ -47,16 +47,6 @@ impl Journal {
 
 /// Runs the lifecycle until the script stops it; returns the journal.
 pub fn run(journal: &Journal, plan: Plan, steps: Vec<Step>) -> Vec<String> {
-    run_with(journal, plan, steps, &LifecyclePolicy::default())
-}
-
-/// [`run`] with the waits of `policy`.
-pub fn run_with(
-    journal: &Journal,
-    plan: Plan,
-    steps: Vec<Step>,
-    policy: &LifecyclePolicy,
-) -> Vec<String> {
     let stop = StopSignal::new();
     let mut driver = FakeDriver::new(journal.clone(), plan);
     let mut feed = ScriptFeed::new(journal.clone(), stop.clone(), steps);
@@ -67,6 +57,6 @@ pub fn run_with(
         observer: &mut observer,
     };
     let context = RunContext::new(&journal.clock, &stop);
-    run_panel(job, policy, context);
+    run_panel(job, context);
     journal.lines()
 }

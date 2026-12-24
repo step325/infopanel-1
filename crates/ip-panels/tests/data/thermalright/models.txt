@@ -1,0 +1,69 @@
+PeerlessVision360|Grand / Hydro / Hyper / Peerless Vision 240/360|SSCRM-V1|480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+WonderVision360|Wonder Vision 360 6.67"|SSCRM-V3|1600|720|87ad|70db|WinUsb|ChiZhu|Jpeg|-|1
+WonderVision360V2|Wonder Vision 360 6.67" v2|SSCRM-V3|1600|720|87ad|70db|WinUsb|ChiZhu|Jpeg|-|32
+RainbowVision360|Rainbow Vision 360 6.67"|SSCRM-V3|1600|720|87ad|70db|WinUsb|ChiZhu|Jpeg|-|2
+LevitaVision360|Levita Vision 360 6.67"|SSCRM-V3|1600|720|87ad|70db|WinUsb|ChiZhu|Jpeg|-|3
+TLM10Vision|TL-M10 Vision|SSCRM-V4|1920|462|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+TrofeoVision|Trofeo Vision 6.86"|BP21940|1280|480|0416|5302|Hid|Trofeo|Jpeg|128|-
+FrozenWarframe|Frozen Warframe SE|BP21940|240|320|0416|5302|Hid|Trofeo|Rgb565|58|0
+FrozenWarframeLM26|LM26|BP21940|240|320|0416|5302|Hid|Trofeo|Rgb565|58|-
+TrofeoVision916|Trofeo Vision 9.16"||1920|480|0416|5408|WinUsb|TrofeoBulk|Jpeg|-|-
+TrofeoVision916V2|Trofeo Vision 9.16" v2||1920|480|0000|0000|WinUsb|TrofeoBulk|Jpeg|-|-
+TrofeoVision113|Trofeo Vision 11.3"||1920|400|0000|0000|WinUsb|TrofeoBulk|Jpeg|-|-
+TrofeoVision320|Trofeo Vision 320x320|BP21940|320|320|0416|5302|Hid|Trofeo|Rgb565BigEndian|32|-
+TrofeoVision1600x720|Trofeo Vision 1600x720|BP21940|1600|720|0416|5302|Hid|Trofeo|Jpeg|64|-
+TrofeoVision960x540|Trofeo Vision 960x540|BP21940|960|540|0416|5302|Hid|Trofeo|Jpeg|10|-
+TrofeoVision800x480|Trofeo Vision 800x480|BP21940|800|480|0416|5302|Hid|Trofeo|Jpeg|12|-
+AssassinSpirit120Vision|Assassin Spirit 120 Vision 1.54"|BP21940|240|240|0416|5302|Hid|Trofeo|Rgb565|36|-
+AS120Vision|Frozen Warframe|BP21940|320|320|0416|5302|Hid|Trofeo|Jpeg|50|-
+AS120VisionB|Frozen Warframe|BP21940|240|320|0416|5302|Hid|Trofeo|Rgb565|51|-
+BA120Vision|BA120 Vision 2.4"|BP21940|240|320|0416|5302|Hid|Trofeo|Rgb565|52|-
+BA120VisionB|LF20|BP21940|320|320|0416|5302|Hid|Trofeo|Jpeg|53|-
+FrozenWarframePro|Frozen Warframe Pro|BP21940|320|320|0416|5302|Hid|Trofeo|Jpeg|100|-
+EliteVisionHid|Elite Vision|BP21940|320|320|0416|5302|Hid|Trofeo|Jpeg|101|-
+FrozenWarframe49|Frozen Warframe|BP21940|240|320|0416|5302|Hid|Trofeo|Rgb565|49|-
+LC5|LC5|BP21940|360|360|0416|5302|Hid|Trofeo|Jpeg|54|-
+EliteVision1920|Elite Vision 9.16"|BP21940|1920|462|0416|5302|Hid|Trofeo|Jpeg|65|-
+ChiZhuVision320x320|ChiZhu Vision 320x320||320|320|87ad|70db|WinUsb|ChiZhu|Rgb565BigEndian|-|-
+EliteVision360|Thermalright 320x320 (SPISCRM-V2)|SPISCRM-V2|320|320|87ad|70db|WinUsb|ChiZhu|Rgb565BigEndian|-|32
+EliteVisionScsi|Elite Vision 360 2.73"||320|320|0402|3922|Scsi|ChiZhu|Rgb565BigEndian|-|-
+ThermalrightScsi|Thermalright LCD (SCSI)||320|320|87cd|70db|Scsi|ChiZhu|Rgb565BigEndian|-|-
+WinbondScsi|Thermalright AIO LCD (SCSI)||320|320|0416|5406|Scsi|ChiZhu|Rgb565BigEndian|-|-
+TrofeoVision916LY1|Trofeo Vision 9.16" (LY1)||1920|480|0416|5409|WinUsb|TrofeoBulkLY1|Jpeg|-|-
+AliVision320x240|ALi Vision 320x240||320|240|0416|5406|WinUsb|Ali|Rgb565|-|-
+AliVision320x320|ALi Vision 320x320||320|320|0416|5406|WinUsb|Ali|Rgb565|-|-
+CoreVision|Core Vision||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+HyperVision|Hyper Vision||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+RP130Vision|RP130 Vision||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LM16SE|LM16 SE||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LF10V|LF10V||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LM19SE|LM19 SE||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+PhantomSpirit120Vision|Phantom Spirit 120 Vision EVO||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+GrandVisionBulk|Grand Vision||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+MjolnirVision|Mjolnir Vision||320|240|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+FrozenWarframeUltra|Frozen Warframe Ultra||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+FrozenVisionV2|Frozen Vision V2||480|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+StreamVision|Stream Vision||640|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+MjolnirVisionPro|Mjolnir Vision Pro||640|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LC2JD|LC2JD||854|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LF19|LF19||854|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LD8|LD8||854|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LC3|LC3||960|540|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LF16|LF16||960|540|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LF18|LF18||960|540|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LD6|LD6||960|540|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+CZ2|CZ2||960|540|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LF17|LF17||800|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+PC1|PC1||960|320|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LC9|LC9||960|320|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LC7|LC7||640|172|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LC8|LC8||640|172|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LM24|LM24||1280|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LM24B|LM24||1280|480|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LM22|LM22||1600|720|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LM27|LM27||1600|720|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LM30|LM30||1600|720|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LF14|LF14||1920|462|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LD7|LD7||1920|462|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LD10|LD10||1920|462|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-
+LD9|LD9||1920|440|87ad|70db|WinUsb|ChiZhu|Jpeg|-|-

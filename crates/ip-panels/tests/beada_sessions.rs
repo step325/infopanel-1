@@ -9,7 +9,7 @@ mod panel;
 use std::time::Duration;
 
 use fakes::{Journal, ScriptFeed, Step};
-use ip_panels::{LifecyclePolicy, PanelDriver, PanelJob, run_panel};
+use ip_panels::{PanelDriver, PanelJob, run_panel};
 use ip_transport::Operation;
 use panel::{Bench, model_6, queue_query, solid, writes};
 
@@ -35,7 +35,7 @@ fn run(bench: &Bench, steps: Vec<Step>) {
         feed: &mut feed,
         observer: &mut observer,
     };
-    run_panel(job, &LifecyclePolicy::default(), bench.context());
+    run_panel(job, bench.context());
 }
 
 fn two_frames(width: u32, height: u32) -> Vec<Step> {
