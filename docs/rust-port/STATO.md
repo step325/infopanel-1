@@ -33,6 +33,14 @@ I valori attesi dei test vengono, dove possibile, da un «oracolo»: un piccolo 
 
 `docs/rust-port/inventario.csv` elenca le 815 funzioni inventariate dall'analisi. Stati: `da-fare`, `fatta`, `rimandata` (con motivo), `solo-windows` (scritta, ma provabile solo sul PC Windows). Conteggi: `tools/inventario.py stato`.
 
+## Rilievi aperti
+
+- **Campione di diagnosi di HWiNFO (`ip-sensors`, `hwinfo/scrub.rs` e `hwinfo/diagnose.rs`, corsia 3)**: la revisione automatica di sicurezza del 24/12 ha trovato tre punti in cui la pulizia dei dati personali può lasciare passare qualcosa nel file che l'amico ci manderebbe. (1) I nomi privati sono cercati solo in UTF-8, mentre HWiNFO li scrive nella code page di Windows. (2) I numeri di serie tra parentesi sfuggono se la parentesi non si chiude, se contengono spazi o se sono corti. (3) Se l'intestazione non si legge, la memoria viene salvata comunque non pulita. Da correggere con un agente dedicato appena la corsia 3 passa a `ip-plugins`; fino ad allora il campione di diagnosi non va chiesto all'amico.
+
+## Kit di prova per l'amico
+
+`dist/kit-prova-amico.zip` (fuori da git; si ricrea con `spikes/pacchetto.sh` dopo aver compilato le quattro prove). Verificato sotto Wine il 24/12: i quattro programmi partono ed escono con 0. Non verificato: tutto ciò che riguarda un Windows vero.
+
 ## In attesa dell'amico
 
 - Modello del pannello USB, se ne ha uno, con VID:PID e driver.
