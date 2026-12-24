@@ -24,7 +24,7 @@ const E: TuringSerialModel = TuringSerialModel::Rev8Inch;
 const WHOLE_A: usize = 307_206;
 const WHOLE_C: usize = 1_543_000;
 const WHOLE_E: usize = 3_702_000;
-const CEILING: Duration = Duration::from_secs(10);
+const CEILING: Duration = Duration::from_secs(30);
 
 fn bytes(bench: &Bench) -> usize {
     bench.port.sent().iter().map(Vec::len).sum()
@@ -50,7 +50,8 @@ fn a_stop_lets_the_picture_under_way_reach_a_slow_panel_whole() {
     let at = Speed::writes_at;
     let buffered = |bytes| Speed::slowing(1_000_000_000, bytes, 40_000);
     let cases = [
-        (A, at(32_000), 100, WHOLE_A, 6),
+        // 115200 baud: 26.7 s for the one message of the whole picture.
+        (A, at(11_520), 100, WHOLE_A, 6),
         (A, at(60_000), 100, WHOLE_A, 6),
         (C, at(400_000), 100, WHOLE_C, 250),
         (E, at(1_000_000), 100, WHOLE_E, 250),
@@ -107,10 +108,10 @@ fn a_panel_that_stops_keeping_up_is_given_up_at_the_first_late_write() {
     assert!(given_up_at(10) < Duration::from_secs(5));
 }
 
-// Every write is in time, but the whole would take over twelve minutes.
+// Every write is in time, but the whole would take almost five minutes.
 #[test]
 fn a_panel_too_slow_to_finish_is_given_up_at_the_ceiling() {
-    let took = given_up_at(2_000);
+    let took = given_up_at(5_000);
     let limit = CEILING..CEILING + Duration::from_secs(1);
     assert!(limit.contains(&took), "{took:?}");
 }

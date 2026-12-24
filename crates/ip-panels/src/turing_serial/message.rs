@@ -10,8 +10,11 @@ use super::talk::Talk;
 use crate::PanelError;
 
 /// The longest a message under way is carried on after a stop is seen. Our
-/// choice, not observed in the C#, which waits for as long as it takes.
-const STOP_CEILING: Duration = Duration::from_secs(10);
+/// choice, not observed in the C#, which waits for as long as it takes. A whole
+/// picture of revision A is one message, 26.7 s at 115200 baud: a slow but sound
+/// panel is never cut. One that takes nothing is given up by the deadline of a
+/// write, so this is only against a line that trickles.
+const STOP_CEILING: Duration = Duration::from_secs(30);
 
 /// The bytes that left of a write that failed with the panel still there. None
 /// if it may be gone: a port tells of an unplugging by a system error too.
