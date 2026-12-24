@@ -18,7 +18,7 @@ use crate::{
 const BAUD_RATE: u32 = 115_200;
 const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
 const IO_TIMEOUT: Timeout = Timeout::from_millis(1000);
-const SLOW_TIMEOUT: Timeout = Timeout::from_millis(5000);
+pub(super) const SLOW_TIMEOUT: Timeout = Timeout::from_millis(5000);
 
 /// Drives the panel saved with one model, device identifier and port.
 pub struct TuringSerialDriver {

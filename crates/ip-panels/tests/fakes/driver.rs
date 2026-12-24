@@ -23,6 +23,8 @@ pub struct Plan {
     pub openings: VecDeque<Result<(), PanelError>>,
     /// Outcomes of the sends, in order; then they succeed.
     pub sends: VecDeque<Result<(), PanelError>>,
+    /// Outcomes of the closings, in order; then they succeed.
+    pub closings: VecDeque<Result<(), PanelError>>,
     /// Time one send takes.
     pub send_takes: Duration,
     /// How many of the first sends leave the panel wanting the picture again.
@@ -36,6 +38,7 @@ impl Default for Plan {
             policy: LifecyclePolicy::default(),
             openings: VecDeque::new(),
             sends: VecDeque::new(),
+            closings: VecDeque::new(),
             send_takes: Duration::ZERO,
             unsettled: 0,
         }
@@ -59,6 +62,7 @@ struct FakeSession {
     clock: FakeClock,
     description: PanelDescription,
     sends: Arc<Mutex<VecDeque<Result<(), PanelError>>>>,
+    closings: Arc<Mutex<VecDeque<Result<(), PanelError>>>>,
     send_takes: Duration,
     jpeg_quality: u8,
     unsettled: usize,
@@ -85,6 +89,7 @@ impl FakeDriver {
             clock: journal.clock.clone(),
             description,
             sends: Arc::new(Mutex::new(plan.sends)),
+            closings: Arc::new(Mutex::new(plan.closings)),
             send_takes: plan.send_takes,
             jpeg_quality: 90,
             unsettled: plan.unsettled,
@@ -151,6 +156,6 @@ impl PanelSession for FakeSession {
 
     fn close(self: Box<Self>, _budget: &ExitBudget<'_>) -> Result<(), PanelError> {
         self.journal.note("close");
-        Ok(())
+        self.closings.lock().unwrap().pop_front().unwrap_or(Ok(()))
     }
 }

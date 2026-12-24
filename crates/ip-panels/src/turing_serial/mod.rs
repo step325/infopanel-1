@@ -22,3 +22,15 @@ pub use discovery::{SerialLinks, discover};
 pub use driver::TuringSerialDriver;
 pub use model::{Revision, TuringSerialModel};
 pub use variant::SerialVariant;
+
+use std::time::Duration;
+
+/// The longest a serial panel thread takes to end once its stop is raised, with
+/// the default exit budget and ports that keep their deadlines: what to give
+/// [`crate::PanelSet::stop_all`]. It adds the write during which the stop may be
+/// raised, the ceiling of the message under way, then the exit budget and the
+/// last write it lets start. Not counted: the time the feed takes to draw.
+pub const STOP_LIMIT: Duration = message::STOP_CEILING
+    .saturating_add(crate::context::EXIT_BUDGET)
+    .saturating_add(driver::SLOW_TIMEOUT.as_duration())
+    .saturating_add(driver::SLOW_TIMEOUT.as_duration());

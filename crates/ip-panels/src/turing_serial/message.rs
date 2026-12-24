@@ -1,6 +1,9 @@
 //! A message of one or more writes, which the panel reads whole: cut short, the
 //! panel takes what follows for the rest of it, and the protocols have no way to
 //! resynchronize. So nothing more is written on that connection.
+//!
+//! The exit budget of a stop only says whether a message may start: its first
+//! write has the whole deadline, and the others that of a message under way.
 
 use std::time::Duration;
 
@@ -14,10 +17,10 @@ use crate::PanelError;
 /// picture of revision A is one message, 26.7 s at 115200 baud: a slow but sound
 /// panel is never cut. One that takes nothing is given up by the deadline of a
 /// write, so this is only against a line that trickles.
-const STOP_CEILING: Duration = Duration::from_secs(30);
+pub(super) const STOP_CEILING: Duration = Duration::from_secs(30);
 
-/// The bytes that left of a write that failed with the panel still there. None
-/// if it may be gone: a port tells of an unplugging by a system error too.
+/// The bytes that left of a write, if the failure tells. The others do not: a
+/// port may report an unplugging, or a panel still there, by a system error.
 fn taken_before(error: &TransportError) -> Option<usize> {
     match error {
         TransportError::Timeout { transferred } => Some(*transferred),
@@ -30,29 +33,45 @@ impl Talk<'_> {
     /// Sends `writes` as one message. A stop seen once it has begun does not cut
     /// it: each write keeps its own deadline, so that a panel that takes nothing
     /// is given up, and all of them have [`STOP_CEILING`]. A message partly
-    /// gone ends the session with [`PanelError::Unfinished`].
+    /// gone ends the session: with [`PanelError::Unfinished`], or with the
+    /// error of the transport if that does not tell how much left.
     pub fn message(&mut self, writes: &[&[u8]]) -> Result<(), PanelError> {
         self.port.intact()?;
         let mut sent = 0;
         let mut left: usize = writes.iter().map(|write| write.len()).sum();
         for write in writes {
-            let timeout = match self.stopping() {
-                Some(stopped) if sent > 0 => match self.under_way(stopped) {
+            let timeout = match (sent, self.stopping()) {
+                (0, _) => {
+                    self.deadline()?;
+                    self.port.timeout
+                }
+                (_, None) => self.port.timeout,
+                (_, Some(stopped)) => match self.under_way(stopped) {
                     Some(timeout) => timeout,
                     None => return Err(self.cut(left)),
                 },
-                _ => self.deadline()?,
             };
             if let Err(error) = self.port.transport.send(write, timeout) {
-                return Err(match taken_before(&error) {
-                    Some(part) if sent + part > 0 && part < left => self.cut(left - part),
-                    _ => error.into(),
-                });
+                return Err(self.failed(error, sent, left));
             }
             sent += write.len();
             left -= write.len();
         }
         Ok(())
+    }
+
+    /// What a failed write makes of a message of which `sent` bytes had left
+    /// and `left` had not.
+    fn failed(&mut self, error: TransportError, sent: usize, left: usize) -> PanelError {
+        match taken_before(&error) {
+            Some(part) if sent + part > 0 && part < left => self.cut(left - part),
+            // At most `left`: how much of this write left is not known.
+            None if sent > 0 => {
+                self.port.unfinished = Some(left);
+                error.into()
+            }
+            _ => error.into(),
+        }
     }
 
     /// The deadline of a further write of a message under way at a stop; none

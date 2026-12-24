@@ -1,5 +1,6 @@
 //! A panel cut short in the loop of `run_panel`: whoever shows its state is told
-//! to have it plugged in again, and it is opened again after the usual wait. The
+//! to have it plugged in again, it is not told to switch off, and the same driver
+//! opens it again after the usual wait. The
 //! nearest, `recovery.rs`, scripts the errors of a fake driver; here the error
 //! is that of the serial one.
 #![cfg(feature = "turing-serial")]
@@ -16,7 +17,7 @@ use ip_panels::{
     FramePlan, PanelDriver, PanelError, PanelEvent, PanelFeed, PanelJob, PanelObserver,
     PanelSettings, run_panel,
 };
-use ip_transport::{Clock, FakeClock, StopSignal};
+use ip_transport::{Clock, FakeClock, FakeDevice, StopSignal};
 use serial_bench::{Bench, TIMED_OUT, black};
 
 struct Still(Arc<Frame>);
@@ -38,6 +39,9 @@ struct Watch {
     stop: StopSignal,
     failures: Vec<(Duration, PanelError)>,
     openings: Vec<Duration>,
+    port: FakeDevice,
+    /// What had been written by the last opening.
+    written: Vec<Vec<u8>>,
 }
 
 impl PanelObserver for Watch {
@@ -46,6 +50,7 @@ impl PanelObserver for Watch {
             PanelEvent::Failed(error) => self.failures.push((self.clock.now(), error.clone())),
             PanelEvent::Opened(_) => {
                 self.openings.push(self.clock.now());
+                self.written = self.port.sent();
                 if self.openings.len() == 2 {
                     self.stop.stop();
                 }
@@ -67,6 +72,8 @@ fn a_cut_is_reported_and_the_panel_opened_again_after_a_wait() {
         stop: bench.stop.clone(),
         failures: Vec::new(),
         openings: Vec::new(),
+        port: bench.port.clone(),
+        written: Vec::new(),
     };
     let job = PanelJob {
         driver: &mut driver as &mut dyn PanelDriver,
@@ -79,4 +86,12 @@ fn a_cut_is_reported_and_the_panel_opened_again_after_a_wait() {
     assert_eq!(error, PanelError::Unfinished(left));
     assert_eq!(watch.failures.len(), 1);
     assert!(watch.openings[1] - failed_at >= Duration::from_millis(1300));
+    // Screen on and full light, around the header, the piece that got through
+    // and the one that failed: no screen off, then the same two again.
+    let usual = [[0, 0, 0, 0, 0, 109], [0, 0, 0, 0, 0, 110]];
+    let written = watch.written;
+    assert_eq!(written.len(), 7);
+    assert_eq!(written[..2], usual);
+    assert_eq!((written[2].len(), written[3].len()), (6, 4096));
+    assert_eq!(written[5..], usual);
 }

@@ -11,8 +11,8 @@ use crate::{ExitBudget, PanelError, RunContext};
 pub(super) struct Port {
     pub transport: Box<dyn SerialTransport>,
     pub timeout: Timeout,
-    /// Bytes the panel still waits for, of a message cut short: nothing more
-    /// is written on this port.
+    /// Bytes the panel still waits for, at most, of a message cut short:
+    /// nothing more is written on this port.
     pub unfinished: Option<usize>,
 }
 
@@ -59,7 +59,8 @@ impl<'a> Talk<'a> {
         }
     }
 
-    /// The deadline of the next read, or of the first write of a message.
+    /// The deadline of the next read. For the first write of a message it only
+    /// says whether that may start.
     pub(super) fn deadline(&mut self) -> Result<Timeout, PanelError> {
         self.stopping();
         match &self.budget {

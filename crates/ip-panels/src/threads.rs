@@ -18,7 +18,11 @@ pub struct PanelThread {
 }
 
 impl PanelThread {
-    /// Starts `job`, which must return soon after its stop signal is raised.
+    /// Starts `job`, which must return after its stop signal is raised. A panel
+    /// is not always quick to: a serial Turing one finishes the picture under
+    /// way, for up to 30 s from when it sees the stop, plus the write during
+    /// which the stop was raised and the exit budget. `turing_serial::STOP_LIMIT`
+    /// is the whole of it.
     pub fn spawn(name: &str, job: impl FnOnce(&StopSignal) + Send + 'static) -> io::Result<Self> {
         let stop = StopSignal::new();
         let seen = stop.clone();
@@ -111,7 +115,8 @@ impl PanelSet {
     }
 
     /// Stops every panel at once, waiting `limit` at most for all of them
-    /// together; returns those that have not ended.
+    /// together; returns those that have not ended. A shorter limit than the
+    /// worst case of [`PanelThread::spawn`] may leave behind a sound panel.
     pub fn stop_all(&mut self, limit: Duration) -> Vec<String> {
         self.panels.values().for_each(PanelThread::request_stop);
         let deadline = Instant::now() + limit;

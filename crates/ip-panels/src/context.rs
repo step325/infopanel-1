@@ -5,7 +5,7 @@ use std::time::Duration;
 use ip_transport::{Clock, StopSignal, Timeout};
 
 /// The C# gives 2000 ms to each of the writes of its exit sequences.
-const EXIT_BUDGET: Duration = Duration::from_millis(3000);
+pub(crate) const EXIT_BUDGET: Duration = Duration::from_millis(3000);
 
 /// What a running panel needs besides its devices.
 #[derive(Clone, Copy)]

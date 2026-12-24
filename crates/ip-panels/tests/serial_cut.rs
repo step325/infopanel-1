@@ -7,10 +7,10 @@
 
 mod serial_bench;
 
-use ip_panels::turing_serial::TuringSerialModel;
+use ip_panels::turing_serial::{SerialVariant, TuringSerialModel};
 use ip_panels::{PanelError, PanelSession};
-use ip_transport::TransportError;
-use serial_bench::{Bench, SAVED_ID, TIMED_OUT, black, listed};
+use ip_transport::{Operation, TransportError};
+use serial_bench::{Bench, SAVED_ID, TIMED_OUT, black, greeting, listed};
 
 const A: TuringSerialModel = TuringSerialModel::Turing35;
 const C: TuringSerialModel = TuringSerialModel::Rev5Inch;
@@ -45,8 +45,11 @@ fn a_session_cut_short_writes_nothing_more() {
         written: 96,
     };
     let part = TransportError::Timeout { transferred: 96 };
-    // Revision A: the header, one piece and a part of the second got through.
+    // Revision A: the header, one piece and a part of the second got through;
+    // or no more than a part of the header.
+    let header = TransportError::Timeout { transferred: 3 };
     let cases = [
+        (A, 0, header, WHOLE_A + 3),
         (A, 2, part, WHOLE_A - 4096 - 96),
         (A, 2, short, WHOLE_A - 4096 - 96),
         (A, 1, TIMED_OUT, WHOLE_A),
@@ -91,9 +94,10 @@ fn a_panel_plugged_in_again_unseen_gets_the_usual_opening() {
     assert_eq!(opening(&bench), usual);
 }
 
-// A system error is how a port may tell of an unplugging.
+// A system error is how a port may tell of an unplugging: it is reported as it
+// is, but the panel may still be there, waiting for the rest.
 #[test]
-fn a_panel_that_may_be_gone_is_a_failure_of_the_transport() {
+fn a_panel_that_may_be_gone_is_told_nothing_more() {
     for error in [
         TransportError::Disconnected,
         TransportError::System("EIO".to_owned()),
@@ -103,10 +107,36 @@ fn a_panel_that_may_be_gone_is_a_failure_of_the_transport() {
         bench.port.fail_write(100, error.clone());
         let failed = Err(PanelError::Transport(error.clone()));
         assert_eq!(send_black(&bench, session.as_mut()), failed);
-        let closed = session.close(&bench.context().farewell());
-        assert!(
-            !matches!(closed, Err(PanelError::Unfinished(_))),
-            "{error}: {closed:?}"
-        );
+        let before = bench.port.sent().len();
+        // At most: how much of the failed write left is not known.
+        let unfinished = Err(PanelError::Unfinished(WHOLE_C - 100 * 250));
+        assert_eq!(session.close(&bench.context().farewell()), unfinished);
+        assert_eq!(bench.port.sent().len(), before, "{error}");
     }
+}
+
+fn discards(bench: &Bench) -> usize {
+    let records = bench.port.records().into_iter();
+    records
+        .filter(|record| {
+            matches!(
+                record.operation,
+                Operation::DiscardInput | Operation::DiscardOutput
+            )
+        })
+        .count()
+}
+
+// The Linux port empties the buffers of a revision E port before closing it.
+#[test]
+fn a_session_cut_short_does_not_empty_the_buffers() {
+    let bench = Bench::new(E);
+    bench.greet(greeting(E));
+    let driver = bench.driver().with_variant(SerialVariant::LINUX);
+    let mut session = bench.open_with(driver).ok().unwrap();
+    bench.port.fail_write(1, TIMED_OUT);
+    assert!(send_black(&bench, session.as_mut()).is_err());
+    let before = discards(&bench);
+    assert!(session.close(&bench.context().farewell()).is_err());
+    assert_eq!(discards(&bench), before);
 }

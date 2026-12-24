@@ -13,7 +13,8 @@ mod serial_bench;
 
 use std::time::Duration;
 
-use ip_panels::turing_serial::TuringSerialModel;
+use ip_frame::{AlphaType, Frame, PixelFormat};
+use ip_panels::turing_serial::{self, TuringSerialModel};
 use ip_panels::{PanelDriver, PanelError, PanelSession, PanelSettings};
 use ip_transport::Clock;
 use serial_bench::{Bench, Speed, black, greeting};
@@ -114,4 +115,57 @@ fn a_panel_too_slow_to_finish_is_given_up_at_the_ceiling() {
     let took = given_up_at(5_000);
     let limit = CEILING..CEILING + Duration::from_secs(1);
     assert!(limit.contains(&took), "{took:?}");
+    assert!(took < turing_serial::STOP_LIMIT);
+}
+
+// The exit budget only says whether a message may start: cut to what is left of
+// it, the first write would give up a sound panel.
+#[test]
+fn a_message_that_starts_late_in_the_exit_budget_has_the_whole_deadline() {
+    let bench = Bench::new(C);
+    // 2.5 ms for each block of 250 bytes.
+    let mut driver = bench.driver_at(Speed::writes_at(100_000));
+    let mut session = open_at(&bench, &mut driver);
+    bench.stop.stop();
+    let mut context = bench.context();
+    context.exit_budget = Duration::from_millis(1);
+    let before = bytes(&bench);
+    let sent = session.send(&black(800, 480), context);
+    assert!(
+        matches!(sent, Ok(()) | Err(PanelError::Stopped)),
+        "{sent:?}"
+    );
+    assert_eq!(bytes(&bench) - before, WHOLE_C);
+}
+
+/// A black picture of the 3.5" with two pixels far apart changed.
+fn two_dots() -> Frame {
+    let mut data = [0, 0, 0, 255].repeat(320 * 480);
+    data[0] = 255;
+    data[(300 * 320 + 200) * 4] = 255;
+    let (format, alpha) = (PixelFormat::Bgra8888, AlphaType::Premultiplied);
+    Frame::new(320, 480, format, alpha, data).unwrap()
+}
+
+#[test]
+fn a_stop_between_the_rectangles_of_an_update_leaves_each_one_whole() {
+    // A rectangle of 20x20 pixels and its header, at 1000 bytes a second.
+    const RECT: usize = 6 + 800;
+    let cases = [(3000, 2, Ok(())), (500, 1, Err(PanelError::Stopped))];
+    for (budget, rects, outcome) in cases {
+        let bench = Bench::new(A);
+        // At once for the opening and the first picture.
+        let mut driver = bench.driver_at(Speed::slowing(1_000_000_000, 12 + WHOLE_A, 1000));
+        let mut session = open_at(&bench, &mut driver);
+        send_black(&bench, session.as_mut()).unwrap();
+        let at = bench.clock.now() + Duration::from_millis(3);
+        bench.clock.stop_at(at, &bench.stop);
+        let mut context = bench.context();
+        context.exit_budget = Duration::from_millis(budget);
+        let before = bytes(&bench);
+        assert_eq!(session.send(&two_dots(), context), outcome);
+        assert_eq!(bytes(&bench) - before, rects * RECT);
+        session.close(&bench.context().farewell()).unwrap();
+        assert_eq!(bytes(&bench) - before, rects * RECT + 6);
+    }
 }

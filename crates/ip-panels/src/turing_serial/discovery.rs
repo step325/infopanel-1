@@ -45,7 +45,7 @@ fn sleeps(device: &DeviceInfo) -> bool {
 
 /// Whether an identifier names one panel, by the instance part of a
 /// `PNPDeviceID`. The Linux port saves vendor and product only.
-pub(super) fn names_a_panel(id: &str) -> bool {
+fn names_a_panel(id: &str) -> bool {
     id.split('\\')
         .nth(2)
         .is_some_and(|instance| !instance.is_empty())

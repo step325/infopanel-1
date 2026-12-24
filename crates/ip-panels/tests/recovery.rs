@@ -117,3 +117,17 @@ fn a_stop_asked_while_opening_ends_without_a_retry() {
     let lines = run(&journal, plan, vec![show(1)]);
     assert_eq!(lines, ["300 open 100"]);
 }
+
+// A stop is no failure, but what the exit sequence then says is one to tell.
+#[test]
+fn a_failed_exit_sequence_after_a_stop_is_told() {
+    let journal = Journal::default();
+    let plan = Plan {
+        sends: VecDeque::from([Err(PanelError::Stopped)]),
+        closings: VecDeque::from([Err(PanelError::Unfinished(7))]),
+        ..Plan::default()
+    };
+    let lines = run(&journal, plan, vec![show(1)]);
+    let failed = "300 failed message cut short, 7 bytes still expected by the panel";
+    assert_eq!(lines[1..4], ["300 send 1", "300 close", failed]);
+}
