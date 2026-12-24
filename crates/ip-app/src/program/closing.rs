@@ -10,9 +10,12 @@ use ip_ui::AppState;
 
 use super::{Program, SOURCE};
 use crate::AppError;
+use crate::panels::SUSPEND_LIMIT;
 
-/// For the drawing thread to end.
+/// For the drawing thread and the last task of the start with Windows to end.
 const STOP_LIMIT: Duration = Duration::from_secs(5);
+/// The same when the session ends, which Windows does not let wait.
+const ENDING_LIMIT: Duration = Duration::from_secs(1);
 
 /// The orphans of the data folder go to the trash, unless some list is not saved: its
 /// pictures would look unused.
@@ -77,7 +80,10 @@ impl Program {
                 Err(error) => self.leave_error(error.into()),
             }
         }
-        prune(self, state);
+        // The files of no profile can wait for another run; the session cannot.
+        if !self.system.ending {
+            prune(self, state);
+        }
         self.stop();
         self.finished = true;
     }
@@ -88,26 +94,36 @@ impl Program {
         ended.get_or_insert(error);
     }
 
-    /// Closes the windows and stops the threads.
+    /// Closes the windows and stops the threads, then answers the end of the session
+    /// if it was waiting and removes the icon.
     pub(super) fn stop(&mut self) {
         self.inbox = None;
+        let (panels, limit) = if self.system.ending {
+            (SUSPEND_LIMIT, ENDING_LIMIT)
+        } else {
+            (ip_panels::turing_serial::STOP_LIMIT, STOP_LIMIT)
+        };
         // Before the drawing, which feeds them.
-        self.panels.shutdown();
+        self.system.web.stop();
+        self.panels.shutdown(panels);
         // Their hosts leave within a limit, and no other is started.
         self.plugins.close();
         if let Some(windows) = self.windows.take() {
             windows.shutdown();
         }
-        if let Err(error) = self.drawing.stop(STOP_LIMIT) {
+        if let Err(error) = self.drawing.stop(limit) {
             self.log.warning(SOURCE, &error.to_string());
         }
         if let Some(sources) = self.sources.take() {
             sources.stop(&self.log);
         }
         // Ending now would lose what the user has just asked of it.
-        if !self.startup.settle(STOP_LIMIT) {
+        if !self.startup.settle(limit) {
             let why = "the task of the start with Windows is still being changed";
             self.log.warning(SOURCE, why);
+        }
+        if let Some(error) = self.system.stop() {
+            self.log.warning(SOURCE, &error.to_string());
         }
     }
 }

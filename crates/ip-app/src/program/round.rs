@@ -32,6 +32,7 @@ impl Program {
         self.after_editing(state);
         self.run_panels(state, now);
         self.run_plugins(state, now);
+        self.run_web(state);
         self.sync(state);
         self.warn_of_the_reads(state);
         self.exchange(state);
@@ -54,6 +55,7 @@ impl Program {
         for event in inbox.try_iter().collect::<Vec<_>>() {
             match event {
                 Event::Quit => state.exit(),
+                Event::System { event, done } => self.heard_system(state, event, done),
                 Event::Show(shown) => {
                     if let Some(windows) = &mut self.windows {
                         windows.reopen();

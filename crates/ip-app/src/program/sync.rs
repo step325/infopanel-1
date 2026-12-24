@@ -14,8 +14,8 @@ use crate::startup::Mode;
 const KEPT_PICTURES: usize = 64;
 
 impl Program {
-    /// Publishes the profiles somebody looks at or a panel shows, and makes the overlay windows those of
-    /// the active ones (CFG-29).
+    /// Publishes the profiles somebody looks at, also from the web, or a panel shows,
+    /// and makes the overlay windows those of the active ones (CFG-29).
     pub(super) fn sync(&mut self, state: &AppState) {
         let known: Vec<Profile> = state.known_profiles().cloned().collect();
         let ids: HashSet<Guid> = known.iter().map(|profile| profile.guid).collect();
@@ -24,6 +24,8 @@ impl Program {
         let rules = ProgramRules::from(&state.settings);
         let visible = visible_profiles(&known, None, rules);
         let fed = self.panels.profiles();
+        self.show_on_web(&known);
+        let asked = self.system.web.watched();
         let mut shown = Vec::new();
         for profile in &known {
             let guid = profile.guid;
@@ -35,8 +37,9 @@ impl Program {
                 let said = format!("{:?} waits for its program, {why}", profile.name);
                 self.log.info(SOURCE, &said);
             }
-            let looked_at =
-                state.wanted_canvas() == Some(guid) || state.wanted_previews().contains(&guid);
+            let looked_at = state.wanted_canvas() == Some(guid)
+                || state.wanted_previews().contains(&guid)
+                || asked.contains(&guid);
             // A panel shows its profile whether or not it has a window.
             let drawn = open || fed.contains(&guid);
             if !drawn && !looked_at {

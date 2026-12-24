@@ -198,9 +198,23 @@ controlli_piattaforma() {
     if [ "$crate" = ip-platform ]; then
       apertura_sotto_wine
     fi
+    if [ "$crate" = ip-app ]; then
+      sistema_sotto_wine
+    fi
   )
   saltato+=" (prove Windows di $crate eseguite SOLO SOTTO WINE)"
   prove_con_finestre "$crate"
+}
+
+# Il programma dietro il thread di sistema vero, con i messaggi di Windows mandati alla
+# sua finestra: serve il driver grafico nullo. Nella sotto-shell delle prove di ip-app.
+sistema_sotto_wine() {
+  echo "== eventi di sistema di ip-app sotto Wine"
+  wineserver -k >/dev/null 2>&1 || true
+  prefisso_wine_senza_schermo
+  timeout 600 cargo xwin test --target x86_64-pc-windows-msvc -p ip-app -j 4 \
+    --test system_windows -- --ignored
+  wineserver -k >/dev/null 2>&1 || true
 }
 
 # L'apertura tramite la shell, una prova alla volta: con l'Esplora file di Wine, poi

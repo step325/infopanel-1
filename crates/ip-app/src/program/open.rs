@@ -14,7 +14,7 @@ use super::editing::Editing;
 use super::engine::Engine;
 use super::online::{Answer, Reply, startup_task};
 use super::sensors::{driver_to_ask_about, lacking};
-use super::{Ended, Program};
+use super::{Ended, Program, System};
 use crate::AppError;
 use crate::app::Wiring;
 use crate::hook::Keyboard;
@@ -92,7 +92,10 @@ impl Program {
         program.grip = grip;
         program.made_up = made_up;
         program.run_panels(&mut state, Instant::now());
+        program.run_web(&mut state);
         state.plugins.folder = wiring.folders.plugins.clone();
+        // Before the window: one that starts hidden needs the icon at its first round.
+        program.start_system(wiring.shell.as_ref(), &mut state);
         // Before the window: the overlays do not wait for it.
         program.sync(&state);
         program.warn_of_the_reads(&mut state);
@@ -117,8 +120,7 @@ impl Program {
         ended: Ended,
     ) -> Self {
         let (answers, reply) = answering(&mail);
-        let hardware = wiring.hardware.clone();
-        let frames = engine.feed.frames.clone();
+        let (hardware, frames) = (wiring.hardware.clone(), engine.feed.frames.clone());
         Self {
             panels: Panels::new(hardware.clone(), frames, log.clone(), mail.clone()),
             plugins: engine.plugins,
@@ -128,6 +130,7 @@ impl Program {
             panels_told: None,
             startup: startup_task(reply),
             keyboard: Keyboard::new(state.hotkey_listening()),
+            system: System::new(wiring.plugins.fetch(), &engine.feed, &mail, &log),
             inbox: Some(inbox.events),
             mail,
             log,

@@ -25,5 +25,5 @@ mod wanted;
 pub use hardware::{Hardware, SystemHardware};
 pub(crate) use models::model_info;
 pub(crate) use search::Found;
-pub(crate) use supervisor::Panels;
+pub(crate) use supervisor::{Panels, SUSPEND_LIMIT};
 pub(crate) use wanted::entries;

@@ -57,6 +57,10 @@ pub(crate) struct Window {
     just_minimized: bool,
     hidden: bool,
     exiting: bool,
+    /// Leaving was asked with no notice.
+    at_once: bool,
+    /// There was an icon at the last round.
+    had_tray: bool,
     /// Some overlay is open: without an icon a closed window could not come back.
     pub(crate) overlays_shown: bool,
 }
@@ -67,8 +71,14 @@ impl Window {
         self.hidden
     }
 
+    /// Whether leaving is not to draw a notice first.
+    pub(crate) fn at_once(&self) -> bool {
+        self.at_once
+    }
+
     /// The commands that follow from what happened. `tray` says whether there is an
-    /// icon to come back from: without one the window is never hidden.
+    /// icon to come back from: without one the window is never hidden, and one that
+    /// is goes back to the taskbar.
     pub(crate) fn update(
         &mut self,
         facts: Facts,
@@ -77,10 +87,13 @@ impl Window {
         request: Option<WindowRequest>,
     ) -> Vec<ViewportCommand> {
         let first = !std::mem::replace(&mut self.started, true);
+        let came = tray && !self.had_tray;
+        self.had_tray = tray;
         self.just_minimized = false;
         match request {
-            Some(WindowRequest::Exit) => {
+            Some(asked @ (WindowRequest::Exit | WindowRequest::Leave)) => {
                 self.exiting = true;
+                self.at_once = asked == WindowRequest::Leave;
                 return vec![ViewportCommand::Close];
             }
             Some(WindowRequest::Show) => {
@@ -96,6 +109,10 @@ impl Window {
             None => {}
         }
         let mut commands = Vec::new();
+        if self.hidden && !tray {
+            self.hidden = false;
+            commands.push(ViewportCommand::Visible(true));
+        }
         if first && settings.start_minimized {
             commands.push(ViewportCommand::Minimized(true));
         }
@@ -106,7 +123,9 @@ impl Window {
         }
         self.just_minimized = facts.minimized && !self.was_minimized;
         self.was_minimized = facts.minimized;
-        if self.just_minimized && settings.minimize_to_tray && tray {
+        // Also an icon that comes late, as at logon, takes a window already minimized.
+        let late = came && facts.minimized && !self.hidden;
+        if (self.just_minimized || late) && settings.minimize_to_tray && tray {
             self.hidden = true;
             commands.push(ViewportCommand::Visible(false));
         }

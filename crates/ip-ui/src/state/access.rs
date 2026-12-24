@@ -104,6 +104,13 @@ impl AppState {
         self.window_request = Some(WindowRequest::Exit);
     }
 
+    /// [`AppState::exit`] without the notice before the cleaning: what is to be saved
+    /// is saved in the same round, also with the window on the screen. For the end of
+    /// the session of the system, which does not wait for frames.
+    pub fn leave_now(&mut self) {
+        self.window_request = Some(WindowRequest::Leave);
+    }
+
     pub(crate) fn record(&mut self, change: Change) {
         if !self.changes.contains(&change) {
             self.changes.push(change);

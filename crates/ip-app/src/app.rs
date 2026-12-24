@@ -20,6 +20,7 @@ use crate::plugins::{PluginSystem, SystemPlugins};
 use crate::program::Program;
 use crate::service::Cancel;
 use crate::session::Event;
+use crate::shell::{Shell, SystemShell};
 use crate::startup;
 
 pub use refused::run_hardened;
@@ -39,6 +40,8 @@ pub struct Wiring {
     pub hardware: Arc<dyn Hardware>,
     /// Where the plugins meet the system.
     pub plugins: Arc<dyn PluginSystem>,
+    /// The notification icon and the events of the system.
+    pub shell: Arc<dyn Shell>,
     /// This is the process of the program: the log also goes to the console and panics
     /// are reported.
     pub owns_process: bool,
@@ -79,6 +82,7 @@ fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
             demo_sensors: options.demo_sensors,
             hardware: Arc::new(SystemHardware),
             plugins: Arc::new(SystemPlugins),
+            shell: Arc::new(SystemShell),
             owns_process,
         })
     };

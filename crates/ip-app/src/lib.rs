@@ -30,8 +30,9 @@
 //!   front (`ForegroundAppMonitor.ApplyVisibility`);
 //! - the numbers and dates of a language are read from the system on Windows only;
 //!   elsewhere only Italian, English, German and French are reproduced;
-//! - there is no notification icon yet: closing the main window ends the program, and
-//!   only minimizes it while some overlay is open, with "Exit" in the menu;
+//! - the notification of a new version is a balloon of the notification icon, whose
+//!   click opens the updates page, where the original shows a toast with a button;
+//! - hidden in the notification area, the program keeps its console window;
 //! - a window that is moved or resized is saved half a second later, where the original
 //!   waits for "Save position" in its menu: there is no menu here yet;
 //! - the grid, the boxes and the hovered group are on the overlay window only, where the
@@ -40,10 +41,10 @@
 //!   else, where the original starts a drag of the selected elements if the point falls
 //!   on their rectangles; and the first press beside the selection always moves the
 //!   window, which the original does not do while its deselection is still on the way;
-//! - the web server and the global hotkeys are not connected yet; the USB panels and
-//!   the plugins are, but the events of suspend, resume and end of the session do not
-//!   reach the panels yet ([`Program::suspend_panels`]); as in the original, the plugins
-//!   are left alone by them;
+//! - the web server answers the name of the computer only when it listens where others
+//!   can reach it, and a profile nobody else shows is drawn only while somebody asks
+//!   for it;
+//! - the global hotkeys are not connected yet;
 //! - a plugin the user adds is run only if nobody but administrators can change its
 //!   folder, and those of the C# program are not taken along;
 //! - a LibreHardwareMonitor already open can be read in place of the helper;
@@ -72,12 +73,14 @@ mod saving;
 mod scenes;
 pub mod service;
 pub mod session;
+mod shell;
 mod sources;
 pub mod startup;
 mod studio;
 mod system;
 pub mod takeover;
 pub mod tools;
+mod web;
 
 pub use error::AppError;
 pub use mail::{Inbox, Mail, Unheard, mailbox};
@@ -85,3 +88,4 @@ pub use panels::{Hardware, SystemHardware};
 pub use plugins::{Guard, PluginSystem, Protected, SystemPlugins};
 pub use program::Program;
 pub use relink::rebind_imported;
+pub use shell::{Shell, SystemShell};

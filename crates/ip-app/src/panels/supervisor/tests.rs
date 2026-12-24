@@ -6,12 +6,14 @@
 
 use std::collections::HashSet;
 use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use ip_model::{JonsboDevice, JonsboPanelModel, Listed, Settings, VmaxDevice};
 use ip_render::SharedFrames;
 use ip_transport::{DeviceEnumerator, DeviceOpener, FakeEnumerator, FakeOpener};
 
-use super::Panels;
+use super::{Panels, SUSPEND_LIMIT};
 use crate::logging::Log;
 use crate::mail::mailbox;
 use crate::panels::Hardware;
@@ -82,7 +84,7 @@ fn an_entry_that_is_off_leaves_its_device_to_one_that_is_on() {
         let (held, running) = supervised(&mut panels, &off);
         assert_eq!((held.len(), running), (1, 0), "{held:?}");
         let (held, running) = supervised(&mut panels, &with_vmax(off));
-        panels.shutdown();
+        panels.shutdown(SUSPEND_LIMIT);
         assert_eq!(held, Vec::<String>::new(), "{family_on} {entry_on}");
         assert_eq!(running, 1, "the VMAX");
     }
@@ -104,6 +106,31 @@ fn an_entry_that_is_off_keeps_the_device_nobody_else_names() {
     };
     vmax.base.device_id = r"USB\VID_345F&PID_9132\SER2".to_owned();
     let (held, running) = supervised(&mut panels, &other);
-    panels.shutdown();
+    panels.shutdown(SUSPEND_LIMIT);
     assert_eq!((held.len(), running), (1, 1), "{held:?}");
+}
+
+/// The suspend of Windows waits about two seconds: a panel that does not stop in time
+/// is left behind, not waited for as at the end of the program.
+#[test]
+fn a_suspend_waits_for_a_stuck_panel_no_longer_than_it_is_given() {
+    let mut panels = panels();
+    let stuck = |_: &ip_transport::StopSignal| thread::sleep(Duration::from_secs(20));
+    assert!(panels.set.start("stuck", stuck).unwrap_or(false));
+    let asked = Instant::now();
+    panels.suspend_within(Duration::from_millis(200));
+    assert!(
+        asked.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        asked.elapsed()
+    );
+    assert!(panels.suspended);
+    assert_eq!(panels.set.ids(), ["stuck"], "still held: never two of them");
+}
+
+/// Shorter than the stop at the end, and than what Windows gives a suspend.
+#[test]
+fn the_limit_of_a_suspend_is_shorter_than_that_of_the_end() {
+    assert!(SUSPEND_LIMIT < ip_panels::turing_serial::STOP_LIMIT);
+    assert!(SUSPEND_LIMIT < Duration::from_secs(2));
 }

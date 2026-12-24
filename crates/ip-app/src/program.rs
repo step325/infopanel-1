@@ -19,6 +19,8 @@ mod round;
 mod saves;
 mod sensors;
 mod sync;
+mod system;
+mod web;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender};
@@ -46,6 +48,7 @@ use crate::sources::Sources;
 use crate::studio::Studio;
 use editing::Editing;
 pub(crate) use open::Opening;
+use system::System;
 
 const SOURCE: &str = "program";
 
@@ -111,6 +114,8 @@ pub struct Program {
     /// Who registers or removes that task.
     startup: Latest<(bool, i32)>,
     keyboard: Keyboard,
+    /// The notification icon, the events of the system, the web server.
+    system: System,
     dialogs: Box<dyn desktop::Dialogs>,
     /// Set when the window exists.
     waker: Option<Waker>,

@@ -32,6 +32,20 @@ fn the_notice_is_drawn_before_anything_is_cleaned() {
     assert_eq!(ui.state().backend().closed, 1, "cleaned once");
 }
 
+/// The end of the session of Windows leaves no frame for a notice: what the program
+/// saves is saved at once, also with the window on the screen.
+#[test]
+fn leaving_now_cleans_in_the_same_frame() {
+    let dir = TempDir::new();
+    let mut ui = harness(state(&dir, &["One"]), Fake::default());
+    ui.state_mut().state_mut().leave_now();
+    ui.step();
+    assert_eq!(ui.state().backend().closed, 1);
+    assert!(closes(&ui));
+    ui.step();
+    assert_eq!(ui.state().backend().closed, 1, "cleaned once");
+}
+
 #[test]
 fn with_overlays_open_and_no_icon_the_menu_offers_to_exit() {
     let dir = TempDir::new();

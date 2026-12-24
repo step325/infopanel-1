@@ -1376,6 +1376,7 @@ dependencies = [
 name = "ip-app"
 version = "0.1.0"
 dependencies = [
+ "eframe",
  "egui_kittest",
  "ip-dotnet",
  "ip-editor",
@@ -1393,7 +1394,9 @@ dependencies = [
  "ip-transport",
  "ip-ui",
  "ip-video",
+ "ip-web",
  "jiff",
+ "png",
  "rfd",
  "serde_json",
  "thiserror 2.0.24",

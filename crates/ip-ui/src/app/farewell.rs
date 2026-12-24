@@ -77,7 +77,7 @@ impl<B: Backend> UiApp<B> {
                 if !leaving {
                     return;
                 }
-                if facts.minimized || self.window.hidden() {
+                if facts.minimized || self.window.hidden() || self.window.at_once() {
                     self.clean_up(ctx);
                     return;
                 }

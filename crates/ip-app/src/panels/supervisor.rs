@@ -12,7 +12,6 @@ use std::time::Duration;
 
 use ip_model::Guid;
 use ip_panels::PanelSet;
-use ip_panels::turing_serial::STOP_LIMIT;
 use ip_render::SharedFrames;
 use ip_transport::StopSignal;
 
@@ -28,6 +27,10 @@ use super::spec::Spec;
 use super::wanted::{Entry, Identity};
 use crate::logging::Log;
 use crate::mail::Mail;
+
+/// How long the panels are waited for when the system suspends or its session ends:
+/// Windows gives a suspend about two seconds.
+pub(crate) const SUSPEND_LIMIT: Duration = Duration::from_millis(1500);
 
 /// A panel asked to run.
 struct Running {
@@ -98,14 +101,14 @@ impl Panels {
         Search::new(self.links.clone(), self.ending.clone())
     }
 
-    /// Ends the searches and stops every panel, waiting for them.
-    pub(crate) fn shutdown(&mut self) {
+    /// Ends the searches and stops every panel, waiting `limit` for them.
+    pub(crate) fn shutdown(&mut self, limit: Duration) {
         // The program stops twice on the way out: a stuck panel is waited for once.
         if self.ending.is_stopped() {
             return;
         }
         self.ending.stop();
-        self.suspend();
+        self.suspend_within(limit);
     }
 
     /// The profiles the enabled panels show, which are to be drawn.
@@ -162,12 +165,12 @@ impl Panels {
         !going.is_empty()
     }
 
-    /// Stops every panel and waits for them; nothing starts until [`Self::resume`].
-    /// The one point for suspend, resume and end of the session.
-    pub(crate) fn suspend(&mut self) {
+    /// Stops every panel and waits `limit` for them; nothing starts until
+    /// [`Self::resume`]. One that has not ended by then is left to finish by itself.
+    pub(crate) fn suspend_within(&mut self, limit: Duration) {
         self.suspended = true;
         self.running.clear();
-        for identity in self.set.stop_all(STOP_LIMIT) {
+        for identity in self.set.stop_all(limit) {
             let why = "did not stop in time";
             self.log.warning(SOURCE, &format!("{identity}: {why}"));
         }

@@ -17,6 +17,7 @@ fn wiring(scratch: &Scratch, demo_sensors: bool) -> Wiring {
         demo_sensors,
         hardware: std::sync::Arc::new(common::Bench::default()),
         plugins: std::sync::Arc::new(ip_app::SystemPlugins),
+        shell: std::sync::Arc::new(common::NoShell),
         owns_process: false,
     }
 }

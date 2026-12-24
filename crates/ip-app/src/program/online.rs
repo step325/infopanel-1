@@ -6,7 +6,7 @@ use std::thread;
 use std::time::Instant;
 
 use ip_model::Settings;
-use ip_plugins::{Catalog, Category, HttpFetch, RegistryEntry, Release};
+use ip_plugins::{Catalog, Category, Fetch, RegistryEntry, Release};
 use ip_ui::{AppState, PanelFamily, Request};
 
 use super::Program;
@@ -75,7 +75,7 @@ pub(super) fn startup_task(reply: Reply) -> Latest<(bool, i32)> {
     })
 }
 
-fn releases() -> Result<Vec<Release>, String> {
+fn releases(fetch: Arc<dyn Fetch>) -> Result<Vec<Release>, String> {
     let program = RegistryEntry {
         repo: REPOSITORY.to_owned(),
         name: "InfoPanel".to_owned(),
@@ -84,7 +84,7 @@ fn releases() -> Result<Vec<Release>, String> {
         min_version: None,
         icon: None,
     };
-    let catalogue = Catalog::new(Arc::new(HttpFetch::new()));
+    let catalogue = Catalog::new(fetch);
     let found = catalogue.releases(&program, Instant::now());
     found.map_err(|error| error.to_string())
 }
@@ -100,7 +100,10 @@ impl Program {
     pub(super) fn ask(&mut self, request: Request) {
         let reply = self.reply();
         match request {
-            Request::CheckUpdates => reply.after(|| Some(Answer::Releases(releases()))),
+            Request::CheckUpdates => {
+                let fetch = self.system.fetch.clone();
+                reply.after(move || Some(Answer::Releases(releases(fetch))));
+            }
             Request::Discover(family) => {
                 let search = self.panels.search();
                 reply.after(move || Some(Answer::Panels(family, search.run(family))));
@@ -112,7 +115,10 @@ impl Program {
     pub(super) fn answers(&mut self, state: &mut AppState) {
         for answer in self.answers.1.try_iter().collect::<Vec<_>>() {
             match answer {
-                Answer::Releases(found) => state.updates_checked(found),
+                Answer::Releases(found) => {
+                    state.updates_checked(found);
+                    self.system.releases_checked(state.available_update());
+                }
                 Answer::Panels(family, found) => self.searched(state, family, found),
                 Answer::Failed(title, why) => self.failed(state, title, &why),
             }

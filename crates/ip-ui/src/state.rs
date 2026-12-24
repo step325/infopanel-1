@@ -55,6 +55,8 @@ pub const PREVIEW_SIZE: [u32; 2] = [260, 150];
 pub(crate) enum WindowRequest {
     Show,
     Exit,
+    /// Exit with no notice first: the system does not wait.
+    Leave,
 }
 
 /// The state of the program as the interface sees it.

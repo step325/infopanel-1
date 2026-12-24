@@ -8,9 +8,9 @@ mod places;
 mod play;
 mod thread_body;
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -24,6 +24,13 @@ pub use play::{demo, play, wait};
 use thread_body::{Asked, body};
 
 pub const LIMIT: Duration = Duration::from_secs(20);
+
+/// The tests of a file take turns: under Wine `dwrite` faults when the programs of one
+/// process make their fonts at the same moment (observed, as in `plugin_bench`).
+pub fn alone() -> MutexGuard<'static, ()> {
+    static TURN: Mutex<()> = Mutex::new(());
+    TURN.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 thread_local! {
     static END_DELAY: std::cell::Cell<Duration> = const { std::cell::Cell::new(Duration::ZERO) };

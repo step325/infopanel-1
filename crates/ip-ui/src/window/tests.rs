@@ -40,6 +40,32 @@ fn minimizing_hides_only_with_a_notification_icon() {
     assert!(window.update(MINIMIZED, &settings, true, None).is_empty());
 }
 
+/// The icon may come after the window was minimized, as at logon with a slow Explorer:
+/// the window then hides. If the icon goes away a hidden window comes back.
+#[test]
+fn a_minimized_window_follows_the_icon_that_comes_and_goes() {
+    let settings = settings(true, false, false);
+    let mut window = Window::default();
+    assert!(window.update(MINIMIZED, &settings, false, None).is_empty());
+    let came = window.update(MINIMIZED, &settings, true, None);
+    assert_eq!(came, [Command::Visible(false)]);
+    assert!(window.hidden() && !window.just_minimized());
+    let gone = window.update(MINIMIZED, &settings, false, None);
+    assert_eq!(gone, [Command::Visible(true)]);
+    assert!(!window.hidden());
+    let back = window.update(MINIMIZED, &settings, true, None);
+    assert_eq!(back, [Command::Visible(false)]);
+}
+
+/// Without "Minimize to tray" an icon that comes changes nothing.
+#[test]
+fn an_icon_hides_nothing_when_the_setting_is_off() {
+    let settings = settings(false, false, false);
+    let mut window = Window::default();
+    window.update(MINIMIZED, &settings, false, None);
+    assert!(window.update(MINIMIZED, &settings, true, None).is_empty());
+}
+
 #[test]
 fn closing_minimizes_when_asked_to() {
     let mut window = Window::default();

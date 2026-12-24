@@ -20,6 +20,7 @@ mod environment;
 mod error;
 mod folders;
 mod foreground;
+mod host_names;
 mod hotkeys;
 mod instance;
 #[cfg(windows)]
@@ -47,6 +48,7 @@ pub use folders::{AppFolders, SystemFolders};
 pub use foreground::{
     POLL_INTERVAL, foreground_process, picker_names, process_name, running_processes,
 };
+pub use host_names::host_names;
 pub use hotkeys::{
     Hotkey, HotkeyAction, HotkeyPlan, STOPWATCH_PLUGIN_ID, SkipReason, Skipped, StopwatchAction,
     SwitchError, hotkey_plan, modifier_bits, switch_profile, virtual_key,

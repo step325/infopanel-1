@@ -132,6 +132,7 @@ impl Machine {
             demo_sensors: true,
             hardware: std::sync::Arc::new(crate::common::Bench::default()),
             plugins: std::sync::Arc::new(ip_app::SystemPlugins),
+            shell: std::sync::Arc::new(crate::common::NoShell),
             owns_process: false,
         }
     }

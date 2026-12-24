@@ -4,6 +4,7 @@ use std::sync::mpsc::Sender;
 
 use ip_model::Guid;
 use ip_overlay::{Button, Listener, OverlayEvent, PointerAction, PointerEvent, Response};
+use ip_platform::SystemEvent;
 
 use super::grip::Grip;
 use crate::mail::Mail;
@@ -16,6 +17,13 @@ pub enum Event {
     Quit,
     /// Another start asks for the windows; the sender is told once they are shown.
     Show(Sender<()>),
+    /// Something the system thread heard.
+    System {
+        /// What.
+        event: SystemEvent,
+        /// For what Windows waits for: told once the program has done it.
+        done: Option<Sender<()>>,
+    },
     /// Something happened on the window of a profile.
     Overlay {
         /// Whose window.

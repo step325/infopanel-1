@@ -8,8 +8,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use ip_app::app::Wiring;
-use ip_app::{Hardware, SystemPlugins};
-use ip_platform::AppFolders;
+use ip_app::{Hardware, Shell, SystemPlugins};
+use ip_platform::{AppFolders, PlatformError, SystemListener, SystemThread};
 use ip_sensors::pawnio::Status;
 use ip_transport::{DeviceEnumerator, DeviceOpener, FakeEnumerator, FakeOpener};
 
@@ -114,6 +114,7 @@ pub fn wiring(scratch: &Scratch) -> Wiring {
         demo_sensors: true,
         hardware: Arc::new(Bench::default()),
         plugins: Arc::new(SystemPlugins),
+        shell: Arc::new(NoShell),
         owns_process: false,
     }
 }
@@ -143,6 +144,16 @@ impl Hardware for Bench {
 
     fn pawnio(&self) -> Option<Status> {
         *self.driver.lock().unwrap()
+    }
+}
+
+/// No icon and no events of the system: never those of this computer.
+#[derive(Debug, Clone, Copy)]
+pub struct NoShell;
+
+impl Shell for NoShell {
+    fn start(&self, _: SystemListener) -> Result<SystemThread, PlatformError> {
+        Err(PlatformError::Unsupported("a system thread in a test"))
     }
 }
 
