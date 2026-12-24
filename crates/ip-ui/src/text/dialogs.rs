@@ -36,6 +36,10 @@ pub(crate) fn damaged(file: &str, aside: &Path) -> String {
     )
 }
 
+pub(crate) fn startup_removed(why: &str) -> String {
+    format!("InfoPanel no longer starts with Windows. {why}")
+}
+
 pub(crate) fn damaged_list(copy: &Path) -> String {
     format!(
         "A damaged copy of the profile list is kept at {}. Until you dismiss it, the files \

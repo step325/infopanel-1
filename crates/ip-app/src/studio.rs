@@ -75,6 +75,8 @@ pub(crate) struct Desk {
     pub(crate) made_thumbnails: HashMap<Thumbnail, Frame>,
     /// The rectangles of the profile being edited.
     pub(crate) measured: Measured,
+    /// Why no video can be played, found out and not yet taken.
+    pub(crate) no_videos: Option<String>,
 }
 
 /// The desk shared by the two threads.

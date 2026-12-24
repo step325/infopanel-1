@@ -25,9 +25,6 @@
 //! - a second start asks the first to show its windows and ends; only when the first
 //!   does not answer does it propose to end it, on Windows, where the original always
 //!   does (`App.xaml.cs:270-306`);
-//! - the program in the foreground is not watched yet: with program-specific panels on,
-//!   a profile bound to a program is not shown at all, as if its program were never in
-//!   front (`ForegroundAppMonitor.ApplyVisibility`);
 //! - the numbers and dates of a language are read from the system on Windows only;
 //!   elsewhere only Italian, English, German and French are reproduced;
 //! - the notification of a new version is a balloon of the notification icon, whose
@@ -44,13 +41,18 @@
 //! - the web server answers the name of the computer only when it listens where others
 //!   can reach it, and a profile nobody else shows is drawn only while somebody asks
 //!   for it;
-//! - the global hotkeys are not connected yet;
+//! - a hotkey of a panel changes all eight families of panels, where the original
+//!   changes five;
+//! - the start with Windows is a task of our own, written only for a program that nobody
+//!   but administrators can change, and it arrives off from the data of the original;
+//! - videos need `ffmpeg.exe` beside the program, on Windows nowhere else;
 //! - a plugin the user adds is run only if nobody but administrators can change its
 //!   folder, and those of the C# program are not taken along;
 //! - a LibreHardwareMonitor already open can be read in place of the helper;
 //! - nothing is sent anywhere when something fails: the report is a local file.
 
 pub mod app;
+mod autostart;
 pub mod cli;
 pub mod clock;
 pub mod crash;
@@ -82,6 +84,7 @@ pub mod takeover;
 pub mod tools;
 mod web;
 
+pub use autostart::StartupTask;
 pub use error::AppError;
 pub use mail::{Inbox, Mail, Unheard, mailbox};
 pub use panels::{Hardware, SystemHardware};

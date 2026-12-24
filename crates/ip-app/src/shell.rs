@@ -24,6 +24,12 @@ pub(crate) const SESSION_WAIT: Duration = Duration::from_millis(4500);
 pub trait Shell: fmt::Debug + Send + Sync {
     /// Starts it; `listener` is told of what happens.
     fn start(&self, listener: SystemListener) -> Result<SystemThread, PlatformError>;
+
+    /// The name of the program whose window is in front, without extension; `None` when
+    /// it cannot be told.
+    fn foreground_process(&self) -> Option<String> {
+        None
+    }
 }
 
 /// That of this computer, with the icon of InfoPanel. Only Windows has one for now.
@@ -33,6 +39,10 @@ pub struct SystemShell;
 impl Shell for SystemShell {
     fn start(&self, listener: SystemListener) -> Result<SystemThread, PlatformError> {
         SystemThread::start(SystemOptions::default(), listener)
+    }
+
+    fn foreground_process(&self) -> Option<String> {
+        ip_platform::foreground_process()
     }
 }
 

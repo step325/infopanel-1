@@ -112,6 +112,18 @@ impl Seen {
         self.deaf.store(true, Ordering::SeqCst);
     }
 
+    /// The window opened since the last look, if one was.
+    pub fn newly_opened(&self) -> Option<String> {
+        let (id, source) = self.opened.try_recv().ok()?;
+        *self.last.borrow_mut() = Some((id, source));
+        Some(id.to_string())
+    }
+
+    /// The window closed since the last look, if one was.
+    pub fn newly_closed(&self) -> Option<String> {
+        self.closed.try_recv().ok().map(|id| id.to_string())
+    }
+
     /// Waits for a window to be closed.
     pub fn closed(&self) -> String {
         self.closed.recv_timeout(LIMIT).unwrap().to_string()

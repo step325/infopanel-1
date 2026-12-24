@@ -63,6 +63,36 @@ fn the_folder_of_the_program_is_copied_once_and_left_untouched() {
     assert_eq!(read(data.settings()), b"settings.xml");
 }
 
+/// The start with Windows of the original is its own task, not ours: the settings and
+/// their backup arrive with it off, and nothing else of them changes.
+#[test]
+fn the_start_with_windows_of_the_original_arrives_off() {
+    let folder = TempDir::new();
+    let original = folder.join("InfoPanel");
+    let settings = "<Settings>\r\n  <AutoStart>true</AutoStart>\r\n  \
+                    <AutoStartDelay>5</AutoStartDelay>\r\n</Settings>";
+    let elements = "<AutoStart>true</AutoStart>";
+    put(original.join("settings.xml"), settings);
+    put(
+        original.join("settings.xml.bak"),
+        "<AutoStart> 1 </AutoStart>",
+    );
+    put(original.join("profiles/a.xml"), elements);
+    let before = snapshot(&original);
+    let data = DataDir::new(folder.join("infopanel-rs"));
+
+    let done = first_run(&data, &original).unwrap();
+
+    assert_eq!(done, FirstRun::Copied { files: 3 });
+    let off = settings.replace("<AutoStart>true<", "<AutoStart>false<");
+    assert_eq!(read(data.settings()), off.as_bytes());
+    let backup = read(data.root().join("settings.xml.bak"));
+    assert_eq!(backup, b"<AutoStart>false</AutoStart>");
+    let copied = read(data.root().join("profiles/a.xml"));
+    assert_eq!(copied, elements.as_bytes(), "the settings alone");
+    assert_eq!(snapshot(&original), before);
+}
+
 #[test]
 fn without_the_program_nothing_is_created() {
     let folder = TempDir::new();

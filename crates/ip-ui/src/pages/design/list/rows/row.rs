@@ -5,7 +5,8 @@ use ip_editor::{EditSession, ItemId, Node, kind};
 use ip_model::DisplayItem;
 
 use super::Action;
-use crate::refusal::{self, Refusal};
+use super::facts::{is_video, refused, source};
+use crate::refusal::Refusal;
 use crate::text::design as text;
 
 /// Points each level of groups is moved to the right.
@@ -28,35 +29,8 @@ pub(in super::super) struct Row {
     pub group: Option<(bool, usize)>,
     /// A path of the item is one the program does not open.
     refused: Option<Refusal>,
-}
-
-/// The source of the sensor of an item, as the file names it.
-fn source(item: &DisplayItem) -> String {
-    let binding = match item {
-        DisplayItem::Sensor(it) => &it.binding,
-        DisplayItem::Graph(it) => &it.binding,
-        DisplayItem::Bar(it) => &it.binding,
-        DisplayItem::Donut(it) => &it.binding,
-        DisplayItem::Gauge(it) => &it.binding,
-        DisplayItem::SensorImage(it) => &it.binding,
-        DisplayItem::HttpImage(it) => &it.binding,
-        DisplayItem::TableSensor(it) => return it.sensor_type.as_xml().to_owned(),
-        _ => return String::new(),
-    };
-    binding.sensor_type.as_xml().to_owned()
-}
-
-/// Why a picture or a video of the item is not opened, if one is not.
-fn refused(item: &DisplayItem) -> Option<Refusal> {
-    match item {
-        DisplayItem::Image(it) => refusal::image(&it.image),
-        DisplayItem::SensorImage(it) => refusal::image(&it.image),
-        DisplayItem::Gauge(it) => it.images.iter().find_map(|image| match image {
-            ip_model::GaugeImage::Image(image) => refusal::image(&image.image),
-            ip_model::GaugeImage::Opaque(_) => None,
-        }),
-        _ => None,
-    }
+    /// The item names a video.
+    video: bool,
 }
 
 fn row(session: &EditSession, node: &Node, place: (Option<ItemId>, usize, usize)) -> Row {
@@ -80,6 +54,7 @@ fn row(session: &EditSession, node: &Node, place: (Option<ItemId>, usize, usize)
             _ => None,
         },
         refused: refused(item),
+        video: is_video(item),
     }
 }
 
@@ -136,6 +111,14 @@ fn switch(ui: &mut Ui, value: bool, label: &str, name: &str) -> Option<bool> {
 }
 
 impl Row {
+    /// Under the row, why its picture is not shown.
+    pub(super) fn say_why(&self, ui: &mut Ui, no_videos: Option<&str>) {
+        let refused = self.refused.map(Refusal::reason);
+        if let Some(why) = refused.or(no_videos.filter(|_| self.video)) {
+            ui.colored_label(Color32::from_rgb(218, 54, 51), why);
+        }
+    }
+
     fn name_button(&self, ui: &mut Ui, actions: &mut Vec<Action>, reveal: bool) {
         let button = Button::selectable(self.selected, &self.name).sense(Sense::click_and_drag());
         let response = ui.add(button);
@@ -189,9 +172,6 @@ impl Row {
                 actions.push(Action::Hide(self.id, !visible));
             }
         });
-        if let Some(refusal) = self.refused {
-            ui.colored_label(Color32::from_rgb(218, 54, 51), refusal.reason());
-        }
         drawn.response.rect
     }
 }

@@ -2,16 +2,19 @@
 //! two threads of the interface and of the drawing exchange.
 
 use std::collections::HashSet;
+use std::time::Instant;
 
 use ip_editor::{ProgramRules, visible_profiles};
 use ip_model::{Guid, Profile};
-use ip_ui::AppState;
+use ip_ui::{AppState, Notice};
 
 use super::{Canvas, Program, SOURCE};
 use crate::startup::Mode;
 
 /// The pictures of panels kept for when they come back on the screen.
 const KEPT_PICTURES: usize = 64;
+/// The title of what is said when no video can be played.
+const VIDEOS: &str = "Videos are not played";
 
 impl Program {
     /// Publishes the profiles somebody looks at, also from the web, or a panel shows,
@@ -20,9 +23,10 @@ impl Program {
         let known: Vec<Profile> = state.known_profiles().cloned().collect();
         let ids: HashSet<Guid> = known.iter().map(|profile| profile.guid).collect();
         self.publisher.retain(&ids);
-        // No program is watched yet: one bound to a program is never in front.
         let rules = ProgramRules::from(&state.settings);
-        let visible = visible_profiles(&known, None, rules);
+        let shell = self.shell.as_ref();
+        let front = self.front.watch(rules.enabled, Instant::now(), shell);
+        let visible = visible_profiles(&known, front, rules);
         let fed = self.panels.profiles();
         self.show_on_web(&known);
         let asked = self.system.web.watched();
@@ -33,7 +37,7 @@ impl Program {
             if open {
                 self.waiting.remove(&guid);
             } else if profile.active && self.waiting.insert(guid) {
-                let why = "which is not watched yet";
+                let why = "which is not in front";
                 let said = format!("{:?} waits for its program, {why}", profile.name);
                 self.log.info(SOURCE, &said);
             }
@@ -75,9 +79,14 @@ impl Program {
         desk.edited = state.selected();
         desk.marks = marks;
         desk.thumbnails.clone_from(&wanted);
+        let no_videos = desk.no_videos.take();
         state.previews.extend(desk.made_previews.drain());
         let made = std::mem::take(&mut desk.made_thumbnails);
         drop(desk);
+        if let Some(why) = no_videos {
+            state.notify(Notice::error(VIDEOS, why.clone()));
+            state.videos_unavailable = Some(why);
+        }
         if self.thumbnails.len() > KEPT_PICTURES {
             self.thumbnails.clear();
         }

@@ -111,6 +111,15 @@ fn warnings_are_shown_one_after_the_other() {
     assert!(says(&ui, "The profile list file"));
     click(&mut ui, "OK");
     assert!(ui.query_by_label("OK").is_none());
+    // The task of the start with Windows was removed by the program.
+    let why = Warning::StartupRemoved("others can write in it".to_owned());
+    ui.state_mut().state_mut().warn(why);
+    ui.run();
+    assert!(says(
+        &ui,
+        "no longer starts with Windows. others can write in it"
+    ));
+    click(&mut ui, "OK");
 }
 
 #[test]

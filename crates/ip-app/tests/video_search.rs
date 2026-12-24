@@ -1,5 +1,7 @@
 //! Where `ffmpeg` is looked for once the environment is rebuilt: `ip-video` also looks
-//! in `PATH`, which then holds folders of Windows alone. Run under Wine.
+//! in `PATH`, which then holds folders of Windows alone. Run under Wine. The program
+//! itself gives the renderer its own folder alone (`drawing/renderer.rs`): this holds
+//! for whatever else would search as `ip-video` does.
 //!
 //! The rebuilding changes the whole process: it is done in a child of the test.
 

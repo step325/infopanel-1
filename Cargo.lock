@@ -1587,6 +1587,7 @@ dependencies = [
  "ip-plugins",
  "ip-sensors",
  "ip-store",
+ "ip-video",
  "serde_json",
  "thiserror 2.0.24",
 ]

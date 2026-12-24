@@ -55,10 +55,11 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     let Some(session) = screen.state.sessions.get_mut(&guid) else {
         return;
     };
+    let no_videos = screen.state.videos_unavailable.as_deref();
     let reveal = follow::follow(session, guid, &mut design.followed);
     let top = shown(session, &design.search, &mut design.found);
     ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-        let drawn = rows::show(ui, session, &top, reveal);
+        let drawn = rows::show(ui, session, &top, (reveal, no_videos));
         drop::handle(ui, session, &drawn);
     });
 }

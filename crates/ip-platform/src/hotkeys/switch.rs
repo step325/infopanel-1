@@ -26,8 +26,9 @@ fn give<M: PanelModel>(list: &mut [Listed<PanelDevice<M>>], id: &str, profile: G
 }
 
 /// Shows `profile` on the panel: only its settings change, which the caller saves as it
-/// does with the others. The place of the panel is not looked at, as in the original,
-/// which handles these families only.
+/// does with the others. The place of the panel is not looked at, as in the original.
+/// That handles the first five families; the interface offers a hotkey for all eight, so
+/// all eight are switched.
 pub fn switch_profile(
     devices: &mut PanelDevices,
     profiles: &[Profile],
@@ -44,6 +45,9 @@ pub fn switch_profile(
         "LianLi" => give(&mut devices.lian_li, device_id, profile),
         "Thermalright" => give(&mut devices.thermalright, device_id, profile),
         "Vmax" => give(&mut devices.vmax, device_id, profile),
+        "Thermaltake" => give(&mut devices.thermaltake, device_id, profile),
+        "Jl" => give(&mut devices.jl, device_id, profile),
+        "Jonsbo" => give(&mut devices.jonsbo, device_id, profile),
         _ => false,
     };
     if done {

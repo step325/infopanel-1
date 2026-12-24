@@ -60,6 +60,13 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     let data = wiring.folders.data.display();
     let started = format!("infopanel-rs {version}, data in {data}, {first:?}");
     log.info(SOURCE, &started);
+    // Before anything is started. A test is not given the job: it would be that of the
+    // whole test.
+    if wiring.owns_process
+        && let Err(error) = ip_platform::end_children_with_the_program()
+    {
+        log.warning(SOURCE, &error.to_string());
+    }
     // Seen only on a Windows that does not offer the policy: no test reaches this line.
     if let Some(why) = ip_platform::junctions_followed() {
         log.warning(SOURCE, why);

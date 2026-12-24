@@ -5,11 +5,14 @@
 //! The other threads are that of the drawing, that of the overlay windows, those of the
 //! sensors and, for one call each, those of the network and of the system.
 
+mod autostart;
 mod backend;
 mod closing;
 mod desktop;
 mod editing;
 mod engine;
+mod front;
+mod hotkeys;
 mod online;
 mod open;
 mod panels;
@@ -44,6 +47,7 @@ use crate::publish::Publisher;
 use crate::saving::Debounce;
 use crate::service::Service;
 use crate::session::{Event, Feed, Grip, Windows};
+use crate::shell::Shell;
 use crate::sources::Sources;
 use crate::studio::Studio;
 use editing::Editing;
@@ -68,7 +72,6 @@ pub struct Program {
     /// `None` once the program is ending: nobody is answered any more.
     inbox: Option<Receiver<Event>>,
     log: Log,
-    owns_process: bool,
     publisher: Publisher,
     feed: Feed,
     studio: Studio,
@@ -111,8 +114,11 @@ pub struct Program {
     fonts: Option<FontLibrary>,
     /// What the task of the start with Windows was last asked to be.
     autostart_asked: Option<(bool, i32)>,
-    /// Who registers or removes that task.
-    startup: Latest<(bool, i32)>,
+    /// Who registers or removes that task; `None` leaves it as it is.
+    startup: Option<Latest<(bool, i32)>>,
+    /// The program in front is asked here.
+    shell: Arc<dyn Shell>,
+    front: front::Front,
     keyboard: Keyboard,
     /// The notification icon, the events of the system, the web server.
     system: System,

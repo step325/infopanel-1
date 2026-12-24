@@ -133,6 +133,7 @@ impl Machine {
             hardware: std::sync::Arc::new(crate::common::Bench::default()),
             plugins: std::sync::Arc::new(ip_app::SystemPlugins),
             shell: std::sync::Arc::new(crate::common::NoShell),
+            startup: None,
             owns_process: false,
         }
     }

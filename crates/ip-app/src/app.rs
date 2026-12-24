@@ -14,6 +14,7 @@ use ip_platform::AppFolders;
 use ip_ui::AppState;
 
 use crate::AppError;
+use crate::autostart::{StartupTask, system_task};
 use crate::cli::{Command, Options, USAGE, parse};
 use crate::panels::{Hardware, SystemHardware};
 use crate::plugins::{PluginSystem, SystemPlugins};
@@ -40,8 +41,10 @@ pub struct Wiring {
     pub hardware: Arc<dyn Hardware>,
     /// Where the plugins meet the system.
     pub plugins: Arc<dyn PluginSystem>,
-    /// The notification icon and the events of the system.
+    /// The notification icon, the events of the system and the program in front.
     pub shell: Arc<dyn Shell>,
+    /// The task of the start with Windows; `None` leaves it as it is.
+    pub startup: Option<Arc<dyn StartupTask>>,
     /// This is the process of the program: the log also goes to the console and panics
     /// are reported.
     pub owns_process: bool,
@@ -76,13 +79,14 @@ fn start_program(wiring: &Wiring) -> Result<(), AppError> {
 }
 
 fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
-    let wiring = |owns_process| -> Result<Wiring, AppError> {
+    let wiring = |owns_process: bool| -> Result<Wiring, AppError> {
         Ok(Wiring {
             folders: startup::folders(options.data_dir.as_deref())?,
             demo_sensors: options.demo_sensors,
             hardware: Arc::new(SystemHardware),
             plugins: Arc::new(SystemPlugins),
             shell: Arc::new(SystemShell),
+            startup: owns_process.then(system_task).flatten(),
             owns_process,
         })
     };
@@ -92,6 +96,10 @@ fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
         Command::ListDevices => crate::tools::list_devices(out)?,
         Command::DumpSensors => crate::tools::dump_sensors(&wiring(false)?, out)?,
         Command::RenderOnce { profile, output } => {
+            // Its helpers and `ffmpeg` end with it, however it ends.
+            if let Err(error) = ip_platform::end_children_with_the_program() {
+                writeln!(out, "{error}")?;
+            }
             crate::tools::render_once(&wiring(false)?, profile, output, out)?;
         }
         Command::Run => start_program(&wiring(true)?)?,

@@ -33,6 +33,13 @@ impl AppState {
         Arc::clone(&self.listening)
     }
 
+    /// Whether the user has saved a combination that no registration has answered for:
+    /// the program registers again even if nothing else of the hotkeys has changed, as
+    /// the combination may have been freed meanwhile.
+    pub fn hotkey_awaiting_answer(&self) -> bool {
+        self.hotkeys.saved.is_some()
+    }
+
     /// The program registers the hotkeys again after each [`crate::Change::Settings`] and
     /// says here which combinations the system refused. The one the user has just saved
     /// is warned about.

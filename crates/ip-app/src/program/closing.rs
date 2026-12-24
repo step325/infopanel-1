@@ -118,7 +118,11 @@ impl Program {
             sources.stop(&self.log);
         }
         // Ending now would lose what the user has just asked of it.
-        if !self.startup.settle(limit) {
+        if self
+            .startup
+            .as_ref()
+            .is_some_and(|task| !task.settle(limit))
+        {
             let why = "the task of the start with Windows is still being changed";
             self.log.warning(SOURCE, why);
         }

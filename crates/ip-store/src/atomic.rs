@@ -69,10 +69,19 @@ pub(crate) fn keep_date(source: &Path, copy: &Path) {
 /// Writes `target` as a new file with the content, permissions and date of `source`.
 /// Nothing already there is written into, whatever it is or points to.
 pub(crate) fn copy_new(source: &Path, target: &Path) -> io::Result<()> {
+    copy_new_with(source, target, |from, to| io::copy(from, to).map(drop))
+}
+
+/// [`copy_new`], with `fill` writing the content of the new file from the old one.
+pub(crate) fn copy_new_with(
+    source: &Path,
+    target: &Path,
+    fill: impl FnOnce(&mut File, &mut File) -> io::Result<()>,
+) -> io::Result<()> {
     let mut from = File::open(source)?;
     let about = from.metadata()?;
     let mut to = File::create_new(target)?;
-    io::copy(&mut from, &mut to)?;
+    fill(&mut from, &mut to)?;
     to.set_permissions(about.permissions())?;
     // A date that cannot be set is no reason to fail a copy, as in `keep_date`.
     if let Ok(written) = about.modified() {

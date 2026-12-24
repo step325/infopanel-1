@@ -39,9 +39,7 @@ impl Program {
         if let Some(sources) = &mut self.sources {
             sources.apply(settings, &self.log);
         }
-        if self.owns_process {
-            self.autostart(settings);
-        }
+        self.autostart(settings);
     }
 
     /// Whether `settings` are worth writing: those made up for a damaged file are not

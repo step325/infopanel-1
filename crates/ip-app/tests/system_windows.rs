@@ -17,14 +17,15 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use common::Scratch;
+use common::{OTHER, Scratch, add_profile};
 use egui_kittest::kittest::Queryable;
 use ip_app::SystemShell;
+use ip_model::{HotkeyBinding, Listed};
 use ip_ui::{AppState, Page, PanelFamily, PanelKey};
 use panel_bench::{openings, turing_entry, with_turing};
 use windows_fake::{Window, frame, play, to_the_end, until, wait};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    FindWindowW, SendMessageW, WM_ENDSESSION, WM_POWERBROADCAST,
+    FindWindowW, SendMessageW, WM_ENDSESSION, WM_HOTKEY, WM_POWERBROADCAST,
 };
 
 /// Sends to the window of the system thread from a thread of its own, as Windows would,
@@ -54,7 +55,17 @@ fn windows_is_answered_once_the_program_has_done_its_part() {
         settings.multi_device.turing = true;
         let list = &mut settings.devices.turing;
         list.push(turing_entry("panel-a", "COM3"));
+        // The first one registered, so its number is 1.
+        settings.hotkey_bindings.push(Listed::Known(HotkeyBinding {
+            modifier_keys: "Alt Control".to_owned(),
+            key: "F1".to_owned(),
+            device_type: "Turing".to_owned(),
+            device_id: "panel-a".to_owned(),
+            profile_guid: OTHER.parse().unwrap(),
+            ..HotkeyBinding::default()
+        }));
     });
+    add_profile(&scratch.path().join("data"), "Other", "");
     wiring.shell = Arc::new(SystemShell);
     let key = PanelKey::new(PanelFamily::Turing, "panel-a", "COM3");
     let running = |state: &AppState| {
@@ -63,6 +74,17 @@ fn windows_is_answered_once_the_program_has_done_its_part() {
     };
     play(&wiring, |window, _| {
         until(window, "not running", running);
+        // WM_HOTKEY, of the hotkey Windows was asked to register.
+        send(window, WM_HOTKEY, 1);
+        until(window, "not switched by the hotkey", |state| {
+            let mut panels = state
+                .settings
+                .devices
+                .turing
+                .iter()
+                .filter_map(Listed::known);
+            panels.any(|panel| panel.base.profile_guid.to_string() == OTHER)
+        });
         // PBT_APMSUSPEND
         send(window, WM_POWERBROADCAST, 4);
         let sent = port.sent().len();

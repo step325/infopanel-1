@@ -99,6 +99,9 @@ pub struct AppState {
     /// Some profile has its overlay window open, as the program says: without a
     /// notification icon, closing the main window then only minimizes it.
     pub overlays_shown: bool,
+    /// Why no video can be played on this computer, once the program has found it out:
+    /// said beside each item that names a video.
+    pub videos_unavailable: Option<String>,
     /// The driver the program found missing or too old at its start, still to be asked
     /// about.
     pub driver_missing: Option<pawnio::Status>,
@@ -147,6 +150,7 @@ impl AppState {
             numbers: Culture::INVARIANT,
             tray_available: false,
             overlays_shown: false,
+            videos_unavailable: None,
             driver_missing: None,
             version: env!("CARGO_PKG_VERSION").to_owned(),
             started: None,

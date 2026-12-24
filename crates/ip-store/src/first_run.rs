@@ -48,8 +48,9 @@ pub fn resolved(path: &Path) -> PathBuf {
 }
 
 /// Creates the data folder as a copy of `original`, if it does not exist yet. To be
-/// called before anything else is written there. Under `assets` only images and videos
-/// are copied; in the strict mode no link of `original` is followed, and one in the place
+/// called before anything else is written there. The settings arrive with the start with
+/// Windows off, as the task of the original is not ours. Under `assets` only images and
+/// videos are copied; in the strict mode no link of `original` is followed, and one in the place
 /// of the folder, of its settings or of its profiles refuses the whole copy
 /// ([`StoreError::LinkInTheOriginal`]).
 pub fn first_run(data: &DataDir, original: &Path) -> Result<FirstRun, StoreError> {

@@ -12,7 +12,9 @@ use std::time::{Duration, Instant};
 use ip_app::Shell;
 use ip_app::app::Wiring;
 use ip_model::InterfaceSettings;
-use ip_platform::{PlatformError, SystemCommand, SystemEvent, SystemListener, SystemThread};
+use ip_platform::{
+    Hotkey, PlatformError, SystemCommand, SystemEvent, SystemListener, SystemThread,
+};
 use ip_store::{DataDir, Store, fresh_settings};
 
 use crate::common::{Scratch, wiring};
@@ -30,6 +32,10 @@ pub struct FakeShell {
     pub icon_after: Option<Duration>,
     /// The title and text of each notification asked.
     pub notified: Arc<Mutex<Vec<(String, String)>>>,
+    /// The hotkeys of each registration asked, in order.
+    pub hotkeys: Arc<Mutex<Vec<Vec<Hotkey>>>>,
+    /// The program in front, as the test says.
+    pub front: Arc<Mutex<Option<String>>>,
     /// The program asked the thread to remove the icon and end.
     pub ended: Arc<AtomicBool>,
     script: Arc<Mutex<Option<Sender<Poke>>>>,
@@ -78,7 +84,9 @@ impl FakeShell {
                             SystemCommand::Quit => {
                                 return self.ended.store(true, Ordering::SeqCst);
                             }
-                            SystemCommand::Hotkeys(_) => {}
+                            SystemCommand::Hotkeys(wanted) => {
+                                self.hotkeys.lock().unwrap().push(wanted);
+                            }
                         }
                     }
                 }
@@ -126,6 +134,10 @@ fn step_until(window: &mut Window, returned: &Receiver<()>) {
 }
 
 impl Shell for FakeShell {
+    fn foreground_process(&self) -> Option<String> {
+        self.front.lock().unwrap().clone()
+    }
+
     fn start(&self, listener: SystemListener) -> Result<SystemThread, PlatformError> {
         let (poke, poked) = channel();
         *self.script.lock().unwrap() = Some(poke.clone());

@@ -1,6 +1,7 @@
 //! One row of the list for each item (`DisplayItemView.xaml`): its kind, name, source,
 //! position, lock and visibility.
 
+mod facts;
 mod row;
 
 use std::time::Instant;
@@ -55,18 +56,19 @@ fn apply(ui: &Ui, session: &mut EditSession, action: Action) {
 }
 
 /// Draws the rows of the items in `top` and, under an open group, of its items. The row
-/// of `reveal` is scrolled into view.
+/// of `reveal` is scrolled into view. `no_videos` is why no video can be played, if so.
 pub(super) fn show(
     ui: &mut Ui,
     session: &mut EditSession,
     top: &[ItemId],
-    reveal: Option<ItemId>,
+    (reveal, no_videos): (Option<ItemId>, Option<&str>),
 ) -> Vec<Drawn> {
     let mut actions = Vec::new();
     let drawn = row::collect(session, top)
         .into_iter()
         .map(|row| {
             let rect = row.show(ui, &mut actions, reveal == Some(row.id));
+            row.say_why(ui, no_videos);
             Drawn { rect, row }
         })
         .collect();

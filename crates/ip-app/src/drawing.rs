@@ -5,9 +5,10 @@ mod guard;
 mod marks;
 mod measured;
 mod pictures;
+mod renderer;
 mod report;
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -19,7 +20,6 @@ use ip_sensors::{History, SensorStore, Snapshot};
 use crate::fps::{Meters, Rate};
 use crate::logging::Log;
 use crate::mail::Mail;
-use crate::network::HttpImages;
 use crate::plugins::Pictures as PluginPictures;
 use crate::scenes::{Scene, Scenes};
 use crate::service::Cancel;
@@ -28,6 +28,7 @@ use guard::Panics;
 pub(crate) use marks::Marks;
 use measured::LastMeasure;
 use pictures::Pictures;
+pub(crate) use renderer::renderer;
 use report::Reports;
 
 /// The longest sleep of the thread, so that it notices a request to end.
@@ -40,16 +41,6 @@ pub(crate) const DECORATIONS: Decorations<'static> = Decorations {
     hover_group: None,
     fps: None,
 };
-
-/// A renderer with the assets, the SVG helper beside the program and the network.
-pub(crate) fn renderer(assets: PathBuf, program: &Path) -> Renderer {
-    let mut renderer = Renderer::new();
-    renderer.set_assets_folder(assets);
-    let helper = format!("infopanel-svg{}", std::env::consts::EXE_SUFFIX);
-    renderer.set_svg_reader(program.join(helper));
-    renderer.set_network(Arc::new(HttpImages::new()));
-    renderer
-}
 
 /// The values a frame is drawn from.
 pub(crate) struct Readings<'a> {
@@ -189,7 +180,10 @@ impl Painting {
             }
             // A video nobody draws any more is stopped, with no frame to do it.
             renderer.drop_unused(started.elapsed());
-            said.images(&self.log, renderer.take_image_errors());
+            if let Some(why) = said.images(&self.log, renderer.take_image_errors()) {
+                self.studio.lock().no_videos = Some(why);
+                self.mail.wake();
+            }
             if !self.frames.wait_due(started.elapsed(), IDLE) {
                 break;
             }

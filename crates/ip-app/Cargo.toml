@@ -45,6 +45,8 @@ ip-render.workspace = true
 ip-sensors.workspace = true
 ip-store.workspace = true
 ip-ui.workspace = true
+# The words for a computer without ffmpeg, which the drawing meets.
+ip-video.workspace = true
 # The web server, started as the settings ask.
 ip-web.workspace = true
 # The values of the plugin settings, as their host reports them.
@@ -81,7 +83,3 @@ egui_kittest.workspace = true
 png.workspace = true
 # The archives of plugins the tests install.
 zip.workspace = true
-
-# Only to pin where ffmpeg is looked for once the environment is rebuilt.
-[target.'cfg(windows)'.dev-dependencies]
-ip-video.workspace = true

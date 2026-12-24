@@ -1,5 +1,6 @@
 //! What a hotkey of a panel does, as `GlobalHotkeyService.ApplyHotkey`
-//! (`GlobalHotkeyService.cs:248-324`). Deduced from the code.
+//! (`GlobalHotkeyService.cs:248-324`). Deduced from the code. The original handles five
+//! families; the other three are offered by our interface, so they are switched too.
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
@@ -50,6 +51,9 @@ switches!(
     thermalright
 );
 switches!(a_vmax_panel_is_switched, "Vmax", vmax);
+switches!(a_thermaltake_panel_is_switched, "Thermaltake", thermaltake);
+switches!(a_jl_panel_is_switched, "Jl", jl);
+switches!(a_jonsbo_panel_is_switched, "Jonsbo", jonsbo);
 
 #[test]
 fn nothing_changes_without_the_profile_or_the_panel() {
@@ -64,9 +68,5 @@ fn nothing_changes_without_the_profile_or_the_panel() {
         let found = switch_profile(&mut devices, &profiles, family, panel, wanted);
         assert_eq!(found, Err(SwitchError::NoDevice), "{family} {panel}");
     }
-    // The original does not handle these families (`GlobalHotkeyService.cs:260-321`).
-    let (jonsbo, _) = first(&devices.jonsbo);
-    let found = switch_profile(&mut devices, &profiles, "Jonsbo", &jonsbo, wanted);
-    assert_eq!(found, Err(SwitchError::NoDevice));
     assert_eq!(devices, untouched);
 }

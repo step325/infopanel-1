@@ -7,6 +7,7 @@ use ip_model::Guid;
 
 use crate::atomic::copy_new;
 use crate::error::io_error;
+use crate::first_settings::{copy_settings, is_settings};
 use crate::guard::{Entry, look};
 use crate::media::is_media;
 use crate::{DataDir, FirstRun, StoreError};
@@ -127,7 +128,9 @@ impl Copying<'_> {
             return Ok(());
         }
         self.into.prepare_write(target)?;
-        copy_new(source, target).map_err(io_error("copy", source))?;
+        let settings = place.depth == 0 && name.is_some_and(is_settings);
+        let copy = if settings { copy_settings } else { copy_new };
+        copy(source, target).map_err(io_error("copy", source))?;
         self.files += 1;
         Ok(())
     }

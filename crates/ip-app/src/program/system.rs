@@ -13,6 +13,7 @@ use ip_platform::{MenuCommand, PlatformError, SystemEvent, SystemThread};
 use ip_plugins::Fetch;
 use ip_ui::{AppState, Page};
 
+use super::hotkeys::Hotkeys;
 use super::{Program, SOURCE};
 use crate::logging::Log;
 use crate::mail::Mail;
@@ -31,7 +32,9 @@ pub(super) struct System {
     /// How the releases of the program are read.
     pub(super) fetch: Arc<dyn Fetch>,
     /// `None` where there is no system thread.
-    thread: Option<SystemThread>,
+    pub(super) thread: Option<SystemThread>,
+    /// What that thread was given to register.
+    pub(super) hotkeys: Hotkeys,
     /// The session of the system is ending: nothing waits long any more.
     pub(super) ending: bool,
     /// Told once the program has saved and stopped: the end of the session waits.
@@ -50,6 +53,7 @@ impl System {
             web: Web::new(frames, rate, mail.clone(), log.clone()),
             fetch,
             thread: None,
+            hotkeys: Hotkeys::default(),
             ending: false,
             done: None,
             checked: false,
@@ -172,8 +176,8 @@ impl Program {
                 self.system.done = done;
                 state.leave_now();
             }
-            // Hotkeys are not registered yet.
-            SystemEvent::Hotkey(_) | SystemEvent::HotkeysRegistered(_) => {}
+            SystemEvent::Hotkey(action) => self.hotkey_pressed(state, action),
+            SystemEvent::HotkeysRegistered(refused) => self.hotkeys_answered(state, &refused),
         }
     }
 }

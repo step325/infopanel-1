@@ -97,3 +97,18 @@ fn a_refused_path_of_a_profile_is_said_beside_its_item() {
         assert_eq!(count_containing(&ui, reason), 2, "{path}");
     }
 }
+
+/// With no `ffmpeg`, as the program says it, the row of a video says why it shows
+/// nothing; that of a picture says nothing.
+#[test]
+fn the_row_of_a_video_says_that_videos_cannot_be_played() {
+    let why = "FFmpeg was not found: put it next to the program";
+    for (file, told) in [("sea.png", false), ("sea.mp4", true)] {
+        let dir = TempDir::new();
+        let mut ui = design(&dir, vec![picture(Some(file), true)]);
+        assert!(!shows(&ui, why), "not before the program has found it out");
+        ui.state_mut().state_mut().videos_unavailable = Some(why.to_owned());
+        ui.run();
+        assert_eq!(shows(&ui, why), told, "{file}");
+    }
+}

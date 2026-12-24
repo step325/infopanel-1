@@ -33,6 +33,7 @@ impl Program {
         self.run_panels(state, now);
         self.run_plugins(state, now);
         self.run_web(state);
+        self.run_hotkeys(state);
         self.sync(state);
         self.warn_of_the_reads(state);
         self.exchange(state);

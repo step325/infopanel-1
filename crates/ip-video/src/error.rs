@@ -6,10 +6,21 @@ use std::path::PathBuf;
 /// What can go wrong with a video.
 #[derive(Debug, thiserror::Error)]
 pub enum VideoError {
-    /// No `ffmpeg` beside the program or in `PATH`.
-    #[error(
-        "FFmpeg was not found: put ffmpeg next to InfoPanel, or add it to PATH, \
-         to play videos"
+    /// No `ffmpeg` where it is looked for: beside the program and, but on Windows, in
+    /// `PATH`, which the elevated program does not look into there.
+    #[cfg_attr(
+        windows,
+        error(
+            "FFmpeg was not found: put ffmpeg.exe and ffprobe.exe next to \
+             infopanel-rs.exe to play videos"
+        )
+    )]
+    #[cfg_attr(
+        not(windows),
+        error(
+            "FFmpeg was not found: put ffmpeg next to InfoPanel, or add it to PATH, \
+             to play videos"
+        )
     )]
     FfmpegNotFound,
     /// An `ffmpeg` built without the encoder of raw pictures.

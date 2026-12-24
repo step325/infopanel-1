@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 
 use ip_render::{ImageLoadError, ItemFailure, RenderError};
+use ip_video::VideoError;
 
 use crate::logging::Log;
 use crate::redact::picture_not_loaded;
@@ -13,16 +14,20 @@ const REMEMBERED: usize = 1000;
 
 /// The messages already told.
 #[derive(Default)]
-pub(super) struct Reports(HashSet<String>);
+pub(super) struct Reports {
+    told: HashSet<String>,
+    /// That there is no `ffmpeg` has been said, and is not said again.
+    no_videos: bool,
+}
 
 impl Reports {
     fn once(&mut self, log: &Log, message: String) {
-        if self.0.len() >= REMEMBERED {
-            self.0.clear();
+        if self.told.len() >= REMEMBERED {
+            self.told.clear();
         }
-        if !self.0.contains(&message) {
+        if !self.told.contains(&message) {
             log.error(SOURCE, &message);
-            self.0.insert(message);
+            self.told.insert(message);
         }
     }
 
@@ -40,11 +45,21 @@ impl Reports {
         self.once(log, format!("{profile:?} cannot be drawn: {error}"));
     }
 
-    /// The renderer tells each failed load once: all of them are written.
-    pub(super) fn images(&mut self, log: &Log, errors: Vec<ImageLoadError>) {
+    /// The renderer tells each failed load once: all of them are written, but those of a
+    /// computer with no `ffmpeg`, which are one thing to say however many videos meet
+    /// it. Why no video can be played, the first time that is found out.
+    pub(super) fn images(&mut self, log: &Log, errors: Vec<ImageLoadError>) -> Option<String> {
+        let missing = VideoError::FfmpegNotFound.to_string();
+        let mut found = None;
         for error in errors {
-            log.warning(SOURCE, &picture_not_loaded(&error));
+            if error.reason != missing {
+                log.warning(SOURCE, &picture_not_loaded(&error));
+            } else if !std::mem::replace(&mut self.no_videos, true) {
+                log.warning(SOURCE, &format!("videos are not played: {missing}"));
+                found = Some(missing.clone());
+            }
         }
+        found
     }
 }
 
@@ -54,6 +69,7 @@ mod tests {
     use std::time::Duration;
 
     use ip_render::ImageLoadError;
+    use ip_video::VideoError;
 
     use super::Reports;
     use crate::logging::{Level, Log};
@@ -81,10 +97,30 @@ mod tests {
             source: "http://admin:hunter2@cam/a.png?token=s3cret".to_owned(),
             reason: "refused".to_owned(),
         };
-        Reports::default().images(&log, vec![error]);
+        assert_eq!(Reports::default().images(&log, vec![error]), None);
         log.settle(Duration::from_secs(5));
         let held = console.0.lock().unwrap_or_else(PoisonError::into_inner);
         let said = String::from_utf8_lossy(&held);
         assert!(said.contains("http://cam/a.png?***: refused"), "{said}");
+    }
+
+    #[test]
+    fn a_missing_ffmpeg_is_said_once_however_many_videos_meet_it() {
+        let console = Console::default();
+        let log = Log::silent().echoing_into(Level::Info, console.clone());
+        let missing = VideoError::FfmpegNotFound.to_string();
+        let of = |name: &str| ImageLoadError {
+            source: name.to_owned(),
+            reason: missing.clone(),
+        };
+        let mut reports = Reports::default();
+        let first = reports.images(&log, vec![of("a.mp4"), of("b.mp4")]);
+        assert_eq!(first, Some(missing.clone()));
+        assert_eq!(reports.images(&log, vec![of("a.mp4")]), None);
+        log.settle(Duration::from_secs(5));
+        let held = console.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let said = String::from_utf8_lossy(&held);
+        assert_eq!(said.matches(&missing).count(), 1, "{said}");
+        assert_eq!(missing.contains("PATH"), cfg!(not(windows)));
     }
 }

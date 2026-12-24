@@ -11,7 +11,7 @@ use ip_app::logging::{Limits, Log};
 use ip_app::startup::{
     Mode, find_profile, initial_profile, load_profiles, load_scene, load_settings, open_store,
 };
-use ip_model::{DisplayItem, Listed, Profile, Profiles};
+use ip_model::{DisplayItem, Listed, Profile, Profiles, Settings, write_settings};
 use ip_store::{CURRENT_VERSION, FirstRun};
 
 fn log(scratch: &Scratch) -> Log {
@@ -66,12 +66,21 @@ fn the_folder_of_the_original_is_copied_and_never_written() {
     let scratch = Scratch::new();
     let folders = folders(&scratch);
     copy_tree(&demo_folder(), &folders.original);
+    // The original starts with Windows by a task of its own (12-35).
+    let mut theirs = Settings::default();
+    theirs.ui.auto_start = true;
+    let file = folders.original.join("settings.xml");
+    fs::write(file, write_settings(&theirs)).unwrap();
     let before = files(&folders.original);
     let (store, first) = open_store(&folders).unwrap();
-    assert!(matches!(first, FirstRun::Copied { files: 8 }), "{first:?}");
+    assert!(matches!(first, FirstRun::Copied { files: 9 }), "{first:?}");
     let log = log(&scratch);
     let settings = load_settings(&store, Mode::Run, &log).unwrap();
     assert_eq!(settings.version, CURRENT_VERSION);
+    assert!(
+        !settings.ui.auto_start,
+        "the task of the original is not ours"
+    );
     let profiles = load_profiles(&store, Mode::Run, &log).unwrap();
     assert_eq!(initial_profile(&profiles).unwrap().name, "Demo");
     assert_eq!(files(&folders.original), before);

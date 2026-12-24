@@ -17,6 +17,7 @@ mod error;
 mod export;
 mod first_copy;
 mod first_run;
+mod first_settings;
 mod guard;
 mod guarded;
 mod guid;

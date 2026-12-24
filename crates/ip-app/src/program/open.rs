@@ -10,9 +10,10 @@ use ip_overlay::Overlays;
 use ip_store::Store;
 use ip_ui::{AppState, Warning};
 
+use super::autostart::startup_task;
 use super::editing::Editing;
 use super::engine::Engine;
-use super::online::{Answer, Reply, startup_task};
+use super::online::{Answer, Reply};
 use super::sensors::{driver_to_ask_about, lacking};
 use super::{Ended, Program, System};
 use crate::AppError;
@@ -102,8 +103,8 @@ impl Program {
         state.overlays_shown = program.windows.as_ref().is_some_and(Windows::any);
         if wiring.owns_process {
             state.check_updates();
-            program.autostart(&state.settings);
         }
+        program.autostart(&state.settings);
         let driver = program.hardware.pawnio();
         state.driver_missing = driver.and_then(|d| driver_to_ask_about(&state.settings, d));
         program.driver_lacking = driver.is_some_and(lacking);
@@ -128,13 +129,14 @@ impl Program {
             hardware,
             driver_lacking: false,
             panels_told: None,
-            startup: startup_task(reply),
+            startup: wiring.startup.clone().map(|task| startup_task(task, reply)),
+            shell: wiring.shell.clone(),
+            front: Default::default(),
             keyboard: Keyboard::new(state.hotkey_listening()),
             system: System::new(wiring.plugins.fetch(), &engine.feed, &mail, &log),
             inbox: Some(inbox.events),
             mail,
             log,
-            owns_process: wiring.owns_process,
             publisher: engine.publisher,
             feed: engine.feed,
             studio: engine.studio,

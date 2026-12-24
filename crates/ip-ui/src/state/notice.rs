@@ -77,6 +77,9 @@ pub enum Warning {
     /// A damaged copy of the list of profiles stops the cleanup until it is dismissed
     /// (`PruneSkip::DamagedListKept`).
     DamagedList(PathBuf),
+    /// The task of the start with Windows was removed, with why: the program may not be
+    /// started unasked with the rights of an administrator.
+    StartupRemoved(String),
 }
 
 impl Warning {
@@ -102,6 +105,7 @@ impl Warning {
             Self::Restored { file, damaged } => dialogs::restored(file, damaged.as_deref()),
             Self::Damaged { file, aside } => dialogs::damaged(file, aside),
             Self::DamagedList(copy) => dialogs::damaged_list(copy),
+            Self::StartupRemoved(why) => dialogs::startup_removed(why),
         }
     }
 }

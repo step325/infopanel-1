@@ -127,7 +127,9 @@ fn a_combination_the_system_refuses_is_told_once() {
         key: "F1".to_owned(),
     }];
     let state = ui.state_mut().state_mut();
+    assert!(state.hotkey_awaiting_answer(), "just saved");
     state.hotkeys_registered(&failed);
+    assert!(!state.hotkey_awaiting_answer());
     let warned = "Hotkey Ctrl+Alt+F1 was saved but could not be registered";
     assert!(state.pending_notices()[0].message.contains(warned));
     ui.run();

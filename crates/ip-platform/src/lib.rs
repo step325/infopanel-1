@@ -1,7 +1,8 @@
 //! What InfoPanel asks of the system it runs on: the monitors and the choice of that of
 //! a profile, the folders, one instance at a time, privileges, the state of the process,
 //! the notification icon, the hotkeys, the start with Windows, the program in front, the
-//! events of power and session, opening with the associated program; and what keeps an
+//! events of power and session, opening with the associated program, ending the programs
+//! it starts together with it; and what keeps an
 //! elevated program from running what others chose: its environment and its folders.
 //!
 //! The rules are plain code, tried on Linux. Only the `cfg(windows)` modules call the
@@ -15,6 +16,7 @@
 
 mod adapters;
 mod autostart;
+mod children;
 mod displays;
 mod environment;
 mod error;
@@ -41,6 +43,7 @@ mod tray;
 
 pub use adapters::{Adapter, adapter_addresses, adapter_addresses_of};
 pub use autostart::{Autostart, TASK_NAME, task_xml};
+pub use children::end_children_with_the_program;
 pub use displays::monitors;
 pub use environment::harden_environment;
 pub use error::PlatformError;

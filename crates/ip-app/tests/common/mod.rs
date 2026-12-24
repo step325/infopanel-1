@@ -115,6 +115,7 @@ pub fn wiring(scratch: &Scratch) -> Wiring {
         hardware: Arc::new(Bench::default()),
         plugins: Arc::new(SystemPlugins),
         shell: Arc::new(NoShell),
+        startup: None,
         owns_process: false,
     }
 }
