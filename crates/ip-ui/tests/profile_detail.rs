@@ -72,12 +72,11 @@ fn a_name_stops_at_25_characters() {
 #[test]
 fn every_checkbox_changes_its_property() {
     type Flag = fn(&Profile) -> bool;
-    let boxes: [(&str, Flag); 6] = [
+    let boxes: [(&str, Flag); 5] = [
         ("Strict window matching", |p| p.strict_window_matching),
         ("Topmost", |p| p.topmost),
         ("Drag", |p| p.drag),
         ("Resize", |p| p.resize),
-        ("Use OpenGL (GPU) rendering", |p| p.open_gl),
         ("Show Panel Overlay", |p| p.show_fps),
     ];
     let dir = TempDir::new();
@@ -87,6 +86,16 @@ fn every_checkbox_changes_its_property() {
         click(&mut ui, label);
         assert_eq!(value(first(&ui)), !before, "{label}");
     }
+}
+
+/// The GPU drawing is put off (`PIANO.md`): the box keeps the saved value and says so.
+#[test]
+fn the_opengl_box_is_off_and_says_why() {
+    let dir = TempDir::new();
+    let mut ui = detail(state(&dir, &["One"]), Fake::default());
+    assert!(says(&ui, "OpenGL drawing is not available"));
+    click(&mut ui, "Use OpenGL (GPU) rendering");
+    assert!(!first(&ui).open_gl);
 }
 
 #[test]

@@ -124,6 +124,8 @@ pub(crate) fn caught(
 ) -> (std::thread::Result<()>, Option<String>) {
     let before = WATCH.replace(Watch::Caught { report });
     let ran = panic::catch_unwind(AssertUnwindSafe(run));
+    // It came back: the thread is not stuck, whatever it is asked to draw again.
+    repeat::forget();
     let written = match WATCH.replace(before) {
         Watch::Seen(where_it_is) => where_it_is,
         _ => None,
@@ -133,6 +135,18 @@ pub(crate) fn caught(
 
 /// The work of the hook. `true` when the hook that was there before is to do its own.
 pub(crate) fn on_panic(data: &DataDir, folder: &Path, log: &Log, message: &str) -> bool {
+    match repeat::seen(message) {
+        Repeat::New => {}
+        // The first reports are those worth keeping.
+        Repeat::Again => return false,
+        Repeat::Stuck => {
+            let why = format!("the same panic {} times in a row", repeat::REPEATS);
+            let said = format!("{why}: the process is ended; {message}");
+            log.write(Level::Fatal, "crash", &said);
+            log.settle(repeat::LAST_WORDS);
+            std::process::abort();
+        }
+    }
     match WATCH.take() {
         Watch::Caught { report } => {
             let written = report.then(|| write_report(data, folder, message));
@@ -160,5 +174,8 @@ pub fn install(data: DataDir, folder: &Path, log: Log) {
     }));
 }
 
+mod repeat;
 #[cfg(test)]
 mod tests;
+
+use repeat::Repeat;

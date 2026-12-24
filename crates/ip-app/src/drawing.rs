@@ -2,6 +2,7 @@
 //! somebody looks at once, at the pace of its fastest consumer. Only bytes leave it.
 
 mod guard;
+mod pictures;
 mod report;
 
 use std::path::{Path, PathBuf};
@@ -9,15 +10,19 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ip_eval::{Locale, TextContext};
-use ip_overlay::{FrameSource, SourceFrame};
-use ip_render::{ChartClock, Decorations, FrameContext, Renderer, SharedFrames, Subscription};
+use ip_model::Guid;
+use ip_render::{ChartClock, Decorations, FrameContext, Renderer, SharedFrames};
 use ip_sensors::{History, SensorStore, Snapshot};
 
+use crate::fps::{Meters, Rate};
 use crate::logging::Log;
+use crate::mail::Mail;
 use crate::network::HttpImages;
 use crate::scenes::{Scene, Scenes};
 use crate::service::Cancel;
+use crate::studio::{Measured, Studio};
 use guard::Panics;
+use pictures::Pictures;
 use report::Reports;
 
 /// The longest sleep of the thread, so that it notices a request to end.
@@ -52,9 +57,10 @@ pub(crate) struct Readings<'a> {
 pub(crate) fn context<'a>(
     readings: &Readings<'a>,
     now: Duration,
-    frame_rate: i32,
+    frame_rate: u32,
     preview: bool,
 ) -> FrameContext<'a> {
+    let frame_rate = i32::try_from(frame_rate).unwrap_or(i32::MAX);
     FrameContext {
         text: TextContext {
             snapshot: readings.snapshot,
@@ -72,6 +78,9 @@ pub(crate) fn context<'a>(
     }
 }
 
+/// The rectangles of the canvas are measured again this often, as texts change.
+const MEASURED_EVERY: Duration = Duration::from_millis(200);
+
 /// What the drawing thread works with.
 pub(crate) struct Painting {
     pub(crate) assets: PathBuf,
@@ -81,25 +90,67 @@ pub(crate) struct Painting {
     pub(crate) sensors: Arc<SensorStore>,
     pub(crate) history: Arc<History>,
     pub(crate) locale: Locale,
-    pub(crate) frame_rate: i32,
+    pub(crate) rate: Rate,
+    pub(crate) meters: Meters,
+    /// What the interface wants besides the windows.
+    pub(crate) studio: Studio,
+    /// Wakes the interface when there is something new for it.
+    pub(crate) mail: Mail,
     pub(crate) log: Log,
 }
 
+/// When the canvas was last measured.
+type LastMeasure = Option<(Guid, Duration)>;
+
 impl Painting {
-    fn draw(&self, renderer: &mut Renderer, scene: &Scene, now: Duration, said: &mut Reports) {
+    fn draw(
+        &self,
+        renderer: &mut Renderer,
+        scene: &Scene,
+        now: Duration,
+        said: &mut Reports,
+        measured: &mut LastMeasure,
+    ) {
         let snapshot = self.sensors.snapshot();
         let readings = Readings {
             snapshot: &snapshot,
             locale: &self.locale,
             history: &self.history,
         };
-        let context = context(&readings, now, self.frame_rate, false);
-        match renderer.render_decorated(&scene.profile, &scene.items, &context, &DECORATIONS) {
-            Ok(rendered) => {
+        let context = context(&readings, now, self.rate.get(), false);
+        let guid = scene.profile.guid;
+        // The band is for the windows alone: the others get the frame without it.
+        let shows = scene.profile.show_fps;
+        let decorations = Decorations {
+            fps: shows.then(|| self.meters.reading(guid)),
+            ..DECORATIONS
+        };
+        let canvas = self.studio.lock().canvas == Some(guid);
+        let started = Instant::now();
+        match renderer.render_for_windows(&scene.profile, &scene.items, &context, &decorations) {
+            Ok((rendered, banded)) => {
+                self.meters.drawn(guid, started.elapsed());
                 said.failures(&self.log, &scene.profile.name, &rendered.failures);
-                self.frames.publish(scene.profile.guid, rendered.frame);
+                let changed = self.frames.publish_banded(guid, rendered.frame, banded);
+                if changed && canvas {
+                    self.mail.wake();
+                }
             }
             Err(error) => said.frame(&self.log, &scene.profile.name, &error),
+        }
+        let recent = |&(of, at): &(Guid, Duration)| of == guid && now < at + MEASURED_EVERY;
+        if !canvas || measured.as_ref().is_some_and(recent) {
+            return;
+        }
+        *measured = Some((guid, now));
+        if let Ok(bounds) = renderer.measure(&scene.profile, &scene.items, &context) {
+            let found = Measured::new(&bounds, &scene.items);
+            let mut desk = self.studio.lock();
+            if desk.measured != found {
+                desk.measured = found;
+                drop(desk);
+                self.mail.wake();
+            }
         }
     }
 
@@ -109,14 +160,19 @@ impl Painting {
         let mut renderer = fresh();
         let mut said = Reports::default();
         let mut panics = Panics::default();
+        let mut pictures = Pictures::default();
+        let mut measured = None;
         let started = Instant::now();
         while !cancel.is_cancelled() {
             let now = started.elapsed();
+            for stale in std::mem::take(&mut self.studio.lock().stale) {
+                renderer.invalidate_image(&stale);
+            }
             for profile in self.frames.due(now) {
                 let Some(scene) = self.scenes.get(profile) else {
                     continue;
                 };
-                let draw = || self.draw(&mut renderer, &scene, now, &mut said);
+                let draw = || self.draw(&mut renderer, &scene, now, &mut said, &mut measured);
                 let outcome = panics.guard(profile, &scene, now, draw);
                 if let Some(why) = outcome.say {
                     let name = &scene.profile.name;
@@ -127,6 +183,9 @@ impl Painting {
                     renderer = fresh();
                 }
             }
+            if !pictures.round(&self, &mut renderer, &mut panics, now) {
+                renderer = fresh();
+            }
             // A video nobody draws any more is stopped, with no frame to do it.
             renderer.drop_unused(started.elapsed());
             said.images(&self.log, renderer.take_image_errors());
@@ -134,18 +193,5 @@ impl Painting {
                 break;
             }
         }
-    }
-}
-
-/// The frames of one profile, as a window asks for them.
-pub(crate) struct ProfileSource(pub(crate) Subscription);
-
-impl FrameSource for ProfileSource {
-    fn poll(&mut self, now: Duration) -> Option<SourceFrame> {
-        let found = self.0.poll(now)?;
-        Some(SourceFrame {
-            number: found.number,
-            frame: found.frame,
-        })
     }
 }

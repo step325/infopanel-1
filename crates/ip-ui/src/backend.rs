@@ -2,6 +2,7 @@
 
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 use eframe::egui;
 use ip_dotnet::DateTimeValue;
@@ -38,6 +39,11 @@ impl Waker {
     /// Asks for one more round of the interface, also while the window is hidden.
     pub fn wake(&self) {
         self.0.request_repaint();
+    }
+
+    /// Asks for one more round once `wait` has passed, for what is due later.
+    pub fn wake_after(&self, wait: Duration) {
+        self.0.request_repaint_after(wait);
     }
 }
 
@@ -113,6 +119,9 @@ pub trait Backend {
 
     /// The date and time of now, for the preview of the formats.
     fn local_time(&mut self) -> DateTimeValue;
+
+    /// The date and time of this computer at `at`.
+    fn local_time_of(&mut self, at: SystemTime) -> DateTimeValue;
 
     /// The names of the styles of an installed family, in the order of the system.
     fn font_styles(&mut self, family: &str) -> Vec<String>;

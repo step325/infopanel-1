@@ -8,6 +8,7 @@ mod common;
 use common::{Fake, TempDir, choose, click, on_page, settings, settings_page, shows, state};
 use common::{told, write_number};
 use eframe::egui;
+use egui_kittest::kittest::Queryable;
 use ip_model::Settings;
 use ip_ui::{Change, Page};
 
@@ -137,4 +138,32 @@ fn the_numbers_keep_the_limits_of_the_original() {
     assert_eq!(settings.editor.grid_lines_spacing, 5.0);
     let interval = settings.sensors.libre_hardware_monitor_storage_interval;
     assert_eq!(interval, 300);
+}
+
+/// Both rates are sliders: each step is told at once, so that the program can apply it
+/// without a restart.
+#[test]
+fn moving_a_rate_slider_changes_it_and_tells_the_program() {
+    use egui::accesskit::Role;
+
+    let dir = TempDir::new();
+    let mut ui = settings_page(&dir, Fake::default());
+    type Rate = fn(&Settings) -> i32;
+    let rates: [(&str, Rate, i32); 2] = [
+        ("Target Frame Rate", |s| s.target_frame_rate, 1),
+        (
+            "Target graph update rate (ms)",
+            |s| s.target_graph_update_rate,
+            100,
+        ),
+    ];
+    for (label, value, step) in rates {
+        let before = value(settings(&ui));
+        ui.get_by_role_and_label(Role::Slider, label).focus();
+        ui.run();
+        ui.key_press(egui::Key::ArrowRight);
+        ui.run();
+        assert_eq!(value(settings(&ui)), before + step, "{label}");
+    }
+    assert!(told(&ui).contains(&Change::Settings));
 }

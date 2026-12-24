@@ -7,9 +7,9 @@ use ip_model::{
     BarItem, DisplayItem, GaugeItem, GroupItem, HttpImageItem, SensorBinding, SensorImageItem,
     SensorItem, SensorType,
 };
-use ip_store::{HwInfoKey, HwInfoSensors, rebind_hwinfo};
+use ip_store::{HwInfoIds, HwInfoSensors, rebind_hwinfo};
 
-const HERE: HwInfoKey = HwInfoKey {
+const HERE: HwInfoIds = HwInfoIds {
     id: 7,
     instance: 1,
     entry_id: 3,
@@ -19,11 +19,11 @@ const HERE: HwInfoKey = HwInfoKey {
 struct Sensors;
 
 impl HwInfoSensors for Sensors {
-    fn contains(&self, remote_index: i32, key: HwInfoKey) -> bool {
+    fn contains(&self, remote_index: i32, key: HwInfoIds) -> bool {
         remote_index == -1 && key == HERE
     }
 
-    fn find(&self, remote_index: i32, name: &str) -> Option<HwInfoKey> {
+    fn find(&self, remote_index: i32, name: &str) -> Option<HwInfoIds> {
         (remote_index == -1 && name == "CPU").then_some(HERE)
     }
 }

@@ -50,6 +50,22 @@ fn closing_minimizes_when_asked_to() {
     assert!(window.update(CLOSING, &plain, true, None).is_empty());
 }
 
+/// Without an icon to come back from, a closed window would leave the overlays with no
+/// way to them: it is minimized instead, whatever the setting.
+#[test]
+fn closing_minimizes_while_overlays_are_open_and_there_is_no_icon() {
+    let plain = settings(false, false, false);
+    let shown = || Window {
+        overlays_shown: true,
+        ..Window::default()
+    };
+    let mut window = shown();
+    let commands = window.update(CLOSING, &plain, false, None);
+    assert_eq!(commands, [Command::CancelClose, Command::Minimized(true)]);
+    let mut window = shown();
+    assert!(window.update(CLOSING, &plain, true, None).is_empty());
+}
+
 #[test]
 fn exit_closes_for_good() {
     let settings = settings(true, true, false);

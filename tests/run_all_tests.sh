@@ -94,7 +94,8 @@ prefisso_wine() {
 
 # Un prefisso in cui Wine usa il driver grafico nullo: senza, senza schermo non crea
 # nemmeno una finestra nascosta, e con lo schermo metterebbe l'icona di prova nella barra
-# dell'utente. Lo usa ip-platform, gli altri crate restano sul loro. In una sotto-shell.
+# dell'utente. Lo usano ip-platform e ip-overlay, gli altri crate restano sul loro. In una
+# sotto-shell.
 prefisso_wine_senza_schermo() {
   export WINEPREFIX="$PWD/target/wine-null" WINEDEBUG=-all
   mkdir -p target
@@ -180,7 +181,8 @@ controlli_piattaforma() {
   fi
   echo "== test $crate, Windows (wine)"
   (
-    if [ "$crate" = ip-platform ]; then
+    # ip-overlay crea la finestra nascosta di controllo: serve il driver grafico nullo.
+    if [ "$crate" = ip-platform ] || [ "$crate" = ip-overlay ]; then
       prefisso_wine_senza_schermo
     else
       prefisso_wine

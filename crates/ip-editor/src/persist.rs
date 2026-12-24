@@ -2,11 +2,12 @@
 
 use std::path::PathBuf;
 
-use ip_model::{DisplayItems, Guid, Profile, Profiles};
+use ip_model::{DisplayItem, DisplayItems, Guid, Profile, Profiles};
 use ip_store::{Loaded, Store};
 
 use crate::EditorError;
 use crate::history::History;
+use crate::node::Node;
 use crate::session::EditSession;
 
 /// What opening a profile found.
@@ -92,4 +93,28 @@ impl EditSession {
         }
         Ok(opened)
     }
+
+    /// Applies a correction that is not a step of the history, such as binding the
+    /// sensors of an imported list to those of this computer. `correct` is given every
+    /// item that is not a group and says whether it changed it; the answer is how many
+    /// it changed, and the list is then unsaved.
+    pub fn correct(&mut self, mut correct: impl FnMut(&mut DisplayItem) -> bool) -> usize {
+        let changed = correct_nodes(&mut self.tree.0, &mut correct);
+        if changed > 0 {
+            self.touch();
+        }
+        changed
+    }
+}
+
+fn correct_nodes(nodes: &mut [Node], correct: &mut impl FnMut(&mut DisplayItem) -> bool) -> usize {
+    let mut changed = 0;
+    for node in nodes {
+        changed += if node.is_group() {
+            correct_nodes(&mut node.children, correct)
+        } else {
+            usize::from(correct(&mut node.item))
+        };
+    }
+    changed
 }

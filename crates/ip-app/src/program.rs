@@ -1,0 +1,117 @@
+//! The program behind the main window: the `Backend` of `ip-ui`. It lives on the
+//! interface thread, which is the main one, and between two frames hears the other
+//! threads, hands the profiles to the drawing and to the overlay windows, and saves.
+//!
+//! The other threads are that of the drawing, that of the overlay windows, those of the
+//! sensors and, for one call each, those of the network and of the system.
+
+mod backend;
+mod closing;
+mod desktop;
+mod online;
+mod open;
+mod round;
+mod saves;
+mod sensors;
+mod sync;
+
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
+
+use ip_frame::Frame;
+use ip_model::{Guid, Settings};
+use ip_render::{FontLibrary, Subscription};
+use ip_sensors::{History, SensorStore};
+use ip_ui::{Thumbnail, Waker};
+
+use crate::AppError;
+use crate::hook::Keyboard;
+use crate::logging::Log;
+use crate::mail::Mail;
+use crate::publish::Publisher;
+use crate::saving::Debounce;
+use crate::service::Service;
+use crate::session::{Event, Feed, Windows};
+use crate::sources::Sources;
+use crate::studio::Studio;
+pub(crate) use open::Opening;
+
+const SOURCE: &str = "program";
+
+/// Where the program leaves why it could not end well.
+pub(crate) type Ended = Arc<Mutex<Option<AppError>>>;
+
+/// The subscription of the canvas and the number of the frame last taken from it.
+struct Canvas {
+    profile: Guid,
+    subscription: Subscription,
+    taken: u64,
+}
+
+/// The program, as the interface sees it.
+pub struct Program {
+    mail: Mail,
+    /// `None` once the program is ending: nobody is answered any more.
+    inbox: Option<Receiver<Event>>,
+    log: Log,
+    folder: PathBuf,
+    owns_process: bool,
+    publisher: Publisher,
+    feed: Feed,
+    studio: Studio,
+    drawing: Service,
+    sources: Option<Sources>,
+    sensors: Arc<SensorStore>,
+    history: Arc<History>,
+    windows: Option<Windows>,
+    /// The profiles told to wait for their program.
+    waiting: HashSet<Guid>,
+    canvas: Option<Canvas>,
+    settings_save: Debounce,
+    profiles_save: Debounce,
+    /// The settings put in the place of a damaged file, which they are not to be
+    /// written over until the user changes something.
+    made_up: Option<Settings>,
+    /// Imported profiles whose HWiNFO sensors are still to be bound.
+    imported: Vec<Guid>,
+    answers: (Sender<online::Answer>, Receiver<online::Answer>),
+    sensors_read: Option<Instant>,
+    /// The pictures of the panels as last drawn.
+    thumbnails: HashMap<Thumbnail, Frame>,
+    fonts: Option<FontLibrary>,
+    /// What the task of the start with Windows was last asked to be.
+    autostart_asked: Option<(bool, i32)>,
+    keyboard: Keyboard,
+    dialogs: Box<dyn desktop::Dialogs>,
+    /// Set when the window exists.
+    waker: Option<Waker>,
+    ended: Ended,
+    finished: bool,
+}
+
+impl Program {
+    /// Whether the program has ended: the window can go.
+    pub fn finished(&self) -> bool {
+        self.finished
+    }
+
+    #[cfg(windows)]
+    pub(crate) fn keyboard(&self) -> Keyboard {
+        self.keyboard.clone()
+    }
+
+    #[cfg(windows)]
+    pub(crate) fn mail(&self) -> Mail {
+        self.mail.clone()
+    }
+}
+
+impl Drop for Program {
+    /// A program whose window could not be opened, or did not say it was closing.
+    fn drop(&mut self) {
+        self.stop();
+    }
+}

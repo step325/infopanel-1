@@ -2,10 +2,20 @@
 //!
 //! The order at start is that of [`app::run_window`]: the process is prepared, the data
 //! folder is claimed, filled at the first start with a copy of that of the C# program,
-//! the log is opened, settings and profiles are read, the sensor sources are started and
-//! one thread draws the profiles that the overlay windows show.
+//! the log is opened, settings and profiles are read, the sensor sources are started,
+//! one thread draws the profiles somebody looks at, and the main window of `ip-ui` opens
+//! with the [`Program`] behind it.
 //!
-//! Differences from the original, in this minimal form of the program:
+//! The main window lives on the main thread, as `winit` asks, and with it the state of
+//! the interface and the program: what is saved, what is drawn and which overlay windows
+//! are open are decided there. The overlay windows have a thread of their own
+//! (`ip-overlay`), the drawing another, which hands them frames: only bytes cross.
+//!
+//! The band with the frames per second is drawn for the overlay windows alone, as in the
+//! original: the profile is drawn once and, when it shows the band, a second copy of the
+//! frame gets it; previews, canvas and whoever else asks get the frame without.
+//!
+//! Differences from the original, as it is now:
 //!
 //! - a second start asks the first to show its windows and ends; only when the first
 //!   does not answer does it propose to end it, on Windows, where the original always
@@ -15,11 +25,11 @@
 //!   front (`ForegroundAppMonitor.ApplyVisibility`);
 //! - the numbers and dates of a language are read from the system on Windows only;
 //!   elsewhere only Italian, English, German and French are reproduced;
-//! - there is no main window yet: the program ends when the last overlay window is
-//!   closed (Alt+F4) or its console is (Ctrl+C), and does not start without an active
-//!   profile;
+//! - there is no notification icon yet: closing the main window ends the program, and
+//!   only minimizes it while some overlay is open, with "Exit" in the menu;
 //! - a window that is moved or resized is saved half a second later, where the original
 //!   waits for "Save position" in its menu: there is no menu here yet;
+//! - USB panels, plugins, the web server and the global hotkeys are not connected yet;
 //! - nothing is sent anywhere when something fails: the report is a local file.
 
 pub mod app;
@@ -28,17 +38,28 @@ pub mod clock;
 pub mod crash;
 mod drawing;
 mod error;
+mod fps;
+mod hook;
 pub mod locale;
 pub mod logging;
+mod mail;
 pub mod network;
+mod program;
+mod publish;
 mod redact;
+mod relink;
+mod saving;
 mod scenes;
 pub mod service;
 pub mod session;
 mod sources;
 pub mod startup;
+mod studio;
 mod system;
 pub mod takeover;
 pub mod tools;
 
 pub use error::AppError;
+pub use mail::{Inbox, Mail, Unheard, mailbox};
+pub use program::Program;
+pub use relink::rebind_imported;

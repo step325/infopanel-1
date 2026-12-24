@@ -11,6 +11,9 @@ pub(crate) const USB_PANELS: &str = "USB Panels";
 pub(crate) const SETTINGS: &str = "Settings";
 pub(crate) const LOGS: &str = "Logs";
 pub(crate) const ABOUT: &str = "About";
+/// Shown while there is no notification icon to exit from.
+pub(crate) const EXIT: &str = "Exit";
+pub(crate) const CLEANING_UP: &str = "Cleaning up..";
 
 pub(crate) const CLOSE_MENU: &str = "«";
 pub(crate) const OPEN_MENU: &str = "»";

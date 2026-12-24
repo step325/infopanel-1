@@ -1,12 +1,13 @@
 //! The claim of the data folder: one program at a time, and what a second start is told.
 
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::channel;
 use std::time::Duration;
 
 use ip_platform::{ANSWER_WAIT, Claim, Instance, claim};
 
 use super::Wiring;
 use crate::AppError;
+use crate::mail::Mail;
 use crate::session::Event;
 use crate::system::ThisProgram;
 use crate::takeover::claim_or_end_other;
@@ -16,7 +17,7 @@ const SHOW_LIMIT: Duration = ANSWER_WAIT.saturating_sub(Duration::from_secs(1));
 
 /// Asks the main thread for the windows and says whether it showed them in time. It does
 /// not when it is stuck, still starting, or ending.
-fn show(events: Sender<Event>) -> impl FnMut() -> bool + Send + 'static {
+fn show(events: Mail) -> impl FnMut() -> bool + Send + 'static {
     move || {
         let (shown, answer) = channel();
         // The request, and `shown` with it, is dropped once nobody listens any more.
@@ -26,7 +27,7 @@ fn show(events: Sender<Event>) -> impl FnMut() -> bool + Send + 'static {
 
 /// The claim on the data folder. The process of the program offers to end one that does
 /// not answer; the tests are only told.
-pub(super) fn claim_data(wiring: &Wiring, events: Sender<Event>) -> Result<Instance, AppError> {
+pub(super) fn claim_data(wiring: &Wiring, events: Mail) -> Result<Instance, AppError> {
     let claim = || claim(&wiring.folders.data);
     let found = if wiring.owns_process {
         claim_or_end_other(&ThisProgram, claim)?

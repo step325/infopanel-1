@@ -48,6 +48,9 @@ pub(crate) const FONT_SIZE: &str = "Default Font Size";
 pub(crate) const FONT_SCALE: &str = "Global Font Scale";
 pub(crate) const RENDERING: &str = "Rendering";
 pub(crate) const OPEN_GL: &str = "Use OpenGL (GPU) rendering";
+/// The mode is put off in this rewrite (`PIANO.md`).
+pub(crate) const OPEN_GL_OFF: &str =
+    "OpenGL drawing is not available yet: the profile is drawn by the processor.";
 pub(crate) const SHOW_FPS: &str = "Show Panel Overlay";
 pub(crate) const SAVE: &str = "Save";
 pub(crate) const REVERT: &str = "Revert";

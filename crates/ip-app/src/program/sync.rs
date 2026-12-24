@@ -1,0 +1,105 @@
+//! The profiles handed to the drawing thread and to the overlay windows, and what the
+//! two threads of the interface and of the drawing exchange.
+
+use std::collections::HashSet;
+
+use ip_editor::{ProgramRules, visible_profiles};
+use ip_model::{Guid, Profile};
+use ip_ui::AppState;
+
+use super::{Canvas, Program, SOURCE};
+use crate::startup::Mode;
+
+/// The pictures of panels kept for when they come back on the screen.
+const KEPT_PICTURES: usize = 64;
+
+impl Program {
+    /// Publishes the profiles somebody looks at and makes the overlay windows those of
+    /// the active ones (CFG-29).
+    pub(super) fn sync(&mut self, state: &AppState) {
+        let known: Vec<Profile> = state.known_profiles().cloned().collect();
+        let ids: HashSet<Guid> = known.iter().map(|profile| profile.guid).collect();
+        self.publisher.retain(&ids);
+        // No program is watched yet: one bound to a program is never in front.
+        let rules = ProgramRules::from(&state.settings);
+        let visible = visible_profiles(&known, None, rules);
+        let mut shown = Vec::new();
+        for profile in &known {
+            let guid = profile.guid;
+            let open = visible.contains(&guid);
+            if open {
+                self.waiting.remove(&guid);
+            } else if profile.active && self.waiting.insert(guid) {
+                let why = "which is not watched yet";
+                let said = format!("{:?} waits for its program, {why}", profile.name);
+                self.log.info(SOURCE, &said);
+            }
+            let looked_at =
+                state.wanted_canvas() == Some(guid) || state.wanted_previews().contains(&guid);
+            if !open && !looked_at {
+                continue;
+            }
+            // Only the start of a window may move a damaged file aside.
+            let mode = if open { Mode::Run } else { Mode::Tool };
+            let session = state.sessions.get(&guid);
+            let stale = self.publisher.publish(&state.store, session, profile, mode);
+            self.studio.lock().stale.extend(stale);
+            if open && self.publisher.scenes.get(guid).is_some() {
+                shown.push(profile.clone());
+            }
+        }
+        if let Some(windows) = &mut self.windows {
+            windows.sync(&shown);
+        }
+    }
+
+    /// Says what the screen needs and takes what has been drawn for it.
+    pub(super) fn exchange(&mut self, state: &mut AppState) {
+        let wanted = state.wanted_thumbnails().to_vec();
+        let mut desk = self.studio.lock();
+        desk.previews = state.wanted_previews().to_vec();
+        desk.canvas = state.wanted_canvas();
+        desk.thumbnails.clone_from(&wanted);
+        state.previews.extend(desk.made_previews.drain());
+        let made = std::mem::take(&mut desk.made_thumbnails);
+        drop(desk);
+        if self.thumbnails.len() > KEPT_PICTURES {
+            self.thumbnails.clear();
+        }
+        for (thumbnail, frame) in made {
+            self.thumbnails.insert(thumbnail.clone(), frame.clone());
+            state.thumbnails.insert(thumbnail, frame);
+        }
+        // What left the screen for a while comes back as it was.
+        state.thumbnails.retain(|shown, _| wanted.contains(shown));
+        for thumbnail in wanted {
+            if let Some(frame) = self.thumbnails.get(&thumbnail) {
+                let back = || frame.clone();
+                state.thumbnails.entry(thumbnail).or_insert_with(back);
+            }
+        }
+        self.canvas_round(state);
+    }
+
+    /// The canvas of the Design page reads the frame the drawing thread shares (CFG-35).
+    fn canvas_round(&mut self, state: &mut AppState) {
+        let wanted = state.wanted_canvas();
+        if self.canvas.as_ref().map(|canvas| canvas.profile) != wanted {
+            self.canvas = wanted.map(|profile| Canvas {
+                profile,
+                subscription: self.feed.frames.subscribe(profile, self.feed.rate.get()),
+                taken: 0,
+            });
+        }
+        let Some(canvas) = &mut self.canvas else {
+            return;
+        };
+        let Some(found) = canvas.subscription.latest() else {
+            return;
+        };
+        if found.number != canvas.taken || !state.canvas.contains_key(&canvas.profile) {
+            state.canvas.insert(canvas.profile, (*found.frame).clone());
+            canvas.taken = found.number;
+        }
+    }
+}

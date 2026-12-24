@@ -2,9 +2,10 @@
 //! would stop the interface.
 
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use ip_editor::{AutosaveJob, AutosaveRules, AutosaveState, EditorError};
+use ip_model::Guid;
 
 use crate::text::dialogs;
 use crate::{AppState, Notice};
@@ -13,6 +14,14 @@ use crate::{AppState, Notice};
 const ROUND: Duration = Duration::from_millis(500);
 
 type Written = (AutosaveJob, Result<(), EditorError>);
+
+/// The last time a profile was written (`LastSaveText`).
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Saved {
+    pub at: SystemTime,
+    /// The automatic copy, not a save of the user.
+    pub automatic: bool,
+}
 
 /// The one copy being written.
 #[derive(Debug, Default)]
@@ -33,6 +42,8 @@ impl AppState {
         };
         match written {
             Ok(()) => {
+                let now = SystemTime::now();
+                self.note_saved(job.profile(), now, true);
                 if let Some(session) = self.sessions.get_mut(&job.profile()) {
                     session.autosaved(&job);
                 }
@@ -42,6 +53,10 @@ impl AppState {
                 self.notify(notice);
             }
         }
+    }
+
+    pub(crate) fn note_saved(&mut self, profile: Guid, at: SystemTime, automatic: bool) {
+        self.saved.insert(profile, Saved { at, automatic });
     }
 
     fn start_due_copy(&mut self, rules: AutosaveRules, now: Instant) {

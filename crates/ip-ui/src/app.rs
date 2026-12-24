@@ -1,6 +1,7 @@
 //! The application: one round asks the program for news, keeps the window as the
 //! settings say, draws the page and tells what changed.
 
+mod farewell;
 mod frames;
 mod menu;
 mod run;
@@ -16,8 +17,9 @@ pub(crate) use view::View;
 
 use crate::pages::{self, Screen};
 use crate::state::AppState;
-use crate::window::{Facts, Window};
+use crate::window::Window;
 use crate::{Backend, Page, Waker, dialog, hotkeys, number};
+use farewell::Farewell;
 
 /// The interface over a state and a backend.
 pub struct UiApp<B> {
@@ -30,6 +32,7 @@ pub struct UiApp<B> {
     /// The page and the profile of the last frame drawn.
     drawn: (Page, Option<Guid>),
     frames: frames::Frames,
+    farewell: Farewell,
 }
 
 /// A scale the window stays usable at, whatever the file says.
@@ -52,6 +55,7 @@ impl<B: Backend> UiApp<B> {
             context: None,
             drawn: Default::default(),
             frames: Default::default(),
+            farewell: Farewell::default(),
         }
     }
 
@@ -80,29 +84,6 @@ impl<B: Backend> UiApp<B> {
             state: &mut self.state,
             view: &mut self.view,
             backend: &mut self.backend,
-        }
-    }
-
-    fn window_round(&mut self, ctx: &Context) {
-        let facts = Facts::read(ctx);
-        let request = self.state.window_request.take();
-        let tray = self.state.tray_available;
-        let settings = &mut self.state.settings;
-        for command in self.window.update(facts, &settings.ui, tray, request) {
-            ctx.send_viewport_cmd(command);
-        }
-        if self.window.remember(facts, &mut settings.ui) {
-            self.state.record(crate::Change::Settings);
-        }
-        // Nothing is on the screen: no preview is needed.
-        if facts.minimized || self.window.hidden() {
-            self.state.want_no_picture();
-            hotkeys::stop_listening(&self.state);
-        }
-        // The original drops the selection when the window is minimized.
-        if facts.minimized {
-            number::commit_all(ctx, &mut self.state);
-            pages::leave(&mut self.screen());
         }
     }
 
@@ -144,6 +125,10 @@ impl<B: Backend> UiApp<B> {
     /// Draws the window.
     pub fn show(&mut self, ui: &mut Ui) {
         self.state.want_no_picture();
+        if self.farewell != Farewell::Staying {
+            farewell::notice(ui);
+            return;
+        }
         let ctx = ui.ctx().clone();
         number::before_drawing(&ctx, &mut self.state, self.drawn);
         menu::show(ui, &mut self.state);
@@ -185,11 +170,11 @@ impl<B: Backend> eframe::App for UiApp<B> {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
-        if let Some(ctx) = self.context.take() {
-            number::commit_all(&ctx, &mut self.state);
-            self.tell();
+        // A close that did not come through the window, such as the end of the session.
+        if self.farewell != Farewell::Done
+            && let Some(ctx) = self.context.take()
+        {
+            self.clean_up(&ctx);
         }
-        self.state.settle_autosave();
-        self.backend.closing(&self.state);
     }
 }

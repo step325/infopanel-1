@@ -33,12 +33,18 @@ ip-dotnet.workspace = true
 # Only for the rules of which profiles have a window.
 ip-editor.workspace = true
 ip-eval.workspace = true
+ip-frame.workspace = true
 ip-model.workspace = true
 ip-overlay.workspace = true
+# Only the counter of the frames per second, with none of the drivers.
+ip-panels = { workspace = true, default-features = false }
+ip-paths.workspace = true
 ip-platform.workspace = true
+ip-plugins.workspace = true
 ip-render.workspace = true
 ip-sensors.workspace = true
 ip-store.workspace = true
+ip-ui.workspace = true
 # Only to list the devices (`--list-devices`).
 ip-transport = { workspace = true, features = ["bulk", "hid", "serial", "scsi"] }
 thiserror.workspace = true
@@ -46,6 +52,10 @@ thiserror.workspace = true
 ureq = { workspace = true, features = ["native-tls-no-default"] }
 
 [target.'cfg(windows)'.dependencies]
+# The windows to choose files and folders.
+rfd.workspace = true
+# The hook on the messages of the main window: the winit of eframe.
+winit.workspace = true
 windows-sys = { workspace = true, features = [
     "Win32_Foundation",
     "Win32_Globalization",
@@ -60,7 +70,8 @@ windows-sys = { workspace = true, features = [
 jiff.workspace = true
 
 [dev-dependencies]
-ip-frame.workspace = true
+# The main window without a screen.
+egui_kittest.workspace = true
 
 # Only to pin where ffmpeg is looked for once the environment is rebuilt.
 [target.'cfg(windows)'.dev-dependencies]

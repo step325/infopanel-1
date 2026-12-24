@@ -7,6 +7,8 @@ use std::process::{Command, Stdio};
 use ip_store::DataDir;
 
 use super::{KEPT, caught, install, make_report, report};
+
+mod repeats;
 use crate::logging::{Limits, Log};
 
 /// A folder of reports where nothing is judged.
@@ -128,14 +130,7 @@ fn die(folder: &Path, report: bool) {
         }
     }
     // The MSVC build under Wine does not abort there: it runs the `Drop` again and again
-    // (to be observed on Windows). The hook that was there ends the process then.
-    if cfg!(windows) {
-        std::panic::set_hook(Box::new(|info| {
-            if info.payload().downcast_ref::<&str>() == Some(&"second panic") {
-                std::process::exit(3);
-            }
-        }));
-    }
+    // (to be observed on Windows), until the repeats end the process.
     let log = Log::to_folder(folder, Limits::default());
     install(plain(folder), folder, log);
     drop(caught(report, || {

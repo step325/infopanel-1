@@ -39,6 +39,7 @@ pub use request::Request;
 pub use sensors::Sensors;
 pub use thumbnails::{PictureSource, Thumbnail};
 
+pub(crate) use autosave::Saved;
 use autosave::Writer;
 use hotkeys::Hotkeys;
 
@@ -89,6 +90,9 @@ pub struct AppState {
     pub numbers: Culture,
     /// There is a notification icon, so that the window can be hidden.
     pub tray_available: bool,
+    /// Some profile has its overlay window open, as the program says: without a
+    /// notification icon, closing the main window then only minimizes it.
+    pub overlays_shown: bool,
     /// Version shown in the title.
     pub version: String,
     /// When the process started: the Logs page shows what was written since then, or
@@ -102,6 +106,8 @@ pub struct AppState {
     pub(crate) wanted_canvas: Option<Guid>,
     pub(crate) wanted_thumbnails: Vec<Thumbnail>,
     pub(crate) autosave: Writer,
+    /// When each profile was last saved, as the Design page says it.
+    pub(crate) saved: HashMap<Guid, Saved>,
     pub(crate) changes: Vec<Change>,
     pub(crate) requests: Vec<Request>,
     pub(crate) updates: updates::Updates,
@@ -130,6 +136,7 @@ impl AppState {
             dates: DateTimeCulture::INVARIANT,
             numbers: Culture::INVARIANT,
             tray_available: false,
+            overlays_shown: false,
             version: env!("CARGO_PKG_VERSION").to_owned(),
             started: None,
             hotkeys: Hotkeys::default(),
@@ -140,6 +147,7 @@ impl AppState {
             wanted_canvas: None,
             wanted_thumbnails: Vec::new(),
             autosave: Writer::default(),
+            saved: HashMap::new(),
             changes: Vec::new(),
             requests: Vec::new(),
             updates: Default::default(),

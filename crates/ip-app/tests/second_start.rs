@@ -13,9 +13,10 @@ use std::time::Duration;
 use common::{Scratch, wiring};
 use ip_app::AppError;
 use ip_app::app::run_window;
+use ip_app::mailbox;
 use ip_app::session::Event;
 use ip_platform::Answer;
-use windows_fake::{Seen, fake_windows};
+use windows_fake::{Seen, fake_windows, headless};
 
 /// The start of the windows fails after `stall`: the program was never seen.
 #[test]
@@ -25,15 +26,20 @@ fn a_first_stuck_in_its_start_is_not_said_to_have_shown_its_windows() {
     let other = wiring.clone();
     let (starting, started) = channel();
     let first = thread::spawn(move || {
-        run_window(&wiring, channel(), |_| {
-            starting.send(()).unwrap();
-            thread::sleep(Duration::from_secs(8));
-            Err(ip_overlay::OverlayError::Thread("did not start"))
-        })
+        run_window(
+            &wiring,
+            mailbox(),
+            |_| {
+                starting.send(()).unwrap();
+                thread::sleep(Duration::from_secs(8));
+                Err(ip_overlay::OverlayError::Thread("did not start"))
+            },
+            headless,
+        )
     });
     started.recv().unwrap();
     let never = |_: Seen| {};
-    let second = run_window(&other, channel(), fake_windows(never)).unwrap_err();
+    let second = run_window(&other, mailbox(), fake_windows(never), headless).unwrap_err();
     assert!(
         matches!(
             second,
@@ -53,7 +59,7 @@ fn a_second_start_during_the_end_of_the_first_takes_its_place() {
     let scratch = Scratch::new();
     let wiring = wiring(&scratch);
     let other = wiring.clone();
-    let events = channel();
+    let events = mailbox();
     let quit = events.0.clone();
     let (ending, ended) = channel();
     let windows = move |seen: Seen| {
@@ -65,18 +71,18 @@ fn a_second_start_during_the_end_of_the_first_takes_its_place() {
     let slow = fake_windows(windows);
     let first = thread::spawn(move || {
         windows_fake::slow_to_end(Duration::from_secs(3));
-        run_window(&wiring, events, slow)
+        run_window(&wiring, events, slow, headless)
     });
     ended.recv().unwrap();
     // Time for the program to take the request to end.
     thread::sleep(Duration::from_millis(300));
-    let events = channel();
+    let events = mailbox();
     let quit = events.0.clone();
     let windows = move |seen: Seen| {
         seen.opened();
         quit.send(Event::Quit).unwrap();
     };
-    run_window(&other, events, fake_windows(windows)).unwrap();
+    run_window(&other, events, fake_windows(windows), headless).unwrap();
     first.join().unwrap().unwrap();
 }
 
@@ -86,20 +92,20 @@ fn a_first_whose_window_thread_is_stuck_is_not_said_to_have_shown_its_windows() 
     let scratch = Scratch::new();
     let wiring = wiring(&scratch);
     let other = wiring.clone();
-    let events = channel();
+    let events = mailbox();
     let quit = events.0.clone();
     let windows = move |seen: Seen| {
         seen.opened();
         seen.go_deaf();
         let never = |_: Seen| {};
-        let second = run_window(&other, channel(), fake_windows(never));
+        let second = run_window(&other, mailbox(), fake_windows(never), headless);
         quit.send(Event::Quit).unwrap();
         let said = second.unwrap_err().to_string();
         assert!(said.contains("does not answer"), "{said}");
         std::fs::write(other.folders.data.join("asked"), said).unwrap();
     };
     let data = wiring.folders.data.clone();
-    run_window(&wiring, events, fake_windows(windows)).unwrap();
+    run_window(&wiring, events, fake_windows(windows), headless).unwrap();
     // Written by the script once its assertion held.
     let asked = data.join("asked");
     let started = std::time::Instant::now();

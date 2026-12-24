@@ -13,6 +13,7 @@
 //! which must find a data folder that nothing has written to yet. [`SystemThread`], which
 //! needs a thread with a message loop and has its own, can start at any time after.
 
+mod adapters;
 mod autostart;
 mod displays;
 mod environment;
@@ -37,6 +38,7 @@ mod service;
 mod startup;
 mod tray;
 
+pub use adapters::{Adapter, adapter_addresses, adapter_addresses_of};
 pub use autostart::{Autostart, TASK_NAME, task_xml};
 pub use displays::monitors;
 pub use environment::harden_environment;
@@ -44,7 +46,6 @@ pub use error::PlatformError;
 pub use folders::{AppFolders, SystemFolders};
 pub use foreground::{
     POLL_INTERVAL, foreground_process, picker_names, process_name, running_processes,
-    shown_profiles,
 };
 pub use hotkeys::{
     Hotkey, HotkeyAction, HotkeyPlan, STOPWATCH_PLUGIN_ID, SkipReason, Skipped, StopwatchAction,

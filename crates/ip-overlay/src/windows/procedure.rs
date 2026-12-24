@@ -18,6 +18,9 @@ pub(super) unsafe extern "system" fn controller_procedure(
 ) -> LRESULT {
     match message {
         WM_APP => post(Raw::Commands),
+        // Not handed to Windows, which would destroy the window and leave the thread
+        // waiting for ever: the program ends, and with it the thread.
+        WM_CLOSE => post(Raw::CloseAsked),
         WM_TIMER => post(Raw::Tick),
         WM_DISPLAYCHANGE => post(Raw::Monitors),
         // A taskbar moved or resized changes only the work area, which Windows does not

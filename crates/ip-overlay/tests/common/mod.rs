@@ -25,11 +25,17 @@ pub const SIDE: &str = r"\\.\DISPLAY2";
 pub struct Heard {
     events: Arc<Mutex<Vec<(Guid, OverlayEvent)>>>,
     consume: Arc<Mutex<bool>>,
+    asked_to_close: Arc<Mutex<u32>>,
 }
 
 impl Heard {
     pub fn consume(&self) {
         *self.consume.lock().unwrap() = true;
+    }
+
+    /// How many times the windows were asked to close from outside.
+    pub fn asked_to_close(&self) -> u32 {
+        *self.asked_to_close.lock().unwrap()
     }
 
     /// The events since the last call.
@@ -46,6 +52,10 @@ impl Listener for Heard {
             true => Response::Consumed,
             false => Response::Pass,
         }
+    }
+
+    fn close_requested(&mut self) {
+        *self.asked_to_close.lock().unwrap() += 1;
     }
 }
 

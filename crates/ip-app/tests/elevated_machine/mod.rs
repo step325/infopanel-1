@@ -6,11 +6,11 @@
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::channel;
 
 use ip_app::AppError;
 use ip_app::app::{Wiring, run_window};
 use ip_app::logging::Log;
+use ip_app::mailbox;
 use ip_app::session::Event;
 use ip_app::startup::{Mode, load_settings, open_store};
 use ip_model::{DisplayItem, DisplayItems, Guid, ImageItem, Listed, Profile, Profiles};
@@ -18,7 +18,7 @@ use ip_platform::{AppFolders, SystemFolders};
 use ip_store::{DataDir, Platform, Store, fresh_settings};
 
 use crate::common::{Scratch, built_programs, files};
-use crate::windows_fake::fake_windows;
+use crate::windows_fake::{fake_windows, headless};
 
 pub const PROFILE: [u8; 16] = [7; 16];
 
@@ -135,9 +135,9 @@ impl Machine {
 
     /// The whole program, asked to end as soon as its windows are there.
     pub fn run(&self) -> Result<(), AppError> {
-        let events = channel();
+        let events = mailbox();
         let quit = events.0.clone();
-        let windows = fake_windows(move |_| drop(quit.send(Event::Quit)));
-        run_window(&self.wiring(), events, windows)
+        let windows = fake_windows(move |_| quit.send(Event::Quit).unwrap_or_default());
+        run_window(&self.wiring(), events, windows, headless)
     }
 }

@@ -49,6 +49,8 @@ pub(crate) struct Window {
     was_minimized: bool,
     hidden: bool,
     exiting: bool,
+    /// Some overlay is open: without an icon a closed window could not come back.
+    pub(crate) overlays_shown: bool,
 }
 
 impl Window {
@@ -88,7 +90,8 @@ impl Window {
         if first && settings.start_minimized {
             commands.push(ViewportCommand::Minimized(true));
         }
-        if facts.close_requested && !self.exiting && settings.close_to_minimize {
+        let stays = settings.close_to_minimize || (self.overlays_shown && !tray);
+        if facts.close_requested && !self.exiting && stays {
             commands.push(ViewportCommand::CancelClose);
             commands.push(ViewportCommand::Minimized(true));
         }

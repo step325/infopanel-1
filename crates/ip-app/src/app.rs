@@ -6,14 +6,15 @@ mod window;
 
 use std::ffi::OsString;
 use std::io::Write;
-use std::sync::mpsc::channel;
 use std::time::Duration;
 
 use ip_overlay::Overlays;
 use ip_platform::AppFolders;
+use ip_ui::AppState;
 
 use crate::AppError;
 use crate::cli::{Command, Options, USAGE, parse};
+use crate::program::Program;
 use crate::service::Cancel;
 use crate::session::Event;
 use crate::startup;
@@ -36,8 +37,21 @@ pub struct Wiring {
     pub owns_process: bool,
 }
 
+/// The main window, on this thread, until the program ends.
+fn main_window(state: AppState, program: Program) -> Result<(), AppError> {
+    #[cfg(windows)]
+    let hook = Some(crate::system::event_loop_hook(
+        program.keyboard(),
+        program.mail(),
+    ));
+    #[cfg(not(windows))]
+    let hook = None;
+    ip_ui::run(state, program, hook)?;
+    Ok(())
+}
+
 fn start_program(wiring: &Wiring) -> Result<(), AppError> {
-    let (events, heard) = channel();
+    let (events, heard) = crate::mailbox();
     let ended = Cancel::default();
     let (quit, done) = (events.clone(), ended.clone());
     crate::system::on_console_end(move |dying| {
@@ -46,7 +60,7 @@ fn start_program(wiring: &Wiring) -> Result<(), AppError> {
             done.wait(CLOSING);
         }
     });
-    let ran = run_window(wiring, (events, heard), Overlays::start);
+    let ran = run_window(wiring, (events, heard), Overlays::start, main_window);
     ended.cancel();
     ran
 }

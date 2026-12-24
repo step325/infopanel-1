@@ -1,7 +1,9 @@
 use std::fs;
 use std::time::{Duration, UNIX_EPOCH};
 
-use super::{latest, read, session, stamp};
+use ip_store::DataDir;
+
+use super::{latest, load, read, session, stamp};
 
 /// The unix time of a line, in milliseconds.
 #[test]
@@ -49,7 +51,8 @@ fn only_the_lines_of_this_run_are_kept() {
 fn the_newest_log_of_the_program_is_read_from_its_end() {
     let folder = std::env::temp_dir().join(format!("ip-ui-logs-{}", std::process::id()));
     fs::create_dir_all(&folder).unwrap();
-    assert_eq!(latest(&folder).unwrap(), None);
+    let dir = DataDir::new(&folder);
+    assert_eq!(latest(&dir, &folder).unwrap(), None);
     let old = folder.join("infopanel-1.log");
     let new = folder.join("infopanel-2.log");
     fs::write(&new, "one\ntwo\nthree\n").unwrap();
@@ -58,10 +61,28 @@ fn the_newest_log_of_the_program_is_read_from_its_end() {
     let past = std::time::SystemTime::now() - Duration::from_secs(3600);
     let file = fs::File::options().write(true).open(&old).unwrap();
     file.set_modified(past).unwrap();
-    assert_eq!(latest(&folder).unwrap(), Some(new.clone()));
+    assert_eq!(latest(&dir, &folder).unwrap(), Some(new.clone()));
     assert_eq!(read(&new, 100).unwrap(), "one\ntwo\nthree\n");
     // Cut inside a line: what is left of it is dropped.
     assert_eq!(read(&new, 8).unwrap(), "three\n");
-    assert!(latest(&folder.join("missing")).unwrap().is_none());
+    assert!(latest(&dir, &folder.join("missing")).unwrap().is_none());
     fs::remove_dir_all(&folder).unwrap();
+}
+
+/// The log page shows what it reads and can copy it: in the data folder of an elevated
+/// program nothing is read through a link.
+#[cfg(unix)]
+#[test]
+fn a_log_that_is_a_link_is_not_read() {
+    let root = std::env::temp_dir().join(format!("ip-ui-logs-link-{}", std::process::id()));
+    let data = root.join("data");
+    fs::create_dir_all(data.join("logs")).unwrap();
+    let secret = root.join("secret.txt");
+    fs::write(&secret, "2024-12-24 10:00:00.000 +00:00 private\n").unwrap();
+    std::os::unix::fs::symlink(&secret, data.join("logs/infopanel-1.log")).unwrap();
+    let dir = DataDir::strict(&data);
+    let shown = load(&dir, None);
+    fs::remove_dir_all(&root).unwrap();
+    assert!(!shown.text.contains("private"), "{}", shown.text);
+    assert!(shown.text.contains("link"), "{}", shown.text);
 }

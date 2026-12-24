@@ -167,3 +167,27 @@ fn a_refused_open_is_reported() {
     let refused = ReadError::Open(OpenError::Failed(5));
     assert_eq!(monitor.status().local_error, Some(refused));
 }
+
+/// The sensor tree groups the readings under these (`HwInfoSensors.xaml.cs`); the names
+/// are those the C# reader found in the same block (oracle).
+#[test]
+fn the_names_of_the_sensor_groups_are_told_with_the_connections() {
+    let (source, _, mut monitor) = monitor();
+    source.set(LOCAL, common::SAMPLE.to_vec());
+
+    monitor.tick();
+
+    let told = monitor.status().groups;
+    let expected = common::rows(common::SAMPLE_TSV, "group");
+    assert!(!expected.is_empty());
+    assert_eq!(told.len(), expected.len());
+    for (group, row) in told.iter().zip(expected) {
+        let ids = [group.id, group.instance].map(|id| id.to_string());
+        assert_eq!(group.remote, LOCAL);
+        assert_eq!(ids, [row[2], row[3]]);
+        assert_eq!(&*group.name, row[4]);
+    }
+    source.remove(LOCAL);
+    monitor.tick();
+    assert!(monitor.status().groups.is_empty());
+}

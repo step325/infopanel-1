@@ -172,4 +172,9 @@ pub trait Listener: Send {
     /// [`PointerAction::Down`] of the left button, where [`Response::Consumed`] keeps
     /// the window still, as a selection does in the original.
     fn event(&mut self, profile: Guid, event: &OverlayEvent) -> Response;
+
+    /// The windows were asked from outside to close, as `taskkill` without `/F` asks:
+    /// the program is to end in order. Same thread and rules as
+    /// [`event`](Listener::event).
+    fn close_requested(&mut self) {}
 }

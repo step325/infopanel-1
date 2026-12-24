@@ -6,13 +6,21 @@ use std::io::{self, ErrorKind, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use ip_store::DataDir;
+
 use crate::text::logs as text;
 
 /// Only the end of a long log is shown: the text box lays all of it out.
 const SHOWN_BYTES: u64 = 512 * 1024;
 
-/// The newest log of the program in `folder`.
-fn latest(folder: &Path) -> io::Result<Option<PathBuf>> {
+/// What the data folder refuses, as an error of reading.
+fn allowed(dir: &DataDir, path: &Path) -> io::Result<()> {
+    dir.check_no_link(path).map_err(io::Error::other)
+}
+
+/// The newest log of the program in `folder`, of the data folder `dir`.
+fn latest(dir: &DataDir, folder: &Path) -> io::Result<Option<PathBuf>> {
+    allowed(dir, folder)?;
     let entries = match fs::read_dir(folder) {
         Ok(entries) => entries,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
@@ -122,10 +130,12 @@ fn reaches_back(log: &str, since: Option<SystemTime>) -> bool {
     })
 }
 
-fn within(folder: &Path, started: Option<SystemTime>, limit: u64) -> io::Result<Option<Log>> {
-    let Some(path) = latest(folder)? else {
+fn within(dir: &DataDir, started: Option<SystemTime>, limit: u64) -> io::Result<Option<Log>> {
+    let Some(path) = latest(dir, &dir.root().join("logs"))? else {
         return Ok(None);
     };
+    // Nothing is read through a link: what is read is shown and can be copied.
+    allowed(dir, &path)?;
     let long = fs::metadata(&path)?.len() > limit;
     let end = read(&path, limit)?;
     Ok(Some(Log {
@@ -134,9 +144,9 @@ fn within(folder: &Path, started: Option<SystemTime>, limit: u64) -> io::Result<
     }))
 }
 
-fn shown(folder: &Path, started: Option<SystemTime>, limit: u64) -> Log {
+fn shown(dir: &DataDir, started: Option<SystemTime>, limit: u64) -> Log {
     let said = |text| Log { text, cut: false };
-    match within(folder, started, limit) {
+    match within(dir, started, limit) {
         Ok(Some(log)) => log,
         Ok(None) => said(text::NO_LOG.to_owned()),
         Err(error) => said(text::failed(&error.to_string())),
@@ -144,13 +154,13 @@ fn shown(folder: &Path, started: Option<SystemTime>, limit: u64) -> Log {
 }
 
 /// The text of the page: the end of a long log.
-pub(crate) fn load(folder: &Path, started: Option<SystemTime>) -> Log {
-    shown(folder, started, SHOWN_BYTES)
+pub(crate) fn load(dir: &DataDir, started: Option<SystemTime>) -> Log {
+    shown(dir, started, SHOWN_BYTES)
 }
 
 /// The whole run, read again for the clipboard.
-pub(crate) fn whole(folder: &Path, started: Option<SystemTime>) -> String {
-    shown(folder, started, u64::MAX).text
+pub(crate) fn whole(dir: &DataDir, started: Option<SystemTime>) -> String {
+    shown(dir, started, u64::MAX).text
 }
 
 #[cfg(test)]

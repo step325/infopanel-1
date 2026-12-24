@@ -71,6 +71,10 @@ libc = "0.2.186"
 # egui solo in ip-ui. Versione bloccata: egui rompe spesso tra una minore e l'altra.
 eframe = { version = "=0.38.1", default-features = false, features = ["glow", "default_fonts", "clipboard", "x11", "wayland"] }
 egui_kittest = "=0.38.1"
+# Il gancio sui messaggi (ip-app): la stessa winit di eframe.
+winit = { version = "0.30", default-features = false }
+# Finestre di sistema per scegliere file e cartelle (ip-app, solo Windows).
+rfd = { version = "0.18", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

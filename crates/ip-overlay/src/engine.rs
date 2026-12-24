@@ -54,6 +54,12 @@ impl<D: Desktop> Engine<D> {
         self.windows.values().any(shown)
     }
 
+    /// A request from outside to end the program, passed to the listener. No window is
+    /// closed: the program does that in its own order.
+    pub fn close_asked(&mut self) {
+        self.listener.close_requested();
+    }
+
     /// Does what a command asks; `false` after [`Command::Quit`].
     pub fn apply(&mut self, command: Command) -> bool {
         match command {

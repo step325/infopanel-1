@@ -22,6 +22,8 @@ pub struct Subscription {
     heartbeat: Duration,
     /// Number and time of the last delivery.
     delivered: Option<(u64, Duration)>,
+    /// An overlay window, which sees the band.
+    window: bool,
 }
 
 impl Subscription {
@@ -34,7 +36,13 @@ impl Subscription {
             pacer: Pacer::default(),
             heartbeat: HEARTBEAT,
             delivered: None,
+            window: false,
         }
+    }
+
+    pub(super) fn of_window(mut self) -> Self {
+        self.window = true;
+        self
     }
 
     /// Changes the rate of this consumer, from its next delivery on.
@@ -52,7 +60,7 @@ impl Subscription {
 
     /// The newest frame, whatever the pace.
     pub fn latest(&self) -> Option<NumberedFrame> {
-        self.frames.latest(self.profile)
+        self.frames.latest(self.profile, self.window)
     }
 
     /// The frame to send at `now`: none before the slot of this consumer, and none when

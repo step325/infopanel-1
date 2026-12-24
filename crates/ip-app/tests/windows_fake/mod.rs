@@ -1,7 +1,10 @@
 //! A window thread that takes the pictures of the profiles and lets a test play the
 //! user.
 
-#![allow(dead_code, clippy::unwrap_used)]
+#![allow(dead_code, unused_imports, clippy::unwrap_used)]
+
+mod headless;
+mod play;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -9,8 +12,12 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use ip_model::Guid;
+use ip_frame::Frame;
+use ip_model::{Guid, Profile};
 use ip_overlay::{Command, FrameSource, Listener, OverlayError, OverlayEvent, Overlays, Ready};
+
+pub use headless::{Window, frame, headless, to_the_end, until, window};
+pub use play::{demo, play, wait};
 
 pub const LIMIT: Duration = Duration::from_secs(20);
 
@@ -29,6 +36,8 @@ type Opened = (Guid, Box<dyn FrameSource>);
 /// What the script of a test sees of the windows.
 pub struct Seen {
     opened: Receiver<Opened>,
+    closed: Receiver<Guid>,
+    updated: Receiver<Profile>,
     events: Sender<(Guid, OverlayEvent)>,
     last: std::cell::RefCell<Option<Opened>>,
     started: Instant,
@@ -46,12 +55,18 @@ impl Seen {
 
     /// The size of the next picture of the last window.
     fn frame(&self) -> (u32, u32) {
+        let picture = self.picture();
+        (picture.width(), picture.height())
+    }
+
+    /// The next picture of the last window.
+    pub fn picture(&self) -> Arc<Frame> {
         let mut last = self.last.borrow_mut();
         let source = &mut last.as_mut().unwrap().1;
         let asked = Instant::now();
         loop {
             if let Some(found) = source.poll(self.started.elapsed()) {
-                return (found.frame.width(), found.frame.height());
+                return found.frame;
             }
             assert!(asked.elapsed() < LIMIT, "no picture");
             thread::sleep(Duration::from_millis(5));
@@ -84,6 +99,16 @@ impl Seen {
         self.deaf.store(true, Ordering::SeqCst);
     }
 
+    /// Waits for a window to be closed.
+    pub fn closed(&self) -> String {
+        self.closed.recv_timeout(LIMIT).unwrap().to_string()
+    }
+
+    /// Waits for an open window to be given its profile again.
+    pub fn updated(&self) -> Profile {
+        self.updated.recv_timeout(LIMIT).unwrap()
+    }
+
     /// Something happens on the last window.
     pub fn tell(&self, event: OverlayEvent) {
         let id = self.last.borrow().as_ref().unwrap().0;
@@ -97,6 +122,13 @@ pub fn fake_windows(
 ) -> impl FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError> {
     move |mut listener| {
         let (open, opened) = channel();
+        let (close, closed) = channel();
+        let (update, updated) = channel();
+        let told_of = Told {
+            open,
+            close,
+            update,
+        };
         let (events, told) = channel::<(Guid, OverlayEvent)>();
         thread::spawn(move || {
             while let Ok((id, event)) = told.recv() {
@@ -105,6 +137,8 @@ pub fn fake_windows(
         });
         let seen = Seen {
             opened,
+            closed,
+            updated,
             events,
             last: Default::default(),
             started: Instant::now(),
@@ -114,13 +148,20 @@ pub fn fake_windows(
         thread::spawn(move || script(seen));
         let delay = END_DELAY.get();
         Overlays::spawn(move |commands, ready| {
-            body(commands, ready, open, deaf);
+            body(commands, ready, told_of, deaf);
             thread::sleep(delay);
         })
     }
 }
 
-fn body(commands: Receiver<Command>, ready: Ready, open: Sender<Opened>, deaf: Arc<AtomicBool>) {
+/// Where the window thread tells what it was asked.
+struct Told {
+    open: Sender<Opened>,
+    close: Sender<Guid>,
+    update: Sender<Profile>,
+}
+
+fn body(commands: Receiver<Command>, ready: Ready, told: Told, deaf: Arc<AtomicBool>) {
     let mut held = Vec::new();
     let (wake, woken) = channel::<()>();
     ready.up(Box::new(move || {
@@ -129,12 +170,13 @@ fn body(commands: Receiver<Command>, ready: Ready, open: Sender<Opened>, deaf: A
     while woken.recv().is_ok() {
         for command in commands.try_iter() {
             match command {
-                Command::Open(profile, source) => drop(open.send((profile.guid, source))),
+                Command::Open(profile, source) => drop(told.open.send((profile.guid, source))),
+                Command::Close(profile) => drop(told.close.send(profile)),
+                Command::Update(profile) => drop(told.update.send(*profile)),
                 Command::Ping(reply) if !deaf.load(Ordering::SeqCst) => drop(reply.send(())),
                 // Held: a thread that is stuck neither answers nor refuses.
                 Command::Ping(reply) => held.push(reply),
                 Command::Quit => return,
-                _ => {}
             }
         }
     }

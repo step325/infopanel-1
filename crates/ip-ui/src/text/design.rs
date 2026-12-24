@@ -64,6 +64,8 @@ pub(crate) const AUTOSAVE_PENDING: &str = "Autosave pending";
 pub(crate) const AUTOSAVE_SAVED: &str = "Auto-saved";
 
 pub(crate) const OPEN_GL: &str = "OpenGL";
+pub(crate) const SAVED_AT: &str = "Saved";
+pub(crate) const AUTO_SAVED_AT: &str = "Auto-saved";
 pub(crate) const PERFORMANCE: &str = "Performance overlay";
 pub(crate) const STRICT: &str = "Strict";
 pub(crate) const TOPMOST: &str = "Topmost";

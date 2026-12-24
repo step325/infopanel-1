@@ -18,6 +18,9 @@ pub enum AppError {
     /// The overlay windows cannot be made.
     #[error(transparent)]
     Overlay(#[from] OverlayError),
+    /// The main window cannot be opened.
+    #[error(transparent)]
+    Interface(#[from] ip_ui::UiError),
     /// The picture cannot be drawn or saved.
     #[error(transparent)]
     Render(#[from] RenderError),
@@ -38,19 +41,6 @@ pub enum AppError {
     /// The other one does not answer and the user chose to leave it.
     #[error("InfoPanel is already running and was left running")]
     LeftRunning,
-    /// Every active profile waits for a program, which nothing watches yet.
-    #[error(
-        "every active profile is bound to a program, which is not watched yet, so there \
-         is nothing to show; with the original program, before its data is copied, turn \
-         program-specific panels off or clear the program names of a profile"
-    )]
-    OnlyProgramProfiles,
-    /// There is nothing to show and no window to change that from.
-    #[error(
-        "no profile is active, so there is nothing to show; activate one with the \
-         original program before its data is copied, or edit profiles.xml"
-    )]
-    NoActiveProfile,
     /// There is no list of profiles to draw from.
     #[error("there are no profiles yet: start the program once")]
     NoProfiles,

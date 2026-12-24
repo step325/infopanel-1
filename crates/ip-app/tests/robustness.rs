@@ -7,16 +7,16 @@ mod common;
 mod windows_fake;
 
 use std::fs;
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::channel;
 use std::time::{Duration, Instant};
 
 use common::{DEMO, OTHER, Scratch, add_profile, files, logged, wiring};
-use ip_app::AppError;
 use ip_app::app::{Wiring, run_window};
 use ip_app::session::Event;
+use ip_app::{Mail, mailbox};
 use ip_overlay::{OverlayEvent, Placed};
 use ip_store::{DataDir, Store, fresh_settings};
-use windows_fake::{LIMIT, Seen, fake_windows};
+use windows_fake::{LIMIT, Seen, fake_windows, headless};
 
 fn until(what: &str, mut found: impl FnMut() -> bool) {
     let started = Instant::now();
@@ -34,18 +34,18 @@ fn program_panels_on(scratch: &Scratch) {
 }
 
 /// Ends the program when dropped, also by a panic of the script.
-struct Quit(Sender<Event>);
+struct Quit(Mail);
 
 impl Drop for Quit {
     fn drop(&mut self) {
-        drop(self.0.send(Event::Quit));
+        let _ = self.0.send(Event::Quit);
     }
 }
 
 /// Runs the program with `script` playing the user, then asks it to end. A script that
 /// panics fails the test instead of leaving the program running.
 fn run(wiring: &Wiring, script: impl FnOnce(Seen) + Send + 'static) {
-    let events = channel();
+    let events = mailbox();
     let quit = Quit(events.0.clone());
     let (done, finished) = channel();
     let windows = move |seen: Seen| {
@@ -53,7 +53,7 @@ fn run(wiring: &Wiring, script: impl FnOnce(Seen) + Send + 'static) {
         script(seen);
         done.send(()).unwrap();
     };
-    run_window(wiring, events, fake_windows(windows)).unwrap();
+    run_window(wiring, events, fake_windows(windows), headless).unwrap();
     let finished = finished.recv_timeout(LIMIT);
     assert!(
         finished.is_ok(),
@@ -156,7 +156,7 @@ fn settings_made_up_for_a_damaged_file_are_not_written_at_the_end() {
 }
 
 #[test]
-fn only_profiles_bound_to_programs_leave_nothing_to_show() {
+fn only_profiles_bound_to_programs_leave_no_overlay() {
     let scratch = Scratch::new();
     let wiring = wiring(&scratch);
     program_panels_on(&scratch);
@@ -164,14 +164,9 @@ fn only_profiles_bound_to_programs_leave_nothing_to_show() {
     let text = fs::read_to_string(&list).unwrap();
     let bound = format!("{BOUND}</Profile>");
     fs::write(list, text.replace("</Profile>", &bound)).unwrap();
-    // Never called when nothing is to be shown; else it ends the program.
-    let events = channel();
-    let quit = Quit(events.0.clone());
-    let windows = move |seen: Seen| {
-        let _quit = quit;
-        seen.opened();
-    };
-    let error = run_window(&wiring, events, fake_windows(windows)).unwrap_err();
-    assert!(!matches!(error, AppError::NoActiveProfile), "{error}");
-    assert!(error.to_string().contains("bound to a program"), "{error}");
+    run(&wiring, |seen| {
+        seen.nothing_else_opens(Duration::from_millis(500));
+    });
+    let log = logged(&wiring.folders.logs);
+    assert!(log.contains("waits for its program"), "{log}");
 }

@@ -1,34 +1,28 @@
 //! The program with its windows, from the claim of the data folder to the end.
 
-use std::sync::Arc;
-use std::sync::mpsc::{Receiver, Sender};
+use std::sync::PoisonError;
 use std::time::Duration;
 
 use ip_model::{Profiles, Settings};
 use ip_overlay::{Listener, OverlayError, Overlays};
-use ip_render::SharedFrames;
-use ip_sensors::{History, SensorStore};
 use ip_store::{DataDir, Store};
+use ip_ui::AppState;
 
 use super::Wiring;
 use super::claim::claim_data;
 use crate::AppError;
-use crate::drawing::Painting;
 use crate::logging::{Level, Limits, Log};
-use crate::scenes::{Scenes, load_shown};
-use crate::service::Service;
-use crate::session::{Event, Forward, Session};
-use crate::sources::Sources;
+use crate::mail::{Inbox, Mail};
+use crate::program::{Ended, Opening, Program};
+use crate::session::Forward;
 use crate::startup::{self, Mode};
 
 const SOURCE: &str = "program";
-/// For the drawing thread to end.
-const STOP_LIMIT: Duration = Duration::from_secs(5);
 /// For the console to have the last lines.
 const CONSOLE_WAIT: Duration = Duration::from_millis(500);
 
-/// The events of the program: who tells them and who hears them.
-pub type Channel = (Sender<Event>, Receiver<Event>);
+/// The events of the program: who tells them and who hears them ([`crate::mailbox`]).
+pub type Channel = (Mail, Inbox);
 
 /// What was read at the start.
 struct Start {
@@ -38,14 +32,6 @@ struct Start {
     settings_made_up: bool,
     profiles: Profiles,
     log: Log,
-}
-
-/// What runs while the windows are open.
-struct Services {
-    drawing: Service,
-    sources: Sources,
-    scenes: Scenes,
-    frames: SharedFrames,
 }
 
 fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
@@ -93,80 +79,60 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     })
 }
 
-/// The sensor sources and the drawing thread.
-fn services(wiring: &Wiring, start: &Start) -> Result<Services, AppError> {
-    let scenes = load_shown(&start.store, &start.profiles, &start.settings, &start.log)?;
-    let Start {
-        store,
-        settings,
-        log,
-        ..
-    } = start;
-    let sensors = Arc::new(SensorStore::new());
-    let interval = u64::try_from(settings.target_graph_update_rate).unwrap_or(0);
-    let program = &wiring.folders.program;
-    let sources = Sources::start(settings, program, wiring.demo_sensors, &sensors, log);
-    let frames = SharedFrames::new();
-    let painting = Painting {
-        assets: store.dir().assets_root(),
-        program: program.clone(),
-        scenes: scenes.clone(),
-        frames: frames.clone(),
-        sensors,
-        history: Arc::new(History::new(Duration::from_millis(interval))),
-        locale: crate::tools::locale(log),
-        frame_rate: settings.target_frame_rate,
-        log: log.clone(),
-    };
-    let mut drawing = Service::new("drawing");
-    drawing.start(move |cancel| painting.run(cancel))?;
-    Ok(Services {
-        drawing,
-        sources,
-        scenes,
-        frames,
-    })
-}
-
-fn serve<W>(wiring: &Wiring, start: Start, events: Channel, windows: W) -> Result<(), AppError>
+fn serve<W, I>(
+    wiring: &Wiring,
+    start: Start,
+    (mail, inbox): Channel,
+    windows: W,
+    interface: I,
+) -> Result<(), AppError>
 where
     W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
+    I: FnOnce(AppState, Program) -> Result<(), AppError>,
 {
-    let (sender, heard) = events;
-    let mut running = services(wiring, &start)?;
-    let mut session = Session {
-        overlays: windows(Box::new(Forward(sender)))?,
-        store: start.store.clone(),
-        profiles: start.profiles,
-        scenes: running.scenes,
-        frames: running.frames,
-        frame_rate: u32::try_from(start.settings.target_frame_rate).unwrap_or(1),
-        log: start.log.clone(),
-        open: Default::default(),
-        save_at: None,
-        retry_in: Default::default(),
+    let overlays = match windows(Box::new(Forward(mail.clone()))) {
+        Ok(overlays) => Some(overlays),
+        // The main window works without them.
+        Err(error @ OverlayError::Unsupported) => {
+            start.log.warning(SOURCE, &error.to_string());
+            None
+        }
+        Err(error) => return Err(error.into()),
     };
-    let served = session.show_active().and_then(|()| session.serve(&heard));
-    // From here on another start gets no answer: it waits, and takes this one's place.
-    drop(heard);
-    start.log.info(SOURCE, "ending");
-    session.finish();
-    if let Err(error) = running.drawing.stop(STOP_LIMIT) {
-        start.log.warning(SOURCE, &error.to_string());
-    }
-    running.sources.stop(&start.log);
-    served?;
-    if !start.settings_made_up {
-        start.store.save_settings(&start.settings)?;
-    }
-    Ok(())
+    let ended = Ended::default();
+    let opening = Opening {
+        store: start.store,
+        settings: start.settings,
+        settings_made_up: start.settings_made_up,
+        profiles: start.profiles,
+        log: start.log,
+        mail,
+        inbox,
+        overlays,
+        ended: ended.clone(),
+    };
+    let (state, program) = Program::open(wiring, opening)?;
+    interface(state, program)?;
+    let failed = ended.lock().unwrap_or_else(PoisonError::into_inner).take();
+    failed.map_or(Ok(()), Err)
 }
 
-/// Runs the program until it is asked to end or its last window is closed. `windows`
-/// starts the window thread: [`Overlays::start`] but in the tests.
-pub fn run_window<W>(wiring: &Wiring, events: Channel, windows: W) -> Result<(), AppError>
+/// Runs the program until it is asked to end. `windows` starts the thread of the overlay
+/// windows ([`Overlays::start`]) and `interface` shows the main window until it closes
+/// ([`ip_ui::run`]); the tests give their own.
+///
+/// The threads: this one, the main one, has the main window and the [`Program`] behind
+/// it; the overlay windows have theirs, which only reads the frames; the drawing has
+/// one, which alone draws; the sensors and the single instance have their own.
+pub fn run_window<W, I>(
+    wiring: &Wiring,
+    events: Channel,
+    windows: W,
+    interface: I,
+) -> Result<(), AppError>
 where
     W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
+    I: FnOnce(AppState, Program) -> Result<(), AppError>,
 {
     // Held until the end.
     let _instance = claim_data(wiring, events.0.clone())?;
@@ -174,7 +140,7 @@ where
     let events = events;
     let start = read(wiring)?;
     let log = start.log.clone();
-    let ran = serve(wiring, start, events, windows);
+    let ran = serve(wiring, start, events, windows, interface);
     if let Err(error) = &ran {
         log.write(Level::Fatal, SOURCE, &error.to_string());
     }

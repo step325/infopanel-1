@@ -72,6 +72,26 @@ pub(crate) fn local_time() -> crate::clock::Moment {
     windows::local_time()
 }
 
+/// The local time of the moment `at`; `None` if the system cannot say.
+#[cfg(windows)]
+pub(crate) fn local_time_of(at: std::time::SystemTime) -> Option<crate::clock::Moment> {
+    windows::local_time_of(at)
+}
+
+/// The hook of the messages of the main window (`ip_ui::run`).
+#[cfg(windows)]
+pub(crate) fn event_loop_hook(
+    keyboard: crate::hook::Keyboard,
+    mail: crate::mail::Mail,
+) -> ip_ui::EventLoopBuilderHook {
+    use winit::platform::windows::EventLoopBuilderExtWindows;
+
+    Box::new(move |builder| {
+        let hook = windows::hook::message_hook(keyboard, move || mail.wake());
+        builder.with_msg_hook(hook);
+    })
+}
+
 /// Calls `asked` when the console asks the program to end: Ctrl+C, or its window closed,
 /// or the session ending. It is told whether the process is ended as soon as it
 /// returns. Elsewhere than on Windows nothing is done: the system ends the program.

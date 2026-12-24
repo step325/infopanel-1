@@ -1,11 +1,11 @@
-//! The profiles bound to a program: which are shown for a foreground program, the name
-//! of a process and the list to pick from. The table is observed with
-//! tools/oracle/hotkeys, which runs `ForegroundAppMonitor.cs`.
+//! What the profiles bound to a program need from the system: the name of a process and
+//! the list to pick from. The table is observed with tools/oracle/hotkeys, which runs
+//! `ForegroundAppMonitor.cs`; which profiles are shown is tried against it by
+//! `ip-editor/tests/oracle_programs.rs`.
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
-use ip_model::{Guid, Profile};
-use ip_platform::{POLL_INTERVAL, picker_names, process_name, shown_profiles};
+use ip_platform::{POLL_INTERVAL, picker_names, process_name};
 
 const TABLE: &str = include_str!("data/foreground.tsv");
 
@@ -17,53 +17,6 @@ fn rows(kind: &str) -> Vec<Vec<String>> {
         .filter(|cells| cells[0] == kind)
         .map(|cells| cells[1..].iter().map(plain).collect())
         .collect()
-}
-
-fn profiles() -> Vec<(String, Profile)> {
-    let made = |(at, row): (usize, Vec<String>)| {
-        let guid = format!("00000000-0000-0000-0000-{at:012}");
-        let profile = Profile {
-            guid: guid.parse().unwrap(),
-            active: row[1] == "1",
-            trigger_process_names: Some(row[2].clone()).filter(|text| text != "\\N"),
-            ..Profile::default()
-        };
-        (row[0].clone(), profile)
-    };
-    rows("profile").into_iter().enumerate().map(made).collect()
-}
-
-fn names(all: &[(String, Profile)], shown: &[Guid]) -> String {
-    let name = |guid: &Guid| &all.iter().find(|(_, p)| p.guid == *guid).unwrap().0;
-    shown
-        .iter()
-        .map(name)
-        .cloned()
-        .collect::<Vec<_>>()
-        .join(",")
-}
-
-#[test]
-fn the_profiles_shown_are_those_of_the_original() {
-    let all = profiles();
-    let only: Vec<Profile> = all.iter().map(|(_, p)| p.clone()).collect();
-    let cases = rows("shown");
-    assert!(cases.len() > 40);
-    for row in cases {
-        let foreground = Some(row[0].as_str()).filter(|name| *name != "\\N");
-        let shown = shown_profiles(&only, true, row[1] == "1", foreground);
-        assert_eq!(names(&all, &shown), row[2], "{row:?}");
-    }
-}
-
-/// Deduced: switched off, every active profile is shown
-/// (`ForegroundAppMonitor.cs:152-178`); the loop of the original, still running for a
-/// moment, would close those bound to a program (`:34-39`).
-#[test]
-fn switched_off_every_active_profile_is_shown() {
-    let only: Vec<Profile> = profiles().into_iter().map(|(_, p)| p).collect();
-    let active: Vec<Guid> = only.iter().filter(|p| p.active).map(|p| p.guid).collect();
-    assert_eq!(shown_profiles(&only, false, true, Some("chrome")), active);
 }
 
 /// Observed for the paths with `/`; with `\` as Windows writes them it is deduced.

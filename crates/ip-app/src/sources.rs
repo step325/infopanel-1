@@ -13,13 +13,36 @@ use ip_sensors::{BlockKey, SensorStore};
 
 use crate::logging::Log;
 
+mod live;
+
 const SOURCE: &str = "sensors";
 const STOP_LIMIT: Duration = Duration::from_secs(5);
+
+/// The settings of LibreHardwareMonitor: in use, with the drives, how often.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Asked {
+    enabled: bool,
+    storage: bool,
+    interval: i32,
+}
+
+impl Asked {
+    fn of(settings: &Settings) -> Self {
+        let sensors = &settings.sensors;
+        Self {
+            enabled: sensors.libre_hardware_monitor,
+            storage: sensors.libre_hardware_monitor_storage,
+            interval: sensors.libre_hardware_monitor_storage_interval,
+        }
+    }
+}
 
 /// The sources that are running.
 pub(crate) struct Sources {
     hwinfo: Option<HwInfoService>,
     libre: Option<LibreService>,
+    /// What the settings last asked of LibreHardwareMonitor.
+    asked: Asked,
     /// Why a source is not running.
     notes: Vec<String>,
 }
@@ -112,6 +135,7 @@ impl Sources {
         Self {
             hwinfo,
             libre,
+            asked: Asked::of(settings),
             notes,
         }
     }

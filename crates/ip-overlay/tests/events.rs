@@ -117,3 +117,14 @@ fn a_button_pressed_on_the_border_is_not_told_when_let_go_or_lost_either() {
     rig.engine.capture_lost(id(1), Duration::ZERO);
     assert_eq!(rig.heard.take(), []);
 }
+
+/// A request from outside, as a `taskkill` without `/F`, ends the whole program: the
+/// window thread only passes it on, its windows staying.
+#[test]
+fn a_request_to_close_from_outside_is_passed_on_and_closes_no_window() {
+    let mut rig = rig();
+    rig.open_drawn(&profile());
+    rig.engine.close_asked();
+    assert_eq!(rig.heard.asked_to_close(), 1);
+    assert!(rig.engine.is_open(id(1)));
+}

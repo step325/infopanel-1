@@ -6,7 +6,7 @@ use ip_model::{DisplayItem, SensorBinding, SensorType};
 
 /// What names a HWiNFO reading, besides the computer it is on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct HwInfoKey {
+pub struct HwInfoIds {
     /// Sensor id (`Id`).
     pub id: u32,
     /// Sensor instance (`Instance`).
@@ -18,10 +18,10 @@ pub struct HwInfoKey {
 /// The HWiNFO readings of this computer and of the remote ones.
 pub trait HwInfoSensors {
     /// Whether there is a reading with this key.
-    fn contains(&self, remote_index: i32, key: HwInfoKey) -> bool;
+    fn contains(&self, remote_index: i32, key: HwInfoIds) -> bool;
 
     /// The first reading whose original name (`NameDefault`) is exactly `name`.
-    fn find(&self, remote_index: i32, name: &str) -> Option<HwInfoKey>;
+    fn find(&self, remote_index: i32, name: &str) -> Option<HwInfoIds>;
 }
 
 /// The sensor of an item; a table has none of HWiNFO.
@@ -44,7 +44,7 @@ fn rebind(binding: &mut SensorBinding, sensors: &impl HwInfoSensors) -> bool {
         return false;
     }
     let remote_index = binding.hw_info_remote_index;
-    let present = HwInfoKey {
+    let present = HwInfoIds {
         id: binding.id,
         instance: binding.instance,
         entry_id: binding.entry_id,

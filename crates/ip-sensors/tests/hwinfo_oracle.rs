@@ -7,7 +7,7 @@ mod common;
 
 use common::{SAMPLE, SAMPLE_TSV, rows};
 use ip_sensors::hwinfo::{CodePage, Header, Layout, LayoutError, parse};
-use ip_sensors::{BlockKey, HwInfoKey, SensorId, SensorStore, Value, relink_hwinfo};
+use ip_sensors::{HwInfoKey, SensorId, Value};
 
 fn sample() -> Layout {
     parse(SAMPLE, CodePage::default()).unwrap()
@@ -77,31 +77,5 @@ fn oracle_only_the_dead_signature_is_rejected() {
         }
         let dead = Header::parse(&block) == Err(LayoutError::Dead);
         assert_eq!(dead, row[2] == "False", "signature {}", row[1]);
-    }
-}
-
-#[test]
-fn oracle_relink_by_name_matches_the_import() {
-    let store = SensorStore::new();
-    let entries = sample().entries(HwInfoKey::LOCAL);
-    store.publish(BlockKey::HwInfo(HwInfoKey::LOCAL), entries);
-    let snapshot = store.snapshot();
-
-    for row in rows(SAMPLE_TSV, "relink") {
-        let key = HwInfoKey {
-            remote: row[1].parse().unwrap(),
-            id: number(row[2]),
-            instance: number(row[3]),
-            entry: number(row[4]),
-        };
-        let relinked = relink_hwinfo(&snapshot, key, row[5]).unwrap_or(key);
-        let expected = [number(row[6]), number(row[7]), number(row[8])];
-        assert_eq!(
-            [relinked.id, relinked.instance, relinked.entry],
-            expected,
-            "name {}",
-            row[5]
-        );
-        assert_eq!(relinked.remote, key.remote);
     }
 }

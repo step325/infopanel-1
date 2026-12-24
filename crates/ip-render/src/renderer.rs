@@ -91,6 +91,34 @@ impl Renderer {
         Ok(Rendered { frame, failures })
     }
 
+    /// The frame everybody sees, without the `FPS` band, and, when the band shows, that of
+    /// an overlay window with it: the profile is drawn once.
+    pub fn render_for_windows(
+        &mut self,
+        profile: &Profile,
+        items: &[DisplayItem],
+        context: &FrameContext<'_>,
+        decorations: &Decorations<'_>,
+    ) -> Result<(Rendered, Option<Frame>), RenderError> {
+        let clean = Decorations {
+            fps: None,
+            ..*decorations
+        };
+        let rendered = self.render_decorated(profile, items, context, &clean)?;
+        let Some(fps) = decorations.fps.filter(|_| profile.show_fps) else {
+            return Ok((rendered, None));
+        };
+        let Some(mut surface) = self.surface.take() else {
+            return Ok((rendered, None));
+        };
+        let mut painter = self.painter(surface.canvas(), profile, context, decorations);
+        // A band that fails leaves the windows with the frame of everybody.
+        let drawn = painter.fps_band(profile, fps);
+        let banded = drawn.and_then(|()| surface.frame());
+        self.surface = Some(surface);
+        Ok((rendered, banded.ok()))
+    }
+
     /// The state of one frame of `profile` on `canvas`.
     pub(crate) fn painter<'a, 'c>(
         &'a mut self,

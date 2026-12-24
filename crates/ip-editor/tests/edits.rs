@@ -150,3 +150,33 @@ fn a_duplicate_has_identities_of_its_own() {
     editor.duplicate_selected();
     assert_eq!(ids(&editor), (4, 4));
 }
+
+#[test]
+fn a_correction_reaches_the_items_inside_groups_and_is_no_step() {
+    let mut editor = session("a G[b c]");
+    let before = editor.items();
+    let changed = editor.correct(|item| {
+        let DisplayItem::Sensor(sensor) = item else {
+            return false;
+        };
+        let wanted = sensor.base.name != "c";
+        if wanted {
+            sensor.binding.entry_id = 7;
+        }
+        wanted
+    });
+    assert_eq!(changed, 0, "these items are not sensors");
+    assert!(!editor.is_dirty());
+    assert!(std::sync::Arc::ptr_eq(&before, &editor.items()));
+
+    let moved = editor.correct(|item| {
+        base_mut(item).is_some_and(|base| {
+            base.x += 1;
+            true
+        })
+    });
+    assert_eq!(moved, 3);
+    assert_eq!(tree(&editor), "a@1,0 G[b@1,0 c@1,0]");
+    assert!(editor.is_dirty());
+    assert!(!editor.can_undo());
+}

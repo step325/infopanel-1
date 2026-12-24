@@ -4,6 +4,7 @@
 //! consumers subscribe at their own rate and read. Only bytes cross the threads. There is nothing of Skia here.
 
 mod pacer;
+mod publish;
 mod subscription;
 mod wait;
 
@@ -30,6 +31,8 @@ pub struct NumberedFrame {
 #[derive(Default)]
 struct Shared {
     latest: Option<NumberedFrame>,
+    /// What the windows see in the place of `latest`, when the figures are on it.
+    banded: Option<NumberedFrame>,
     /// Frames per second of each consumer.
     rates: HashMap<u64, u32>,
     drawing: Pacer,
@@ -77,15 +80,26 @@ impl SharedFrames {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Asks for the frames of a profile, `frames_per_second` at most.
-    pub fn subscribe(&self, profile: Guid, frames_per_second: u32) -> Subscription {
+    fn add(&self, profile: Guid, frames_per_second: u32, window: bool) -> Subscription {
         let mut state = self.lock();
         let consumer = state.next();
         let shared = state.profiles.entry(profile).or_default();
         shared.rates.insert(consumer, frames_per_second);
         drop(state);
         self.wake.notify_all();
-        Subscription::new(self.clone(), profile, consumer, frames_per_second)
+        let found = Subscription::new(self.clone(), profile, consumer, frames_per_second);
+        if window { found.of_window() } else { found }
+    }
+
+    /// Asks for the frames of a profile, `frames_per_second` at most.
+    pub fn subscribe(&self, profile: Guid, frames_per_second: u32) -> Subscription {
+        self.add(profile, frames_per_second, false)
+    }
+
+    /// The same for an overlay window, which also sees the band of
+    /// [`publish_banded`](SharedFrames::publish_banded).
+    pub fn subscribe_window(&self, profile: Guid, frames_per_second: u32) -> Subscription {
+        self.add(profile, frames_per_second, true)
     }
 
     /// For the drawing thread: the profiles to draw at `now`, a monotonic time, each
@@ -115,29 +129,11 @@ impl SharedFrames {
         waits.min()
     }
 
-    /// Hands over the frame just drawn. It gets a new number only when its pixels differ
-    /// from the last one; a profile nobody consumes keeps nothing.
-    pub fn publish(&self, profile: Guid, frame: Frame) {
-        let mut state = self.lock();
-        let number = state.next();
-        let Some(shared) = state.profiles.get_mut(&profile) else {
-            return;
-        };
-        let same = shared.latest.as_ref().is_some_and(|latest| {
-            let old = &latest.frame;
-            (old.width(), old.height()) == (frame.width(), frame.height())
-                && old.data() == frame.data()
-        });
-        if !same {
-            let frame = Arc::new(frame);
-            shared.latest = Some(NumberedFrame { number, frame });
-            drop(state);
-            self.published.notify_all();
-        }
-    }
-
-    fn latest(&self, profile: Guid) -> Option<NumberedFrame> {
-        self.lock().profiles.get(&profile)?.latest.clone()
+    fn latest(&self, profile: Guid, window: bool) -> Option<NumberedFrame> {
+        let state = self.lock();
+        let shared = state.profiles.get(&profile)?;
+        let banded = shared.banded.as_ref().filter(|_| window);
+        banded.or(shared.latest.as_ref()).cloned()
     }
 
     fn wait_newer(&self, profile: Guid, than: u64, timeout: Duration) -> Option<NumberedFrame> {

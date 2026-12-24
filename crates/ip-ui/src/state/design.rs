@@ -22,6 +22,9 @@ impl AppState {
         let profile = self.profile(&guid).ok_or(UiError::NoSuchProfile)?;
         let (session, opened) = EditSession::open(&self.store, profile.clone())?;
         self.sessions.insert(guid, session);
+        if let Some(at) = self.store.items_modified(&guid) {
+            self.note_saved(guid, at, false);
+        }
         self.restored(opened);
         Ok(())
     }
@@ -45,8 +48,9 @@ impl AppState {
         Ok(())
     }
 
-    /// Takes the properties of a profile as edited, without saving them.
-    pub(crate) fn apply_profile(&mut self, profile: Profile) {
+    /// Takes the properties of a profile as edited, without saving them: also for the
+    /// program, when the user moves or resizes its overlay.
+    pub fn apply_profile(&mut self, profile: Profile) {
         let guid = profile.guid;
         if let Some(session) = self.sessions.get_mut(&guid) {
             session.set_profile(profile.clone());

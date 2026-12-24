@@ -40,6 +40,7 @@ enum Raw {
     CaptureLost(HWND),
     Key(HWND, KeyEvent),
     Close(HWND),
+    CloseAsked,
 }
 
 /// What the thread keeps between messages.
@@ -62,6 +63,7 @@ impl Runtime {
         let now = self.started.elapsed();
         let engine = &mut self.engine;
         match raw {
+            Raw::CloseAsked => engine.close_asked(),
             Raw::Commands => {
                 while let Ok(command) = self.commands.try_recv() {
                     if !engine.apply(command) {

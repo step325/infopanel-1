@@ -1,105 +1,128 @@
-//! The program while it runs: its windows, what happens to them and the saving of what
-//! the user moves. It lives on the main thread.
+//! The overlay windows while the program runs: those the profiles ask for are opened,
+//! changed and closed as the list changes (CFG-29). It lives on the interface thread;
+//! the windows have a thread of their own.
 
 mod events;
 
-use std::collections::HashSet;
-use std::sync::mpsc::{Receiver, RecvTimeoutError};
-use std::time::{Duration, Instant};
+use std::collections::{HashMap, HashSet};
+use std::time::Duration;
 
-use ip_model::{Guid, Listed, Profile, Profiles};
-use ip_overlay::{OverlayEvent, Overlays, Placed};
+use ip_editor::same_value;
+use ip_model::{Guid, Profile};
+use ip_overlay::{OverlayEvent, Overlays};
 use ip_render::SharedFrames;
-use ip_store::Store;
 
-use crate::AppError;
-use crate::drawing::ProfileSource;
+use crate::fps::{Meters, ProfileSource, Rate};
 use crate::logging::Log;
 use crate::scenes::Scenes;
 pub use events::Event;
 pub(crate) use events::Forward;
 
 const SOURCE: &str = "session";
-/// From the last change to the save (`ConfigModel`, `PIANO.md`).
-const SAVE_DELAY: Duration = Duration::from_millis(500);
-/// The longest wait between two tries of a save that fails.
-const RETRY_LIMIT: Duration = Duration::from_secs(60);
-/// For the window thread to answer before a second start is told of the windows.
-const WINDOWS_WAIT: Duration = Duration::from_secs(3);
 
-/// The windows and the profiles.
-pub(crate) struct Session {
-    pub(crate) store: Store,
-    pub(crate) profiles: Profiles,
-    pub(crate) scenes: Scenes,
+/// What a window reads its pictures from.
+#[derive(Clone)]
+pub(crate) struct Feed {
     pub(crate) frames: SharedFrames,
-    pub(crate) overlays: Overlays,
-    pub(crate) frame_rate: u32,
-    pub(crate) log: Log,
-    /// The profiles with a window.
-    pub(crate) open: HashSet<Guid>,
-    /// When the profiles are to be saved.
-    pub(crate) save_at: Option<Instant>,
-    /// The wait before the latest try of a save that failed; zero after one that did
-    /// not.
-    pub(crate) retry_in: Duration,
+    pub(crate) scenes: Scenes,
+    pub(crate) meters: Meters,
+    pub(crate) rate: Rate,
 }
 
-impl Session {
-    /// Opens the window of every profile that has a scene, or brings it forward.
-    pub(crate) fn show_active(&mut self) -> Result<(), AppError> {
-        let known = self.profiles.profiles.iter().filter_map(Listed::known);
-        for profile in known.filter(|profile| self.scenes.get(profile.guid).is_some()) {
-            let subscription = self.frames.subscribe(profile.guid, self.frame_rate);
-            let source = Box::new(ProfileSource(subscription));
-            self.overlays.open(profile.clone(), source)?;
-            self.open.insert(profile.guid);
-            self.log
-                .info(SOURCE, &format!("showing {:?}", profile.name));
+/// The overlay windows.
+pub(crate) struct Windows {
+    overlays: Overlays,
+    feed: Feed,
+    log: Log,
+    /// The windows there are, each with the profile it was last given.
+    open: HashMap<Guid, Profile>,
+    /// Closed by the user: not opened again until asked.
+    dismissed: HashSet<Guid>,
+}
+
+impl Windows {
+    pub(crate) fn new(overlays: Overlays, feed: Feed, log: Log) -> Self {
+        Self {
+            overlays,
+            feed,
+            log,
+            open: HashMap::new(),
+            dismissed: HashSet::new(),
         }
-        Ok(())
     }
 
-    fn change(&mut self, id: Guid, change: impl FnOnce(&mut Profile)) {
-        let mut known = self.profiles.profiles.iter_mut();
-        let found = known.find_map(|listed| match listed {
-            Listed::Known(profile) if profile.guid == id => Some(profile),
-            _ => None,
-        });
-        let Some(profile) = found else {
-            return;
-        };
-        change(profile);
-        self.scenes.change_profile(profile);
-        self.save_at = Some(Instant::now() + SAVE_DELAY);
+    fn open_one(&mut self, profile: &Profile) {
+        let guid = profile.guid;
+        let feed = &self.feed;
+        let subscription = feed.frames.subscribe_window(guid, feed.rate.get());
+        let source = ProfileSource::new(
+            guid,
+            subscription,
+            feed.scenes.clone(),
+            feed.meters.clone(),
+            feed.rate.clone(),
+        );
+        let name = &profile.name;
+        match self.overlays.open(profile.clone(), Box::new(source)) {
+            Ok(()) => self.log.info(SOURCE, &format!("showing {name:?}")),
+            Err(error) => {
+                let why = format!("window of {name:?}: {error}");
+                self.log.error(SOURCE, &why);
+            }
+        }
+        // Remembered also when it failed: it is not tried again at every round.
+        self.open.insert(guid, profile.clone());
     }
 
-    fn name(&self, id: Guid) -> String {
-        let mut known = self.profiles.profiles.iter().filter_map(Listed::known);
-        let found = known.find(|profile| profile.guid == id);
-        found.map_or_else(|| id.to_string(), |profile| format!("{:?}", profile.name))
+    fn close_one(&mut self, profile: Guid) {
+        self.open.remove(&profile);
+        if let Err(error) = self.overlays.close(profile) {
+            self.log.warning(SOURCE, &error.to_string());
+        }
     }
 
-    /// `false` when no window is left.
-    fn window(&mut self, id: Guid, event: OverlayEvent) -> bool {
-        let name = self.name(id);
+    /// Makes the windows those of `wanted`, as these profiles are now.
+    pub(crate) fn sync(&mut self, wanted: &[Profile]) {
+        let asked: HashSet<Guid> = wanted.iter().map(|profile| profile.guid).collect();
+        // A profile switched off and on again gets its window back.
+        self.dismissed.retain(|profile| asked.contains(profile));
+        let gone = self.open.keys().filter(|open| !asked.contains(open));
+        for profile in gone.copied().collect::<Vec<_>>() {
+            self.close_one(profile);
+        }
+        for profile in wanted {
+            let guid = profile.guid;
+            if self.dismissed.contains(&guid) {
+                continue;
+            }
+            match self.open.get(&guid) {
+                None => self.open_one(profile),
+                Some(shown) if !same_value(shown, profile) => {
+                    if let Err(error) = self.overlays.update(profile.clone()) {
+                        self.log.warning(SOURCE, &error.to_string());
+                    }
+                    self.open.insert(guid, profile.clone());
+                }
+                Some(_) => {}
+            }
+        }
+    }
+
+    /// The window says the user moved or resized it: it has this profile already.
+    pub(crate) fn placed(&mut self, profile: &Profile) {
+        if let Some(shown) = self.open.get_mut(&profile.guid) {
+            shown.clone_from(profile);
+        }
+    }
+
+    /// What a window says that changes nothing in the profile.
+    pub(crate) fn heard(&mut self, profile: Guid, name: &str, event: &OverlayEvent) {
         match event {
-            OverlayEvent::Moved(Placed {
-                target_window,
-                window_x,
-                window_y,
-            }) => self.change(id, |profile| {
-                profile.target_window = target_window;
-                (profile.window_x, profile.window_y) = (window_x, window_y);
-            }),
-            OverlayEvent::Resized { width, height } => self.change(id, |profile| {
-                (profile.width, profile.height) = (width, height);
-            }),
             OverlayEvent::Closed => {
-                self.log
-                    .info(SOURCE, &format!("the window of {name} was closed"));
-                self.open.remove(&id);
-                return !self.open.is_empty();
+                let said = format!("the window of {name} was closed");
+                self.log.info(SOURCE, &said);
+                self.open.remove(&profile);
+                self.dismissed.insert(profile);
             }
             OverlayEvent::Failed(why) => {
                 self.log.error(SOURCE, &format!("window of {name}: {why}"));
@@ -108,67 +131,29 @@ impl Session {
                 let why = "its monitor is not connected";
                 self.log.info(SOURCE, &format!("{name} waits: {why}"));
             }
-            OverlayEvent::Shown | OverlayEvent::Pointer(_) | OverlayEvent::Key(_) => {}
-        }
-        true
-    }
-
-    /// Writes the profiles if something changed. A save that fails is tried again,
-    /// later each time, and once more at the end.
-    fn save(&mut self) {
-        if self.save_at.is_none() {
-            return;
-        }
-        match self.store.save_profiles(&self.profiles) {
-            Ok(()) => (self.save_at, self.retry_in) = (None, Duration::ZERO),
-            Err(error) => {
-                self.retry_in = (self.retry_in * 2).clamp(SAVE_DELAY * 2, RETRY_LIMIT);
-                self.save_at = Some(Instant::now() + self.retry_in);
-                self.log
-                    .error(SOURCE, &format!("profiles not saved: {error}"));
-            }
+            _ => {}
         }
     }
 
-    fn next(&mut self, events: &Receiver<Event>) -> Option<Event> {
-        loop {
-            let Some(at) = self.save_at else {
-                return events.recv().ok();
-            };
-            match events.recv_timeout(at.saturating_duration_since(Instant::now())) {
-                Ok(event) => return Some(event),
-                Err(RecvTimeoutError::Timeout) => self.save(),
-                Err(RecvTimeoutError::Disconnected) => return None,
-            }
-        }
+    /// Forgets what is open and what was closed, so that the next
+    /// [`sync`](Windows::sync) shows every window again, or brings it forward.
+    pub(crate) fn reopen(&mut self) {
+        self.open.clear();
+        self.dismissed.clear();
     }
 
-    /// Runs until asked to end or the last window is closed.
-    pub(crate) fn serve(&mut self, events: &Receiver<Event>) -> Result<(), AppError> {
-        while let Some(event) = self.next(events) {
-            match event {
-                Event::Quit => break,
-                Event::Show(shown) => {
-                    self.show_active()?;
-                    // Only windows that can come are said to have been shown.
-                    if self.overlays.answers(WINDOWS_WAIT) {
-                        // The request may have been given up meanwhile.
-                        let _ = shown.send(());
-                    }
-                }
-                Event::Overlay { profile, event } => {
-                    if !self.window(profile, event) {
-                        break;
-                    }
-                }
-            }
-        }
-        Ok(())
+    /// Whether some window is open.
+    pub(crate) fn any(&self) -> bool {
+        !self.open.is_empty()
     }
 
-    /// Closes the windows and saves what is left to save.
-    pub(crate) fn finish(mut self) {
-        self.save();
+    /// Whether the window thread answers within `limit`.
+    pub(crate) fn answers(&self, limit: Duration) -> bool {
+        self.overlays.answers(limit)
+    }
+
+    /// Closes the windows and ends their thread.
+    pub(crate) fn shutdown(self) {
         if let Err(error) = self.overlays.shutdown() {
             self.log.warning(SOURCE, &error.to_string());
         }

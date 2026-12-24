@@ -61,3 +61,61 @@ fn the_rules_come_from_the_settings() {
     settings.program_specific_panels_enabled = true;
     assert!(ProgramRules::from(&settings).enabled);
 }
+
+/// The cases that were observed with `tools/oracle/hotkeys`, which also runs
+/// `ForegroundAppMonitor.cs`: names with tabs and non breaking spaces among them. The
+/// table stays where that oracle writes it.
+#[test]
+fn the_names_with_odd_spaces_are_matched_as_the_original_matches_them() {
+    let table = include_str!("../../ip-platform/tests/data/foreground.tsv");
+    let plain = |cell: &str| cell.replace("\\t", "\t").replace("\\a", "\u{a0}");
+    let rows: Vec<Vec<String>> = table
+        .lines()
+        .map(|line| line.split('\t').map(plain).collect())
+        .collect();
+    let all: Vec<(String, Profile)> = rows
+        .iter()
+        .filter(|row| row[0] == "profile")
+        .enumerate()
+        .map(|(at, row)| {
+            let profile = Profile {
+                guid: guid(at),
+                active: row[2] == "1",
+                trigger_process_names: Some(row[3].clone()).filter(|text| text != "\\N"),
+                ..Profile::default()
+            };
+            (row[1].clone(), profile)
+        })
+        .collect();
+    let only: Vec<Profile> = all.iter().map(|(_, profile)| profile.clone()).collect();
+    let cases: Vec<&Vec<String>> = rows.iter().filter(|row| row[0] == "shown").collect();
+    assert!(cases.len() > 40);
+    for row in cases {
+        let foreground = Some(row[1].as_str()).filter(|name| *name != "\\N");
+        let rules = ProgramRules {
+            enabled: true,
+            hide_others: row[2] == "1",
+        };
+        let shown = visible_profiles(&only, foreground, rules);
+        let names: Vec<&str> = all
+            .iter()
+            .filter(|(_, profile)| shown.contains(&profile.guid))
+            .map(|(name, _)| name.as_str())
+            .collect();
+        assert_eq!(names.join(","), row[3], "{row:?}");
+    }
+}
+
+/// Deduced: switched off, every active profile is shown
+/// (`ForegroundAppMonitor.cs:152-178`); the loop of the original, still running for a
+/// moment, would close those bound to a program (`:34-39`).
+#[test]
+fn switched_off_every_active_profile_is_shown() {
+    let all = profiles("a|1|;b|1|game;c|0|");
+    let rules = ProgramRules {
+        enabled: false,
+        hide_others: true,
+    };
+    let shown = visible_profiles(&all, Some("chrome"), rules);
+    assert_eq!(shown, [guid(0), guid(1)]);
+}

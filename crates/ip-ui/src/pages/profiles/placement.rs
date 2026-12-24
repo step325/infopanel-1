@@ -2,9 +2,7 @@
 
 use eframe::egui::{ComboBox, TextEdit, Ui};
 use ip_model::Profile;
-use ip_platform::{
-    Monitor, assign, choose, current_entry, monitor_at, pick, picker_order, primary,
-};
+use ip_platform::{Monitor, assign, current_entry, fill, pick, picker_order, primary};
 
 use crate::dialog::Dialog;
 use crate::dialog::processes::Picker;
@@ -43,21 +41,6 @@ fn display(ui: &mut Ui, monitors: &[Monitor], profile: &mut Profile) {
         .on_hover_text(text::DISPLAY_HINT);
 }
 
-/// The size of the monitor the window is on, from its corner
-/// (`DisplayWindow.xaml.cs:596-609`).
-fn fill_screen(monitors: &[Monitor], profile: &mut Profile) {
-    let target = profile.target_window.as_ref();
-    let Some(home) = choose(monitors, target, false) else {
-        return;
-    };
-    let x = home.bounds.x.saturating_add(profile.window_x);
-    let y = home.bounds.y.saturating_add(profile.window_y);
-    if let Some(found) = monitor_at(monitors, x, y) {
-        (profile.window_x, profile.window_y) = (0, 0);
-        (profile.width, profile.height) = (found.bounds.width, found.bounds.height);
-    }
-}
-
 fn sizes(ui: &mut Ui, profile: &Profile) {
     let rule = Rule::size(10_000);
     let width = Target::Profile(profile.guid, |p, v| p.width = v as i32);
@@ -89,7 +72,7 @@ fn window(ui: &mut Ui, monitors: &[Monitor], profile: &mut Profile) {
     }
     sizes(ui, profile);
     if ui.button(text::FILL_SCREEN).clicked() {
-        fill_screen(monitors, profile);
+        fill(profile, monitors);
     }
     position(ui, profile);
     if ui.button(text::RESET_POSITION).clicked()

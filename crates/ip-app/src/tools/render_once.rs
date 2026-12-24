@@ -33,7 +33,7 @@ struct Still<'a> {
     sensors: &'a SensorStore,
     history: History,
     locale: Locale,
-    frame_rate: i32,
+    frame_rate: u32,
 }
 
 impl Still<'_> {
@@ -114,7 +114,7 @@ fn draw(
         sensors: &sensors,
         history: History::new(interval),
         locale: locale(log),
-        frame_rate: settings.target_frame_rate,
+        frame_rate: u32::try_from(settings.target_frame_rate).unwrap_or(1),
     };
     let mut renderer = renderer(assets, program);
     let now = if wiring.demo_sensors {

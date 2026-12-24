@@ -1,12 +1,12 @@
 //! The defaults of the items and how the profile is drawn.
 
-use eframe::egui::Ui;
+use eframe::egui::{Checkbox, Ui};
 use ip_model::Profile;
 
 use crate::number::{Rule, Target, field};
 use crate::pages::Screen;
 use crate::text::profiles as text;
-use crate::widgets::{choice, color_field, section};
+use crate::widgets::{choice, color_field, help, section};
 
 fn fonts_sizes(ui: &mut Ui, profile: &Profile) {
     let size = Target::Profile(profile.guid, |p, v| p.font_size = v as i32);
@@ -27,9 +27,8 @@ pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>, profile: &mut Profile) 
     choice(ui, text::FONT, &mut profile.font, shown, fonts);
     fonts_sizes(ui, profile);
     section(ui, text::RENDERING);
-    // Only this one is off with the profile (`ProfilesPage.xaml:549`).
-    ui.add_enabled_ui(profile.active, |ui| {
-        ui.checkbox(&mut profile.open_gl, text::OPEN_GL);
-    });
+    // The saved value stays, for the programs that have the mode.
+    ui.add_enabled(false, Checkbox::new(&mut profile.open_gl, text::OPEN_GL));
+    help(ui, text::OPEN_GL_OFF);
     ui.checkbox(&mut profile.show_fps, text::SHOW_FPS);
 }

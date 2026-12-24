@@ -171,3 +171,23 @@ fn an_unread_copy_stays_while_other_profiles_are_opened() {
     click(&mut ui, "Restore");
     assert_eq!(tree(&ui), "precious");
 }
+
+/// `LastSaveText` (`ConfigModel.cs:83-133`): the time of the file as it is opened, then
+/// that of the last save, of the user or automatic.
+#[test]
+fn the_time_of_the_last_save_is_shown_beside_the_buttons() {
+    let dir = TempDir::new();
+    let mut ui = design(&dir, vec![text_at("a", 0, 0)]);
+    assert!(shows(&ui, "Saved 25 Dec 3:45:30 PM"));
+    let settings = &mut ui.state_mut().state_mut().settings.editor;
+    (settings.autosave_enabled, settings.autosave_idle_seconds) = (true, 0);
+    click(&mut ui, "+ Shape");
+    let end = Instant::now() + Duration::from_secs(10);
+    while !shows(&ui, "Auto-saved 25 Dec 3:45:30 PM") {
+        assert!(Instant::now() < end, "no automatic copy");
+        std::thread::sleep(Duration::from_millis(20));
+        ui.step();
+    }
+    click(&mut ui, "Save*");
+    assert!(shows(&ui, "Saved 25 Dec 3:45:30 PM"));
+}

@@ -10,7 +10,8 @@ use std::time::Duration;
 use super::connection::{SharedStatus, read_status};
 use super::copy::stable_copy;
 use super::{
-    CodePage, Connection, HwInfoStatus, Layout, LayoutError, MemorySource, ReadError, parse,
+    CodePage, Connection, GroupName, HwInfoStatus, Layout, LayoutError, MemorySource, ReadError,
+    parse,
 };
 use crate::{BlockKey, HwInfoKey, SensorStore};
 
@@ -27,6 +28,7 @@ pub(crate) const MAX_REMOTES: i32 = 64;
 
 struct Link {
     connection: Connection,
+    groups: Vec<GroupName>,
     bad_rounds: u32,
 }
 
@@ -145,6 +147,7 @@ impl<S: MemorySource> Monitor<S> {
                 let first = layout.sensors.first().map(|group| &*group.name_default);
                 let link = Link {
                     connection: Connection::new(remote, first),
+                    groups: GroupName::of(remote, &layout),
                     bad_rounds: 0,
                 };
                 self.links.insert(remote, link);
@@ -178,8 +181,10 @@ impl<S: MemorySource> Monitor<S> {
 
     fn share_status(&self) {
         let connections = self.links.values().map(|l| l.connection.clone()).collect();
+        let groups = self.links.values().flat_map(|link| link.groups.clone());
         let status = HwInfoStatus {
             connections,
+            groups: groups.collect(),
             local_error: self.local_error.clone(),
         };
         *self.status.write().unwrap_or_else(PoisonError::into_inner) = status;

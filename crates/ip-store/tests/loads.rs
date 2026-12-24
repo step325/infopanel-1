@@ -135,3 +135,17 @@ fn a_look_at_files_moves_and_restores_nothing() {
     assert!(matches!(store.peek_items(&guid(1)), Ok(Peeked::Damaged(_))));
     assert_eq!(read(store.dir().items(&guid(1))), BROKEN);
 }
+
+/// What the save label of the design page shows for a list just opened.
+#[test]
+fn the_time_of_the_items_of_a_profile_is_that_of_their_file() {
+    let (folder, store) = store();
+    assert_eq!(store.items_modified(&guid(1)), None);
+    let written = SystemTime::now() - Duration::from_secs(7200);
+    let path = folder.join(&format!("profiles/{}.xml", guid(1)));
+    put(&path, model_data("displayitems.xml"));
+    let file = std::fs::File::options().write(true).open(&path).unwrap();
+    file.set_modified(written).unwrap();
+    let kept = std::fs::metadata(&path).unwrap().modified().unwrap();
+    assert_eq!(store.items_modified(&guid(1)), Some(kept));
+}

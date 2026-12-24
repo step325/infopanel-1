@@ -1,7 +1,8 @@
 //! The buttons over the list: order, duplicate and delete, save, undo and reload, and
 //! the switches of the profile (`DisplayItems.xaml:176-482`).
 
-use eframe::egui::{Button, Ui};
+use eframe::egui::{Button, Checkbox, Ui};
+use ip_dotnet::format_date_time;
 use ip_editor::{AutosaveState, EditSession, ListEnd, ListStep, same_value};
 use ip_model::{Guid, Profile};
 
@@ -59,7 +60,21 @@ fn reload(screen: &mut Screen<'_>, guid: Guid) {
     screen.view.design.shown = None;
 }
 
+/// `LastSaveText`: "Saved" or "Auto-saved", with the day and the time of this computer.
+fn last_save(screen: &mut Screen<'_>, guid: Guid) -> Option<String> {
+    let saved = *screen.state.saved.get(&guid)?;
+    let at = screen.backend.local_time_of(saved.at);
+    let written = format_date_time(&at, "d MMM h:mm:ss tt", &screen.state.dates).ok()?;
+    let how = if saved.automatic {
+        text::AUTO_SAVED_AT
+    } else {
+        text::SAVED_AT
+    };
+    Some(format!("{how} {written}"))
+}
+
 pub(super) fn saving(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
+    let last = last_save(screen, guid);
     let Some(session) = screen.state.sessions.get_mut(&guid) else {
         return;
     };
@@ -83,6 +98,9 @@ pub(super) fn saving(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
             AutosaveState::Pending => drop(ui.weak(text::AUTOSAVE_PENDING)),
             AutosaveState::Saved => drop(ui.weak(text::AUTOSAVE_SAVED)),
         }
+        if let Some(last) = last {
+            ui.weak(last);
+        }
     });
     if saves {
         save(screen, guid);
@@ -100,7 +118,9 @@ pub(super) fn switches(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     let before = before.clone();
     let mut profile: Profile = before.clone();
     ui.horizontal_wrapped(|ui| {
-        ui.checkbox(&mut profile.open_gl, text::OPEN_GL);
+        let open_gl = Checkbox::new(&mut profile.open_gl, text::OPEN_GL);
+        ui.add_enabled(false, open_gl)
+            .on_disabled_hover_text(profiles::OPEN_GL_OFF);
         ui.checkbox(&mut profile.show_fps, text::PERFORMANCE);
         ui.checkbox(&mut profile.strict_window_matching, text::STRICT)
             .on_hover_text(profiles::STRICT_HINT);

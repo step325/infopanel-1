@@ -47,7 +47,7 @@ pub use locate::{Folders, Platform};
 pub use media::MEDIA_EXTENSIONS;
 pub use migrate::{CURRENT_VERSION, fresh_settings, migrate_settings};
 pub use prune::{Prune, PruneSkip};
-pub use rebind::{HwInfoKey, HwInfoSensors, rebind_hwinfo};
+pub use rebind::{HwInfoIds, HwInfoSensors, rebind_hwinfo};
 pub use store::Store;
 pub use trash::PruneReport;
 pub use upgrade::Upgrade;

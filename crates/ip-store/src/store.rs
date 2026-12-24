@@ -1,6 +1,8 @@
 //! Settings, list of profiles and display items.
 
+use std::fs;
 use std::path::Path;
+use std::time::SystemTime;
 
 use ip_model::{
     DisplayItems, Guid, Profiles, Settings, read_display_items, read_profiles, read_settings,
@@ -114,6 +116,14 @@ impl Store {
     /// Reads the display items of a profile, moving nothing.
     pub fn peek_items(&self, profile: &Guid) -> Result<Peeked<DisplayItems>, StoreError> {
         peek(&self.dir, &self.dir.items(profile), items)
+    }
+
+    /// When the file of the items of a profile was last written; `None` when there is
+    /// none, when it is a link the program does not follow, or when it cannot be told.
+    pub fn items_modified(&self, profile: &Guid) -> Option<SystemTime> {
+        let path = self.dir.items(profile);
+        self.dir.check_no_link(&path).ok()?;
+        fs::symlink_metadata(path).ok()?.modified().ok()
     }
 
     /// Writes the display items of a profile.

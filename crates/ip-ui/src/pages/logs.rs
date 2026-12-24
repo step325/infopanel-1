@@ -9,6 +9,7 @@ use crate::text::logs as text;
 pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>) {
     ui.heading(text::HEADING);
     let folder = screen.state.log_folder();
+    let dir = screen.state.store.dir().clone();
     let started = screen.state.started;
     let mut refresh = false;
     ui.horizontal(|ui| {
@@ -17,7 +18,7 @@ pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>) {
             && let Some(log) = &screen.view.log
         {
             let copied = if log.cut {
-                whole(&folder, started)
+                whole(&dir, started)
             } else {
                 log.text.clone()
             };
@@ -30,10 +31,7 @@ pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>) {
     if refresh {
         screen.view.log = None;
     }
-    let log = screen
-        .view
-        .log
-        .get_or_insert_with(|| load(&folder, started));
+    let log = screen.view.log.get_or_insert_with(|| load(&dir, started));
     if log.cut {
         ui.colored_label(Color32::ORANGE, text::CUT);
     }

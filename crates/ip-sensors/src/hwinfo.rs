@@ -32,7 +32,7 @@ mod source;
 mod windows;
 
 pub use codepage::CodePage;
-pub use connection::{Connection, HwInfoStatus};
+pub use connection::{Connection, GroupName, HwInfoStatus};
 pub use diagnose::{SampleReport, Uncleaned, save_sample};
 pub use error::{LayoutError, ReadError, Region};
 pub use fake::{FakeMemory, FakeSource};

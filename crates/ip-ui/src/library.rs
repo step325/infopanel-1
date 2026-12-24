@@ -3,6 +3,8 @@
 
 mod transfer;
 
+use std::time::SystemTime;
+
 use ip_model::{DisplayItems, Guid, Listed, Profile};
 use ip_store::{Loaded, StoreError, new_guid};
 
@@ -122,6 +124,7 @@ impl AppState {
             Some(session) => session.save(&self.store, &self.profiles)?,
             None => self.store.save_profiles(&self.profiles)?,
         }
+        self.note_saved(guid, SystemTime::now(), false);
         self.record(Change::ProfileList);
         Ok(())
     }

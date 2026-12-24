@@ -75,6 +75,20 @@ pub fn local_now() -> DateTimeValue {
     }
 }
 
+/// The local date and time of the moment `at`, such as that a file was written; now if
+/// the system cannot say.
+pub fn local_at(at: SystemTime) -> DateTimeValue {
+    #[cfg(windows)]
+    {
+        crate::system::local_time_of(at).map_or_else(local_now, value)
+    }
+    #[cfg(not(windows))]
+    {
+        let found = jiff::ZonedDateTime::try_from(at).ok();
+        found.map_or_else(local_now, |found| value(parts(&found)))
+    }
+}
+
 /// Milliseconds of universal time, which scrolling text follows.
 pub fn utc_millis() -> i64 {
     let since = SystemTime::now().duration_since(UNIX_EPOCH);
@@ -85,7 +99,18 @@ pub fn utc_millis() -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use super::local_now;
+    use std::time::{Duration, UNIX_EPOCH};
+
+    use super::{local_at, local_now};
+
+    /// Noon of 1 July 2024 is in July wherever this computer is.
+    #[test]
+    fn a_moment_is_told_in_local_time() {
+        let at = UNIX_EPOCH + Duration::from_secs(1_719_835_200);
+        let local = local_at(at);
+        assert_eq!((local.year, local.month), (2024, 7));
+        assert!((1..=2).contains(&local.day));
+    }
 
     #[test]
     fn now_is_a_date_with_an_offset_of_the_world() {

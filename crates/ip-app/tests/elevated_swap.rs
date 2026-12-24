@@ -12,17 +12,17 @@ mod windows_fake;
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
 
 use common::{Scratch, built_programs};
 use ip_app::AppError;
 use ip_app::app::{Wiring, run_window};
+use ip_app::mailbox;
 use ip_app::session::Event;
 use ip_platform::{AppFolders, Claim, SystemFolders, claim};
 use ip_store::{Platform, StoreError};
-use windows_fake::fake_windows;
+use windows_fake::{fake_windows, headless};
 
 /// Every file and folder under `folder`, with the bytes of the files.
 fn tree(folder: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
@@ -68,15 +68,15 @@ fn found(root: &Path, local: &str, asked: Option<&str>) -> AppFolders {
 
 /// The whole program, asked to end as soon as its windows are there.
 fn run(folders: AppFolders) -> Result<(), AppError> {
-    let events = channel();
+    let events = mailbox();
     let quit = events.0.clone();
-    let windows = fake_windows(move |_| drop(quit.send(Event::Quit)));
+    let windows = fake_windows(move |_| quit.send(Event::Quit).unwrap_or_default());
     let wiring = Wiring {
         folders,
         demo_sensors: true,
         owns_process: false,
     };
-    run_window(&wiring, events, windows)
+    run_window(&wiring, events, windows, headless)
 }
 
 /// Starts while another holds the claim, and swaps `user/evil` for a link to `target`

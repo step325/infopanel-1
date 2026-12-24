@@ -3,6 +3,7 @@
 use std::collections::VecDeque;
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use ip_dotnet::{DateTimeValue, DayOfWeek};
 use ip_model::{DisplayItem, Guid, Profile};
@@ -47,6 +48,8 @@ pub struct Fake {
     pub requests: Vec<Request>,
     /// The previews asked for at the last `poll`.
     pub wanted: Vec<Guid>,
+    /// How many times the interface said it was closing.
+    pub closed: usize,
 }
 
 impl Default for Fake {
@@ -70,6 +73,7 @@ impl Default for Fake {
             opened_files: Vec::new(),
             requests: Vec::new(),
             wanted: Vec::new(),
+            closed: 0,
         }
     }
 }
@@ -81,6 +85,10 @@ impl Backend for Fake {
 
     fn changed(&mut self, _state: &AppState, change: Change) {
         self.changes.push(change);
+    }
+
+    fn closing(&mut self, _state: &AppState) {
+        self.closed += 1;
     }
 
     fn request(&mut self, _state: &AppState, request: Request) {
@@ -145,6 +153,11 @@ impl Backend for Fake {
             day_of_week: DayOfWeek::Wednesday,
             offset_minutes: 0,
         }
+    }
+
+    /// Every file looks written at the same time.
+    fn local_time_of(&mut self, _at: SystemTime) -> DateTimeValue {
+        self.local_time()
     }
 
     fn font_styles(&mut self, family: &str) -> Vec<String> {

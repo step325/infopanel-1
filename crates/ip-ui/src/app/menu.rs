@@ -41,6 +41,11 @@ pub(crate) fn show(ui: &mut Ui, state: &mut AppState) {
                 entry(ui, state, page);
             }
             ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
+                // Closing only minimizes then: with no icon this is the way out.
+                if state.overlays_shown && !state.tray_available && ui.button(menu::EXIT).clicked()
+                {
+                    state.exit();
+                }
                 for page in Page::FOOTER.into_iter().rev() {
                     entry(ui, state, page);
                 }
