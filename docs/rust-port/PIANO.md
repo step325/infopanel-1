@@ -195,6 +195,50 @@ Il revisore di `ip-model` ha confrontato il Rust con le classi C# vere su circa 
 - `first_run` va chiamato prima di `Store::new` e prima di scrivere qualsiasi cosa, log compresi: è l'unico controllo che impedisce di usare come cartella dati quella del programma C#;
 - `import` restituisce il profilo ma non lo aggiunge alla lista: chi chiama deve aggiungerlo e salvare prima di lanciare la pulizia, altrimenti i file appena importati finiscono nel cestino.
 
+### Fase 2 — chiusa il 24/12/2026
+
+Crate `ip-eval`, `ip-frame` (scritto nella corsia dei pannelli), `ip-render`, più `ip-svg` e `ip-paths` nati dalle revisioni.
+
+**Criterio della fase**: un profilo disegnato in un PNG e confrontato con l'originale. L'oracolo (`tools/oracle/render`, `profile`, `images`, `eval`) esegue il C# vero con SkiaSharp 3.119.2 e RichTextKit su .NET 8; le scene coincidono salvo i bordi dei glifi e delle curve, con i margini scritti nei test (`every_scene_of_the_profile_looks_like_the_oracle_observed`).
+
+**Controlli rieseguiti dall'orchestratore**: `tests/run_all_tests.sh ip-paths ip-svg ip-render` su `2806522`, «TUTTO VERDE», 204 test, 0 falliti, 0 ignorati (fmt, clippy senza avvisi, audit su 232 dipendenze senza segnalazioni, nessun file oltre 200 righe). `ip-eval` e `ip-frame` verdi nel giro completo sul ramo unito del 24/12 mattina.
+
+**Revisione** (agenti Opus diversi dagli autori): `ip-eval` superata al primo giro; `ip-render` 2.2-2.3 al terzo; `ip-render` 2.4-2.5 NON superata per gli SVG (un file di pochi byte bloccava o chiudeva il programma), da cui la decisione di disegnarli in un processo aiutante (`ip-svg`), superata al terzo giro con i sei minori poi chiusi.
+
+**Mai provato**: resa dei font con DirectWrite su Windows vero; `ip-render` e `ip-svg` sotto Wine sono eseguiti solo attraverso le prove di `ip-app`.
+
+### Fase 3 — chiusa il 24/12/2026 (programma minimo)
+
+Crate `ip-platform` (monitor, cartelle, istanza singola), `ip-overlay`, `ip-app` con l'eseguibile `infopanel-rs` e il primo `packaging/windows/build.sh`.
+
+**Criterio della fase**: l'eseguibile compilato con `cargo-xwin` parte sotto Wine e `--render-once` disegna il profilo dimostrativo con il suo SVG (`the_demo_profile_is_drawn_with_its_svg`, verde su Linux e sotto Wine). La consegna all'amico non è ancora avvenuta: arriva con il pacchetto completo.
+
+**Controlli rieseguiti dall'orchestratore**: `ip-platform ip-overlay` «TUTTO VERDE», 212 test, 0 falliti, 3 ignorati (2 prove con finestre vere, mai lanciate); `ip-app` su `6f9f63e` «TUTTO VERDE», 181 test, 0 falliti, 1 ignorato; prove Windows eseguite solo sotto Wine.
+
+**Revisione**: `ip-platform` superata al secondo giro; `ip-overlay` e `ip-app` fermi dopo tre giri e chiusi con un agente dedicato più una revisione Opus indipendente ciascuno (vedi `STATO.md`, cancelli accettati).
+
+**Mai provato**: finestre vere, più monitor, DPI misti, Windows vero.
+
+### Fase 4 — chiusa il 24/12/2026 (libreria e aiutante)
+
+Crate `ip-sensors`, aiutante .NET per LibreHardwareMonitor in `dotnet/`. HWiNFO dalla memoria condivisa, LibreHardwareMonitor nei modi A (aiutante con la libreria vera) e B (istanza esterna già aperta).
+
+**Controlli rieseguiti dall'orchestratore** con la fase 6: 318 test Rust, 0 falliti, 6 ignorati. **Revisione**: tre giri, cancello 4.3-4.4 chiuso con un agente dedicato. **Mai provato**: sensori veri; il collegamento alle pagine e al programma è nei compiti 10.2 e 10.5.
+
+### Fase 5 — chiusa il 24/12/2026 (driver)
+
+Crate `ip-frame`, `ip-transport`, `ip-panels`: le famiglie Beada, Turing seriale e USB, Thermalright, Thermaltake, Jonsbo, Lian Li, JL e VMAX.
+
+**Controlli rieseguiti dall'orchestratore**: `ip-transport ip-panels` su `c545e63`, «TUTTO VERDE», 579 test, 0 falliti, compresi clippy per Windows e prove sotto Wine. **Revisione**: tre cancelli fermi e chiusi con decisioni scritte (codificatore JPEG, Turing seriale, ponti MS9132). **Mai provato**: nessun pannello vero è mai stato collegato; l'avvio dal programma è nel compito 10.4.
+
+### Fase 6 — chiusa il 24/12/2026 (libreria e host)
+
+Crate `ip-plugins` e host dei plugin compilato dagli stessi sorgenti .NET. **Controlli**: vedi fase 4; `ip-plugins` rieseguito sul ramo unito, 174 test, 0 falliti, 4 ignorati, con l'host C# vero avviato sotto Wine. **Mai provato**: plugin su Windows vero; la pagina e l'avvio dal programma sono nel compito 10.5.
+
+### Fasi 7, 8 e 9 — in corso
+
+Chiusi e uniti: `ip-editor` (7.1, 7.2), `ip-web` (8.1), `ip-video` (9.1). In corso: `ip-ui` (7.3-7.6, copia `interfaccia`), video nel disegno (10.1, copia `svg-rev`). Da fare: collegamento del programma (10.2-10.5), resto di `ip-platform` (8.2), pacchetto e `COLLAUDO.md` (8.3). Gli esiti si scrivono qui alla chiusura.
+
 ## Da ricordare per `ip-dotnet`
 
 Cose che mancano, da aggiungere al crate quando servono:
