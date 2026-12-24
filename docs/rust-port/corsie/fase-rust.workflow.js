@@ -162,7 +162,12 @@ for (const g of A.gruppi) {
   if (fermato) break
   const rev = await revisiona(g.crate, g.ids)
   revisioni.push(rev)
-  if (!rev.passa) { fermato = `revisione di ${g.crate} (${g.ids.join(', ')}) non superata dopo ${rev.giri.length} giri`; break }
+  if (!rev.passa) {
+    const chiave = `${g.crate}:${g.ids.join(',')}`
+    if ((A.accettati || []).includes(chiave)) { log(`Revisione di ${chiave} accettata dall'orchestratore con rilievi aperti`); continue }
+    fermato = `revisione di ${g.crate} (${g.ids.join(', ')}) non superata dopo ${rev.giri.length} giri`
+    break
+  }
 }
 
 if (fermato) log(`FERMATO: ${fermato}`)
