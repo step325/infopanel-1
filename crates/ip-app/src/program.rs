@@ -8,6 +8,7 @@
 mod backend;
 mod closing;
 mod desktop;
+mod engine;
 mod online;
 mod open;
 mod round;

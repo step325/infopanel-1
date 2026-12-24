@@ -25,6 +25,7 @@ use ip_dotnet::{Culture, DateTimeCulture};
 use ip_editor::EditSession;
 use ip_frame::Frame;
 use ip_model::{Guid, Profiles, Settings};
+use ip_sensors::pawnio;
 use ip_store::Store;
 
 pub use notice::{Notice, NoticeKind, UiError, Warning};
@@ -93,6 +94,9 @@ pub struct AppState {
     /// Some profile has its overlay window open, as the program says: without a
     /// notification icon, closing the main window then only minimizes it.
     pub overlays_shown: bool,
+    /// The driver the program found missing or too old at its start, still to be asked
+    /// about.
+    pub driver_missing: Option<pawnio::Status>,
     /// Version shown in the title.
     pub version: String,
     /// When the process started: the Logs page shows what was written since then, or
@@ -137,6 +141,7 @@ impl AppState {
             numbers: Culture::INVARIANT,
             tray_available: false,
             overlays_shown: false,
+            driver_missing: None,
             version: env!("CARGO_PKG_VERSION").to_owned(),
             started: None,
             hotkeys: Hotkeys::default(),

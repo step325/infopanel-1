@@ -7,7 +7,7 @@ use ip_editor::same_value;
 use ip_model::Settings;
 use ip_ui::{AppState, Change, Notice};
 
-use super::open::graph_interval;
+use super::engine::graph_interval;
 use super::{Program, SOURCE};
 
 const NOT_SAVED: &str = "Not saved";

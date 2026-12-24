@@ -4,8 +4,9 @@ use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use ip_editor::HwInfoRow;
+use ip_model::Settings;
 use ip_sensors::hwinfo::HwInfoStatus;
-use ip_sensors::{BlockKey, Reading, SensorId, Snapshot};
+use ip_sensors::{BlockKey, Reading, SensorId, Snapshot, pawnio};
 use ip_ui::AppState;
 
 use super::Program;
@@ -46,6 +47,16 @@ fn rows(snapshot: &Snapshot, status: &HwInfoStatus) -> Vec<HwInfoRow> {
     found
 }
 
+/// The driver LibreHardwareMonitor wants and the computer does not have, for the
+/// question the original asks at its start.
+pub(super) fn driver_to_ask_about(
+    settings: &Settings,
+    status: pawnio::Status,
+) -> Option<pawnio::Status> {
+    let wanting = !status.is_installed() || status.needs_update();
+    (settings.sensors.libre_hardware_monitor && wanting).then_some(status)
+}
+
 impl Program {
     /// Fills the lists and the values of the state.
     pub(super) fn read_sensors(&mut self, state: &mut AppState, now: Instant) {
@@ -74,7 +85,10 @@ mod tests {
     use ip_sensors::hwinfo::{CodePage, FakeSource, Monitor, parse};
     use ip_sensors::{HwInfoKey, SensorStore};
 
-    use super::rows;
+    use ip_model::Settings;
+    use ip_sensors::pawnio::Status;
+
+    use super::{driver_to_ask_about, rows};
 
     const SAMPLE: &[u8] = include_bytes!("../../../ip-sensors/tests/data/hwinfo_sample.bin");
 
@@ -96,5 +110,23 @@ mod tests {
         expected.retain(|row| seen.insert((row.id, row.instance, row.entry)));
         assert!(!expected.is_empty());
         assert_eq!(rows(&store.snapshot(), &monitor.status()), expected);
+    }
+
+    /// UI-09: the question of the start is raised only where LibreHardwareMonitor would
+    /// miss its driver (`App.xaml.cs:381-385, 511-515`, read, not observed).
+    #[test]
+    fn the_driver_is_asked_about_only_when_the_source_wants_it() {
+        let mut settings = Settings::default();
+        let old = Status::from_display_version(Some("1.0.0.0"));
+        let recent = Status::from_display_version(Some("2.1.0.0"));
+        settings.sensors.libre_hardware_monitor = false;
+        assert_eq!(driver_to_ask_about(&settings, Status::NotInstalled), None);
+        settings.sensors.libre_hardware_monitor = true;
+        assert_eq!(driver_to_ask_about(&settings, old), Some(old));
+        assert_eq!(driver_to_ask_about(&settings, recent), None);
+        assert_eq!(
+            driver_to_ask_about(&settings, Status::NotInstalled),
+            Some(Status::NotInstalled)
+        );
     }
 }

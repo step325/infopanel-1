@@ -7,10 +7,14 @@ mod common;
 
 use std::net::Ipv4Addr;
 
-use common::{Fake, TempDir, Ui, choose, click, click_last, says, settings, settings_page, shows};
+use common::{
+    Fake, TempDir, Ui, choose, click, click_last, on_page, says, settings, settings_page,
+};
+use common::{shows, state};
 use eframe::egui;
 use egui_kittest::kittest::{NodeT, Queryable};
 use ip_sensors::pawnio;
+use ip_ui::Page;
 
 #[test]
 fn the_web_server_lists_offer_the_values_of_the_original() {
@@ -70,6 +74,20 @@ fn a_missing_pawnio_leads_to_its_download_page() {
     click(&mut ui, "Open download page");
     assert_eq!(ui.state().backend().opened_links, [pawnio::DOWNLOAD_PAGE]);
     assert!(!says(&ui, "PawniO is not installed."));
+}
+
+/// UI-09: the question the program raises at its start, once.
+#[test]
+fn a_driver_the_program_found_missing_is_asked_about_once() {
+    let dir = TempDir::new();
+    let mut state = state(&dir, &["Desk"]);
+    state.driver_missing = Some(pawnio::Status::NotInstalled);
+    let mut ui = on_page(state, Page::Profiles, Fake::default());
+    assert!(says(&ui, "PawniO is not installed."));
+    click(&mut ui, "Cancel");
+    ui.run();
+    assert!(!says(&ui, "PawniO is not installed."));
+    assert!(ui.state().backend().opened_links.is_empty());
 }
 
 #[test]

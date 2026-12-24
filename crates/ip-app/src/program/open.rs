@@ -1,31 +1,24 @@
 //! The services started and the state the interface begins with.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
 use std::sync::mpsc::channel;
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use ip_eval::Locale;
 use ip_model::{Profiles, Settings};
 use ip_overlay::Overlays;
-use ip_render::SharedFrames;
-use ip_sensors::{History, SensorStore};
 use ip_store::Store;
-use ip_ui::AppState;
+use ip_ui::{AppState, Backend};
 
+use super::engine::Engine;
+use super::sensors::driver_to_ask_about;
 use super::{Ended, Program};
 use crate::AppError;
 use crate::app::Wiring;
-use crate::drawing::Painting;
-use crate::fps::{Meters, Rate};
 use crate::hook::Keyboard;
 use crate::logging::Log;
 use crate::mail::{Inbox, Mail};
-use crate::publish::Publisher;
-use crate::service::Service;
-use crate::session::{Feed, Windows};
-use crate::sources::Sources;
-use crate::studio::Studio;
+use crate::session::Windows;
 
 /// What the program is made of at its start.
 pub(crate) struct Opening {
@@ -40,75 +33,6 @@ pub(crate) struct Opening {
     /// `None` where this system has no overlay windows.
     pub(crate) overlays: Option<Overlays>,
     pub(crate) ended: Ended,
-}
-
-/// The interval of the graphs, as the settings write it.
-pub(super) fn graph_interval(settings: &Settings) -> Duration {
-    let millis = u64::try_from(settings.target_graph_update_rate).unwrap_or(0);
-    Duration::from_millis(millis)
-}
-
-/// The sensors and the drawing, running.
-struct Engine {
-    publisher: Publisher,
-    feed: Feed,
-    studio: Studio,
-    drawing: Service,
-    sources: Sources,
-    sensors: Arc<SensorStore>,
-    history: Arc<History>,
-}
-
-impl Engine {
-    /// Starts the sources of the sensors and then the thread that draws.
-    fn start(
-        wiring: &Wiring,
-        state: &AppState,
-        locale: Locale,
-        log: &Log,
-        mail: &Mail,
-    ) -> Result<Self, AppError> {
-        let sensors = Arc::new(SensorStore::new());
-        let history = Arc::new(History::new(graph_interval(&state.settings)));
-        let folder = wiring.folders.program.clone();
-        let settings = &state.settings;
-        let sources = Sources::start(settings, &folder, wiring.demo_sensors, &sensors, log);
-        let rate = Rate::default();
-        rate.set(settings.target_frame_rate);
-        let publisher = Publisher::new(state.store.dir().assets_root(), log.clone());
-        let feed = Feed {
-            frames: SharedFrames::new(),
-            scenes: publisher.scenes.clone(),
-            meters: Meters::default(),
-            rate,
-        };
-        let studio = Studio::default();
-        let painting = Painting {
-            assets: state.store.dir().assets_root(),
-            program: folder,
-            scenes: feed.scenes.clone(),
-            frames: feed.frames.clone(),
-            sensors: sensors.clone(),
-            history: history.clone(),
-            locale,
-            rate: feed.rate.clone(),
-            meters: feed.meters.clone(),
-            studio: studio.clone(),
-            mail: mail.clone(),
-            log: log.clone(),
-        };
-        let mut drawing = Service::new("drawing");
-        drawing.start(move |cancel| painting.run(cancel))?;
-        Ok(Self {
-            publisher,
-            feed,
-            studio,
-            drawing,
-            sources,
-            sensors,
-            history,
-        })
-    }
 }
 
 /// The state the interface begins with, written the way the user reads dates and numbers.
@@ -150,6 +74,11 @@ impl Program {
         if wiring.owns_process {
             state.check_updates();
             program.autostart(&state.settings);
+            // The driver exists on Windows alone.
+            if cfg!(windows) {
+                let status = program.pawnio_status();
+                state.driver_missing = driver_to_ask_about(&state.settings, status);
+            }
         }
         Ok((state, program))
     }

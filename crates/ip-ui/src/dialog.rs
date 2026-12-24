@@ -118,7 +118,9 @@ pub(crate) fn show(ctx: &Context, screen: &mut Screen<'_>) {
     let next = || {
         let warning = screen.state.warnings.first().cloned().map(Dialog::Warning);
         let mut replace = || screen.state.plugins.replacement.take();
-        warning.or_else(|| replace().map(|asked| Dialog::Replace(Box::new(asked))))
+        warning
+            .or_else(|| screen.state.driver_missing.take().map(Dialog::PawnIo))
+            .or_else(|| replace().map(|asked| Dialog::Replace(Box::new(asked))))
     };
     let Some(mut dialog) = screen.view.dialog.take().or_else(next) else {
         return;
