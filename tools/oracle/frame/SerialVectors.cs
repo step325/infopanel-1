@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -33,6 +34,36 @@ internal static class SerialVectors
             output.Line($"buffer_{name.ToLowerInvariant()}", bytes.Take(size).ToArray());
         }
         WriteRevisionBuffers(output, assembly);
+        foreach (var argb in new[] { "#80FF0000", "#40C08020" })
+            WriteBackground(output, assembly, argb);
+    }
+
+    /// <summary>
+    /// A see-through profile background on the two surfaces a driver can ask of
+    /// PanelDrawTask.RenderSK: what is stored, what the serial library reads from
+    /// it, and whether the JPEG of the two differs.
+    /// </summary>
+    private static void WriteBackground(TextWriter output, Assembly assembly, string argb)
+    {
+        var name = $"background_{argb[1..]}";
+        var jpegs = new List<byte[]>();
+        foreach (var alpha in new[] { SKAlphaType.Premul, SKAlphaType.Opaque })
+        {
+            var surface = $"{name}_{alpha.ToString().ToLowerInvariant()}";
+            // The two lines of PanelDrawTask.RenderSK and the Clear of PanelDraw.Run.
+            using var bitmap = new SKBitmap(16, 16, SKColorType.Bgra8888, alpha);
+            using (var canvas = new SKCanvas(bitmap)) canvas.Clear(SKColor.Parse(argb));
+            output.Line(surface, bitmap.Bytes.Take(4).ToArray());
+            var type = assembly.GetType("TuringSmartScreenLib.ScreenBufferBgr888", true)!;
+            var buffer = (IScreenBuffer)Activator.CreateInstance(type, Any, null, [16, 16], null)!;
+            buffer.ReadFrom(bitmap);
+            var sent = (byte[])type.GetProperty("Buffer", Any)!.GetValue(buffer)!;
+            output.Line($"{surface}_bgr888", sent.Take(3).ToArray());
+            using var pixmap = bitmap.PeekPixels();
+            using var jpeg = pixmap.Encode(SKEncodedImageFormat.Jpeg, 90);
+            jpegs.Add(jpeg!.ToArray());
+        }
+        output.WriteLine($"{name}_same_jpeg {jpegs[0].SequenceEqual(jpegs[1])}");
     }
 
     /// <summary>Which buffer each screen revision asks for.</summary>

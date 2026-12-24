@@ -31,7 +31,10 @@ impl JpegEncoder for RustJpegEncoder {
         encoder.set_sampling_factor(sampling);
         // Skia averages the pixels of a chroma block; the default here keeps one.
         // Optimized Huffman tables stay off: they would split the picture into
-        // three scans, where Skia writes one.
+        // three scans, where Skia writes one. Known deviation: Skia optimizes
+        // them within its one scan, so at equal quality our file is bigger (by
+        // a fifth on the picture of the tests) and `encode_within` may lower
+        // the quality where the C# would keep it.
         encoder.set_chroma_subsampling_method(ChromaSubsamplingMethod::Average);
         encoder
             .encode(frame.data(), side(width)?, side(height)?, color)

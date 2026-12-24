@@ -123,6 +123,32 @@ fn color_detail_survives_subsampling_as_in_skia() {
     assert_eq!((scans(&ours), scans(&skia)), (1, 1));
 }
 
+/// The picture of `GradientSize` in the oracle.
+fn gradient() -> Frame {
+    let pixel = |i: u32| {
+        let (x, y) = (i % 1920, i / 1920);
+        let checker = (x / 32 + y / 32) % 2 * 255;
+        [x * 255 / 1919, y * 255 / 461, checker, 255].map(|value| value as u8)
+    };
+    let data = (0..1920 * 462).flat_map(pixel).collect();
+    Frame::new(1920, 462, PixelFormat::Rgba8888, AlphaType::Opaque, data).expect("frame")
+}
+
+/// Known deviation: Skia builds Huffman tables for the picture, this encoder
+/// uses the standard ones, so near the byte limit it gives up quality earlier.
+#[test]
+fn a_limit_that_skia_meets_at_95_costs_a_quality_step_here() {
+    let prefix = "skia_gradient_1920x462_q95_bytes ";
+    let line = JPEG.lines().find_map(|line| line.strip_prefix(prefix));
+    let skia: usize = line.expect("oracle line").parse().expect("size");
+    let frame = gradient();
+    let ours = encode(&frame, JpegSettings::new(95)).len();
+    assert!(ours > skia, "{ours} against {skia}");
+    let limit = ByteLimit::new(skia, QualityDrop::Thermalright);
+    let fitted = encode_within(&RustJpegEncoder, &frame, JpegSettings::new(95), limit);
+    assert_eq!(fitted.expect("a quality that fits").quality, 90);
+}
+
 #[test]
 fn packed_and_oversized_frames_are_rejected() {
     let packed = Frame::black(2, 2, PixelFormat::Uyvy).expect("frame");

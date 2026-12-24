@@ -43,6 +43,30 @@ fn each_screen_revision_gets_the_bytes_of_its_buffer() {
     }
 }
 
+/// Observed: a see-through background is stored as the same bytes on the
+/// premultiplied surface of Turing and Lian Li and on the opaque one of the other
+/// families, but the serial library reads different colors. So the frame must
+/// declare the alpha type of the surface.
+#[test]
+fn the_alpha_type_decides_the_colors_of_a_see_through_background() {
+    for argb in ["80FF0000", "40C08020"] {
+        for (surface, alpha) in [
+            ("premul", AlphaType::Premultiplied),
+            ("opaque", AlphaType::Opaque),
+        ] {
+            let name = format!("background_{argb}_{surface}");
+            let stored = hex(SERIAL, &name);
+            let frame = Frame::new(1, 1, PixelFormat::Bgra8888, alpha, stored).expect("frame");
+            let sent = frame.convert(PixelFormat::Bgr888).expect("conversion");
+            assert_eq!(
+                sent.data(),
+                hex(SERIAL, &format!("{name}_bgr888")),
+                "{name}"
+            );
+        }
+    }
+}
+
 /// `SKBitmap.GetPixel` for every alpha and premultiplied value.
 #[test]
 fn unpremultiplying_matches_skia_on_every_value() {

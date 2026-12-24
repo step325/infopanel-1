@@ -79,6 +79,27 @@ internal static class JpegVectors
         var color = decoded.GetPixel(8, 8);
         output.WriteLine($"skia_premul_bgr_25_50_100_a128 {color.Red} {color.Green} {color.Blue}");
         ColorDetail(output);
+        GradientSize(output);
+    }
+
+    /// <summary>
+    /// Size of the Skia JPEG of a panel sized picture: two gradients under a
+    /// checkerboard of 32 pixel squares.
+    /// </summary>
+    private static void GradientSize(TextWriter output)
+    {
+        const int width = 1920, height = 462;
+        var bytes = new byte[width * height * 4];
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                new byte[]
+                {
+                    (byte)(x * 255 / (width - 1)), (byte)(y * 255 / (height - 1)),
+                    (byte)((x / 32 + y / 32) % 2 * 255), 255,
+                }.CopyTo(bytes, (y * width + x) * 4);
+        using var picture = Common.FromBytes(width, height, SKColorType.Rgba8888, SKAlphaType.Opaque, bytes);
+        using var data = picture.Encode(SKEncodedImageFormat.Jpeg, 95);
+        output.WriteLine($"skia_gradient_1920x462_q95_bytes {data.Size}");
     }
 
     /// <summary>
