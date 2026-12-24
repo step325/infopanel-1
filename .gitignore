@@ -120,6 +120,8 @@ DocProject/Help/html
 
 # Click-Once directory
 publish/
+# The Rust crates keep sources in folders of this name.
+!crates/**/publish/
 
 # Publish Web Output
 *.[Pp]ublish.xml
