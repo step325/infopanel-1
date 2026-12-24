@@ -42,6 +42,7 @@ Un workspace Cargo con crate piccoli, perché ognuno si compili e si provi da so
 ```
 crates/
   ip-dotnet/     numeri, date e arrotondamenti come .NET
+  ip-eval/       dal valore del sensore a testo, colore e numero da disegnare (senza Skia)
   ip-model/      elementi, profili, impostazioni, XML
   ip-store/      file, copie, migrazioni, import/export
   ip-frame/      fotogramma in memoria, RGB565, trait del codificatore JPEG
@@ -120,7 +121,7 @@ Ogni fase finisce con qualcosa di provato: test verdi qui, e dove serve una cons
 |---|---|---|---|
 | 0 | Prove S1, S6, S7 | scelte confermate o cambiate | qui |
 | 1 | `ip-dotnet`, `ip-model`, `ip-store` | un profilo vero letto e riscritto uguale | test con i dati del port Linux e con la cartella dell'amico |
-| 2 | `ip-frame`, `ip-render` | un profilo disegnato in un PNG | confronto con i PNG dell'originale |
+| 2 | `ip-eval`, `ip-frame`, `ip-render` | un profilo disegnato in un PNG | confronto con i PNG dell'originale |
 | 3 | `ip-platform` (monitor), `ip-overlay`, `ip-app` minimo | **prima consegna**: un profilo dell'amico sul suo desktop | amico, con S2 e S3 |
 | 4 | `ip-sensors` e aiutante .NET | valori veri di HWiNFO e LibreHardwareMonitor | qui sui byte, amico dal vivo |
 | 5 | `ip-transport`, `ip-panels` | pannelli USB, partendo da quello dell'amico | test sui byte; amico se ha il pannello |
@@ -196,6 +197,17 @@ Funzioni pronte nel crate che qualcuno deve chiamare:
 | `Store::dismiss_damaged_list` | quando l'utente ha visto l'avviso di `PruneSkip::DamagedListKept` | `ip-ui` (7) |
 
 Resta da fare: l'equivalente di `dismiss_damaged_list` per gli elementi di un profilo. Finché c'è la loro copia rovinata, le immagini di quel profilo non vengono mai ripulite.
+
+## Da collegare in `ip-app`
+
+Lacune emerse abbinando l'inventario al codice della fase 1 (24/12/2026). I crate dei dati le rendono possibili, ma finché `ip-app` non le chiama non hanno effetto:
+
+- **Profilo iniziale**: all'avvio va scelto il primo profilo attivo, o il primo dell'elenco (inventario 01-29, CFG-22).
+- **Primo avvio senza dati da copiare**: `first_run` copia la cartella del programma C# se esiste, ma non crea il profilo iniziale «Profile 1» con le sue due scritte; va creato qui (01-33, CFG-25).
+- **Salvataggio alla chiusura** delle impostazioni (CFG-05) e **pulizia dei file orfani alla chiusura**, che in Rust non parte da sola dal salvataggio dei profili e sposta nel cestino (01-37, CFG-53).
+- **Riaggancio dei sensori HWiNFO** dopo un'importazione: `rebind_hwinfo` va chiamato quando arrivano le letture (01-40, CFG-50).
+- **Salvataggio ritardato delle impostazioni**: 500 ms dopo l'ultima modifica, come nell'originale (CFG-03, CFG-56). Assegnato a `ip-app`.
+- **Copia condivisa e immutabile degli elementi** per chi disegna: `ip-app` la pubblica al caricamento (fase 3), `ip-editor` ne pubblica una nuova a ogni modifica (fase 7) (01-56, CFG-35).
 
 ## Come si verifica senza hardware
 
