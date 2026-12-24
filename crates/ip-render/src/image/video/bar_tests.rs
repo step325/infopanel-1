@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use skia_safe::{Color, FontMgr};
 
-use super::{Bar, draw};
+use super::{Bar, draw, face};
 use crate::image::draw::Placement;
 use crate::surface::Surface;
 use crate::{Pixels, compare};
@@ -54,7 +54,9 @@ fn case(row: &[&str]) -> Pixels {
 const PLAIN: [&str; 4] = ["start", "past-the-end", "live", "connecting"];
 
 /// Pixels over the tolerance and worst channel allowed. Text, shade, colors and places
-/// are the same; only the round edges of the knob and of the line, which the two builds
+/// are the same, but the icon of the volume is NOT checked here: the oracle ran without
+/// the font `Segoe UI Emoji`, so every icon of it is the same empty box. Which icon is
+/// chosen is checked as text, against `icons.tsv`. Only the round edges of the knob and of the line, which the two builds
 /// of Skia antialias differently, take what was measured plus a fifth.
 fn allowed(case: &str) -> (usize, u8) {
     match PLAIN.contains(&case) {
@@ -83,6 +85,20 @@ fn the_bar_of_every_case_looks_like_the_oracle_observed() {
     }
     assert_eq!(seen, 12);
     assert!(failed.is_empty(), "{failed:#?}");
+}
+
+#[test]
+fn the_icon_of_the_volume_is_the_one_the_oracle_chose() {
+    let table = fs::read_to_string(data("icons.tsv")).unwrap();
+    let mut seen = Vec::new();
+    for row in table.lines().filter(|line| !line.starts_with('#')) {
+        let (volume, code) = row.split_once('\t').unwrap();
+        let code = u32::from_str_radix(code.strip_prefix("U+").unwrap(), 16).unwrap();
+        let expected = char::from_u32(code).unwrap().to_string();
+        assert_eq!(face::icon(number(volume)), expected, "volume {volume}");
+        seen.push(number::<i32>(volume));
+    }
+    assert_eq!(seen, [0, 1, 32, 33, 65, 66, 100]);
 }
 
 #[test]

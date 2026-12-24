@@ -62,6 +62,28 @@ impl Painter<'_, '_> {
         self.shown(&item.base, &item.image, origin)
     }
 
+    /// Where the element goes, with the size of the picture when it has none.
+    fn placed(&self, base: &ItemBase, image: &ImageProperties, natural: (i32, i32)) -> Placement {
+        let scale = self.context.scale;
+        let side = |set, natural| position(extent(set, natural, image.scale), scale);
+        Placement {
+            x: position(base.x, scale),
+            y: position(base.y, scale),
+            width: side(image.width, natural.0),
+            height: side(image.height, natural.1),
+            rotation: base.rotation,
+            flip_x: false,
+            opacity: 1.0,
+        }
+    }
+
+    /// The placeholder in the place of a picture.
+    fn card(&mut self, place: &Placement) -> Result<(), RenderError> {
+        let card = placeholder(place.width, place.height)?;
+        draw::picture(self.canvas, &card, place);
+        Ok(())
+    }
+
     fn shown(
         &mut self,
         base: &ItemBase,
@@ -76,29 +98,21 @@ impl Painter<'_, '_> {
         };
         let found = self.find(origin, wanted)?;
         let natural = found.as_ref().map_or((0, 0), Found::size);
-        let scale = self.context.scale;
-        let place = Placement {
-            x: position(base.x, scale),
-            y: position(base.y, scale),
-            width: position(extent(image.width, natural.0, image.scale), scale),
-            height: position(extent(image.height, natural.1, image.scale), scale),
-            rotation: base.rotation,
-            flip_x: false,
-            opacity: 1.0,
-        };
+        let place = self.placed(base, image, natural);
         if place.width <= 0 || place.height <= 0 {
             return Ok(());
         }
         let Some(found) = found else {
-            let card = placeholder(place.width, place.height)?;
-            draw::picture(self.canvas, &card, &place);
-            return Ok(());
+            return self.card(&place);
         };
         let video = found.bar();
+        let failed = matches!(found, Found::Unplayable);
         if !self.put(found, &place, image.cache)? {
-            let card = placeholder(place.width, place.height)?;
-            draw::picture(self.canvas, &card, &place);
-            return Ok(());
+            self.card(&place)?;
+            // A failed video is kept by the C# as a failed picture is, layer and all.
+            if !failed {
+                return Ok(());
+            }
         }
         // Over a failed load too.
         if image.layer {

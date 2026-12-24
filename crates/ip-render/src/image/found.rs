@@ -2,7 +2,6 @@
 
 use ip_model::{ImageProperties, ImageType};
 use ip_paths::{is_plain_name, is_remote_or_device};
-use ip_video::VideoLocation;
 use skia_safe::Image;
 
 use super::asset::Asset;
@@ -12,7 +11,7 @@ use super::source::{
     NOT_LOCAL, NOT_PLAIN, NOT_STREAM, NOT_WEB, Origin, is_stream, is_url, video_location,
 };
 use super::store::{Drawing, Wanted};
-use super::video::{NOT_PLAYED, Shot, bar::Bar};
+use super::video::{Shot, bar::Bar};
 use crate::RenderError;
 use crate::scene::Painter;
 
@@ -28,6 +27,8 @@ pub(crate) enum Found {
         picture: Option<Image>,
     },
     Video(Shot),
+    /// A video that cannot be played: nothing of it is drawn, but its layer is.
+    Unplayable,
 }
 
 impl Found {
@@ -36,6 +37,7 @@ impl Found {
         match self {
             Self::Stored { size, .. } | Self::Plugin { size, .. } => *size,
             Self::Video(shot) => shot.size,
+            Self::Unplayable => (0, 0),
         }
     }
 
@@ -134,25 +136,8 @@ impl Painter<'_, '_> {
         }
     }
 
-    /// The video at `key`, a local file; `None` while it is opened or when it cannot
-    /// be played.
-    fn video(&mut self, key: &str, volume: i32) -> Option<Found> {
-        let now = self.context.charts.now;
-        let shot = match video_location(key) {
-            Some(VideoLocation::File) => self.images.videos.shot(key, volume, now),
-            _ => Err(NOT_PLAYED),
-        };
-        match shot {
-            Ok(shot) => shot.map(Found::Video),
-            Err(reason) => {
-                self.images.store.refuse(key.to_owned(), reason);
-                None
-            }
-        }
-    }
-
     /// `DrawImage` of a cached, plugin or video picture. `false` while there is nothing
-    /// of it to draw yet, as for an SVG whose first drawing is on its way.
+    /// of it to draw, as for an SVG whose first drawing is on its way.
     pub(crate) fn put(
         &mut self,
         found: Found,
@@ -177,6 +162,7 @@ impl Painter<'_, '_> {
                 };
                 draw::picture(self.canvas, &picture, place);
             }
+            Found::Unplayable => return Ok(false),
             Found::Stored { key, .. } => match self.images.store.asset(&key) {
                 Some(Asset::Raster(animation)) => {
                     let index = animation.frame_at(now);

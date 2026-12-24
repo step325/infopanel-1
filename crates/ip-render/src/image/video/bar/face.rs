@@ -103,7 +103,7 @@ fn font(fonts: &FontMgr, family: &str, style: FontStyle, size: f32) -> Result<Fo
     Ok(Font::from_typeface(face, size))
 }
 
-fn icon(volume: i32) -> &'static str {
+pub(super) fn icon(volume: i32) -> &'static str {
     // `(int)(volume * 100)` of the `float` volume of the player.
     match (volume as f32 / 100.0 * 100.0) as i32 {
         0 => "\u{1F507}",

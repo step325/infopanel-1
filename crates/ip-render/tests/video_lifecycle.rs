@@ -8,14 +8,28 @@ mod image_common;
 mod video_common;
 
 use std::fs;
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
-use image_common::{PLACEHOLDER, Studio, pixel};
+use image_common::{GREEN, PLACEHOLDER, Studio, pixel};
 use ip_model::{DisplayItem, ImageItem, ImageType};
 use ip_render::ImageLoadError;
 use video_common::{clip, ffmpeg, is_red, items, red, scratch};
 
 const BOX: (i32, i32) = (20, 20);
+const GREEN_LAYER: &str = "#FF00FF00";
+
+/// The same elements with a layer of green over them.
+fn layered(items: &[DisplayItem]) -> Vec<DisplayItem> {
+    let mut items = items.to_vec();
+    for item in &mut items {
+        if let DisplayItem::Image(item) = item {
+            item.image.layer = true;
+            item.image.layer_color = GREEN_LAYER.to_owned();
+        }
+    }
+    items
+}
 
 /// The one error of a video, after it has been drawn twice with its placeholder and no
 /// element left out.
@@ -27,6 +41,9 @@ fn fails(studio: &mut Studio, items: &[DisplayItem]) -> ImageLoadError {
     studio.draw(items);
     assert!(studio.renderer.take_image_errors().is_empty());
     assert_eq!(errors.len(), 1, "{errors:?}");
+    // The layer of an element goes over the placeholder of a failed video too.
+    let drawn = studio.draw(&layered(items));
+    assert_eq!(pixel(&drawn, 2, 2), GREEN);
     errors.remove(0)
 }
 
@@ -112,6 +129,26 @@ fn a_video_nobody_shows_is_stopped() {
     assert!(gone(&kept));
 }
 
+/// Dropping the renderer waits for its videos, those still being opened included: no
+/// process of theirs is left, nor started later.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_dropped_renderer_leaves_no_process() {
+    let Some(ffmpeg) = ffmpeg() else { return };
+    let (played, opening) = (red(&ffmpeg, "dropped"), red(&ffmpeg, "dropped-early"));
+    let mut studio = Studio::new();
+    studio.loaded(&items(&played, BOX));
+    assert!(video_common::read_by_a_process(&played));
+    studio.draw(&items(&opening, BOX));
+    drop(studio);
+    assert!(!video_common::read_by_a_process(&played));
+    let started = Instant::now();
+    while started.elapsed() < Duration::from_secs(1) {
+        assert!(!video_common::read_by_a_process(&opening));
+        thread::sleep(Duration::from_millis(2));
+    }
+}
+
 #[test]
 fn no_more_than_eight_videos_are_played_at_once() {
     let Some(ffmpeg) = ffmpeg() else { return };
@@ -130,6 +167,8 @@ fn no_more_than_eight_videos_are_played_at_once() {
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert!(errors[0].source.ends_with("8.mp4"), "{errors:?}");
     assert!(errors[0].reason.contains("too many"), "{errors:?}");
+    let drawn = studio.draw(&layered(&many[8..]));
+    assert_eq!(pixel(&drawn, 2, 2), GREEN);
     // It is played once the others are gone.
     studio.at(11, &many[8..]);
     let drawn = studio.loaded(&many[8..]);

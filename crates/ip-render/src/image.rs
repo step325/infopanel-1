@@ -26,6 +26,7 @@
 mod animation;
 mod asset;
 mod draw;
+mod drawn_video;
 mod element;
 mod found;
 mod gauge;

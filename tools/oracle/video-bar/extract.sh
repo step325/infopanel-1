@@ -2,7 +2,8 @@
 # Rebuilds Copied.g.cs from InfoPanel/Drawing/PanelDraw.cs: CreateVideoOverlay whole, and
 # from "// Calculate progress" to the end of the "finally" block of the image branch of
 # Draw, which turns and places the overlay. The only edit: the clock of the live bar is
-# the one of the case.
+# the one of the case. The lines of CreateVideoOverlay that choose the icon of the volume
+# are also cut out on their own, as Icon, so that it can be printed as text.
 set -euo pipefail
 cd "$(dirname "$0")"
 panel=../../../InfoPanel/Drawing/PanelDraw.cs
@@ -37,6 +38,11 @@ between() {
   echo "    int x, int y, int scaledWidth, int scaledHeight) {"
   between "$panel" "// Calculate progress" "finally"
   member "$panel" "finally"
+  echo "}"
+  echo
+  echo "public static string Icon(float volume) {"
+  between "$panel" "var percent = (int)(volume * 100);" "// Measure text widths"
+  echo "return icon;"
   echo "}"
   echo "}"
 } > Copied.g.cs

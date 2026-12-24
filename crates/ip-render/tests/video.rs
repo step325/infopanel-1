@@ -37,7 +37,11 @@ fn before_its_first_frame_a_video_shows_the_placeholder() {
     let Some(ffmpeg) = ffmpeg() else { return };
     let file = red(&ffmpeg, "not-yet");
     let mut studio = Studio::new();
-    let drawn = studio.draw(&items(&file, (40, 20)));
+    let mut item = clip(&file, (40, 20));
+    // No layer while it is only being opened.
+    item.image.layer = true;
+    "#FF00FF00".clone_into(&mut item.image.layer_color);
+    let drawn = studio.draw(&[DisplayItem::Image(item)]);
     assert_eq!(pixel(&drawn, 2, 2), PLACEHOLDER);
 }
 

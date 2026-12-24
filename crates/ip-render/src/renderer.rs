@@ -81,6 +81,8 @@ impl Renderer {
         let mut painter = self.painter(canvas, profile, context, decorations);
         painter.items(items);
         painter.decorate(profile, items);
+        let counted = (!context.charts.preview).then_some(profile.guid);
+        painter.images.videos.end_frame(counted, now);
         painter.charts.forget(now);
         painter.images.sweep(now);
         let failures = painter.failures;

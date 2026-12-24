@@ -223,4 +223,17 @@ public static void Place(SKCanvas canvas, LockedImage cachedImage, ImageDisplayI
                                         canvas.Restore();
                                     }
 }
+
+public static string Icon(float volume) {
+            var percent = (int)(volume * 100);
+            var icon = percent switch
+            {
+                0 => "🔇",
+                < 33 => "🔈",
+                < 66 => "🔉",
+                _ => "🔊"
+            };
+
+return icon;
+}
 }

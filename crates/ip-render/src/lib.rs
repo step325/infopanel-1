@@ -34,10 +34,12 @@
 //! owns one player for each file in use and stops it 10 seconds after its last frame
 //! was asked for ([`Renderer::drop_unused`] does it when nothing is drawn). Differences
 //! from the original: streams and videos of the web are not played yet; a video that
-//! cannot be played, `ffmpeg` missing included, shows the placeholder, where the C# shows
-//! nothing; no more than 8 play at once; a video larger than 1920 x 1080 pixels is
+//! cannot be played, `ffmpeg` missing included, shows the placeholder, under the layer of
+//! the element if it has one, where the C# shows the layer alone; no more than 8 play at once; a video larger than 1920 x 1080 pixels is
 //! decoded at that size. The control bar of `ShowPanel` is that of `PanelDraw`, the
-//! volume it shows included, though nothing is heard.
+//! volume it shows included, though nothing is heard: that of the loudest element over all
+//! the profiles, which here counts from the end of the frame that draws it, so a change
+//! shows one frame late, and a profile no longer drawn counts for a second more.
 //!
 //! SVG files are neither read nor drawn here: the `infopanel-svg` helper (`ip_svg`, which
 //! says where its pictures differ) does it in a process of its own, at the size each

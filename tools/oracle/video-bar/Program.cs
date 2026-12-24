@@ -1,5 +1,6 @@
 // Draws each case of cases.tsv: the bar of a video on a gray canvas, as PanelDraw places it
-// on a picture of the given box and rotation.
+// on a picture of the given box and rotation; and writes in icons.tsv the code point of the
+// icon of the volume at the edges of its choice.
 #nullable enable
 using System;
 using System.Globalization;
@@ -36,6 +37,17 @@ internal static class Program
         var folder = Path.GetFullPath(args[0]);
         var rows = File.ReadAllLines(Path.Combine(folder, "cases.tsv")).Where(line => line.Length > 0 && !line.StartsWith('#'));
         foreach (var row in rows.Select(line => line.Split('\t'))) Draw(folder, row);
+        Icons(folder);
+    }
+
+    private static void Icons(string folder)
+    {
+        // volume in percent, code point; the float is that of LockedImage.UpdateVolume.
+        var lines = new[] { 0, 1, 32, 33, 65, 66, 100 }
+            .Select(volume => $"{volume}\tU+{char.ConvertToUtf32(PanelDraw.Icon(volume / 100f), 0):X4}")
+            .ToArray();
+        File.WriteAllText(Path.Combine(folder, "icons.tsv"), "# volume\tcode point\n" + string.Join("\n", lines) + "\n");
+        foreach (var line in lines) Console.WriteLine($"icon {line}");
     }
 
     // name, x, y, width, height, rotation, current ms, duration ms, frame rate, volume, status, clock ms

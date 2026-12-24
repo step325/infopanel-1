@@ -8,9 +8,6 @@ use skia_safe::{AlphaType, ColorType, Data, Image, ImageInfo, images};
 use super::Shot;
 use super::bar::Bar;
 
-/// For this long the loudest element that shows a video stays the loudest.
-const HEARD: Duration = Duration::from_secs(1);
-
 /// What has gone wrong with a video that was open.
 pub(super) struct Trouble {
     pub(super) reason: String,
@@ -18,13 +15,26 @@ pub(super) struct Trouble {
     pub(super) given_up: bool,
 }
 
+/// The trouble of this state, if it has not been told yet. A video that plays again is
+/// news the next time it stops.
+fn news(told: &mut bool, state: PlayerState) -> Option<Trouble> {
+    if state == PlayerState::Playing {
+        *told = false;
+    }
+    let trouble = match state {
+        PlayerState::Failed(reason) => Some((reason, true)),
+        PlayerState::Retrying(reason) if !*told => Some((reason, false)),
+        _ => None,
+    };
+    *told |= trouble.is_some();
+    trouble.map(|(reason, given_up)| Trouble { reason, given_up })
+}
+
 pub(super) struct Playing {
     player: VideoPlayer,
     /// The picture last drawn, with its number and its instant.
     picture: Option<(u64, Duration, Image)>,
-    /// The highest volume of the elements lately, and when.
-    loudest: (i32, Duration),
-    /// A trouble has been told already.
+    /// The trouble that goes on has been told already.
     told: bool,
 }
 
@@ -41,7 +51,6 @@ impl Playing {
         Self {
             player,
             picture: None,
-            loudest: (0, Duration::ZERO),
             told: false,
         }
     }
@@ -81,16 +90,8 @@ impl Playing {
         }
     }
 
-    fn volume(&mut self, volume: i32, now: Duration) -> i32 {
-        let (best, at) = self.loudest;
-        if volume >= best || now.saturating_sub(at) >= HEARD {
-            self.loudest = (volume.max(0), now);
-        }
-        self.loudest.0
-    }
-
     /// What to show now, and a trouble not told yet.
-    pub(super) fn shot(&mut self, volume: i32, now: Duration) -> (Shot, Option<Trouble>) {
+    pub(super) fn shot(&mut self, volume: i32) -> (Shot, Option<Trouble>) {
         self.take_latest();
         let state = self.player.state();
         let info = self.player.info();
@@ -101,17 +102,30 @@ impl Playing {
                 position: self.picture.as_ref().map(|p| p.1).unwrap_or_default(),
                 duration: info.duration.unwrap_or_default(),
                 frame_rate: info.frame_rate.per_second(),
-                volume: self.volume(volume, now),
+                volume,
                 playing: state == PlayerState::Playing,
             },
         };
-        let trouble = match state {
-            PlayerState::Failed(reason) => Some((reason, true)),
-            PlayerState::Retrying(reason) if !self.told => Some((reason, false)),
-            _ => None,
-        };
-        self.told |= trouble.is_some();
-        let trouble = trouble.map(|(reason, given_up)| Trouble { reason, given_up });
+        let trouble = news(&mut self.told, state);
         (shot, trouble)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ip_video::PlayerState;
+
+    use super::news;
+
+    #[test]
+    fn each_interruption_is_told_once() {
+        let mut told = false;
+        let mut reason = |state| news(&mut told, state).map(|trouble| trouble.reason);
+        let gone = |why: &str| PlayerState::Retrying(why.to_owned());
+        assert_eq!(reason(PlayerState::Playing), None);
+        assert_eq!(reason(gone("first")).as_deref(), Some("first"));
+        assert_eq!(reason(gone("first")), None);
+        assert_eq!(reason(PlayerState::Playing), None);
+        assert_eq!(reason(gone("second")).as_deref(), Some("second"));
     }
 }
