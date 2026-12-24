@@ -19,6 +19,14 @@ pub struct GaugeState {
     updated: Option<Duration>,
 }
 
+impl GaugeState {
+    /// The image nearest to the needle (`CurrentImage`), which gives a gauge without a
+    /// size of its own the one it is selected by.
+    pub fn current(&self) -> usize {
+        usize::try_from(to_i32(round_even(self.index))).unwrap_or(0)
+    }
+}
+
 /// The image to draw and, between two of them, the next one faded over it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GaugeFrame<'a> {

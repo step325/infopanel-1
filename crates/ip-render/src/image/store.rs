@@ -24,7 +24,7 @@ pub struct ImageLoadError {
 }
 
 /// What the element asking for a picture wants of it.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Wanted {
     /// Never dropped, as the images of a gauge.
     pub(crate) persistent: bool,

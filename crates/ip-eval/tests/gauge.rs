@@ -120,3 +120,30 @@ fn an_image_that_could_not_be_read_is_left_out() {
     let snapshot = publish("hwinfo", "", None);
     assert!(gauge_frame(&item, &snapshot, Duration::ZERO, &mut state).is_none());
 }
+
+/// Deduced from `CurrentImage`: the index rounded to even, which is the image the C#
+/// takes the size of the element from.
+#[test]
+fn the_current_image_is_the_nearest_to_the_needle_rounded_to_even_deduced() {
+    let image = || GaugeImage::Image(ImageItem::default());
+    let item = GaugeItem {
+        binding: binding("hwinfo"),
+        animation_speed: 1.0,
+        images: (0..4).map(|_| image()).collect(),
+        ..GaugeItem::default()
+    };
+    let snapshot = publish("hwinfo", "", Some(measure(0.0, 0.0, None, 100.0)));
+    let mut state = GaugeState::default();
+    assert_eq!(state.current(), 0);
+    // One image per second: 1/60 at the first frame, then where the time says.
+    let mut now = Duration::from_secs(100);
+    let mut at = |step: u64, state: &mut GaugeState| {
+        now += Duration::from_millis(step);
+        gauge_frame(&item, &snapshot, now, state).unwrap();
+        state.current()
+    };
+    assert_eq!(at(0, &mut state), 0);
+    assert_eq!(at(1000, &mut state), 1);
+    assert_eq!(at(1000, &mut state), 2);
+    assert_eq!(at(2000, &mut state), 3);
+}

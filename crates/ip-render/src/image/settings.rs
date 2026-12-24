@@ -29,6 +29,11 @@ impl Renderer {
         self.images.store.loader.wait(timeout)
     }
 
+    /// Whether the frames drawn so far have asked for something not shown yet.
+    pub(crate) fn images_pending(&self) -> bool {
+        self.images.store.loader.pending()
+    }
+
     /// Forgets a file or address that has changed, so that it is loaded again. `source`
     /// is the full path or the address.
     pub fn invalidate_image(&mut self, source: &str) {

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Drawing oracle for a whole profile of crates/ip-render: PanelDraw.Run and
+       PanelDraw.Draw of the Windows program with everything they call, cut out by
+       extract.sh, with GraphDraw.cs, GradientType.cs, CanvasExtensions.cs and
+       TypedMemoryCache.cs compiled as they are and the text functions of the render
+       oracle. Stubs.cs holds the models and what the program reads around them.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-render/tests/data/profile -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>InfoPanel.Drawing</RootNamespace>
+    <NoWarn>CS0649;CS0169;CS0414;CS8618;CS0108;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel/Drawing/GraphDraw.cs" Link="GraphDraw.cs" />
+    <Compile Include="../../../InfoPanel/Drawing/GradientType.cs" Link="GradientType.cs" />
+    <Compile Include="../../../InfoPanel/Extensions/CanvasExtensions.cs" Link="CanvasExtensions.cs" />
+    <Compile Include="../../../InfoPanel/Utils/TypedMemoryCache.cs" Link="TypedMemoryCache.cs" />
+    <Compile Include="../render/Copied.g.cs" Link="Text.g.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.2" />
+    <PackageReference Include="Topten.RichTextKit" Version="0.4.167" />
+    <PackageReference Include="HarfBuzzSharp" Version="7.3.0.3" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="7.3.0.3" />
+    <PackageReference Include="Svg.Skia" Version="4.3.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.5" />
+  </ItemGroup>
+</Project>

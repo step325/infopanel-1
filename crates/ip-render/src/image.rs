@@ -24,6 +24,9 @@ use std::path::PathBuf;
 use ip_eval::GaugeState;
 use ip_model::ItemId;
 
+pub(crate) use source::Origin;
+pub(crate) use store::Wanted;
+
 pub use source::{Network, PluginFrame, PluginImageSource, USER_AGENT};
 pub use store::ImageLoadError;
 
@@ -35,7 +38,7 @@ pub(crate) struct ImageState {
     plugins: Option<Box<dyn PluginImageSource>>,
     /// Where the needle of each gauge is. An item costs a few bytes, and an item keeps
     /// its place however long it is not drawn, as in the C#.
-    gauges: HashMap<ItemId, GaugeState>,
+    pub(crate) gauges: HashMap<ItemId, GaugeState>,
     /// Buffer of the plugin images.
     pixels: Vec<u8>,
 }

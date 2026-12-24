@@ -37,23 +37,27 @@ impl Painter<'_, '_> {
         self.image(&item.base, &item.image)
     }
 
-    pub(crate) fn http_image(&mut self, item: &HttpImageItem) -> Result<(), RenderError> {
+    /// The address an HTTP image shows now, which its sensor says.
+    pub(crate) fn http_origin(&self, item: &HttpImageItem) -> Origin {
         let text = &self.context.text;
-        let address = http_image_address(item, text.snapshot, text.locale);
-        let origin = match address {
-            Some(address) => match address.strip_prefix("plugin-image://") {
-                Some(rest) => match rest.split_once('/') {
-                    Some((plugin, image)) => Origin::Plugin {
-                        plugin: plugin.to_owned(),
-                        image: image.to_owned(),
-                    },
-                    None => Origin::Nothing,
+        let Some(address) = http_image_address(item, text.snapshot, text.locale) else {
+            return Origin::Nothing;
+        };
+        match address.strip_prefix("plugin-image://") {
+            Some(rest) => match rest.split_once('/') {
+                Some((plugin, image)) => Origin::Plugin {
+                    plugin: plugin.to_owned(),
+                    image: image.to_owned(),
                 },
-                None if is_url(&address) => Origin::Path(address),
                 None => Origin::Nothing,
             },
+            None if is_url(&address) => Origin::Path(address),
             None => Origin::Nothing,
-        };
+        }
+    }
+
+    pub(crate) fn http_image(&mut self, item: &HttpImageItem) -> Result<(), RenderError> {
+        let origin = self.http_origin(item);
         self.shown(&item.base, &item.image, origin)
     }
 

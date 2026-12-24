@@ -25,6 +25,7 @@ mod shape;
 mod spaces;
 mod table;
 
+pub(crate) use item::request;
 pub use library::{FaceInfo, FontLibrary, InstalledFont};
 pub use names::extract_base_family_name;
 pub use run::{GlyphRun, RunKind};

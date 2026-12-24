@@ -5,7 +5,7 @@ use ip_model::BarItem;
 use skia_safe::gradient::{Colors, Gradient, Interpolation, shaders};
 use skia_safe::{Canvas, Color, Color4f, Path, PathBuilder, RRect, Rect, TileMode};
 
-use super::paint::{fill, frame, frame_box, optional};
+use crate::paint::{fill, frame, frame_box, optional};
 
 /// The room inside the frame and the radius of its corners.
 fn inner(item: &BarItem) -> (Rect, f32) {

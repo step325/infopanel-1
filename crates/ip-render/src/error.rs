@@ -29,6 +29,9 @@ pub enum RenderError {
     /// A picture cannot be decoded or encoded.
     #[error("cannot {0} the picture")]
     Picture(&'static str),
+    /// A picture cannot be written to its file.
+    #[error("cannot save the picture: {0}")]
+    Save(String),
     /// Two pictures of different size cannot be compared.
     #[error("pictures of {expected:?} and {actual:?} pixels")]
     SizeMismatch {

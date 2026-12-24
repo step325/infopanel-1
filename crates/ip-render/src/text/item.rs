@@ -9,7 +9,7 @@ use crate::placement::{position, with_clip};
 use crate::scene::Painter;
 
 /// What the element asks of the font engine at this scale.
-pub(super) fn request(style: &TextStyle, scale: f32) -> TextRequest<'_> {
+pub(crate) fn request(style: &TextStyle, scale: f32) -> TextRequest<'_> {
     TextRequest {
         font: FontChoice {
             family: &style.font,

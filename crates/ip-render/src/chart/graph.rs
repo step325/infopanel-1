@@ -5,9 +5,9 @@ use ip_eval::{GraphPoint, GraphValues, Level};
 use ip_model::{ChartProperties, GraphItem, GraphType};
 use skia_safe::{Canvas, Path, PathBuilder, Point, Rect};
 
-use super::paint::{fill, frame, frame_box, stroke};
 use crate::RenderError;
 use crate::color::color;
+use crate::paint::{fill, frame, frame_box, stroke};
 
 /// Where each sample is: `step` pixels from the previous, leftwards from the right edge.
 fn line_points(item: &GraphItem, samples: &[GraphPoint]) -> Vec<Point> {
@@ -80,7 +80,7 @@ fn one_line(canvas: &Canvas, item: &GraphItem, points: &[Point]) -> Result<(), R
         canvas.draw_path(&path, &fill(color(&item.fill_color)?));
     }
     let line = color(&item.chart.color)?;
-    canvas.draw_path(&path, &stroke(line, thickness));
+    canvas.draw_path(&path, &stroke(line, thickness as f32));
     Ok(())
 }
 
@@ -108,7 +108,10 @@ fn by_level(
             canvas.draw_path(&under, &fill(color(area_color(item, level))?));
         }
         let line = through(stretch[0], &stretch[1..]).detach();
-        let paint = stroke(color(line_color(&item.chart, level))?, item.thickness);
+        let paint = stroke(
+            color(line_color(&item.chart, level))?,
+            item.thickness as f32,
+        );
         canvas.draw_path(&line, &paint);
     }
     Ok(())
@@ -133,7 +136,7 @@ fn histogram(canvas: &Canvas, item: &GraphItem, samples: &[GraphPoint]) -> Resul
             canvas.draw_rect(bar, &fill(color(&item.fill_color)?));
         }
         let outline = color(line_color(&item.chart, sample.level))?;
-        canvas.draw_rect(bar, &stroke(outline, 1));
+        canvas.draw_rect(bar, &stroke(outline, 1.0));
     }
     Ok(())
 }

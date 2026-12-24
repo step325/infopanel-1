@@ -97,6 +97,11 @@ impl Loader {
         self.ready.push(loaded);
     }
 
+    /// Whether something asked for has not been taken yet.
+    pub(crate) fn pending(&self) -> bool {
+        self.in_flight > 0 || !self.ready.is_empty()
+    }
+
     /// What has arrived.
     pub(crate) fn take(&mut self) -> Vec<Loaded> {
         while let Ok(loaded) = self.receiver.try_recv() {

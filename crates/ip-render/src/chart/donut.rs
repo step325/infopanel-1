@@ -4,9 +4,9 @@
 use ip_model::DonutItem;
 use skia_safe::{Canvas, Color, Path, PathBuilder, PathDirection, Point, Rect};
 
-use super::paint::{fill, stroke};
 use crate::RenderError;
 use crate::color::color;
+use crate::paint::{fill, stroke};
 
 /// The two radii of the ring; the centre is at `(1 + outer, 1 + outer)`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -55,7 +55,7 @@ fn sector(ring: Ring, sweep: f32) -> Path {
 
 /// The one pixel border of a part of the ring: two arcs and the two ends.
 fn outline(canvas: &Canvas, ring: Ring, sweep: f32, color: Color) {
-    let paint = stroke(color, 1);
+    let paint = stroke(color, 1.0);
     let (outer, inner) = (ring.outer - 0.5, ring.inner + 0.5);
     for radius in [outer, inner] {
         let mut builder = PathBuilder::new();

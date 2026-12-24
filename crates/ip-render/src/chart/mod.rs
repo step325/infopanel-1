@@ -10,7 +10,6 @@ mod bar;
 mod donut;
 mod graph;
 mod memory;
-mod paint;
 
 use ip_eval::{ChartFrame, bar_value, donut_value, graph_values};
 use ip_model::{BarItem, ChartProperties, DonutItem, GraphItem, ItemBase};
@@ -43,7 +42,7 @@ fn copy(
     let target = Rect::from_xywh(x as f32, y as f32, width as f32, height as f32);
     let sampling = SamplingOptions::new(FilterMode::Linear, MipmapMode::Nearest);
     let image = surface.image();
-    let paint = paint::smooth();
+    let paint = crate::paint::smooth();
     canvas.draw_image_rect_with_sampling_options(image, None, target, sampling, &paint);
     canvas.restore();
 }

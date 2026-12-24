@@ -6,8 +6,10 @@ use skia_safe::Color;
 
 use crate::chart::ChartMemory;
 use crate::color::parse_color;
+use crate::decorate::Decorations;
 use crate::image::ImageState;
 use crate::scene::{FrameContext, ItemFailure, Painter};
+use crate::shape::ShapeClocks;
 use crate::surface::Surface;
 use crate::{FontLibrary, RenderError};
 
@@ -26,6 +28,7 @@ pub struct Renderer {
     fonts: FontLibrary,
     surface: Option<Surface>,
     charts: ChartMemory,
+    shapes: ShapeClocks,
     pub(crate) images: ImageState,
 }
 
@@ -40,12 +43,24 @@ impl Renderer {
         &mut self.fonts
     }
 
-    /// Draws the items in the order of the list: the last one is on top.
+    /// Draws the items in the order of the list: the last one is on top. Guides and the
+    /// marks of the editor are left out.
     pub fn render(
         &mut self,
         profile: &Profile,
         items: &[DisplayItem],
         context: &FrameContext<'_>,
+    ) -> Result<Rendered, RenderError> {
+        self.render_decorated(profile, items, context, &Decorations::default())
+    }
+
+    /// Draws the items, and over them what `decorations` asks for.
+    pub fn render_decorated(
+        &mut self,
+        profile: &Profile,
+        items: &[DisplayItem],
+        context: &FrameContext<'_>,
+        decorations: &Decorations<'_>,
     ) -> Result<Rendered, RenderError> {
         let size = (profile.width, profile.height);
         let mut surface = match self.surface.take() {
@@ -69,8 +84,12 @@ impl Renderer {
             assets: self.images.folder(&profile.guid.to_string()),
             images: &mut self.images,
             failures: Vec::new(),
+            shapes: &mut self.shapes,
+            decorations,
+            marks: Vec::new(),
         };
         painter.items(items);
+        painter.decorate(profile, items);
         painter.charts.forget(now);
         painter.images.store.sweep(now);
         let failures = painter.failures;

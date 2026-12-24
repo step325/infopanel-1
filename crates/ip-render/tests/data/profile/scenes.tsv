@@ -1,0 +1,8 @@
+# name	items	width	height	background	font scale	millis	selected	hover	grid	scale
+everything	everything	640	360	#FF101418	1.33	2000	-	-	-	1
+selection-on	everything	640	360	#FF101418	1.33	2100	InfoPanel,right end,drives,picture,shown,web,needle,wave,star,guide h,guide v,in a group,pill,edge,outside,cluster,ghost	cluster	20	1
+selection-off	everything	640	360	#FF101418	1.33	2700	InfoPanel,right end,drives,picture,shown,web,needle,wave,star,guide h,guide v,in a group,pill,edge,outside,cluster,ghost	cluster	20	1
+hover-inner	everything	640	360	#00000000	1	2100	-	inner	20	1
+shapes	shapes	640	500	#FF202830	1	0	-	-	-	1
+shapes-later	shapes	640	500	#FF202830	1	1234	-	-	-	1
+shapes-half	shapes	320	250	#FF202830	1	0	-	-	-	0.5

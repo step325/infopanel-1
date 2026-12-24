@@ -9,7 +9,9 @@ use ip_sensors::History;
 use skia_safe::Canvas;
 
 use crate::chart::ChartMemory;
+use crate::decorate::{Decorations, Marks};
 use crate::image::ImageState;
+use crate::shape::ShapeClocks;
 use crate::{FontLibrary, RenderError};
 
 /// What a frame reads besides the profile.
@@ -61,6 +63,9 @@ pub(crate) struct Painter<'a, 'c> {
     /// The folder of the assets of the profile.
     pub(crate) assets: Option<PathBuf>,
     pub(crate) failures: Vec<ItemFailure>,
+    pub(crate) shapes: &'a mut ShapeClocks,
+    pub(crate) decorations: &'a Decorations<'a>,
+    pub(crate) marks: Marks,
 }
 
 impl Painter<'_, '_> {
@@ -72,7 +77,7 @@ impl Painter<'_, '_> {
                 continue;
             }
             let saved = self.canvas.save();
-            if let Err(error) = self.item(item) {
+            if let Err(error) = self.item(item).and_then(|()| self.note(item)) {
                 let name = item.base().map(|base| base.name.clone());
                 let name = name.unwrap_or_default();
                 self.failures.push(ItemFailure { name, error });
@@ -100,7 +105,15 @@ impl Painter<'_, '_> {
             DisplayItem::HttpImage(image) => self.http_image(image),
             DisplayItem::SensorImage(image) => self.sensor_image(image),
             DisplayItem::Gauge(gauge) => self.gauge(gauge),
-            other => Err(RenderError::NotDrawnYet(kind(other))),
+            DisplayItem::Shape(shape) => {
+                self.shape(shape);
+                Ok(())
+            }
+            DisplayItem::Guide(guide) => {
+                self.guide(guide);
+                Ok(())
+            }
+            DisplayItem::Opaque(_) => Err(RenderError::NotDrawnYet("unknown")),
         }
     }
 
@@ -115,13 +128,5 @@ impl Painter<'_, '_> {
             Some(TextContent::Table(table)) => self.table(base, style, &table),
             None => Ok(()),
         }
-    }
-}
-
-fn kind(item: &DisplayItem) -> &'static str {
-    match item {
-        DisplayItem::Shape(_) => "shape",
-        DisplayItem::Guide(_) => "guide",
-        _ => "unknown",
     }
 }

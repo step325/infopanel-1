@@ -28,30 +28,50 @@
 //! are not drawn yet. Downloads and plugin images come through [`Network`] and
 //! [`PluginImageSource`], which the program provides.
 //!
+//! Shapes, gradients, guides, grid and selection marks are those of `PanelDraw.cs`; an
+//! element that fails is left out alone, where the C# loses the whole frame. Guides and
+//! marks are drawn only when [`Decorations`] asks for them: to show a profile as the C#
+//! program does on Windows, ask for the guides on every consumer.
+//!
+//! [`SharedFrames`] holds the one numbered frame of each profile for its consumers,
+//! [`Renderer::save_png`] writes a still picture and [`SkiaJpegEncoder`] is the JPEG
+//! encoder of the panels. The `FPS` band of the windows and the fit to the size and
+//! rotation of a panel are not here yet.
+//!
 //! The expected values of the tests come from `tools/oracle/render`, which runs the
-//! original C# text functions, and from `tools/oracle/charts`, which runs those of the
-//! charts and tables, and from `tools/oracle/images`, which runs those of the images.
+//! original C# text functions, `tools/oracle/charts`, which runs those of the charts and
+//! tables, `tools/oracle/images`, which runs those of the images, `tools/oracle/profile`,
+//! which runs the whole `PanelDraw.Run`, and `tools/oracle/jpeg`.
 
 mod chart;
 mod color;
 mod compare;
+mod decorate;
 mod error;
 mod image;
+mod jpeg;
+mod paint;
 mod pixels;
 mod placement;
 mod renderer;
 mod scene;
+mod shape;
+mod shared;
+mod still;
 mod surface;
 mod text;
 
 pub use color::parse_color;
 pub use compare::{Comparison, compare};
+pub use decorate::{Decorations, Grid, Selection};
 pub use error::RenderError;
 pub use image::{ImageLoadError, Network, PluginFrame, PluginImageSource, USER_AGENT};
+pub use jpeg::SkiaJpegEncoder;
 pub use pixels::Pixels;
 pub use placement::position;
 pub use renderer::{Rendered, Renderer};
 pub use scene::{ChartClock, FrameContext, ItemFailure};
+pub use shared::{NumberedFrame, SharedFrames, Subscription};
 pub use text::{
     FaceInfo, FontChoice, FontLibrary, GlyphRun, InstalledFont, RunKind, TextLayout, TextLine,
     TextRequest, extract_base_family_name,
