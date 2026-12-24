@@ -4,6 +4,10 @@
        loads it in the shipped host. -->
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Loaded by the shipped Windows host: tools/oracle/Directory.Build.props takes the
+         win-x64 of the repository away from the oracle programs, so it is said here. -->
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
