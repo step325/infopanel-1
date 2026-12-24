@@ -76,6 +76,13 @@ macro_rules! display_items {
                 }
             }
 
+            fn base_mut(&mut self) -> Option<&mut ItemBase> {
+                match self {
+                    $(Self::$variant(item) => Some(&mut item.base),)+
+                    Self::Opaque(_) => None,
+                }
+            }
+
             pub(crate) fn from_element(element: &XmlElement) -> Self {
                 let typed = match element.xsi_attribute("type").filter(|_| element.name() == TAG) {
                     $(Some(stringify!($class)) => properties::read(element).map(Self::$variant),)+

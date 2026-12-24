@@ -4,7 +4,7 @@ mod common;
 use common::{arial, forget, load, saved, text_of};
 use ip_model::{
     BarItem, CalendarItem, ClockItem, DisplayItem, DonutItem, GaugeItem, GraphItem, GroupItem,
-    GuideItem, HttpImageItem, ImageItem, ItemBase, SensorImageItem, SensorItem, ShapeItem,
+    GuideItem, HttpImageItem, ImageItem, ItemBase, ItemId, SensorImageItem, SensorItem, ShapeItem,
     TableSensorItem, TextItem,
 };
 
@@ -114,4 +114,32 @@ fn each_item_has_an_identity_which_a_copy_keeps_and_equality_ignores() {
     assert_ne!(first.id, second.id);
     assert_eq!(first, second);
     assert_eq!(first.clone().id, first.id);
+}
+
+/// Next to the test above, which is about the plain copy: the second item of a
+/// duplication, as each `Clone` of the C# that gives a new `Guid`.
+#[test]
+fn a_duplicate_has_identities_of_its_own_the_items_of_groups_included() {
+    let inner = DisplayItem::Group(GroupItem {
+        items: vec![DisplayItem::Bar(BarItem::default())],
+        ..GroupItem::default()
+    });
+    let group = DisplayItem::Group(GroupItem {
+        items: vec![inner, DisplayItem::Graph(GraphItem::default())],
+        ..GroupItem::default()
+    });
+    let copy = group.duplicate();
+    assert_eq!(copy, group);
+    let (before, after) = (identities(&group), identities(&copy));
+    assert_eq!(before.len(), 4);
+    assert!(after.iter().all(|id| !before.contains(id)), "{after:?}");
+}
+
+/// The identities of an item and of everything inside it.
+fn identities(item: &DisplayItem) -> Vec<ItemId> {
+    let mut found: Vec<ItemId> = item.base().map(|base| base.id).into_iter().collect();
+    if let DisplayItem::Group(group) = item {
+        found.extend(group.items.iter().flat_map(identities));
+    }
+    found
 }
