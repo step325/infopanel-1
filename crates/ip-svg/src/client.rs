@@ -3,6 +3,7 @@
 
 mod answer;
 mod process;
+mod turn;
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -45,11 +46,14 @@ impl Reader {
         }
     }
 
-    /// Reads a file, which may take long: not for the drawing thread.
+    /// Reads a file, which may take long: not for the drawing thread. No more than two
+    /// helpers run at once in the whole program: the others wait here, and their time
+    /// starts when their helper does.
     pub fn read(&self, bytes: &[u8]) -> Result<Plain, String> {
         if bytes.len() > LARGEST {
             return Err("the SVG is too large".to_owned());
         }
+        let _turn = turn::take();
         let family = self.family.as_deref();
         let output = process::run(&self.program, family, bytes, self.limit)?;
         answer::parse(output)

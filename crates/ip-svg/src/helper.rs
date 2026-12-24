@@ -22,6 +22,10 @@ pub(crate) const OUT_OF_TIME: i32 = 3;
 
 /// The whole work of the helper.
 pub fn main() {
+    // A hostile file makes the helper abort: that must not fill the disk with dumps.
+    // Lowering a limit is always allowed; were it not, the picture is still read.
+    #[cfg(unix)]
+    let _ = rlimit::Resource::CORE.set(0, 0);
     let watch = thread::Builder::new().spawn(|| {
         thread::sleep(LIFE);
         std::process::exit(OUT_OF_TIME);

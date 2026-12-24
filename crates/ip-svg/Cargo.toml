@@ -14,3 +14,6 @@ workspace = true
 [dependencies]
 cap.workspace = true
 usvg.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rlimit.workspace = true
