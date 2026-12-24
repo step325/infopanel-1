@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use ip_frame::Frame;
 use ip_model::{DisplayItem, Guid, Profile};
-use ip_render::{Decorations, Renderer};
+use ip_render::{AskedPictures, Decorations, Renderer};
 use ip_ui::{PREVIEW_SIZE, Thumbnail};
 
 use rules::{Rotation, element, fit};
@@ -28,6 +28,9 @@ pub(super) struct Pictures {
     rotation: Rotation,
     /// The cards that have a preview.
     drawn: HashSet<Guid>,
+    /// What the preview of each profile last asked for, kept between two of its turns
+    /// (`TouchProfileImages`).
+    asked: HashMap<Guid, AskedPictures>,
     followed_at: Option<Duration>,
     /// The latest picture of each panel.
     shown: HashMap<Thumbnail, Frame>,
@@ -112,15 +115,20 @@ impl Pictures {
             (desk.previews.clone(), desk.thumbnails.clone())
         };
         self.drawn.retain(|card| cards.contains(card));
+        self.keep(painting, renderer, &cards, now);
         let mut sound = true;
         for card in self.rotation.due(&cards, &self.drawn, now) {
             let Some(scene) = painting.scenes.get(card) else {
                 continue;
             };
             let mut made = None;
-            let draw = || made = preview(painting, renderer, &scene, now);
+            let draw = || {
+                renderer.start_noting();
+                made = preview(painting, renderer, &scene, now);
+            };
             let outcome = panics.guard(card, &scene, now, draw);
             sound &= !outcome.panicked;
+            self.asked.insert(card, renderer.take_noted());
             if let Some(frame) = made {
                 self.drawn.insert(card);
                 painting.studio.lock().made_previews.insert(card, frame);
@@ -128,6 +136,24 @@ impl Pictures {
             }
         }
         sound && self.follow(painting, renderer, &panels, now)
+    }
+
+    /// While cards are on the screen, the pictures of every profile once drawn stay,
+    /// shown or not: with many of them a turn comes later than a picture is dropped.
+    fn keep(
+        &mut self,
+        painting: &Painting,
+        renderer: &mut Renderer,
+        cards: &[Guid],
+        now: Duration,
+    ) {
+        self.asked
+            .retain(|profile, _| painting.scenes.get(*profile).is_some());
+        if !cards.is_empty() {
+            for pictures in self.asked.values() {
+                renderer.keep_pictures(pictures, now);
+            }
+        }
     }
 
     fn follow(

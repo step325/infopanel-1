@@ -6,6 +6,8 @@ use ip_ui::PictureSource;
 
 use super::rules::{Rotation, element, fit};
 
+mod kept;
+
 fn card(number: u8) -> Guid {
     Guid::from_bytes([number; 16])
 }

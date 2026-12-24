@@ -5,6 +5,7 @@
 mod arrival;
 mod budget;
 mod entry;
+mod keep;
 
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
@@ -66,11 +67,16 @@ pub(crate) struct ImageStore {
     /// The sources already reported as not to be opened.
     refused: HashSet<String>,
     budget: Budget,
+    /// The sources asked for, while they are noted (`keep`).
+    pub(super) noted: Option<HashSet<String>>,
 }
 
 impl ImageStore {
     /// The picture of `key`, or `None` while its first load is on its way.
     pub(crate) fn get(&mut self, key: &str, wanted: Wanted, now: Duration) -> Option<&mut Asset> {
+        if let Some(noted) = &mut self.noted {
+            noted.insert(key.to_owned());
+        }
         if self
             .entries
             .get(key)

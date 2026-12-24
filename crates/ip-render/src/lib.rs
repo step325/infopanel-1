@@ -92,7 +92,9 @@ pub use decode::decode_picture;
 pub use decorate::{Decorations, FpsReading, Grid, ItemBounds, Selection};
 pub use error::RenderError;
 pub use fit::fit_to_panel;
-pub use image::{ImageLoadError, Network, PluginFrame, PluginImageSource, USER_AGENT};
+pub use image::{
+    AskedPictures, ImageLoadError, Network, PluginFrame, PluginImageSource, USER_AGENT,
+};
 pub use jpeg::SkiaJpegEncoder;
 pub use pixels::Pixels;
 pub use placement::position;

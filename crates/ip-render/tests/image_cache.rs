@@ -7,6 +7,8 @@
 mod common;
 mod image_common;
 
+use std::time::Duration;
+
 use image_common::{BLACK, BLUE, GREEN, PLACEHOLDER, RED, Studio, assets, pixel, solid, web_image};
 use ip_model::{DisplayItem, GaugeImage, GaugeItem};
 use ip_render::Renderer;
@@ -170,4 +172,24 @@ fn without_a_network_a_web_image_is_a_failed_load() {
     let drawn = studio.loaded(&[DisplayItem::Image(web_image(URL))]);
     assert_eq!(pixel(&drawn, 2, 2), BLACK);
     assert_eq!(studio.renderer.take_image_errors().len(), 1);
+}
+
+/// `TouchProfileImages` of the previews: what a frame asked for is kept while no frame
+/// asks for it.
+#[test]
+fn a_picture_kept_outlives_the_ten_seconds_of_one_nobody_asks_for() {
+    let mut studio = Studio::new();
+    studio.web.serve(URL, solid(RED));
+    let items = [DisplayItem::Image(web_image(URL))];
+    studio.loaded(&items);
+    studio.renderer.start_noting();
+    studio.draw(&items);
+    let asked = studio.renderer.take_noted();
+    for seconds in [8, 16, 24] {
+        let now = Duration::from_secs(seconds);
+        studio.renderer.keep_pictures(&asked, now);
+        studio.renderer.drop_unused(now);
+    }
+    assert_eq!(pixel(&studio.at(30, &items), 2, 2), RED);
+    assert_eq!(studio.web.calls(), 1, "loaded once");
 }

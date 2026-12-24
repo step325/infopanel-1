@@ -33,6 +33,7 @@ mod gauge;
 #[cfg(test)]
 #[path = "../tests/image_common/helper_path.rs"]
 mod helper_path;
+mod kept;
 mod loader;
 mod placeholder;
 mod plugin;
@@ -52,6 +53,7 @@ use ip_model::ItemId;
 pub(crate) use source::Origin;
 pub(crate) use store::Wanted;
 
+pub use kept::AskedPictures;
 pub use source::{Network, PluginFrame, PluginImageSource, USER_AGENT};
 pub use store::ImageLoadError;
 
