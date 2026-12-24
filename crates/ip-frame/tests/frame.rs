@@ -65,3 +65,16 @@ fn a_frame_declares_its_shape() {
     assert_eq!(frame.format(), PixelFormat::Rgb565Le);
     assert_eq!(frame.alpha(), AlphaType::Opaque);
 }
+
+/// Fitting the picture to the panel is the renderer's job (PIANO.md); a driver
+/// refuses a frame of any other size.
+#[test]
+fn a_frame_of_the_wrong_size_is_refused() {
+    let frame = Frame::black(100, 100, PixelFormat::Rgba8888).expect("frame");
+    assert_eq!(frame.require_size(100, 100), Ok(()));
+    let wrong = FrameError::Size {
+        expected: (200, 50),
+        actual: (100, 100),
+    };
+    assert_eq!(frame.require_size(200, 50), Err(wrong));
+}

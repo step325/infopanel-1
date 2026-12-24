@@ -1,7 +1,9 @@
 //! In-memory frames for the USB panels: the pixel formats they take, software
-//! brightness, rotation, changed rectangles and JPEG encoding under a byte limit.
+//! brightness, display masks, rotation, changed rectangles and JPEG encoding
+//! under a byte limit.
 //!
-//! The renderer produces a [`Frame`]; the panel drivers only transform it.
+//! The renderer produces a [`Frame`] already fitted to the panel; the drivers only
+//! transform it.
 
 mod color;
 mod convert;
@@ -11,6 +13,7 @@ mod error;
 mod format;
 mod frame;
 mod jpeg;
+mod overlay;
 mod rect;
 mod rotate;
 mod uyvy;

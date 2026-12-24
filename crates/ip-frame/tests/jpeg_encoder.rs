@@ -3,6 +3,9 @@
 // Helpers of an integration test are test code; clippy.toml only covers #[test] bodies.
 #![allow(clippy::expect_used)]
 
+mod common;
+
+use common::hex;
 use ip_frame::{
     AlphaType, ByteLimit, ChromaSubsampling, Frame, JpegEncoder, JpegError, JpegSettings,
     PixelFormat, QualityDrop, RustJpegEncoder, encode_within,
@@ -20,10 +23,15 @@ fn encode(frame: &Frame, settings: JpegSettings) -> Vec<u8> {
     RustJpegEncoder.encode(frame, settings).expect("encoding")
 }
 
+/// Red, green and blue of every pixel of a JPEG.
+fn decode(jpeg: &[u8]) -> Vec<u8> {
+    let mut decoder = JpegDecoder::new(ZCursor::new(jpeg));
+    decoder.decode().expect("decoding")
+}
+
 /// Red, green and blue in the middle of the decoded picture.
 fn center(jpeg: &[u8]) -> [u8; 3] {
-    let mut decoder = JpegDecoder::new(ZCursor::new(jpeg));
-    let pixels = decoder.decode().expect("decoding");
+    let pixels = decode(jpeg);
     let start = (8 * 16 + 8) * 3;
     [pixels[start], pixels[start + 1], pixels[start + 2]]
 }
@@ -92,6 +100,27 @@ fn the_default_sampling_is_the_one_of_skia() {
     assert_eq!(sampling(&encode(&frame, settings)), "21 11 11");
     settings.subsampling = ChromaSubsampling::Cs444;
     assert_eq!(sampling(&encode(&frame, settings)), "11 11 11");
+}
+
+/// Start of scan markers; entropy coded data cannot contain one.
+fn scans(jpeg: &[u8]) -> usize {
+    jpeg.windows(2).filter(|pair| pair == &[0xFF, 0xDA]).count()
+}
+
+/// Observed: Skia averages each 2x2 block of color. Keeping one pixel of the
+/// four would turn these one pixel red columns gray.
+#[test]
+fn color_detail_survives_subsampling_as_in_skia() {
+    let column = |i: u32| [if i % 2 == 1 { 255 } else { 0 }, 0, 0, 255];
+    let data = (0..64 * 64).flat_map(column).collect();
+    let frame = Frame::new(64, 64, PixelFormat::Rgba8888, AlphaType::Opaque, data).expect("frame");
+    let ours = encode(&frame, JpegSettings::new(90));
+    let skia = hex(JPEG, "skia_columns_q90");
+    let pairs = decode(&ours).into_iter().zip(decode(&skia));
+    let worst = pairs.map(|(a, b)| a.abs_diff(b)).max();
+    assert!(worst <= Some(2), "largest difference {worst:?}");
+    // A single interleaved scan, as Skia writes it.
+    assert_eq!((scans(&ours), scans(&skia)), (1, 1));
 }
 
 #[test]

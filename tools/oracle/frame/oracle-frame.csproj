@@ -17,6 +17,11 @@
     <Compile Include="../../../InfoPanel/Extensions/SKBitmapExtensions.cs" Link="SKBitmapExtensions.cs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The display masks, under the resource names the C# program gives them. -->
+    <EmbeddedResource Include="../../../InfoPanel/Resources/Overlays/*.png"
+                      LogicalName="InfoPanel.Resources.Overlays.%(Filename).png" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The very DLLs the C# program uses for the serial Turing panels. -->
     <Reference Include="TuringSmartScreenLib">
       <HintPath>../../../InfoPanel/Lib/TuringSmartScreenLib.dll</HintPath>

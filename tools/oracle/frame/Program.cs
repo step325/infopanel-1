@@ -19,5 +19,6 @@ public static class Program
         RotationVectors.Write(Path.Combine(dir, "rotation.txt"));
         SectorVectors.Write(Path.Combine(dir, "sectors.txt"));
         JpegVectors.Write(Path.Combine(dir, "jpeg.txt"));
+        OverlayVectors.Write(dir);
     }
 }

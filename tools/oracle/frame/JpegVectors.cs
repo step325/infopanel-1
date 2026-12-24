@@ -78,6 +78,24 @@ internal static class JpegVectors
         using var decoded = SKBitmap.Decode(encoded!.ToArray())!;
         var color = decoded.GetPixel(8, 8);
         output.WriteLine($"skia_premul_bgr_25_50_100_a128 {color.Red} {color.Green} {color.Blue}");
+        ColorDetail(output);
+    }
+
+    /// <summary>
+    /// A Skia JPEG of color detail one pixel wide (black and red columns), which
+    /// only survives 4:2:0 if the four pixels of a block are averaged.
+    /// </summary>
+    private static void ColorDetail(TextWriter output)
+    {
+        var bytes = new byte[64 * 64 * 4];
+        for (int i = 0; i < 64 * 64; i++)
+        {
+            bytes[i * 4] = (byte)(i % 2 == 1 ? 255 : 0);
+            bytes[i * 4 + 3] = 255;
+        }
+        using var columns = Common.FromBytes(64, 64, SKColorType.Rgba8888, SKAlphaType.Opaque, bytes);
+        using var data = columns.Encode(SKEncodedImageFormat.Jpeg, 90);
+        output.Line("skia_columns_q90", data.ToArray());
     }
 
     /// <summary>Horizontal and vertical factor of each component in the frame header.</summary>

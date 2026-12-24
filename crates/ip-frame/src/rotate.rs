@@ -24,7 +24,8 @@ impl Rotation {
 }
 
 impl Frame {
-    /// A turned copy. No scaling: the renderer sizes the picture for the panel.
+    /// A turned copy. No scaling: fitting the picture to the panel, together with
+    /// the rotation chosen for it, belongs to the renderer (see PIANO.md).
     pub fn rotated(&self, rotation: Rotation) -> Result<Self, FrameError> {
         if self.format() == PixelFormat::Uyvy {
             return Err(FrameError::Unsupported(PixelFormat::Uyvy));

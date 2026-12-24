@@ -64,6 +64,11 @@ packaging/windows/           zip, poi installatore
 spikes/                      prove usa e getta, fuori dal workspace
 ```
 
+Confine tra disegno e pannelli:
+
+- `ip-render` disegna il profilo e poi lo adatta alla misura di resa del pannello, rotazione compresa (`EnsureBitmapSize`; `analisi/05` §3.12 e `analisi/06` §3.12 passo 2: scala uniforme, centratura, filtro lineare, fasce nere), con Skia come l'originale. Consegna un fotogramma opaco di quella misura.
+- I driver di `ip-panels` applicano con `ip-frame` luminosità, maschera, ritaglio e codifica. Non scalano: un fotogramma della misura sbagliata è un errore (`Frame::require_size`).
+
 Regole per la RAM:
 
 1. Skia sta in un crate solo (`ip-render`), `egui` in un altro (`ip-ui`). I driver dei pannelli ricevono un fotogramma, non tipi di Skia.

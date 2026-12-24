@@ -101,6 +101,16 @@ impl Frame {
         self.height
     }
 
+    /// Refuses a frame that is not exactly the given size. The renderer fits the
+    /// picture to the panel; a driver sends it as it is or not at all.
+    pub fn require_size(&self, width: u32, height: u32) -> Result<(), FrameError> {
+        let (expected, actual) = ((width, height), (self.width, self.height));
+        if expected != actual {
+            return Err(FrameError::Size { expected, actual });
+        }
+        Ok(())
+    }
+
     /// Declared pixel format.
     pub fn format(&self) -> PixelFormat {
         self.format

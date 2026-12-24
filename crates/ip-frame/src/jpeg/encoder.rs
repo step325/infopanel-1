@@ -1,6 +1,6 @@
 //! Encoding with the `jpeg-encoder` crate.
 
-use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
+use jpeg_encoder::{ChromaSubsamplingMethod, ColorType, Encoder, SamplingFactor};
 
 use super::{ChromaSubsampling, JpegEncoder, JpegError, JpegSettings};
 use crate::{Frame, PixelFormat};
@@ -29,6 +29,10 @@ impl JpegEncoder for RustJpegEncoder {
         let mut out = Vec::new();
         let mut encoder = Encoder::new(&mut out, settings.quality.clamp(1, 100));
         encoder.set_sampling_factor(sampling);
+        // Skia averages the pixels of a chroma block; the default here keeps one.
+        // Optimized Huffman tables stay off: they would split the picture into
+        // three scans, where Skia writes one.
+        encoder.set_chroma_subsampling_method(ChromaSubsamplingMethod::Average);
         encoder
             .encode(frame.data(), side(width)?, side(height)?, color)
             .map_err(|error| JpegError::Encoder(error.to_string()))?;

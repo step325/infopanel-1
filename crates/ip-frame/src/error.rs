@@ -30,6 +30,17 @@ pub enum FrameError {
     /// The operation needs an opaque frame.
     #[error("operation needs an opaque frame")]
     NotOpaque,
+    /// A picture drawn over another needs premultiplied alpha.
+    #[error("overlay needs a premultiplied frame")]
+    NotPremultiplied,
+    /// The frame was not fitted to the panel.
+    #[error("frame of {actual:?} pixels, {expected:?} expected")]
+    Size {
+        /// Width and height the panel takes.
+        expected: (u32, u32),
+        /// Width and height of the frame.
+        actual: (u32, u32),
+    },
     /// The rectangle does not lie inside the frame (on pixel pairs for UYVY).
     #[error("rectangle {0:?} is outside the frame")]
     OutOfBounds(Rect),

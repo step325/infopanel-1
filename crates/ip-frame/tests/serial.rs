@@ -29,6 +29,18 @@ fn each_screen_revision_gets_the_bytes_of_its_buffer() {
         assert_eq!(out.data(), hex(SERIAL, line), "{line}");
         assert_eq!(out.alpha(), AlphaType::Opaque);
     }
+    // Observed: the buffer class each revision of the library creates.
+    for (revision, format) in [
+        ("revision_a", PixelFormat::Rgb565Le),
+        ("revision_c", PixelFormat::Bgr888),
+        ("revision_e", PixelFormat::Bgra8888),
+    ] {
+        let prefix = format!("{revision} ScreenBuffer");
+        let buffer = SERIAL.lines().find_map(|line| line.strip_prefix(&prefix));
+        let line = format!("buffer_{}", buffer.expect(revision).to_lowercase());
+        let out = premultiplied().convert(format).expect("conversion");
+        assert_eq!(out.data(), hex(SERIAL, &line), "{revision}");
+    }
 }
 
 /// `SKBitmap.GetPixel` for every alpha and premultiplied value.
