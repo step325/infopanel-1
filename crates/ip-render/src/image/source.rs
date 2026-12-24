@@ -4,6 +4,11 @@
 /// The `User-Agent` the C# sends when it downloads an image.
 pub const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3";
 
+/// Why a picture whose name leads out of the assets of its profile is not loaded.
+pub(crate) const NOT_PLAIN: &str = "the image name is not a plain file name";
+/// Why a path to another computer or to a device is not opened.
+pub(crate) const NOT_LOCAL: &str = "network and device paths are not opened; use a drive letter";
+
 /// The download of web images, called from threads of its own.
 pub trait Network: Send + Sync {
     /// The body of `url`, asked with [`USER_AGENT`]. Anything but a successful and
@@ -50,6 +55,11 @@ pub(crate) enum Origin {
     Path(String),
     /// An image of a plugin.
     Plugin { plugin: String, image: String },
+    /// A name or path that is not opened, and why.
+    Refused {
+        source: String,
+        reason: &'static str,
+    },
 }
 
 /// `IsUrl`: an absolute `http` or `https` address.
@@ -61,10 +71,16 @@ pub(crate) fn is_url(path: &str) -> bool {
     })
 }
 
+/// An address of a video stream.
+pub(crate) fn is_stream(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    lower.starts_with("rtsp://") || lower.starts_with("rtsps://")
+}
+
 /// What `LockedImage` hands to the video player: a stream, or a video file.
 pub(crate) fn is_video(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
-    if lower.starts_with("rtsp://") || lower.starts_with("rtsps://") {
+    if is_stream(&lower) {
         return true;
     }
     // The query of an address does not count; a `?` cannot be in a Windows file name.

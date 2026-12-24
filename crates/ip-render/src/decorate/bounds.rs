@@ -128,7 +128,7 @@ impl Painter<'_, '_> {
                 let asset = self.images.store.asset(&key);
                 asset.map_or((0, 0), |asset| asset.size())
             }
-            Origin::Nothing => (0, 0),
+            Origin::Nothing | Origin::Refused { .. } => (0, 0),
             plugin @ Origin::Plugin { .. } => {
                 let wanted = crate::image::Wanted::default();
                 let found = self.find(plugin, wanted).ok().flatten();

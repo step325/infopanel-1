@@ -3,6 +3,12 @@
 //!
 //! The pictures are cached by path or address, loaded on threads of their own and drawn
 //! by the thread that owns the renderer. Time is that of [`crate::ChartClock::now`].
+//!
+//! Unlike the original, which opens whatever path an element names, a relative one has to
+//! be a plain file name of the assets, and a path to another computer or to a device is
+//! never opened. Profiles are passed between people: `..` would reach any file of the
+//! user, and opening `\\server\share` logs in there by itself, handing over the
+//! credentials of the user.
 
 mod animation;
 mod asset;

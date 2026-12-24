@@ -4,7 +4,7 @@
 
 mod entry;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use super::asset::Asset;
@@ -45,6 +45,8 @@ pub(crate) struct ImageStore {
     pending: HashMap<String, Pending>,
     pub(crate) loader: Loader,
     errors: Vec<ImageLoadError>,
+    /// The sources already reported as not to be opened.
+    refused: HashSet<String>,
 }
 
 impl ImageStore {
@@ -111,11 +113,21 @@ impl ImageStore {
             let entry = self.entries.get_mut(&key);
             entry.and_then(|entry| entry.replace(ticket, asset))
         };
-        if let Some(reason) = failure.filter(|_| self.errors.len() < ERRORS_KEPT) {
-            self.errors.push(ImageLoadError {
-                source: key,
-                reason,
-            });
+        if let Some(reason) = failure {
+            self.report(key, reason);
+        }
+    }
+
+    fn report(&mut self, source: String, reason: String) {
+        if self.errors.len() < ERRORS_KEPT {
+            self.errors.push(ImageLoadError { source, reason });
+        }
+    }
+
+    /// Records, once and not at every frame, a source that is not to be opened.
+    pub(crate) fn refuse(&mut self, source: String, reason: &str) {
+        if self.refused.insert(source.clone()) {
+            self.report(source, reason.to_owned());
         }
     }
 
@@ -131,6 +143,7 @@ impl ImageStore {
     pub(crate) fn invalidate(&mut self, key: &str) {
         self.entries.remove(key);
         self.pending.remove(key);
+        self.refused.remove(key);
     }
 
     pub(crate) fn take_errors(&mut self) -> Vec<ImageLoadError> {

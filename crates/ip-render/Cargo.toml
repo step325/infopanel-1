@@ -16,6 +16,7 @@ harfrust.workspace = true
 ip-eval.workspace = true
 ip-frame.workspace = true
 ip-model.workspace = true
+ip-paths.workspace = true
 ip-sensors.workspace = true
 ip-svg.workspace = true
 skia-safe.workspace = true

@@ -1,12 +1,13 @@
 //! The picture an image element or a gauge shows: where it is, and how it is drawn.
 
 use ip_model::{ImageProperties, ImageType};
+use ip_paths::{is_plain_name, is_remote_or_device};
 use skia_safe::Image;
 
 use super::asset::Asset;
 use super::draw::{self, Placement};
 use super::plugin;
-use super::source::{Origin, is_video};
+use super::source::{NOT_LOCAL, NOT_PLAIN, Origin, is_stream, is_url, is_video};
 use super::store::Wanted;
 use crate::RenderError;
 use crate::placement::mirror;
@@ -33,21 +34,41 @@ impl Found {
 
 impl Painter<'_, '_> {
     /// `CalculatedPath`: the address, or the file, which may be among the assets of the
-    /// profile.
+    /// profile. What the profile may not name is refused here.
     pub(crate) fn origin(&self, image: &ImageProperties) -> Origin {
-        let path = match image.image_type {
-            ImageType::Rtsp => image.rtsp_url.clone(),
-            ImageType::Url => image.http_url.clone(),
-            // The C# takes anything else for a file.
-            _ if !image.relative_path => image.file_path.clone(),
-            _ => image.file_path.as_ref().and_then(|name| {
-                let folder = self.assets.as_ref()?;
-                Some(folder.join(name).to_string_lossy().into_owned())
-            }),
+        // The C# takes anything that is not an address or a stream for a file.
+        let relative =
+            !matches!(image.image_type, ImageType::Url | ImageType::Rtsp) && image.relative_path;
+        let written = match image.image_type {
+            ImageType::Rtsp => &image.rtsp_url,
+            ImageType::Url => &image.http_url,
+            _ => &image.file_path,
         };
-        match path {
-            Some(path) if !path.is_empty() && path != "NO_IMAGE" => Origin::Path(path),
-            _ => Origin::Nothing,
+        let Some(written) = written.as_deref() else {
+            return Origin::Nothing;
+        };
+        if written.is_empty() || written == "NO_IMAGE" {
+            return Origin::Nothing;
+        }
+        let refused = |reason| Origin::Refused {
+            source: written.to_owned(),
+            reason,
+        };
+        if !relative {
+            // Addresses of the web and streams are not files.
+            let file = !is_url(written) && !is_stream(written);
+            return if file && is_remote_or_device(written) {
+                refused(NOT_LOCAL)
+            } else {
+                Origin::Path(written.to_owned())
+            };
+        }
+        if !is_plain_name(written) {
+            return refused(NOT_PLAIN);
+        }
+        match self.assets.as_ref() {
+            Some(folder) => Origin::Path(folder.join(written).to_string_lossy().into_owned()),
+            None => Origin::Nothing,
         }
     }
 
@@ -60,6 +81,10 @@ impl Painter<'_, '_> {
         let now = self.context.charts.now;
         match origin {
             Origin::Nothing => Ok(None),
+            Origin::Refused { source, reason } => {
+                self.images.store.refuse(source, reason);
+                Ok(None)
+            }
             Origin::Path(key) if is_video(&key) => Err(RenderError::NotDrawnYet("video")),
             Origin::Path(key) => {
                 let asset = self.images.store.get(&key, wanted, now);

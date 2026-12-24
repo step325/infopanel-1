@@ -7,11 +7,12 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use ip_paths::is_remote_or_device;
 use ip_svg::Reader;
 
 use super::Network;
 use super::asset::Prepared;
-use super::source::is_url;
+use super::source::{NOT_LOCAL, is_url};
 
 /// No picture comes close; a larger file is refused rather than held in memory.
 const LARGEST: u64 = 256 * 1024 * 1024;
@@ -63,6 +64,10 @@ fn read_file(path: &str) -> Result<Vec<u8>, String> {
 
 fn fetch(key: &str, network: Option<&Arc<dyn Network>>) -> Result<Vec<u8>, String> {
     if !is_url(key) {
+        // The last check before the disk, whatever brought the path here.
+        if is_remote_or_device(key) {
+            return Err(NOT_LOCAL.to_owned());
+        }
         return read_file(key);
     }
     network.ok_or("no network to download from")?.get(key)
