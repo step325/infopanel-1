@@ -618,105 +618,105 @@ zona;id;funzione;stato;nota
 09;UI-112;Registro della sessione, copia;fatta;crates/ip-ui/src/pages/logs.rs:9 e lettura in crates/ip-ui/src/logs.rs, test the_log_is_shown_copied_and_read_again e only_the_lines_of_this_run_are_kept. In più c'è il pulsante che apre la cartella, che funzionerà con ip-app
 09;UI-113;Informazioni, versione, crediti, licenze;fatta;crates/ip-ui/src/pages/about.rs:17, con licenza GPLv3, autori originali e librerie vere. Test the_license_and_the_authors_of_the_original_stay e every_library_of_the_workspace_has_its_license_listed. I collegamenti si apriranno con ip-app
 09;UI-114;Lingua: solo inglese;fatta;Testi solo in inglese, raccolti in crates/ip-ui/src/text.rs e nella sua cartella. Test the_menu_changes_page. Se aggiungere l'italiano è una domanda ancora aperta in docs/rust-port/PIANO.md
-10;10-01;Finestra overlay senza bordi;da-fare;
-10;10-02;Trasparenza per pixel (modalità CPU);da-fare;
-10;10-03;Disegno con OpenGL, senza trasparenza;da-fare;
-10;10-04;Ripiego da OpenGL a CPU in caso di errore;da-fare;
-10;10-05;Ricreazione superficie al cambio schermi;da-fare;
-10;10-06;Sempre in primo piano;da-fare;
-10;10-07;Fuori da Alt+Tab e barra applicazioni;da-fare;
-10;10-08;Aggancio ai bordi di Windows disattivato;da-fare;
-10;10-09;Finestra fino a 10000 px oltre lo schermo;da-fare;
-10;10-10;Trascinare la finestra col tasto sinistro;da-fare;
-10;10-11;Ridimensionare dal bordo di 10 px;da-fare;
-10;10-12;Interruttori trascinabile e ridimensionabile;da-fare;
-10;10-13;Pixel fisici a ogni DPI;da-fare;
-10;10-14;Ciclo di disegno alla frequenza scelta;da-fare;
-10;10-15;Riquadro FPS e tempo di disegno;da-fare;
-10;10-16;Elenco dei monitor con nome leggibile;da-fare;
-10;10-17;Assegnazione del profilo a un monitor;da-fare;
-10;10-18;Ricerca del monitor salvato, anche stretta;da-fare;
-10;10-19;Nascondi se il monitor manca;da-fare;
-10;10-20;Ripristina posizione;da-fare;
-10;10-21;Riempi schermo;da-fare;
-10;10-22;Più overlay insieme;da-fare;
-10;10-23;Thread dedicato alle finestre;da-fare;
-10;10-24;Apertura e chiusura da `Active`;da-fare;
-10;10-25;Chiusura ordinata all'uscita;da-fare;
-10;10-26;Nome del programma in primo piano;da-fare;
-10;10-27;Profili legati a un programma;da-fare;
-10;10-28;«Nascondi gli altri profili»;da-fare;
-10;10-29;Selettore dei processi in esecuzione;da-fare;
-10;10-30;Scorciatoie globali per profilo del pannello;da-fare;
-10;10-31;Scorciatoie globali per il cronometro;da-fare;
-10;10-32;Cattura e controllo della combinazione;da-fare;
-10;10-33;Avviso di combinazione non registrata;da-fare;
-10;10-34;Selezione sull'overlay col tasto centrale;da-fare;
-10;10-35;Ricerca dell'elemento sotto il puntatore, con rotazione;da-fare;
-10;10-36;Selezione aggiuntiva con Ctrl o Maiusc;da-fare;
-10;10-37;Trascinamento degli elementi;da-fare;
-10;10-38;Aggancio al passo;da-fare;
-10;10-39;Blocco asse con Maiusc;da-fare;
-10;10-40;Aggancio alle guide;da-fare;
-10;10-41;Entrare e uscire dai gruppi trascinando;da-fare;
-10;10-42;Evidenza del gruppo bersaglio;da-fare;
-10;10-43;Spostamento con le frecce;da-fare;
-10;10-44;Cancellazione con Canc;da-fare;
-10;10-45;Rettangolo lampeggiante di selezione;da-fare;
-10;10-46;Griglia visibile;da-fare;
-10;10-47;Elenco elementi con gruppi espandibili;da-fare;
-10;10-48;Riga con icona, nome, posizione, sorgente;da-fare;
-10;10-49;Ricerca nell'elenco;da-fare;
-10;10-50;Mostra e nascondi elemento;da-fare;
-10;10-51;Blocca e sblocca elemento o gruppo;da-fare;
-10;10-52;Selezione multipla e a intervallo nell'elenco;da-fare;
-10;10-53;Riordino per trascinamento nell'elenco;da-fare;
-10;10-54;Su e giù;da-fare;
-10;10-55;In cima e in fondo;da-fare;
-10;10-56;Duplica;da-fare;
-10;10-57;Elimina uno o molti;da-fare;
-10;10-58;Elimina gruppo e contenuto;da-fare;
-10;10-59;Annulla e ripeti;da-fare;
-10;10-60;Salva, ricarica, segno «modificato»;da-fare;
-10;10-61;Proposta di ripristino della copia automatica;da-fare;
-10;10-62;Stato della copia automatica;da-fare;
-10;10-63;Aggiungi testo;da-fare;
-10;10-64;Aggiungi immagine;da-fare;
-10;10-65;Aggiungi orologio e calendario;da-fare;
-10;10-66;Aggiungi forma;da-fare;
-10;10-67;Aggiungi gruppo;da-fare;
-10;10-68;Aggiungi guida;da-fare;
-10;10-69;Aggiungi sensore come testo;da-fare;
-10;10-70;Aggiungi grafico, barra, ciambella;da-fare;
-10;10-71;Aggiungi gauge;da-fare;
-10;10-72;Aggiungi immagine legata a sensore;da-fare;
-10;10-73;Aggiungi immagine web e tabella da plugin;da-fare;
-10;10-74;Sostituisci sensore;da-fare;
-10;10-75;Albero HWiNFO con connessioni remote;da-fare;
-10;10-76;Albero LibreHardwareMonitor;da-fare;
-10;10-77;Albero dei plugin;da-fare;
-10;10-78;Valore e identificativi del sensore scelto;da-fare;
-10;10-79;Aiuto se la sorgente non è disponibile;da-fare;
-10;10-80;Frecce, passo e X/Y nel pannello comune;da-fare;
-10;10-81;Proprietà del testo;da-fare;
-10;10-82;Migrazione di font e grassetto/corsivo;da-fare;
-10;10-83;Bagliore del testo e avviso;da-fare;
-10;10-84;Testo scorrevole;da-fare;
-10;10-85;Proprietà del sensore;da-fare;
-10;10-86;Proprietà della tabella;da-fare;
-10;10-87;Proprietà di data e ora con modelli e anteprima;da-fare;
-10;10-88;Proprietà della barra;da-fare;
-10;10-89;Proprietà della ciambella;da-fare;
-10;10-90;Proprietà del grafico;da-fare;
-10;10-91;Proprietà dell'immagine e scelta del file;da-fare;
-10;10-92;Volume, RTSP, video;da-fare;
-10;10-93;Proprietà del gauge ed elenco immagini;da-fare;
-10;10-94;Proprietà della forma e gradienti;da-fare;
-10;10-95;Proprietà di guida e gruppo;da-fare;
-10;10-96;Selettore colore con alfa;da-fare;
-10;10-97;Scheda profilo: anteprima, attivo, esporta, elimina;da-fare;
-10;10-98;Navigazione, dettaglio e valutazione dei plugin;da-fare;
-10;10-99;Opzioni dei plugin installati;da-fare;
+10;10-01;Finestra overlay senza bordi;solo-windows;Finestra senza bordo (WS_POPUP) in crates/ip-overlay/src/windows/desktop.rs:83, aperta per ogni profilo attivo da crates/ip-app/src/session.rs:50. Logica provata da a_window_opens_hidden_is_placed_on_its_monitor_and_then_shown. A differenza dell'originale non ruba il fuoco. Da provare a mano: il profilo compare senza bordo né titolo. Le prove con finestre vere di crates/ip-overlay/tests/real_windows.rs sono saltate
+10;10-02;Trasparenza per pixel (modalità CPU);solo-windows;UpdateLayeredWindow in crates/ip-overlay/src/windows/layered.rs:15, pixel preparati in crates/ip-overlay/src/compose.rs (test a_larger_window_is_completed_with_transparency). Da provare a mano: sfondo semitrasparente corretto e clic che passa alla finestra sotto dove non c'è disegno (Wine non lo può dire)
+10;10-03;Disegno con OpenGL, senza trasparenza;rimandata;La modalità OpenGL è tra i rimandati in docs/rust-port/PIANO.md, «Scelte dell'orchestratore», riga Rimandati (secondaria). Un profilo che la chiede si disegna su CPU ed è trasparente come gli altri (crates/ip-overlay/src/lib.rs:29). La casella nelle pagine c'è ancora e salva solo il valore
+10;10-04;Ripiego da OpenGL a CPU in caso di errore;rimandata;Riguarda solo la modalità OpenGL, tra i rimandati in docs/rust-port/PIANO.md, «Scelte dell'orchestratore», riga Rimandati. Senza OpenGL non c'è un errore da cui ripiegare e il profilo dell'utente non viene toccato
+10;10-05;Ricreazione superficie al cambio schermi;solo-windows;La superficie OpenGL non esiste, quindi al cambio degli schermi resta da rimettere a posto la finestra: crates/ip-overlay/src/engine/place.rs:93, avviso di sistema in crates/ip-overlay/src/windows/procedure.rs:22. Test an_announcement_with_the_same_list_puts_a_resting_window_back e the_window_follows_its_monitor_when_that_one_moves. Da provare a mano: staccare e riattaccare un monitor e cambiare risoluzione con il profilo aperto
+10;10-06;Sempre in primo piano;solo-windows;crates/ip-overlay/src/windows/desktop.rs:134 e stile alla creazione in :84, cambio dal profilo in crates/ip-overlay/src/engine/place.rs:67 (test an_update_moves_the_window_only_when_its_placement_changed). Da provare a mano: il profilo resta sopra le altre finestre. Il cambio a programma aperto dalla casella Topmost aspetta il collegamento in ip-app
+10;10-07;Fuori da Alt+Tab e barra applicazioni;solo-windows;Stile WS_EX_TOOLWINDOW in crates/ip-overlay/src/windows/desktop.rs:90, controllato solo dalla prova saltata a_real_overlay_opens_lets_clicks_through_and_follows_the_mouse. Da provare a mano: il profilo non compare in Alt+Tab né nella barra delle applicazioni
+10;10-08;Aggancio ai bordi di Windows disattivato;solo-windows;La finestra nasce senza WS_MAXIMIZEBOX e senza cornice (crates/ip-overlay/src/windows/desktop.rs:85) e il trascinamento è fatto dal programma (crates/ip-overlay/src/engine/drag.rs:23), quindi Windows non la aggancia. Da provare a mano: portarla contro i bordi e gli angoli dello schermo
+10;10-09;Finestra fino a 10000 px oltre lo schermo;solo-windows;Limite di 10000 in crates/ip-overlay/src/geometry.rs:12, applicato in crates/ip-overlay/src/window.rs:80. Test a_size_stops_at_the_smallest_and_at_the_largest e sizes_outside_what_a_window_can_be_are_brought_within. Da provare a mano: un profilo più grande dello schermo si apre alla misura chiesta
+10;10-10;Trascinare la finestra col tasto sinistro;solo-windows;Gesto in crates/ip-overlay/src/engine/input.rs:121 e crates/ip-overlay/src/engine/drag.rs:55, posizione salvata in crates/ip-app/src/session.rs:87. Test a_drag_moves_the_window_and_saves_its_monitor_at_the_release e an_active_profile_is_shown_moved_saved_and_the_last_window_closed_ends_the_program. Da provare a mano: trascinare anche fra monitor con DPI diversi e riaprire il programma
+10;10-11;Ridimensionare dal bordo di 10 px;solo-windows;Bordo in crates/ip-overlay/src/geometry.rs:47 e :75, gesto in crates/ip-overlay/src/engine/input.rs:109, misura salvata in crates/ip-app/src/session.rs:95. Test a_drag_from_the_border_resizes_and_is_not_offered_to_the_program, a_size_held_for_300_ms_is_told_before_the_release e the_border_grows_with_the_dpi_of_the_monitor. Da provare a mano: forma del puntatore sui bordi e ridimensionamento dai quattro lati
+10;10-12;Interruttori trascinabile e ridimensionabile;fatta;Caselle Drag e Resize sopra l'elenco in crates/ip-ui/src/pages/design/list/actions.rs:109 e nella pagina dei profili in crates/ip-ui/src/pages/profiles/placement.rs:85, regole nella finestra in crates/ip-overlay/src/engine/input.rs:51 e :120. Test every_checkbox_changes_its_property, a_profile_that_cannot_be_dragged_stays_where_it_is e without_resize_the_border_is_part_of_the_window. La finestra già aperta seguirà la casella con il collegamento in ip-app
+10;10-13;Pixel fisici a ogni DPI;solo-windows;Thread con DPI per monitor in crates/ip-overlay/src/windows/setup.rs:66, WM_DPICHANGED ignorato in crates/ip-overlay/src/windows/procedure.rs:54, posizioni e misure già in pixel fisici. Test the_border_grows_with_the_dpi_of_the_monitor. Da provare a mano: stesso profilo su monitor al 100% e al 150%, la misura in pixel non cambia
+10;10-14;Ciclo di disegno alla frequenza scelta;fatta;Ciclo in crates/ip-app/src/drawing.rs:107 alla frequenza TargetFrameRate, finestra ridisegnata solo a fotogramma nuovo in crates/ip-overlay/src/engine/draw.rs:67. Test a_profile_is_drawn_only_while_somebody_consumes_it_at_the_fastest_rate_asked e a_frame_is_drawn_when_its_number_changes_and_not_otherwise. La frequenza è letta all'avvio, il cambio a programma aperto arriva con il collegamento delle impostazioni
+10;10-15;Riquadro FPS e tempo di disegno;da-fare;Disegno della fascia pronto in crates/ip-render/src/text/band.rs (test the_fps_band_needs_the_setting_of_the_profile_and_the_figures) e casella in crates/ip-ui/src/pages/design/list/actions.rs:104. Manca il collegamento in ip-app: conteggio dei fotogrammi di ogni finestra e valore da passare al disegno (crates/ip-app/src/drawing.rs:31 passa sempre nessun valore)
+10;10-16;Elenco dei monitor con nome leggibile;solo-windows;Elenco in crates/ip-platform/src/displays.rs:12 con i nomi commerciali di crates/ip-platform/src/displays/windows/names.rs:91, etichetta e ordine in crates/ip-platform/src/names.rs:28 e :37, menu in crates/ip-ui/src/pages/profiles/placement.rs:29. Test labels_and_their_order_are_those_of_the_original_picker e friendly_names_are_matched_as_the_original_maps_them. Da provare a mano: nome commerciale giusto per ogni monitor vero, dopo il collegamento della finestra in ip-app
+10;10-17;Assegnazione del profilo a un monitor;da-fare;Scelta nel menu e valori nel profilo ci sono (crates/ip-ui/src/pages/profiles/placement.rs:38, test choosing_a_monitor_puts_the_window_in_its_corner) e la finestra sa spostarsi (crates/ip-overlay/src/engine/place.rs:47). Manca il collegamento in ip-app: nessuno passa il profilo cambiato alla finestra aperta
+10;10-18;Ricerca del monitor salvato, anche stretta;solo-windows;crates/ip-platform/src/placement.rs:26, usata da crates/ip-overlay/src/engine/place.rs:142. Test the_monitor_of_a_profile_is_the_one_the_original_picks e a_strict_profile_without_its_monitor_waits_hidden_and_comes_back_with_it. Da provare a mano: con due monitor veri il profilo torna su quello salvato, anche con la casella Strict
+10;10-19;Nascondi se il monitor manca;solo-windows;crates/ip-overlay/src/engine/place.rs:142 nasconde e mostra di nuovo quando il monitor torna, cosa che l'originale non fa. Test a_monitor_that_goes_hides_a_strict_window_and_moves_a_loose_one e a_strict_profile_without_its_monitor_waits_hidden_and_comes_back_with_it. Da provare a mano: staccare e riattaccare il monitor di un profilo Strict
+10;10-20;Ripristina posizione;da-fare;Pulsante e valori ci sono (crates/ip-ui/src/pages/profiles/placement.rs:95, test resetting_the_position_goes_to_the_primary_monitor). Manca il collegamento in ip-app: la finestra aperta non riceve il profilo cambiato, quindi non torna sul monitor principale
+10;10-21;Riempi schermo;da-fare;Pulsante e valori ci sono (crates/ip-ui/src/pages/profiles/placement.rs:48, test fill_screen_takes_the_size_of_the_monitor_of_the_window). Manca il collegamento in ip-app: la finestra aperta non riceve il profilo cambiato, quindi non riempie lo schermo
+10;10-22;Più overlay insieme;solo-windows;Una finestra per ogni profilo attivo in crates/ip-app/src/session.rs:50, tutte tenute da crates/ip-overlay/src/engine.rs:22. Test closing_removes_the_window_and_quit_removes_them_all e a_press_on_another_window_ends_what_the_first_one_was_doing. Da provare a mano: due o più profili attivi insieme, ognuno al suo posto e con il suo contenuto
+10;10-23;Thread dedicato alle finestre;solo-windows;Un solo thread per tutte le finestre in crates/ip-overlay/src/handle.rs:74, ciclo dei messaggi in crates/ip-overlay/src/windows.rs:152. Test the_commands_reach_the_thread_in_order_and_shutdown_waits_for_it e a_thread_that_cannot_start_says_why con un thread finto. Da provare a mano: finestre che rispondono mentre il disegno è pesante. Il disegno sta su un altro thread, a differenza dell'originale
+10;10-24;Apertura e chiusura da `Active`;da-fare;All'avvio si aprono le finestre dei profili attivi (crates/ip-app/src/session.rs:50) e la casella Active cambia e salva il profilo (crates/ip-ui/src/pages/design/bar.rs:29, test a_profile_is_switched_off_from_its_card). Manca il collegamento in ip-app: nessuno apre o chiude la finestra quando la casella cambia
+10;10-25;Chiusura ordinata all'uscita;fatta;crates/ip-app/src/session.rs:170 salva e chiude, crates/ip-overlay/src/handle.rs:135 chiude tutte le finestre e aspetta il thread al massimo 5 secondi. Test the_commands_reach_the_thread_in_order_and_shutdown_waits_for_it, closing_removes_the_window_and_quit_removes_them_all e an_active_profile_is_shown_moved_saved_and_the_last_window_closed_ends_the_program
+10;10-26;Nome del programma in primo piano;da-fare;Lettura del programma in primo piano scritta in crates/ip-platform/src/foreground.rs:95 e crates/ip-platform/src/foreground/windows.rs:91 (test the_name_of_a_process_is_the_file_name_without_extension per il nome). Nessuno la chiama: manca il collegamento in ip-app. Poi va provata sul PC Windows
+10;10-27;Profili legati a un programma;da-fare;Regole pronte in crates/ip-editor/src/programs.rs:56 e crates/ip-platform/src/foreground.rs:46 (test the_profiles_shown_are_those_the_original_leaves_open) e nomi modificabili in crates/ip-ui/src/pages/profiles/placement.rs:102. Manca il collegamento in ip-app: controllo ogni 800 ms del programma in primo piano. Oggi quei profili restano chiusi (crates/ip-app/src/scenes.rs:80)
+10;10-28;«Nascondi gli altri profili»;da-fare;Regola pronta in crates/ip-editor/src/programs.rs:56 (test the_profiles_shown_are_those_the_original_leaves_open e the_rules_come_from_the_settings). Manca il collegamento in ip-app, che non guarda ancora quale programma è in primo piano
+10;10-29;Selettore dei processi in esecuzione;fatta;Finestra con filtro e doppio clic in crates/ip-ui/src/dialog/processes.rs:83, aggiunta al profilo in crates/ip-ui/src/dialog.rs:91. Test a_process_is_added_to_the_triggers_from_the_list, names_are_listed_and_filtered_as_the_original_does e a_process_is_appended_as_the_original_does. L'elenco vero dei processi è pronto in crates/ip-platform/src/foreground.rs:108
+10;10-30;Scorciatoie globali per profilo del pannello;da-fare;Piano dei tasti in crates/ip-platform/src/hotkeys.rs:134, registrazione in crates/ip-platform/src/service/windows/hotkeys.rs:24, cambio del profilo in crates/ip-platform/src/hotkeys/switch.rs:31, modulo della pagina in crates/ip-ui/src/pages/panels/hotkeys.rs:105 (test bindings_come_first_then_the_stopwatch_in_the_order_of_the_original e a_hotkey_is_added_once_everything_is_said). Manca il collegamento in ip-app: nessuno avvia il thread di sistema né applica il cambio
+10;10-31;Scorciatoie globali per il cronometro;da-fare;Azioni in crates/ip-platform/src/hotkeys.rs:20 (test the_stopwatch_actions_are_the_methods_of_the_bundled_plugin) e caselle in crates/ip-ui/src/pages/plugins/stopwatch.rs:48 (test the_stopwatch_has_its_three_hotkeys). Manca il collegamento in ip-app: registrazione dei tasti e chiamata al plugin del cronometro
+10;10-32;Cattura e controllo della combinazione;fatta;Casella in crates/ip-ui/src/hotkeys/capture.rs:47, controlli su combinazione vuota, senza modificatore o doppia in crates/ip-ui/src/pages/panels/form.rs. Test a_hotkey_is_added_once_everything_is_said, tab_with_what_altgr_holds_is_a_combination e the_name_shown_is_that_of_to_string_the_name_saved_that_of_xml. Il gancio che legge i tasti dal sistema (crates/ip-platform/src/pressed/windows.rs:15) va installato da ip-app
+10;10-33;Avviso di combinazione non registrata;da-fare;Avviso e scritta accanto alla riga ci sono (crates/ip-ui/src/state/hotkeys.rs:29 e crates/ip-ui/src/pages/panels/hotkeys.rs:53, test a_combination_the_system_refuses_is_told_once). Manca il collegamento in ip-app: registrare i tasti e riferire quelli rifiutati da Windows
+10;10-34;Selezione sull'overlay col tasto centrale;da-fare;Regola pronta in crates/ip-editor/src/pointer/press.rs:91 (test clicks_on_the_overlay_select_and_start_what_the_original_does) ed evento già dato dalla finestra in crates/ip-overlay/src/engine/input.rs:119. Manca il collegamento in ip-app, che scarta mouse e tastiera (crates/ip-app/src/session/events.rs:30). Sulla tela di ip-ui si seleziona con il sinistro
+10;10-35;Ricerca dell'elemento sotto il puntatore, con rotazione;fatta;crates/ip-editor/src/hit.rs:28 con la rotazione in crates/ip-editor/src/geometry.rs:95, usata dalla tela di ip-ui (crates/ip-ui/src/pages/design/canvas/input.rs:74). Test a_point_is_inside_a_rotated_item_where_the_original_says_so e a_left_click_takes_the_topmost_item_and_drags_it. Le misure degli elementi sono in ip-render (test every_element_is_measured_as_the_original_bounds_observed)
+10;10-36;Selezione aggiuntiva con Ctrl o Maiusc;da-fare;Regola pronta in crates/ip-editor/src/pointer/press.rs:96 e modificatori sinistri in crates/ip-overlay/src/event.rs (test a_canvas_click_with_control_only_adds e only_the_left_modifiers_add_to_a_selection). Funziona sulla tela e nell'elenco di ip-ui. Manca sull'overlay, dove lo fa l'originale: manca il collegamento in ip-app
+10;10-37;Trascinamento degli elementi;da-fare;crates/ip-editor/src/drag.rs:43 e crates/ip-editor/src/pointer.rs:119, funziona sulla tela di ip-ui (crates/ip-ui/src/pages/design/canvas/input.rs:80, test a_left_press_selects_and_a_drag_moves_by_the_step). Manca il trascinamento degli elementi sull'overlay, dove lo fa l'originale: manca il collegamento in ip-app
+10;10-38;Aggancio al passo;da-fare;crates/ip-editor/src/snap.rs:49, funziona sulla tela di ip-ui (test a_drag_snaps_and_locks_as_the_original_does e a_left_press_selects_and_a_drag_moves_by_the_step). Manca nel trascinamento sull'overlay: manca il collegamento in ip-app
+10;10-39;Blocco asse con Maiusc;da-fare;crates/ip-editor/src/snap.rs:27, usato anche dalla tela di ip-ui (test a_drag_snaps_and_locks_as_the_original_does). Manca nel trascinamento sull'overlay: manca il collegamento in ip-app
+10;10-40;Aggancio alle guide;da-fare;crates/ip-editor/src/snap.rs:56, usato anche dalla tela di ip-ui (test a_drag_snaps_and_locks_as_the_original_does). Manca nel trascinamento sull'overlay: manca il collegamento in ip-app
+10;10-41;Entrare e uscire dai gruppi trascinando;da-fare;crates/ip-editor/src/canvas/regroup.rs:135, funziona sulla tela di ip-ui (test a_drag_moves_items_between_groups_as_the_original_does e a_drag_shows_the_group_it_would_enter_and_enters_it_on_release). Manca lo stesso gesto sull'overlay: manca il collegamento in ip-app
+10;10-42;Evidenza del gruppo bersaglio;da-fare;Sulla tela di ip-ui c'è (crates/ip-ui/src/pages/design/canvas/overlay.rs:176, test the_group_a_drag_would_enter_is_marked) e il disegno per l'overlay è pronto in crates/ip-render/src/decorate/marks.rs:131. Manca il collegamento in ip-app, che passa sempre nessun gruppo (crates/ip-app/src/drawing.rs:30)
+10;10-43;Spostamento con le frecce;da-fare;crates/ip-editor/src/keyboard.rs:32 e crates/ip-editor/src/arrows.rs:63, funziona nella pagina Design (crates/ip-ui/src/pages/design/keys.rs:55, test arrows_move_on_release_and_delete_removes). Gli elementi bloccati restano fermi, a differenza dell'originale. Mancano le frecce con l'overlay in primo piano: manca il collegamento in ip-app
+10;10-44;Cancellazione con Canc;da-fare;Nella pagina Design c'è (crates/ip-ui/src/pages/design/keys.rs:28, test arrows_move_on_release_and_delete_removes e what_is_typed_in_a_box_does_not_reach_the_editor). Manca Canc con l'overlay in primo piano, che l'originale accetta: manca il collegamento in ip-app
+10;10-45;Rettangolo lampeggiante di selezione;da-fare;Sulla tela di ip-ui c'è (crates/ip-ui/src/pages/design/canvas/overlay.rs:69, test the_box_of_the_selection_blinks e the_box_of_a_selected_item_is_turned_with_it) e il disegno per l'overlay è pronto in crates/ip-render/src/decorate/marks.rs:157. Manca il collegamento in ip-app, che passa sempre nessuna selezione (crates/ip-app/src/drawing.rs:29)
+10;10-46;Griglia visibile;da-fare;Sulla tela di ip-ui c'è (crates/ip-ui/src/pages/design/canvas/overlay.rs:40, test the_grid_starts_one_space_in_and_only_with_a_selection) e il disegno per l'overlay è pronto in crates/ip-render/src/decorate/marks.rs:65. Manca il collegamento in ip-app, che passa sempre nessuna selezione né griglia (crates/ip-app/src/drawing.rs:29)
+10;10-47;Elenco elementi con gruppi espandibili;fatta;Righe e gruppi in crates/ip-ui/src/pages/design/list/rows/row.rs:119 e :172, apertura in crates/ip-editor/src/change.rs:115. Test the_items_are_listed_and_searched_by_name_or_kind, opening_or_closing_a_group_is_not_a_change e an_item_chosen_on_the_canvas_is_shown_in_its_group
+10;10-48;Riga con icona, nome, posizione, sorgente;rimandata;Le icone di tipo e di sorgente sono rimandate per decisione scritta in docs/rust-port/PIANO.md (riga Icone dell'interfaccia): l'elenco mostra tipo e sorgente a parole
+10;10-49;Ricerca nell'elenco;fatta;Regola in crates/ip-editor/src/search.rs:34, casella in crates/ip-ui/src/pages/design/list.rs:40. Test the_search_shows_the_rows_the_original_shows e the_items_are_listed_and_searched_by_name_or_kind
+10;10-50;Mostra e nascondi elemento;fatta;Casella in crates/ip-ui/src/pages/design/list/rows/row.rs:188, modifica in crates/ip-editor/src/change.rs:98. Test the_boxes_of_a_row_hide_and_lock e an_item_is_hidden_shown_locked_and_unlocked
+10;10-51;Blocca e sblocca elemento o gruppo;fatta;Casella in crates/ip-ui/src/pages/design/list/rows/row.rs:185, modifica in crates/ip-editor/src/change.rs:106, blocco del gruppo anche in crates/ip-ui/src/pages/design/properties/group.rs:12. Test the_boxes_of_a_row_hide_and_lock, an_item_is_hidden_shown_locked_and_unlocked e a_group_has_its_name_and_lock_and_keeps_its_items
+10;10-52;Selezione multipla e a intervallo nell'elenco;fatta;Clic, Ctrl e Maiusc in crates/ip-ui/src/pages/design/list/rows.rs:33, regole in crates/ip-editor/src/selection.rs:36 e :49. Test a_click_selects_ctrl_adds_and_shift_takes_the_range e selecting_a_group_selects_its_children
+10;10-53;Riordino per trascinamento nell'elenco;fatta;Gesto in crates/ip-ui/src/pages/design/list/drop.rs:74, regole in crates/ip-editor/src/drop.rs:33 e :56. Test a_row_dragged_on_the_list_reorders_and_enters_groups, rows_dragged_in_the_list_follow_the_rules_of_the_original e a_group_never_enters_a_group
+10;10-54;Su e giù;fatta;crates/ip-editor/src/order.rs:52, pulsanti in crates/ip-ui/src/pages/design/list/actions.rs:25. Test the_order_buttons_move_the_selection e the_list_buttons_do_what_the_original_does
+10;10-55;In cima e in fondo;fatta;crates/ip-editor/src/order.rs:72, pulsanti in crates/ip-ui/src/pages/design/list/actions.rs:22 e :31, attivi con un solo elemento. Test the_order_buttons_move_the_selection e the_list_buttons_do_what_the_original_does
+10;10-56;Duplica;fatta;crates/ip-editor/src/duplicate.rs:24, pulsante in crates/ip-ui/src/pages/design/list/actions.rs:34. Test duplicate_delete_undo_and_redo, a_duplicate_has_identities_of_its_own e a_copied_group_keeps_its_state_and_moves_with_its_items. Il gruppo copiato conserva blocco e visibilità, a differenza dell'originale
+10;10-57;Elimina uno o molti;fatta;crates/ip-editor/src/remove.rs:9, pulsante in crates/ip-ui/src/pages/design/list/actions.rs:37. Test duplicate_delete_undo_and_redo e the_list_buttons_do_what_the_original_does
+10;10-58;Elimina gruppo e contenuto;fatta;Menu della riga del gruppo in crates/ip-ui/src/pages/design/list/rows/row.rs:161, modifica in crates/ip-editor/src/remove.rs:28. Test a_group_is_deleted_or_dissolved_from_its_menu. In più c'è la voce Ungroup
+10;10-59;Annulla e ripeti;fatta;crates/ip-editor/src/change.rs:136 e :141, storia in crates/ip-editor/src/history.rs, pulsanti in crates/ip-ui/src/pages/design/list/actions.rs:74 e tasti in crates/ip-ui/src/pages/design/keys.rs:38. Test duplicate_delete_undo_and_redo, fifty_steps_are_kept e undo_returns_to_the_start_and_redo_to_the_end
+10;10-60;Salva, ricarica, segno «modificato»;fatta;Pulsanti in crates/ip-ui/src/pages/design/list/actions.rs:62, scrittura e rilettura in crates/ip-editor/src/persist.rs:61 e :81. Test save_writes_and_reload_goes_back e a_session_opens_saves_and_reloads_the_file
+10;10-61;Proposta di ripristino della copia automatica;fatta;Domanda in crates/ip-ui/src/pages/design/session.rs:72, regola in crates/ip-editor/src/autosave/restore.rs:86. Test a_copy_left_behind_is_offered_and_taken, a_copy_that_is_discarded_is_deleted e a_copy_left_behind_is_offered_once_and_restored
+10;10-62;Stato della copia automatica;da-fare;Ci sono le scritte in attesa e copiato (crates/ip-ui/src/pages/design/list/actions.rs:81, test the_copy_is_written_away_from_the_interface). Manca in ip-ui, e in ip-editor che non la tiene, l'ora dell'ultimo salvataggio del profilo che l'originale mostra accanto (LastSaveText in InfoPanel/Models/ConfigModel.cs:83)
+10;10-63;Aggiungi testo;fatta;Pulsante in crates/ip-ui/src/pages/design/sensors.rs:17, valori in crates/ip-editor/src/creation/plain.rs:31. Test each_add_button_makes_its_item e new_items_have_the_values_the_original_gives_them
+10;10-64;Aggiungi immagine;fatta;Pulsante in crates/ip-ui/src/pages/design/sensors.rs:18, valori in crates/ip-editor/src/creation/plain.rs:55. Test each_add_button_makes_its_item e new_items_have_the_values_the_original_gives_them
+10;10-65;Aggiungi orologio e calendario;fatta;Pulsanti in crates/ip-ui/src/pages/design/sensors.rs:19, valori in crates/ip-editor/src/creation/plain.rs:59 e :64. Test each_add_button_makes_its_item e new_items_have_the_values_the_original_gives_them
+10;10-66;Aggiungi forma;fatta;Pulsante in crates/ip-ui/src/pages/design/sensors.rs:21, valori in crates/ip-editor/src/creation/plain.rs:69. Test each_add_button_makes_its_item e new_items_have_the_values_the_original_gives_them
+10;10-67;Aggiungi gruppo;fatta;Pulsante in crates/ip-ui/src/pages/design/sensors.rs:22, posizione dopo la riga scelta in crates/ip-editor/src/add.rs:27, in un solo passo di annulla. Test each_add_button_makes_its_item e the_list_buttons_do_what_the_original_does
+10;10-68;Aggiungi guida;fatta;Pulsante in crates/ip-ui/src/pages/design/sensors.rs:23, guida al centro in crates/ip-editor/src/creation/plain.rs:39. Test each_add_button_makes_its_item e new_items_have_the_values_the_original_gives_them
+10;10-69;Aggiungi sensore come testo;fatta;Pulsante in crates/ip-ui/src/pages/design/sensors/pick.rs:108, valori in crates/ip-editor/src/creation/shown.rs:16, nome dell'hardware come testo in crates/ip-ui/src/pages/design/sensors/tree.rs:55. Test an_hwinfo_reading_shows_its_value_and_becomes_an_item e the_libre_tree_adds_names_and_sensors
+10;10-70;Aggiungi grafico, barra, ciambella;fatta;Pulsanti in crates/ip-ui/src/pages/design/sensors/pick.rs:108, valori in crates/ip-editor/src/creation/shown.rs:86. Test the_libre_tree_adds_names_and_sensors, a_leaf_says_which_items_it_can_make e new_items_have_the_values_the_original_gives_them
+10;10-71;Aggiungi gauge;fatta;Pulsante As Gauge in crates/ip-ui/src/pages/design/sensors/pick.rs:71, valori in crates/ip-editor/src/creation/shown.rs:86. Test a_leaf_says_which_items_it_can_make e new_items_have_the_values_the_original_gives_them
+10;10-72;Aggiungi immagine legata a sensore;fatta;Pulsante As Sensor Image in crates/ip-ui/src/pages/design/sensors/pick.rs:72, immagine 100x100 in crates/ip-editor/src/creation/shown.rs:86. Test a_leaf_says_which_items_it_can_make e new_items_have_the_values_the_original_gives_them
+10;10-73;Aggiungi immagine web e tabella da plugin;fatta;Pulsanti solo per i sensori dei plugin in crates/ip-editor/src/sensor_tree.rs:95 e crates/ip-ui/src/pages/design/sensors/pick.rs:73, valori in crates/ip-editor/src/creation/shown.rs:50 e :69. Test a_table_of_a_plugin_becomes_a_table_and_replaces_a_sensor e a_web_image_and_a_table_need_a_plugin_sensor
+10;10-74;Sostituisci sensore;fatta;Pulsante in crates/ip-ui/src/pages/design/sensors/pick.rs:113, regola in crates/ip-editor/src/sensor.rs:143. Test a_picked_sensor_makes_an_item_or_takes_the_place_of_another, replacing_a_sensor_changes_what_the_original_changes e a_table_takes_a_plugin_sensor_only
+10;10-75;Albero HWiNFO con connessioni remote;fatta;Scheda e menu delle connessioni in crates/ip-ui/src/pages/design/sensors/source.rs:15, albero in crates/ip-editor/src/sensor_tree/hwinfo.rs:90. Test the_other_connections_have_their_own_tree e the_hwinfo_tree_of_each_connection_is_that_of_the_original. Le righe con i nomi dei gruppi le dovrà dare ip-app. Le icone dell'albero sono la riga 04-35
+10;10-76;Albero LibreHardwareMonitor;fatta;Scheda in crates/ip-ui/src/pages/design/sensors/source.rs:40, albero in crates/ip-editor/src/sensor_tree/libre.rs:34. Test the_libre_tree_adds_names_and_sensors e the_libre_tree_is_that_of_the_original. Il catalogo dei sensori lo dovrà dare ip-app. Le icone dell'albero sono la riga 04-35
+10;10-77;Albero dei plugin;fatta;Scheda in crates/ip-ui/src/pages/design/sensors/source.rs:55, albero in crates/ip-editor/src/sensor_tree/plugin.rs:45. Test a_table_of_a_plugin_becomes_a_table_and_replaces_a_sensor e the_plugin_tree_is_that_of_the_original. L'elenco delle voci dei plugin lo dovrà dare ip-app
+10;10-78;Valore e identificativi del sensore scelto;fatta;crates/ip-ui/src/pages/design/sensors/pick.rs:78, identificativi in crates/ip-editor/src/sensor.rs:32. Test an_hwinfo_reading_shows_its_value_and_becomes_an_item, values_are_written_as_the_c_sharp_writes_them e the_identifiers_under_the_tree_are_written_as_the_original_does
+10;10-79;Aiuto se la sorgente non è disponibile;fatta;Testi e collegamenti in crates/ip-ui/src/pages/design/sensors/source.rs:17 e :44. Test without_hwinfo_the_page_explains_what_to_do e a_disabled_libre_says_so_and_leads_to_the_settings. Per LibreHardwareMonitor manca solo il collegamento alla pagina del progetto
+10;10-80;Frecce, passo e X/Y nel pannello comune;fatta;crates/ip-ui/src/pages/design/properties/common.rs:23 e :51, passo in crates/ip-editor/src/arrows.rs:39. Test the_arrows_of_the_panel_move_every_selected_item, the_buttons_move_a_hidden_item_and_leave_a_locked_one, the_step_of_the_arrows_cycles e the_position_and_the_size_of_a_text_follow_what_is_typed
+10;10-81;Proprietà del testo;fatta;crates/ip-ui/src/pages/design/properties/text.rs:103, font e stile in crates/ip-ui/src/pages/design/properties/font.rs:45. Test every_switch_of_a_text_changes_its_property, the_numbers_of_a_text_keep_to_the_limits e the_text_is_the_name_and_colors_are_typed. L'elenco dei font installati lo dovrà dare ip-app
+10;10-82;Migrazione di font e grassetto/corsivo;rimandata;Non si copia per decisione scritta in docs/rust-port/PIANO.md (riga Font all'apertura del pannello): è un difetto dell'originale che modifica il profilo alla sola selezione. Il campo del font resta com'è (crates/ip-ui/src/pages/design/properties/font.rs)
+10;10-83;Bagliore del testo e avviso;fatta;crates/ip-ui/src/pages/design/properties/text.rs:81, avviso in crates/ip-ui/src/pages/design/session.rs. Test the_glow_warning_can_be_silenced, every_switch_of_a_text_changes_its_property e the_numbers_of_a_text_keep_to_the_limits
+10;10-84;Testo scorrevole;fatta;Casella in crates/ip-ui/src/pages/design/properties/text.rs:36, distanza e velocità in :63. Test every_switch_of_a_text_changes_its_property e the_numbers_of_a_text_keep_to_the_limits
+10;10-85;Proprietà del sensore;fatta;crates/ip-ui/src/pages/design/properties/sensor.rs:112. Test every_switch_of_a_sensor_changes_its_property, every_value_of_a_sensor_keeps_to_its_limits e showing_a_sensor_does_not_change_its_values
+10;10-86;Proprietà della tabella;fatta;crates/ip-ui/src/pages/design/properties/table.rs:11. Test a_table_has_its_header_rows_and_format e a_table_format_stays_when_another_row_is_clicked
+10;10-87;Proprietà di data e ora con modelli e anteprima;fatta;crates/ip-ui/src/pages/design/properties/date.rs:91, anteprima ogni secondo in :81. Test a_clock_takes_templates_parts_and_shows_a_preview e a_calendar_offers_the_parts_of_a_date
+10;10-88;Proprietà della barra;fatta;crates/ip-ui/src/pages/design/properties/bar.rs:34, campi comuni in crates/ip-ui/src/pages/design/properties/chart.rs. Test a_bar_has_its_gradient_and_corners e a_typed_number_goes_to_the_chart_it_was_typed_in
+10;10-89;Proprietà della ciambella;fatta;crates/ip-ui/src/pages/design/properties/donut.rs:32. Test the_radius_of_a_donut_is_both_its_sides
+10;10-90;Proprietà del grafico;fatta;crates/ip-ui/src/pages/design/properties/graph.rs:56, soglie in crates/ip-ui/src/pages/design/properties/chart.rs:107. Test a_graph_has_its_numbers_and_switches, a_graph_has_its_colors_type_and_automatic_range e an_emptied_threshold_is_no_threshold
+10;10-91;Proprietà dell'immagine e scelta del file;fatta;crates/ip-ui/src/pages/design/properties/image.rs:66, scelta e copia del file in crates/ip-ui/src/pages/design/properties/image/source.rs:60 e crates/ip-ui/src/pages/design/properties/pick.rs:22. Test a_chosen_file_is_copied_into_the_assets_of_the_profile, the_sizes_sliders_and_switches_of_a_picture_keep_to_the_limits e a_sensor_image_has_its_reading_and_thresholds. La finestra di Windows per scegliere il file la dovrà aprire ip-app
+10;10-92;Volume, RTSP, video;rimandata;Audio e flussi di rete rtsp sono tra i rimandati in docs/rust-port/PIANO.md, «Scelte dell'orchestratore», riga Rimandati. I campi ci sono e si salvano: volume in crates/ip-ui/src/pages/design/properties/image.rs:61 e indirizzo in crates/ip-ui/src/pages/design/properties/image/source.rs:30 (test a_stream_address_stays_when_another_row_is_clicked). I video da file locale si scelgono come le immagini
+10;10-93;Proprietà del gauge ed elenco immagini;fatta;crates/ip-ui/src/pages/design/properties/gauge.rs:64, elenco in crates/ip-ui/src/pages/design/properties/gauge/images.rs:117. Test the_numbers_of_a_gauge_keep_to_the_limits, the_chosen_images_take_the_place_of_the_list, at_most_101_images_are_taken e images_are_moved_and_deleted
+10;10-94;Proprietà della forma e gradienti;fatta;crates/ip-ui/src/pages/design/properties/shape.rs:107, sfumatura in :85. Test a_shape_has_its_sizes_frame_and_fill e a_shape_has_its_gradient_and_animation
+10;10-95;Proprietà di guida e gruppo;fatta;crates/ip-ui/src/pages/design/properties/guide.rs:11 e crates/ip-ui/src/pages/design/properties/group.rs:9. Test a_guide_has_its_length_color_and_direction e a_group_has_its_name_and_lock_and_keeps_its_items
+10;10-96;Selettore colore con alfa;fatta;Selettore con alfa e testo #AARRGGBB in crates/ip-ui/src/widgets.rs:118, formato in crates/ip-ui/src/color.rs:26. Test the_text_is_the_name_and_colors_are_typed, a_color_stays_when_the_box_is_left_by_any_click e written_as_wpf_writes_them
+10;10-97;Scheda profilo: anteprima, attivo, esporta, elimina;fatta;crates/ip-ui/src/pages/profiles/card.rs:62. Test previews_of_every_format_are_shown, a_profile_is_switched_off_from_its_card, an_export_goes_to_the_chosen_folder e deleting_asks_first. Le miniature vere le dovrà disegnare ip-app (riga 03-64) e l'apertura della finestra con la casella è la riga 10-24
+10;10-98;Navigazione, dettaglio e valutazione dei plugin;fatta;Elenco con ricerca e categorie in crates/ip-ui/src/pages/plugins/catalog.rs:37, dettaglio con novità e versioni in crates/ip-ui/src/pages/plugins/entry.rs:68 e crates/ip-ui/src/pages/plugins/releases.rs:51. Test the_search_and_the_category_filter_the_list, the_releases_of_a_plugin_are_asked_before_installing_it e an_installed_plugin_offers_the_update_and_the_removal. Voti e conteggi non si portano, deciso in docs/rust-port/PIANO.md riga «Interfaccia: ciò che non si porta»
+10;10-99;Opzioni dei plugin installati;fatta;Un controllo per ogni tipo di impostazione in crates/ip-ui/src/pages/plugins/setting.rs:20. Test a_text_is_sent_when_its_box_is_left, a_whole_number_is_rounded_to_even_and_kept_inside_its_limits, a_switch_and_a_list_act_at_once e the_answer_of_the_host_is_what_is_shown. Le richieste all'host dei plugin le dovrà eseguire ip-app
 11;11-01;Avvio, arresto e stato di un servizio di fondo;da-fare;
 11;11-02;Avvio ordinato di pannelli e server web secondo le impostazioni;da-fare;
 11;11-03;Accensione e spegnimento dei servizi al cambio di un interruttore;da-fare;
