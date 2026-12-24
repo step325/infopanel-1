@@ -239,214 +239,214 @@ zona;id;funzione;stato;nota
 04;04-52;Linux: Intel i915 e xe;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
 04;04-53;Linux: VRAM Intel xe;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
 04;04-54;Linux: uso per motore Intel xe;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
-05;05-01;Interruttore generale BeadaPanel;da-fare;
-05;05-02;Interruttore generale Turing;da-fare;
-05;05-03;Ricerca BeadaPanel;da-fare;
-05;05-04;Ricerca Turing USB;da-fare;
-05;05-05;Ricerca Turing seriali;da-fare;
-05;05-06;Risveglio pannelli 1a86:5722;da-fare;
-05;05-07;Estrazione VID/PID dall'identificativo PnP;da-fare;
-05;05-08;Rimozione BeadaPanel;da-fare;
-05;05-09;Rimozione Turing;da-fare;
-05;05-10;Abilitazione del singolo pannello;da-fare;
-05;05-11;Scelta del profilo;da-fare;
-05;05-12;Rotazione;da-fare;
-05;05-13;Luminosità a caldo;da-fare;
-05;05-14;FPS per pannello (Turing USB);da-fare;
-05;05-15;Qualità JPEG (Turing USB);da-fare;
-05;05-16;Stato, FPS e tempo per fotogramma;da-fare;
-05;05-17;Cambio profilo da scorciatoia;da-fare;
-05;05-18;Nome del pannello nell'elenco scorciatoie;da-fare;
-05;05-19;Supervisore Beada;da-fare;
-05;05-20;Supervisore Turing;da-fare;
-05;05-21;Scelta del driver per modello;da-fare;
-05;05-22;Elenco dei non supportati;da-fare;
-05;05-23;Riconnessione automatica;da-fare;
-05;05-24;Arresto a sospensione, riavvio a ripresa;da-fare;
-05;05-25;Arresto a fine sessione;da-fare;
-05;05-26;Database modelli Beada;da-fare;
-05;05-27;Database modelli Turing;da-fare;
-05;05-28;Messaggi StatusLink;da-fare;
-05;05-29;Messaggi PanelLink;da-fare;
-05;05-30;Testo del formato;da-fare;
-05;05-31;Somma di controllo;da-fare;
-05;05-32;Lettura della risposta GetPanelInfo;da-fare;
-05;05-33;Interrogazione con memoria di 2 s;da-fare;
-05;05-34;Riconoscimento del pannello Beada salvato;da-fare;
-05;05-35;Avvio Beada (reset, luce, inizio);da-fare;
-05;05-36;Flusso fotogrammi Beada;da-fare;
-05;05-37;Chiusura Beada (luce 0, nero, fine);da-fare;
-05;05-38;Curva di luminosità della versione 1;da-fare;
-05;05-39;Riconoscimento Turing USB;da-fare;
-05;05-40;Pacchetto Turing cifrato;da-fare;
-05;05-41;Scambio comando, dati, risposta;da-fare;
-05;05-42;Handshake Turing USB;da-fare;
-05;05-43;Flusso JPEG Turing USB;da-fare;
-05;05-44;Spegnimento Turing USB;da-fare;
-05;05-45;Apertura e handshake seriale C/E;da-fare;
-05;05-46;Driver Rev A;da-fare;
-05;05-47;Driver Rev B (non raggiungibile);da-fare;
-05;05-48;Blocchi da 250 byte;da-fare;
-05;05-49;Fotogramma intero C/E;da-fare;
-05;05-50;Aggiornamento parziale C/E;da-fare;
-05;05-51;Ciclo seriale;da-fare;
-05;05-52;Settori cambiati e unione;da-fare;
-05;05-53;Adattamento e rotazione;da-fare;
-05;05-54;Conversioni RGB565 LE/BE, BGR888, BGRA;da-fare;
-05;05-55;Contatore FPS e ritmo;da-fare;
-05;05-56;Migrazione modelli da 1.3.0;da-fare;
-05;05-57;Spostamento Lian Li fuori dai Turing;da-fare;
-05;05-58;Finestra memoria Turing (**pulsante disattivato**);da-fare;
-05;05-59;Spazio disponibile;da-fare;
-05;05-60;Elenco file;da-fare;
-05;05-61;Conversione MP4 → H.264;da-fare;
-05;05-62;Caricamento file;da-fare;
-05;05-63;Riproduzione e arresto;da-fare;
-05;05-64;Cancellazione file;da-fare;
-05;05-65;Salvataggio impostazioni sul pannello;da-fare;
-05;05-66;Riavvio del pannello;da-fare;
-05;05-67;Pulizia schermo con PNG;da-fare;
-06;06-01;Interruttore famiglia Thermalright;da-fare;
-06;06-02;Interruttore famiglia Thermaltake/ASRock;da-fare;
-06;06-03;Pulsante «Discover» Thermalright;da-fare;
-06;06-04;Pulsante «Discover» Thermaltake;da-fare;
-06;06-05;Ricerca WinUSB;da-fare;
-06;06-06;Ricerca HID Thermalright;da-fare;
-06;06-07;Ricerca SCSI;da-fare;
-06;06-08;Ricerca HID Thermaltake;da-fare;
-06;06-09;Controllo del driver installato;da-fare;
-06;06-10;Avviso «Wrong USB Driver»;da-fare;
-06;06-11;Sonda modello ChiZhu;da-fare;
-06;06-12;Sonda modello TrofeoBulk;da-fare;
-06;06-13;Abbinamento ai pannelli salvati;da-fare;
-06;06-14;Rimozione di un pannello Thermalright;da-fare;
-06;06-15;Rimozione di un pannello Thermaltake;da-fare;
-06;06-16;Attivazione del singolo pannello;da-fare;
-06;06-17;Scelta del profilo;da-fare;
-06;06-18;Rotazione a 4 posizioni;da-fare;
-06;06-19;Luminosità software;da-fare;
-06;06-20;FPS per pannello;da-fare;
-06;06-21;Qualità JPEG (nascosta se RGB565);da-fare;
-06;06-22;Maschera del foro (Vision 360);da-fare;
-06;06-23;"Flicker Fix, ritaglio a 462 (9,16"")";da-fare;
-06;06-24;Dimensioni mostrate;da-fare;
-06;06-25;Stato, FPS, tempo, errore;da-fare;
-06;06-26;Nome col modello riconosciuto;da-fare;
-06;06-27;Informazioni tecniche nel suggerimento;da-fare;
-06;06-28;Lettura del numero di serie;da-fare;
-06;06-29;Cambio profilo da scorciatoia (solo Thermalright);da-fare;
-06;06-30;Supervisore Thermalright;da-fare;
-06;06-31;Supervisore Thermaltake;da-fare;
-06;06-32;Fermata e ripresa con la sospensione;da-fare;
-06;06-33;Fermata a fine sessione;da-fare;
-06;06-34;Database dei 69 modelli e ricerche;da-fare;
-06;06-35;Tabella ChiZhu PM+SUB;da-fare;
-06;06-36;Database Thermaltake/ASRock;da-fare;
-06;06-37;Scelta del trasporto;da-fare;
-06;06-38;Apertura WinUSB e scelta degli endpoint;da-fare;
-06;06-39;VID/PID dal `DeviceId`;da-fare;
-06;06-40;ChiZhu: init e attesa avvio;da-fare;
-06;06-41;ChiZhu: riconoscimento in tre passi;da-fare;
-06;06-42;ChiZhu: fotogramma e pacchetto vuoto;da-fare;
-06;06-43;Trofeo HID: apertura;da-fare;
-06;06-44;Trofeo HID: init con 3 tentativi;da-fare;
-06;06-45;Trofeo HID: riconoscimento PM/sub;da-fare;
-06;06-46;Trofeo HID: fotogramma JPEG;da-fare;
-06;06-47;Trofeo HID: fotogramma RGB565 con pause;da-fare;
-06;06-48;Trofeo: passaggio al bulk;da-fare;
-06;06-49;Trofeo: fotogramma su bulk;da-fare;
-06;06-50;Trofeo su solo WinUSB (irraggiungibile);da-fare;
-06;06-51;Limite JPEG e qualità adattiva;da-fare;
-06;06-52;LY: init e risposta;da-fare;
-06;06-53;"LY: varianti 9,16"" v1/v2 e 11,3""";da-fare;
-06;06-54;LY: fotogramma e conferma;da-fare;
-06;06-55;LY1: init;da-fare;
-06;06-56;LY1: fotogramma e conferma;da-fare;
-06;06-57;Ali: init e riconoscimento (non raggiunto dalla ricerca);da-fare;
-06;06-58;Ali: fotogramma e conferma;da-fare;
-06;06-59;SCSI: CDB e CRC-32;da-fare;
-06;06-60;SCSI: interrogazione, avvio, risoluzione;da-fare;
-06;06-61;SCSI: init e fotogramma a blocchi;da-fare;
-06;06-62;SCSI: invio del comando;da-fare;
-06;06-63;Conversione RGB565 LE/BE;da-fare;
-06;06-64;Codifica JPEG Skia;da-fare;
-06;06-65;Codifica JPEG GDI+ (solo LY);da-fare;
-06;06-66;Fotogramma nero senza profilo;da-fare;
-06;06-67;Ciclo disegno/invio a due lavoratori;da-fare;
-06;06-68;Misura FPS e tempo;da-fare;
-06;06-69;Riconnessione automatica;da-fare;
-06;06-70;Thermaltake: comandi con checksum;da-fare;
-06;06-71;Thermaltake: handshake e chiusura;da-fare;
-06;06-72;Thermaltake: fotogramma JPEG;da-fare;
-06;06-73;Thermaltake: luminosità hardware (mai chiamata);da-fare;
-07;07-01;Interruttore generale per famiglia (×4);da-fare;
-07;07-02;Supervisore: avvio e arresto dei pannelli abilitati;da-fare;
-07;07-03;Arresto con attesa della chiusura;da-fare;
-07;07-04;Avvio con il programma;da-fare;
-07;07-05;Sospensione e ripresa;da-fare;
-07;07-06;Chiusura della sessione;da-fare;
-07;07-07;Stato a video (attivo, FPS, tempo, errore);da-fare;
-07;07-08;Contatore FPS;da-fare;
-07;07-09;Adattamento e rotazione;da-fare;
-07;07-10;Scelta del profilo per pannello;da-fare;
-07;07-11;Rimozione di un pannello;da-fare;
-07;07-12;Cambio di profilo da tastiera (Lian Li, VMAX);da-fare;
-07;07-13;Salvataggio delle impostazioni (4 tipi);da-fare;
-07;07-14;Migrazione Turing → Lian Li;da-fare;
-07;07-15;Voci Lian Li nascoste nell'elenco Turing;da-fare;
-07;07-16;Database dei modelli (×4);da-fare;
-07;07-17;Ricerca DS916;da-fare;
-07;07-18;Ricerca DS339;da-fare;
-07;07-19;Ricerca JL;da-fare;
-07;07-20;Ricerca Lian Li;da-fare;
-07;07-21;Ricerca VMAX dal registro;da-fare;
-07;07-22;Ricerca VMAX via libusb;da-fare;
-07;07-23;Riconoscimento del pannello salvato;da-fare;
-07;07-24;MS9132: scambio di rapporti HID;da-fare;
-07;07-25;MS9132: attese per comando;da-fare;
-07;07-26;DS339: avvio e registri;da-fare;
-07;07-27;DS339: prova di più interfacce HID;da-fare;
-07;07-28;DS339: lettura EDID e nome;da-fare;
-07;07-29;DS339: tabella VIC e scelta della misura;da-fare;
-07;07-30;DS339: impostazione del modo;da-fare;
-07;07-31;DS339: accensione video dopo 2 fotogrammi;da-fare;
-07;07-32;DS339: invio del fotogramma;da-fare;
-07;07-33;DS339: conversione BGR888 e luminosità;da-fare;
-07;07-34;DS339: lettura dello stato a ogni fotogramma;da-fare;
-07;07-35;DS339: spegnimento e sua sospensione nei tentativi;da-fare;
-07;07-36;DS339: controllo pannello collegato;da-fare;
-07;07-37;DS916: apertura della porta;da-fare;
-07;07-38;DS916: identità;da-fare;
-07;07-39;DS916: invio JPEG;da-fare;
-07;07-40;DS916: ripetizione dell'ultimo fotogramma;da-fare;
-07;07-41;JPEG entro il limite di dimensione (DS916, JL);da-fare;
-07;07-42;Luminosità sui pixel (DS916, JL);da-fare;
-07;07-43;Fotogramma nero senza profilo;da-fare;
-07;07-44;JL: apertura e pulizia;da-fare;
-07;07-45;JL: costruzione dei comandi;da-fare;
-07;07-46;JL: lettura delle risposte;da-fare;
-07;07-47;JL: informazioni sul pannello;da-fare;
-07;07-48;JL: luminosità del pannello;da-fare;
-07;07-49;JL: busta del fotogramma;da-fare;
-07;07-50;JL: segnale di vita;da-fare;
-07;07-51;JL: chiusura ordinata;da-fare;
-07;07-52;Lian Li: pacchetto cifrato;da-fare;
-07;07-53;Lian Li: scambio in un trasferimento solo;da-fare;
-07;07-54;Lian Li: Sync e controllo di prontezza;da-fare;
-07;07-55;Lian Li: orologio e livelli iniziali;da-fare;
-07;07-56;Lian Li: luminosità;da-fare;
-07;07-57;Lian Li: FPS del pannello;da-fare;
-07;07-58;Lian Li: controllo di flusso;da-fare;
-07;07-59;Lian Li: ritmo adattivo;da-fare;
-07;07-60;Lian Li: uscita (ferma, luce 0);da-fare;
-07;07-61;VMAX: apertura e scelta dell'endpoint;da-fare;
-07;07-62;VMAX: sequenza di avvio;da-fare;
-07;07-63;VMAX: invio del fotogramma;da-fare;
-07;07-64;VMAX: conversione BGR888 e luminosità intera;da-fare;
-07;07-65;VMAX: interruttore schermo;da-fare;
-07;07-66;VMAX: lettura dello stato ogni 500 ms;da-fare;
-07;07-67;VMAX: coda di 2 fotogrammi;da-fare;
-07;07-68;Riconnessione con attese;da-fare;
+05;05-01;Interruttore generale BeadaPanel;da-fare;C'è solo il valore salvato (crates/ip-model/src/settings/hardware.rs:49, test every_value_is_read). Mancano l'interruttore in ip-ui e l'avvio e arresto della famiglia in ip-app.
+05;05-02;Interruttore generale Turing;da-fare;C'è solo il valore salvato (crates/ip-model/src/settings/hardware.rs:51, test every_value_is_read). Mancano l'interruttore in ip-ui e l'avvio e arresto della famiglia in ip-app.
+05;05-03;Ricerca BeadaPanel;da-fare;La ricerca con interrogazione c'è (crates/ip-panels/src/beada/discovery.rs:94, test what_is_queued_is_read_before_the_panel_is_asked) e l'elenco di Windows è in crates/ip-transport/src/real/windows/list/bulk.rs:27, non provato su Windows vero. Mancano pulsante, elenco e aggiornamento dei pannelli salvati in ip-ui.
+05;05-04;Ricerca Turing USB;da-fare;La ricerca c'è (crates/ip-panels/src/turing_usb/mod.rs:27, test a_search_keeps_the_devices_of_its_own_family) e l'elenco di Windows è in crates/ip-transport/src/real/windows/list/bulk.rs:27, non provato su Windows vero. Mancano pulsante, elenco e aggiornamento dei pannelli salvati in ip-ui.
+05;05-05;Ricerca Turing seriali;da-fare;La ricerca c'è (crates/ip-panels/src/turing_serial/discovery.rs:156, test the_search_names_every_serial_panel) e l'elenco delle porte COM è in crates/ip-transport/src/real/windows/list/serial.rs:11, non provato su Windows vero. Mancano pulsante, elenco e aggiornamento dei pannelli salvati in ip-ui.
+05;05-06;Risveglio pannelli 1a86:5722;fatta;crates/ip-panels/src/turing_serial/discovery.rs:137, test a_sleeping_port_is_opened_and_closed_five_times_before_the_search. Da provare col pannello vero.
+05;05-07;Estrazione VID/PID dall'identificativo PnP;fatta;crates/ip-transport/src/system/ids.rs:15, test usb_identifiers_are_read_from_an_instance_identifier.
+05;05-08;Rimozione BeadaPanel;da-fare;C'è solo l'elenco salvato (crates/ip-model/src/settings/devices.rs:14). Mancano il pulsante di rimozione in ip-ui e l'arresto del pannello rimosso in ip-app.
+05;05-09;Rimozione Turing;da-fare;C'è solo l'elenco salvato (crates/ip-model/src/settings/devices.rs:16). Mancano il pulsante di rimozione in ip-ui e l'arresto del pannello rimosso in ip-app.
+05;05-10;Abilitazione del singolo pannello;da-fare;C'è il campo salvato (crates/ip-model/src/panel.rs:39, test every_device_value_is_read) e l'avvio e arresto di un pannello per identificativo (crates/ip-panels/src/threads.rs:74). Mancano l'interruttore in ip-ui e il collegamento in ip-app.
+05;05-11;Scelta del profilo;da-fare;C'è solo il campo salvato (crates/ip-model/src/panel.rs:41, test every_device_value_is_read). Mancano la scelta in ip-ui e la sorgente dei fotogrammi del profilo in ip-app.
+05;05-12;Rotazione;da-fare;Campo salvato (crates/ip-model/src/panel.rs:43), cambio a caldo (crates/ip-panels/src/lifecycle/shown.rs:66) e disegno ruotato (crates/ip-render/src/fit.rs:17, test every_case_looks_like_the_oracle_observed) ci sono. Mancano la scelta in ip-ui e il collegamento in ip-app.
+05;05-13;Luminosità a caldo;fatta;crates/ip-panels/src/lifecycle/shown.rs:61, crates/ip-panels/src/beada/session.rs:163, crates/ip-panels/src/des_usb/session.rs:168 e crates/ip-panels/src/turing_serial/session.rs:86, test a_brightness_is_followed_by_a_sync_and_a_pause, every_level_has_the_message_of_the_library e a_write_through_session_is_that_of_the_csharp. Il cursore andrà in ip-ui, da provare col pannello vero.
+05;05-14;FPS per pannello (Turing USB);da-fare;C'è il valore salvato (crates/ip-model/src/panel/options.rs:10) e il ritmo che lo rispetta (crates/ip-panels/src/lifecycle/stream.rs:45, test frames_leave_at_the_target_rate_after_the_start_delay). Mancano il cursore in ip-ui e il collegamento in ip-app.
+05;05-15;Qualità JPEG (Turing USB);da-fare;C'è il cambio a caldo della qualità (crates/ip-panels/src/des_usb/session.rs:175, test the_saved_quality_is_used_and_a_frame_is_encoded_once). Mancano il cursore in ip-ui e il collegamento in ip-app.
+05;05-16;Stato, FPS e tempo per fotogramma;da-fare;Gli eventi con stato, FPS e tempo ci sono (crates/ip-panels/src/feed.rs:67, test a_still_picture_keeps_the_figures_of_the_loop_running). Mancano la raccolta in ip-app e la scheda che li mostra in ip-ui.
+05;05-17;Cambio profilo da scorciatoia;da-fare;C'è solo l'associazione salvata (crates/ip-model/src/settings/hotkey.rs:84). Mancano le scorciatoie globali in ip-platform e il cambio di profilo in ip-app.
+05;05-18;Nome del pannello nell'elenco scorciatoie;da-fare;C'è solo l'associazione salvata con famiglia e identificativo (crates/ip-model/src/settings/hotkey.rs:90). Manca il nome mostrato nell'elenco, da scrivere in ip-ui.
+05;05-19;Supervisore Beada;da-fare;Ci sono i thread per pannello (crates/ip-panels/src/threads.rs:67, test a_set_starts_a_panel_again_only_once_the_old_thread_has_ended) e il ciclo di vita (crates/ip-panels/src/lifecycle.rs:60). Manca in ip-app il confronto tra pannelli Beada abilitati e in funzione, con avvio e arresto.
+05;05-20;Supervisore Turing;da-fare;Ci sono i thread per pannello (crates/ip-panels/src/threads.rs:67, test a_set_starts_a_panel_again_only_once_the_old_thread_has_ended) e il ciclo di vita (crates/ip-panels/src/lifecycle.rs:60). Manca in ip-app il confronto tra pannelli Turing abilitati e in funzione, con avvio e arresto.
+05;05-21;Scelta del driver per modello;da-fare;Ci sono le tabelle dei due driver (crates/ip-panels/src/turing_serial/model.rs:72 e crates/ip-panels/src/turing_usb/models.rs:16). Manca la funzione che dal modello salvato sceglie il driver USB o seriale, da scrivere in ip-app.
+05;05-22;Elenco dei non supportati;da-fare;C'è solo il modello seriale assente per i nomi ignoti e per XuanFang (crates/ip-panels/src/turing_serial/model.rs:72). Manca l'elenco dei pannelli da non riprovare, da scrivere in ip-app.
+05;05-23;Riconnessione automatica;fatta;crates/ip-panels/src/lifecycle.rs:60 con le attese di crates/ip-panels/src/lifecycle.rs:39, test a_send_that_fails_closes_the_panel_and_opens_it_again e a_panel_restarted_by_a_supervisor_is_never_waited_for_longer. Da provare col pannello vero.
+05;05-24;Arresto a sospensione, riavvio a ripresa;da-fare;C'è l'arresto di tutti i pannelli con attesa (crates/ip-panels/src/threads.rs:120, test stopping_everything_asks_all_first_and_shares_one_limit). Mancano gli eventi di sospensione e ripresa in ip-platform e il riavvio in ip-app.
+05;05-25;Arresto a fine sessione;da-fare;C'è l'arresto di tutti i pannelli con attesa (crates/ip-panels/src/threads.rs:120, test stopping_everything_asks_all_first_and_shares_one_limit). Mancano l'evento di fine sessione in ip-platform e il collegamento in ip-app.
+05;05-26;Database modelli Beada;fatta;crates/ip-panels/src/beada/model.rs:41, test the_model_table_is_the_database_of_the_csharp e a_code_outside_the_table_is_no_model.
+05;05-27;Database modelli Turing;fatta;crates/ip-panels/src/turing_serial/model.rs:39 e crates/ip-panels/src/turing_usb/models.rs:16, test the_names_and_sizes_are_those_of_the_database, the_models_have_the_identifiers_of_the_database e the_tables_are_those_of_the_csharp. La riga XuanFang manca di proposito (docs/rust-port/PIANO.md:35).
+05;05-28;Messaggi StatusLink;fatta;crates/ip-panels/src/beada/status_link.rs:29, test status_link_messages_are_those_of_the_csharp.
+05;05-29;Messaggi PanelLink;fatta;crates/ip-panels/src/beada/panel_link.rs:31, test panel_link_messages_are_those_of_the_csharp.
+05;05-30;Testo del formato;fatta;crates/ip-panels/src/beada/panel_link.rs:54, test the_format_string_depends_on_the_write_through_mode.
+05;05-31;Somma di controllo;fatta;crates/ip-panels/src/beada/checksum.rs:5, provata dentro i messaggi completi dai test status_link_messages_are_those_of_the_csharp e panel_link_messages_are_those_of_the_csharp.
+05;05-32;Lettura della risposta GetPanelInfo;fatta;crates/ip-panels/src/beada/info.rs:56, test replies_are_read_as_the_csharp_reads_them.
+05;05-33;Interrogazione con memoria di 2 s;fatta;crates/ip-panels/src/beada/discovery.rs:31 e crates/ip-panels/src/beada/query.rs:50, test a_description_is_kept_for_two_seconds. Da provare col pannello vero.
+05;05-34;Riconoscimento del pannello Beada salvato;fatta;crates/ip-panels/src/beada/matching.rs:7, test a_saved_panel_is_recognized_as_the_csharp_does.
+05;05-35;Avvio Beada (reset, luce, inizio);fatta;crates/ip-panels/src/beada/session.rs:62, test a_write_through_session_is_that_of_the_csharp e a_second_passes_between_the_reset_and_the_backlight. Da provare col pannello vero.
+05;05-36;Flusso fotogrammi Beada;fatta;crates/ip-panels/src/beada/session.rs:154 e crates/ip-panels/src/lifecycle/stream.rs:18, test a_write_through_session_is_that_of_the_csharp e a_slow_panel_sets_the_pace. Da provare col pannello vero, la sorgente che disegna il profilo si collega in ip-app.
+05;05-37;Chiusura Beada (luce 0, nero, fine);fatta;crates/ip-panels/src/beada/session.rs:121, test a_write_through_session_is_that_of_the_csharp e a_stop_during_the_wait_after_the_reset_still_turns_the_light_off. Da provare col pannello vero.
+05;05-38;Curva di luminosità della versione 1;fatta;crates/ip-panels/src/beada/backlight.rs:6, test panel_link_version_1_maps_the_brightness_onto_25_to_100.
+05;05-39;Riconoscimento Turing USB;fatta;crates/ip-panels/src/des_usb/driver.rs:67, test the_saved_screen_is_found_by_its_identifier.
+05;05-40;Pacchetto Turing cifrato;fatta;crates/ip-panels/src/des_usb/packet.rs:18, test the_turing_packets_are_those_of_the_csharp e a_turing_command_carries_the_local_time_of_day.
+05;05-41;Scambio comando, dati, risposta;fatta;crates/ip-panels/src/des_usb/link.rs:32, test a_session_is_that_of_the_csharp e an_answer_of_511_bytes_is_no_answer. Da provare col pannello vero.
+05;05-42;Handshake Turing USB;fatta;crates/ip-panels/src/des_usb/session.rs:81, test a_session_is_that_of_the_csharp e the_waits_of_the_handshake_are_those_of_the_csharp. Da provare col pannello vero.
+05;05-43;Flusso JPEG Turing USB;fatta;crates/ip-panels/src/des_usb/session.rs:162 e crates/ip-panels/src/lifecycle/stream.rs:18, test a_session_is_that_of_the_csharp e a_turing_picture_without_an_answer_is_a_failure. Da provare col pannello vero, la sorgente che disegna il profilo si collega in ip-app.
+05;05-44;Spegnimento Turing USB;fatta;crates/ip-panels/src/des_usb/session.rs:125, test a_session_is_that_of_the_csharp e a_stop_during_the_handshake_still_sends_the_exit_sequence. Da provare col pannello vero.
+05;05-45;Apertura e handshake seriale C/E;fatta;crates/ip-panels/src/turing_serial/driver.rs:86 e crates/ip-panels/src/turing_serial/rev_ce.rs:78, test the_greeting_is_accepted_and_refused_as_by_the_library. Da provare col pannello vero.
+05;05-46;Driver Rev A;fatta;crates/ip-panels/src/turing_serial/rev_a.rs:46, test a_revision_a_session_sends_the_bytes_of_the_library. Da provare col pannello vero.
+05;05-47;Driver Rev B (non raggiungibile);rimandata;Rimandata: XuanFang 3,5 pollici è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondario) e crates/ip-panels/src/turing_serial/mod.rs:6 dice che la revisione B non è portata.
+05;05-48;Blocchi da 250 byte;fatta;crates/ip-panels/src/turing_serial/blocks.rs:18, test a_revision_c_session_is_that_of_the_library e every_level_has_the_message_of_the_library.
+05;05-49;Fotogramma intero C/E;fatta;crates/ip-panels/src/turing_serial/rev_ce.rs:62, test a_revision_c_session_is_that_of_the_library e a_revision_e_session_is_that_of_the_library. Da provare col pannello vero.
+05;05-50;Aggiornamento parziale C/E;fatta;crates/ip-panels/src/turing_serial/tiles.rs:19, test a_revision_c_session_is_that_of_the_library, a_revision_e_session_is_that_of_the_library e the_round_panel_is_fed_in_tiles_as_on_windows. Da provare col pannello vero.
+05;05-51;Ciclo seriale;fatta;crates/ip-panels/src/turing_serial/session.rs:63 e crates/ip-panels/src/lifecycle/stream.rs:18, test a_revision_a_session_sends_the_bytes_of_the_library e a_session_that_asks_again_gets_the_unchanged_picture. Da provare col pannello vero.
+05;05-52;Settori cambiati e unione;fatta;crates/ip-frame/src/diff.rs:92, test every_case_gives_the_rectangles_of_the_original.
+05;05-53;Adattamento e rotazione;fatta;crates/ip-render/src/fit.rs:17, test every_case_looks_like_the_oracle_observed e a_frame_of_the_size_of_the_panel_is_copied_as_it_is.
+05;05-54;Conversioni RGB565 LE/BE, BGR888, BGRA;fatta;crates/ip-frame/src/convert.rs:42, test each_screen_revision_gets_the_bytes_of_its_buffer, rgb565_truncates_in_both_byte_orders e bgr888_reorders_the_channels_and_rgb888_drops_alpha.
+05;05-55;Contatore FPS e ritmo;fatta;crates/ip-panels/src/pacing.rs:21 e crates/ip-panels/src/pacing.rs:32, test the_period_is_that_of_the_csharp, the_frame_time_is_the_truncated_mean_of_the_last_60_sends e the_rate_is_counted_over_half_seconds_and_kept_in_range.
+05;05-56;Migrazione modelli da 1.3.0;fatta;crates/ip-store/src/migrate.rs:124, test the_8_8_inch_turing_gets_its_model_before_version_131.
+05;05-57;Spostamento Lian Li fuori dai Turing;fatta;crates/ip-store/src/migrate.rs:57, test a_lian_li_panel_configured_as_turing_changes_family.
+05;05-58;Finestra memoria Turing (**pulsante disattivato**);rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Nel C# il pulsante che apre la finestra è disattivato.
+05;05-59;Spazio disponibile;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda il comando 100.
+05;05-60;Elenco file;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda il comando 99.
+05;05-61;Conversione MP4 → H.264;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. La conversione serve solo al caricamento dei video sul pannello.
+05;05-62;Caricamento file;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda i comandi 38 e 39.
+05;05-63;Riproduzione e arresto;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda i comandi 110, 111 e 113 usati dalla finestra.
+05;05-64;Cancellazione file;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda il comando 42.
+05;05-65;Salvataggio impostazioni sul pannello;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda il comando 125.
+05;05-66;Riavvio del pannello;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda il comando 11, usato solo dalla finestra.
+05;05-67;Pulizia schermo con PNG;rimandata;Rimandata: la gestione memoria dei Turing è tra i rimandati in docs/rust-port/PIANO.md:35 (oggi irraggiungibile o secondaria) e crates/ip-panels/src/turing_usb/mod.rs:3 dice che i comandi di memoria di TuringDevice non sono portati. Riguarda il comando 102, usato solo dalla finestra.
+06;06-01;Interruttore famiglia Thermalright;da-fare;C'è solo il campo salvato (crates/ip-model/src/settings/hardware.rs:55, test in crates/ip-model/tests/booleans_settings.rs). Mancano l'interruttore in ip-ui e l'avvio della famiglia in ip-app.
+06;06-02;Interruttore famiglia Thermaltake/ASRock;da-fare;C'è solo il campo salvato (crates/ip-model/src/settings/hardware.rs:57, test in crates/ip-model/tests/booleans_settings.rs). Mancano l'interruttore in ip-ui e l'avvio della famiglia in ip-app.
+06;06-03;Pulsante «Discover» Thermalright;da-fare;La ricerca c'è (crates/ip-panels/src/thermalright/discovery.rs:142, test the_search_lists_every_panel_apart). Mancano il pulsante in ip-ui e l'aggiunta dei pannelli trovati alle impostazioni in ip-app.
+06;06-04;Pulsante «Discover» Thermaltake;da-fare;La ricerca c'è (crates/ip-panels/src/thermaltake/discovery.rs:84, test the_search_keeps_the_interfaces_with_reports_of_1025_bytes). Mancano il pulsante in ip-ui e l'aggiunta dei pannelli trovati alle impostazioni in ip-app.
+06;06-05;Ricerca WinUSB;solo-windows;Elenco vero in crates/ip-transport/src/real/windows/list/bulk.rs:27, scelta dei pannelli in crates/ip-panels/src/thermalright/discovery.rs:142 (test the_search_finds_ali_on_bulk_and_usblcd_on_scsi). Da provare sul PC Windows: che un pannello con WinUSB compaia con DeviceId e posizione giusti.
+06;06-06;Ricerca HID Thermalright;da-fare;Il filtro sui report da almeno 513 byte c'è (crates/ip-panels/src/thermalright/discovery.rs:31, test an_interface_with_reports_too_short_is_not_the_panel e the_search_lists_every_panel_apart). Manca il DeviceId sintetico HID\VID_0416&PID_5302 che il C# salva, da produrre in ip-panels o in ip-app.
+06;06-07;Ricerca SCSI;solo-windows;Elenco dei dischi in crates/ip-transport/src/real/windows/list/scsi.rs:37, filtro USBLCD in crates/ip-panels/src/thermalright/discovery.rs:54 (test the_search_finds_ali_on_bulk_and_usblcd_on_scsi). Da provare sul PC Windows: descrittore e numero PhysicalDrive di un pannello SCSI vero.
+06;06-08;Ricerca HID Thermaltake;fatta;crates/ip-panels/src/thermaltake/discovery.rs:84, test the_search_keeps_the_interfaces_with_reports_of_1025_bytes e the_models_and_the_paths_are_read_as_the_original_does. L'elenco HID di Windows è da provare col pannello vero.
+06;06-09;Controllo del driver installato;da-fare;Il driver si legge e chi non ha un driver USB grezzo resta fuori dall'elenco (crates/ip-transport/src/system/entry.rs:39, test bulk_lists_what_a_raw_usb_driver_reaches). Manca segnalare il pannello presente col nome del driver sbagliato, da fare in ip-transport e ip-panels.
+06;06-10;Avviso «Wrong USB Driver»;da-fare;Manca del tutto l'avviso in ip-ui. Manca anche il dato da mostrare, perché i dispositivi col driver sbagliato non entrano nell'elenco (crates/ip-transport/src/real/windows/list/bulk.rs:17).
+06;06-11;Sonda modello ChiZhu;rimandata;Sonda non portata di proposito: il modello resta ignoto nella ricerca e lo dà la risposta alla prima apertura, come scritto in crates/ip-panels/src/thermalright/discovery.rs:138.
+06;06-12;Sonda modello TrofeoBulk;rimandata;Sonda non portata di proposito: la ricerca parte da TrofeoVision916 e la risposta all'apertura corregge il modello, come scritto in crates/ip-panels/src/thermalright/discovery.rs:138 e crates/ip-panels/src/thermalright/ly_variant.rs:24.
+06;06-13;Abbinamento ai pannelli salvati;da-fare;C'è solo la scelta del dispositivo da aprire per un pannello salvato (crates/ip-panels/src/claims.rs:122, test two_trofeo_alike_are_told_apart_by_their_saved_path). Manca l'abbinamento tra pannelli trovati e salvati (IsMatching) con l'aggiornamento della posizione, da fare in ip-app.
+06;06-14;Rimozione di un pannello Thermalright;da-fare;Esiste solo la fermata di un pannello (crates/ip-panels/src/threads.rs:105). Mancano il pulsante in ip-ui e la rimozione dalle impostazioni in ip-app.
+06;06-15;Rimozione di un pannello Thermaltake;da-fare;Esiste solo la fermata di un pannello (crates/ip-panels/src/threads.rs:105). Mancano il pulsante in ip-ui e la rimozione dalle impostazioni in ip-app.
+06;06-16;Attivazione del singolo pannello;da-fare;Il campo Enabled si legge e si scrive (crates/ip-model/tests/booleans_settings.rs) e un pannello si avvia e si ferma (crates/ip-panels/src/threads.rs:74). Mancano l'interruttore in ip-ui e il collegamento in ip-app.
+06;06-17;Scelta del profilo;da-fare;Il ProfileGuid si legge e si scrive (crates/ip-model/tests/panels.rs). Mancano la scelta in ip-ui e il disegno del profilo scelto per il pannello in ip-app.
+06;06-18;Rotazione a 4 posizioni;da-fare;Ci sono l'adattamento con rotazione (crates/ip-render/src/fit.rs:17, test every_case_looks_like_the_oracle_observed) e la rotazione chiesta dal driver (crates/ip-panels/src/thermalright/session.rs:79). Mancano la scelta in ip-ui e il collegamento tra disegno e driver in ip-app.
+06;06-19;Luminosità software;fatta;crates/ip-panels/src/thermalright/picture.rs:93 e crates/ip-panels/src/thermaltake/session.rs:29, test brightness_is_applied_to_the_picture_and_nothing_is_said_to_the_panel e the_color_matrix_matches_skia_on_every_value. Il cursore andrà in ip-ui.
+06;06-20;FPS per pannello;fatta;crates/ip-panels/src/pacing.rs:21 e crates/ip-panels/src/lifecycle/stream.rs:45, test frames_leave_at_the_target_rate_after_the_start_delay e a_target_of_zero_frames_counts_as_one. Il cursore andrà in ip-ui.
+06;06-21;Qualità JPEG (nascosta se RGB565);da-fare;La qualità si cambia anche a pannello acceso (crates/ip-panels/src/thermalright/session.rs:130, test a_new_quality_reaches_the_driver_and_makes_the_picture_due). Mancano il cursore e la regola che lo nasconde per i modelli RGB565, in ip-ui.
+06;06-22;Maschera del foro (Vision 360);da-fare;Il disegno della maschera c'è (crates/ip-panels/src/thermalright/picture.rs:67, test the_mask_of_the_rotation_is_drawn_and_the_levita_takes_the_opposite_one). Mancano la lettura degli otto PNG in ip-app e la scelta offerta ai soli Vision 360 in ip-ui.
+06;06-23;"Flicker Fix, ritaglio a 462 (9,16"")";da-fare;Il ritaglio a 462 righe c'è, anche a caldo (crates/ip-panels/src/thermalright/picture.rs:77, test the_flicker_fix_drops_the_rows_under_462 e the_flicker_fix_changes_with_the_next_picture). Manca la casella offerta ai soli 9,16 pollici, in ip-ui.
+06;06-24;Dimensioni mostrate;da-fare;L'altezza mostrata è calcolata (crates/ip-panels/src/thermalright/options.rs:65, test the_flicker_fix_changes_with_the_next_picture) e le misure sono nelle tabelle dei modelli. Manca la visualizzazione in ip-ui.
+06;06-25;Stato, FPS, tempo, errore;da-fare;Gli eventi con stato, FPS, tempo ed errore ci sono (crates/ip-panels/src/feed.rs:67, test a_panel_fed_again_is_counted_by_its_sends). Mancano la raccolta in ip-app e la visualizzazione in ip-ui.
+06;06-26;Nome col modello riconosciuto;da-fare;Il driver comunica il modello riconosciuto (crates/ip-panels/src/thermalright/identity.rs:26, test the_panel_is_described_as_the_model_that_answered). Mancano la composizione del nome con le misure e la visualizzazione in ip-ui, e il salvataggio del modello in ip-app.
+06;06-27;Informazioni tecniche nel suggerimento;da-fare;Il testo PM, SUB, Flags e Disp è pronto (crates/ip-panels/src/thermalright/chizhu.rs:78, test what_a_panel_said_of_itself_stays_when_it_stops_answering). Manca il suggerimento sul nome in ip-ui.
+06;06-28;Lettura del numero di serie;fatta;crates/ip-panels/src/thermalright/chizhu.rs:107, crates/ip-panels/src/thermalright/trofeo.rs:47, crates/ip-panels/src/thermalright/ly_variant.rs:59 e crates/ip-panels/src/thermalright/ali.rs:46, test the_serial_number_needs_fourteen_bytes e what_a_panel_said_of_itself_stays_when_it_stops_answering.
+06;06-29;Cambio profilo da scorciatoia (solo Thermalright);da-fare;Le scorciatoie salvate si leggono (crates/ip-model/src/settings/hotkey.rs:84). Mancano la registrazione globale in ip-platform e il cambio di profilo del pannello in ip-app.
+06;06-30;Supervisore Thermalright;da-fare;Ci sono i thread dei pannelli con avvio e fermata (crates/ip-panels/src/threads.rs:67, test a_set_starts_a_panel_again_only_once_the_old_thread_has_ended). Manca in ip-app il controllo che avvia gli abilitati e ferma gli altri seguendo le impostazioni.
+06;06-31;Supervisore Thermaltake;da-fare;Ci sono i thread dei pannelli con avvio e fermata (crates/ip-panels/src/threads.rs:67, test a_set_starts_a_panel_again_only_once_the_old_thread_has_ended). Manca in ip-app il controllo che avvia gli abilitati e ferma gli altri seguendo le impostazioni.
+06;06-32;Fermata e ripresa con la sospensione;da-fare;C'è solo la fermata di tutti i pannelli con un limite (crates/ip-panels/src/threads.rs:120, test stopping_everything_asks_all_first_and_shares_one_limit). Mancano gli eventi di sospensione in ip-platform e la ripresa in ip-app.
+06;06-33;Fermata a fine sessione;da-fare;C'è solo la fermata di tutti i pannelli con un limite (crates/ip-panels/src/threads.rs:120, test stopping_everything_asks_all_first_and_shares_one_limit). Mancano l'evento di fine sessione in ip-platform e il collegamento in ip-app.
+06;06-34;Database dei 69 modelli e ricerche;fatta;crates/ip-panels/src/thermalright/table.rs:12 e crates/ip-panels/src/thermalright/lookup.rs:56, test the_table_is_that_of_the_original_in_its_order e every_pm_and_sub_pair_and_identifier_finds_what_the_original_finds. La riserva «sola risoluzione dal PM» non è portata perché non scatta mai, e la ricerca per VID/PID è sostituita dai modelli iniziali della ricerca.
+06;06-35;Tabella ChiZhu PM+SUB;fatta;crates/ip-panels/src/thermalright/lookup.rs:14, test every_pm_and_sub_pair_and_identifier_finds_what_the_original_finds (tutte le coppie PM e SUB contro l'originale).
+06;06-36;Database Thermaltake/ASRock;fatta;crates/ip-panels/src/thermaltake/model.rs:21, test the_models_and_the_paths_are_read_as_the_original_does.
+06;06-37;Scelta del trasporto;fatta;crates/ip-panels/src/thermalright/family.rs:34, test sessions_match_the_original nei file crates/ip-panels/tests/thermalright_chizhu.rs, crates/ip-panels/tests/thermalright_trofeo.rs, crates/ip-panels/tests/thermalright_ly.rs, crates/ip-panels/tests/thermalright_ali.rs e crates/ip-panels/tests/thermalright_scsi.rs.
+06;06-38;Apertura WinUSB e scelta degli endpoint;solo-windows;Apertura vera in crates/ip-transport/src/real/bulk/mod.rs:41, scelta degli endpoint in crates/ip-panels/src/thermalright/chizhu_link.rs:21. Da provare sul PC Windows: apertura con WinUSB ed endpoint elencati di un pannello vero.
+06;06-39;VID/PID dal `DeviceId`;fatta;crates/ip-transport/src/system/ids.rs:15, test usb_identifiers_are_read_from_an_instance_identifier. Per il 9,16 pollici v2 e l'11,3 il driver usa direttamente 0416:5408 (crates/ip-panels/src/thermalright/ly.rs:22).
+06;06-40;ChiZhu: init e attesa avvio;fatta;crates/ip-panels/src/thermalright/chizhu_link.rs:35, test sessions_match_the_original in crates/ip-panels/tests/thermalright_chizhu.rs e a_panel_still_booting_after_five_attempts_is_left_for_the_next_opening (il C# al quinto tentativo prosegue). Da provare col pannello vero.
+06;06-41;ChiZhu: riconoscimento in tre passi;fatta;crates/ip-panels/src/thermalright/chizhu.rs:58, test the_identifier_ends_at_its_first_nul_so_a_serial_number_does_not_spoil_it e an_unknown_panel_with_no_saved_model_is_reported_and_sent_nothing (due correzioni volute rispetto al C#). Da provare col pannello vero.
+06;06-42;ChiZhu: fotogramma e pacchetto vuoto;fatta;crates/ip-panels/src/thermalright/chizhu.rs:26 e crates/ip-panels/src/thermalright/channel.rs:44, test the_one_transfer_of_a_chizhu_picture_and_its_empty_packet e a_frame_is_followed_by_the_fifteen_milliseconds_of_the_protocol. Da provare col pannello vero.
+06;06-43;Trofeo HID: apertura;fatta;crates/ip-panels/src/thermalright/discovery.rs:110 e crates/ip-panels/src/thermalright/trofeo_link.rs:66, test two_trofeo_alike_are_told_apart_by_their_saved_path (si apre il pannello salvato, non il primo). Da provare col pannello vero.
+06;06-44;Trofeo HID: init con 3 tentativi;fatta;crates/ip-panels/src/thermalright/trofeo_link.rs:39, test a_silent_panel_is_tried_three_times e a_failed_write_of_the_hid_init_is_tried_again_only_if_nothing_left. Da provare col pannello vero.
+06;06-45;Trofeo HID: riconoscimento PM/sub;fatta;crates/ip-panels/src/thermalright/trofeo.rs:42, test sessions_match_the_original in crates/ip-panels/tests/thermalright_trofeo.rs e every_pm_and_sub_pair_and_identifier_finds_what_the_original_finds. Da provare col pannello vero.
+06;06-46;Trofeo HID: fotogramma JPEG;fatta;crates/ip-panels/src/thermalright/trofeo.rs:25 e crates/ip-panels/src/thermalright/channel.rs:66, test every_report_carries_the_number_zero_apart_from_its_512_bytes e sessions_match_the_original in crates/ip-panels/tests/thermalright_trofeo.rs. Da provare col pannello vero.
+06;06-47;Trofeo HID: fotogramma RGB565 con pause;fatta;crates/ip-panels/src/thermalright/channel.rs:66, test the_pauses_are_those_of_the_c_sharp. Da provare col pannello vero.
+06;06-48;Trofeo: passaggio al bulk;fatta;crates/ip-panels/src/thermalright/upgrade.rs:38, test each_of_two_trofeo_takes_the_bulk_interface_of_its_own_device e a_bulk_interface_that_cannot_be_opened_leaves_the_pictures_on_hid. Da provare col pannello vero, perché non si sa se su Windows l'interfaccia bulk esista.
+06;06-49;Trofeo: fotogramma su bulk;fatta;crates/ip-panels/src/thermalright/channel.rs:85, test sessions_match_the_original in crates/ip-panels/tests/thermalright_trofeo.rs (casi bulk) e the_pauses_are_those_of_the_c_sharp. Da provare col pannello vero.
+06;06-50;Trofeo su solo WinUSB (irraggiungibile);rimandata;Percorso lasciato fuori perché nessun modello parla Trofeo sul solo WinUSB, come scritto in crates/ip-panels/src/thermalright/family.rs:44.
+06;06-51;Limite JPEG e qualità adattiva;fatta;crates/ip-frame/src/jpeg/budget.rs:68 e crates/ip-panels/src/thermalright/picture.rs:82, test the_quality_goes_down_by_five_until_the_file_fits, a_picture_that_never_fits_is_not_sent_and_the_next_one_is e no_picture_passes_230000_bytes. Qui il limite è rigido e vale anche per ChiZhu, a differenza del C#.
+06;06-52;LY: init e risposta;fatta;crates/ip-panels/src/thermalright/ly_link.rs:45, test the_init_of_each_chip_and_the_waits_around_it e a_failed_init_write_opens_nothing. Da provare col pannello vero.
+06;06-53;"LY: varianti 9,16"" v1/v2 e 11,3""";fatta;crates/ip-panels/src/thermalright/ly_variant.rs:27, test sessions_match_the_original in crates/ip-panels/tests/thermalright_ly.rs e an_ly_keeps_the_recognized_model_when_it_stops_answering. Da provare col pannello vero.
+06;06-54;LY: fotogramma e conferma;fatta;crates/ip-panels/src/thermalright/ly.rs:55 e crates/ip-panels/src/thermalright/ly_link.rs:75, test the_packets_count_the_true_blocks_and_only_the_ly_pads_to_four e five_missed_acknowledgements_in_a_row_end_the_session. Da provare col pannello vero.
+06;06-55;LY1: init;fatta;crates/ip-panels/src/thermalright/ly_link.rs:106, test the_init_of_each_chip_and_the_waits_around_it e sessions_match_the_original in crates/ip-panels/tests/thermalright_ly.rs. L'azzeramento degli endpoint è da provare col pannello vero.
+06;06-56;LY1: fotogramma e conferma;fatta;crates/ip-panels/src/thermalright/ly_link.rs:90, test the_packets_count_the_true_blocks_and_only_the_ly_pads_to_four e five_missed_acknowledgements_in_a_row_end_the_session. Da provare col pannello vero.
+06;06-57;Ali: init e riconoscimento (non raggiunto dalla ricerca);fatta;crates/ip-panels/src/thermalright/ali_link.rs:34 e crates/ip-panels/src/thermalright/ali.rs:38, test sessions_match_the_original in crates/ip-panels/tests/thermalright_ali.rs e the_search_finds_ali_on_bulk_and_usblcd_on_scsi (qui la ricerca lo trova). Da provare col pannello vero.
+06;06-58;Ali: fotogramma e conferma;fatta;crates/ip-panels/src/thermalright/ali_link.rs:58, test a_silent_panel_of_240_rows_is_declared_its_own_length e one_missed_acknowledgement_or_a_cut_picture_ends_the_writing. Da provare col pannello vero.
+06;06-59;SCSI: CDB e CRC-32;fatta;crates/ip-panels/src/thermalright/scsi.rs:42, test the_crc_and_the_blocks_are_those_of_the_original. Resta il dubbio sul blocco da 20 byte, scritto nello stesso file, da provare col pannello vero.
+06;06-60;SCSI: interrogazione, avvio, risoluzione;fatta;crates/ip-panels/src/thermalright/scsi_link.rs:63, test sessions_match_the_original in crates/ip-panels/tests/thermalright_scsi.rs, a_panel_still_booting_is_left_for_the_next_opening e nothing_is_sent_to_a_disk_that_is_not_the_panel. Da provare col pannello vero.
+06;06-61;SCSI: init e fotogramma a blocchi;fatta;crates/ip-panels/src/thermalright/scsi_link.rs:49, test sessions_match_the_original in crates/ip-panels/tests/thermalright_scsi.rs e a_block_that_fails_ends_the_writing_on_that_disk. Da provare col pannello vero.
+06;06-62;SCSI: invio del comando;solo-windows;crates/ip-transport/src/real/scsi/windows.rs:51, con la struttura della richiesta provata a parte (test the_pass_through_of_windows_is_that_of_the_csharp). Da provare sul PC Windows, come amministratore: se il sistema accetta il comando da 20 byte e il pannello SCSI mostra l'immagine.
+06;06-63;Conversione RGB565 LE/BE;fatta;crates/ip-frame/src/convert.rs:42, test rgb565_truncates_in_both_byte_orders.
+06;06-64;Codifica JPEG Skia;fatta;crates/ip-render/src/jpeg.rs:27, test the_files_are_those_of_the_original_observed e the_drivers_can_use_it_to_stay_within_a_limit. Passarlo ai driver spetta a ip-app.
+06;06-65;Codifica JPEG GDI+ (solo LY);rimandata;Nessun codificatore GDI+: per decisione scritta in docs/rust-port/PIANO.md (riga 98) tutti i pannelli JPEG usano il codificatore di Skia, LY compresi.
+06;06-66;Fotogramma nero senza profilo;fatta;crates/ip-panels/src/lifecycle/shown.rs:86, test with_no_profile_a_black_picture_leaves_at_every_period in crates/ip-panels/tests/thermalright_lifecycle.rs e in crates/ip-panels/tests/thermaltake_rules.rs. Il nero segue la strada dei fotogrammi normali (qualità scelta, maschera e ritaglio), a differenza del C#.
+06;06-67;Ciclo disegno/invio a due lavoratori;da-fare;Ci sono il ciclo di invio (crates/ip-panels/src/lifecycle/stream.rs:18) e la codifica anticipabile su un altro thread (crates/ip-panels/src/driver.rs:13, test a_frame_prepared_ahead_is_not_encoded_again). Manca il lavoratore che disegna e codifica in parallelo col posto unico, in ip-app.
+06;06-68;Misura FPS e tempo;fatta;crates/ip-panels/src/pacing.rs:32, test the_frame_time_is_the_truncated_mean_of_the_last_60_sends e the_rate_is_counted_over_half_seconds_and_kept_in_range. Mostrare i valori spetta a ip-ui.
+06;06-69;Riconnessione automatica;fatta;crates/ip-panels/src/lifecycle.rs:60 e crates/ip-panels/src/thermalright/driver.rs:160, test a_send_that_fails_closes_the_panel_and_opens_it_again, a_panel_that_cannot_be_reached_is_not_looked_for_every_second e the_waits_are_those_of_the_original. Da provare col pannello vero.
+06;06-70;Thermaltake: comandi con checksum;fatta;crates/ip-panels/src/thermaltake/command.rs:17, test every_command_of_the_original_is_built_byte_for_byte e the_two_commands_of_the_handshake_of_the_analysis.
+06;06-71;Thermaltake: handshake e chiusura;fatta;crates/ip-panels/src/thermaltake/port.rs:83 e crates/ip-panels/src/thermaltake/port.rs:102, test sessions_match_the_original in crates/ip-panels/tests/thermaltake.rs e a_stop_lets_the_picture_leave_whole_and_the_goodbye_follows. Da provare col pannello vero.
+06;06-72;Thermaltake: fotogramma JPEG;fatta;crates/ip-panels/src/thermaltake/command.rs:37, test sessions_match_the_original in crates/ip-panels/tests/thermaltake.rs e a_picture_is_cut_by_a_failed_report_and_nothing_more_is_written. Da provare col pannello vero.
+06;06-73;Thermaltake: luminosità hardware (mai chiamata);rimandata;Comando lasciato fuori perché il C# non lo invia mai e la luminosità è solo software, come scritto in crates/ip-panels/src/thermaltake/mod.rs:6.
+07;07-01;Interruttore generale per famiglia (×4);da-fare;Ci sono solo i quattro interruttori salvati nel file (crates/ip-model/src/settings/hardware.rs:53, test the_booleans_of_the_settings_and_the_panels). Mancano l'interruttore nella pagina (ip-ui) e il suo effetto sui driver (ip-app).
+07;07-02;Supervisore: avvio e arresto dei pannelli abilitati;da-fare;C'è l'insieme dei thread, che non avvia due volte lo stesso pannello (crates/ip-panels/src/threads.rs:74, test a_set_starts_a_panel_again_only_once_the_old_thread_has_ended). Manca il ciclo che confronta le impostazioni e avvia o ferma i pannelli abilitati: andrà in ip-app.
+07;07-03;Arresto con attesa della chiusura;fatta;crates/ip-panels/src/threads.rs:120 chiede lo stop a tutti insieme e aspetta entro un limite (il C# aspetta senza limite), test stopping_everything_asks_all_first_and_shares_one_limit. La chiamata dal programma arriverà con ip-app.
+07;07-04;Avvio con il programma;da-fare;Esistono i driver e il ciclo di vita (crates/ip-panels/src/lifecycle.rs:60), ma nessun programma li avvia. Manca l'avvio delle quattro famiglie secondo le impostazioni, in ip-app.
+07;07-05;Sospensione e ripresa;da-fare;C'è solo l'arresto con attesa (crates/ip-panels/src/threads.rs:120). Mancano l'ascolto di sospensione e ripresa di Windows (ip-platform) e il riavvio dopo un secondo (ip-app).
+07;07-06;Chiusura della sessione;da-fare;C'è solo l'arresto con attesa (crates/ip-panels/src/threads.rs:120). Manca la gestione della fine della sessione di Windows, in ip-platform e ip-app.
+07;07-07;Stato a video (attivo, FPS, tempo, errore);da-fare;Il ciclo di vita emette già gli eventi con FPS, tempo ed errore (crates/ip-panels/src/feed.rs:67, test a_send_that_fails_closes_the_panel_and_opens_it_again). Mancano lo stato per pannello aggiornato al massimo una volta al secondo (ip-app) e la sua visualizzazione (ip-ui).
+07;07-08;Contatore FPS;fatta;crates/ip-panels/src/pacing.rs:32, test the_rate_is_counted_over_half_seconds_and_kept_in_range e the_frame_time_is_the_truncated_mean_of_the_last_60_sends. Il massimo è 60, 30 per il VMAX.
+07;07-09;Adattamento e rotazione;fatta;crates/ip-render/src/fit.rs:17 adatta e ruota il fotogramma come EnsureBitmapSize, test every_case_looks_like_the_oracle_observed. Il collegamento tra disegno e driver arriverà con ip-app.
+07;07-10;Scelta del profilo per pannello;da-fare;C'è solo il campo salvato con il profilo del pannello (crates/ip-model/src/panel.rs:41, test every_device_value_is_read). Mancano la scelta nella pagina (ip-ui) e il disegno del profilo scelto (ip-app).
+07;07-11;Rimozione di un pannello;da-fare;Esiste l'arresto di un singolo pannello (crates/ip-panels/src/threads.rs:105). Mancano il pulsante e la rimozione dall'elenco salvato, in ip-ui e ip-app.
+07;07-12;Cambio di profilo da tastiera (Lian Li, VMAX);da-fare;C'è solo la scorciatoia salvata nel file (crates/ip-model/src/settings/hotkey.rs). Mancano i tasti globali (ip-platform) e il cambio di profilo del pannello Lian Li o VMAX (ip-app).
+07;07-13;Salvataggio delle impostazioni (4 tipi);fatta;I quattro tipi sono in crates/ip-model/src/panel/families.rs:38 con i limiti del VMAX, test devices_are_written_as_dotnet_writes_them e hand_written_settings_are_read_as_dotnet_reads_them. Il salvataggio a ogni modifica fatta dall'utente arriverà con ip-app e ip-ui.
+07;07-14;Migrazione Turing → Lian Li;fatta;crates/ip-store/src/migrate.rs:115, comprese le scorciatoie da tastiera che il C# perde, test a_lian_li_panel_configured_as_turing_changes_family e a_panel_already_in_the_lian_li_list_is_not_doubled.
+07;07-15;Voci Lian Li nascoste nell'elenco Turing;da-fare;La migrazione toglie già le voci Lian Li dall'elenco Turing salvato (crates/ip-store/src/migrate.rs:57, test a_lian_li_panel_configured_as_turing_changes_family). Manca la pagina con l'elenco dei Turing, in ip-ui.
+07;07-16;Database dei modelli (×4);fatta;crates/ip-panels/src/lianli/models.rs:20, crates/ip-panels/src/jpeg_serial/model.rs:18 e crates/ip-panels/src/ms9132/model.rs:8, test the_tables_are_those_of_the_csharp, the_models_are_those_of_the_two_databases e each_panel_says_what_the_renderer_has_to_give.
+07;07-17;Ricerca DS916;solo-windows;L'elenco vero delle porte COM è in crates/ip-transport/src/real/windows/list/serial.rs:11, la scelta del modello in crates/ip-panels/src/jpeg_serial/discovery.rs:51 (test the_list_names_each_port_with_its_model). Da provare con un DS916 che identificativo e COM coincidano con quelli del C#. Il pulsante di ricerca manca (ip-ui).
+07;07-18;Ricerca DS339;solo-windows;L'elenco vero è in crates/ip-transport/src/real/windows/list/hid.rs:31, il raggruppamento in crates/ip-panels/src/ms9132/discovery.rs:140 (test the_list_tells_the_two_panels_apart). Da provare con un DS339 che venga trovato e riconosciuto dall'EDID. Il pulsante di ricerca manca (ip-ui).
+07;07-19;Ricerca JL;solo-windows;L'elenco vero delle porte COM è in crates/ip-transport/src/real/windows/list/serial.rs:11, la scelta in crates/ip-panels/src/jpeg_serial/discovery.rs:51 (test the_list_names_each_port_with_its_model). Da provare con un pannello JL che identificativo e COM coincidano con quelli del C#. Il pulsante di ricerca manca (ip-ui).
+07;07-20;Ricerca Lian Li;solo-windows;L'elenco vero dei dispositivi WinUSB è in crates/ip-transport/src/real/windows/list/bulk.rs:27, il filtro per modello in crates/ip-panels/src/lianli/mod.rs:28 (test a_search_keeps_the_devices_of_its_own_family). Da provare con un Lian Li che identificativo e posizione coincidano con quelli del C#. Il pulsante di ricerca manca (ip-ui).
+07;07-21;Ricerca VMAX dal registro;solo-windows;Al posto della lettura del registro si usa l'elenco dei dispositivi presenti, con l'identificativo del padre preso da crates/ip-transport/src/real/windows/cfgmgr.rs:82 e la ricerca di crates/ip-panels/src/ms9132/discovery.rs:140. Da provare con un VMAX che l'identificativo coincida con quello salvato dal C#. Il pulsante di ricerca manca (ip-ui).
+07;07-22;Ricerca VMAX via libusb;solo-windows;L'elenco dei dispositivi con driver WinUSB o libusb è in crates/ip-transport/src/real/windows/list/bulk.rs:27 e confluisce nella ricerca unica di crates/ip-panels/src/ms9132/discovery.rs:140. Da provare con un VMAX che l'interfaccia video compaia con il driver del produttore. Il pulsante di ricerca manca (ip-ui).
+07;07-23;Riconoscimento del pannello salvato;fatta;crates/ip-panels/src/jpeg_serial/discovery.rs:28, crates/ip-panels/src/des_usb/driver.rs:67 e crates/ip-panels/src/ms9132/discovery.rs:101, test the_saved_identifier_wins_over_the_saved_port, the_saved_screen_is_found_by_its_identifier e a_bridge_without_serial_number_is_the_one_the_c_sharp_saved. Da provare con gli identificativi veri di Windows.
+07;07-24;MS9132: scambio di rapporti HID;fatta;crates/ip-panels/src/ms9132/control.rs:27 scrive il rapporto e legge sempre la risposta, test the_ds339_replays_the_capture_with_video_on_after_two_pictures. Da provare col pannello vero.
+07;07-25;MS9132: attese per comando;fatta;crates/ip-panels/src/ms9132/tables.rs:141, attese confrontate con il C# dai test the_ds339_replays_the_capture_with_video_on_after_two_pictures e the_vmax_turns_the_screen_on_after_the_first_picture. Da provare col pannello vero.
+07;07-26;DS339: avvio e registri;fatta;Tabella in crates/ip-panels/src/ms9132/tables.rs:38, esecuzione in crates/ip-panels/src/ms9132/startup.rs:49, test the_ds339_replays_the_capture_with_video_on_after_two_pictures. Da provare col pannello vero.
+07;07-27;DS339: prova di più interfacce HID;fatta;crates/ip-panels/src/ms9132/discovery.rs:46 prova le interfacce HID dello stesso ponte (il C# quelle di qualunque ponte), test a_hid_collection_that_refuses_is_passed_over. Da provare col pannello vero.
+07;07-28;DS339: lettura EDID e nome;fatta;crates/ip-panels/src/ms9132/edid.rs:42, con l'altezza di 1600 letta giusta, test the_size_and_name_are_those_the_oracle_read e what_the_panel_says_of_itself_is_left_for_the_application. Il nome a video arriverà con ip-ui.
+07;07-29;DS339: tabella VIC e scelta della misura;fatta;crates/ip-panels/src/ms9132/mode.rs:44, test the_mode_indexes_are_those_of_the_c_sharp e a_size_without_a_mode_leaves_the_ds339_its_own. Per scelta scritta in docs/rust-port/PIANO.md un ponte con EDID 320x960 o 320x240 non viene aperto come DS339.
+07;07-30;DS339: impostazione del modo;fatta;crates/ip-panels/src/ms9132/tables.rs:102 e crates/ip-panels/src/ms9132/startup.rs:70, compresi i 400 ms finali, test the_ds339_replays_the_capture_with_video_on_after_two_pictures. Da provare col pannello vero.
+07;07-31;DS339: accensione video dopo 2 fotogrammi;fatta;crates/ip-panels/src/ms9132/video.rs:56, test the_ds339_replays_the_capture_with_video_on_after_two_pictures. Da provare col pannello vero.
+07;07-32;DS339: invio del fotogramma;fatta;crates/ip-panels/src/ms9132/picture.rs:25 e crates/ip-panels/src/ms9132/session.rs:53 (blocchi da 65536 byte e ripristino dell'endpoint dopo un errore), test the_ds339_replays_the_capture_with_video_on_after_two_pictures e a_picture_cut_half_way_leaves_the_panel_powered_and_silent. Da provare col pannello vero.
+07;07-33;DS339: conversione BGR888 e luminosità;fatta;crates/ip-frame/src/dim.rs:30 e crates/ip-panels/src/ms9132/picture.rs:32, test the_ds339_dims_by_truncating_a_float. C'è anche UYVY come variante: quale formato vuole il pannello vero è da provare.
+07;07-34;DS339: lettura dello stato a ogni fotogramma;fatta;crates/ip-panels/src/ms9132/video.rs:59 legge lo stato dopo ogni fotogramma con i 108 ms di attesa e ignora gli errori, test the_ds339_replays_the_capture_with_video_on_after_two_pictures. Da provare col pannello vero.
+07;07-35;DS339: spegnimento e sua sospensione nei tentativi;fatta;crates/ip-panels/src/ms9132/session.rs:112 spegne alla chiusura ordinata e non dopo un errore, test a_picture_cut_half_way_leaves_the_panel_powered_and_silent e a_stop_during_the_ds339_startup_powers_off_what_was_powered_on. Da provare col pannello vero.
+07;07-36;DS339: controllo pannello collegato;fatta;crates/ip-panels/src/ms9132/startup.rs:73, l'esito resta a disposizione del programma e non ferma l'avvio, test what_the_panel_says_of_itself_is_left_for_the_application. Da provare col pannello vero.
+07;07-37;DS916: apertura della porta;solo-windows;L'apertura vera della COM è in crates/ip-transport/src/real/serial.rs:47, i parametri (9600 baud, DTR e RTS accesi) in crates/ip-panels/src/jpeg_serial/model.rs:105 sono verificati con la porta finta da a_ds916_session_is_that_of_the_c_sharp. Da provare con un DS916 che la porta si apra e il pannello risponda.
+07;07-38;DS916: identità;fatta;crates/ip-panels/src/jpeg_serial/greet.rs:51 e crates/ip-panels/src/jpeg_serial/identity.rs:44, test the_identity_of_a_ds916_is_read_as_the_c_sharp_reads_it e a_ds916_that_stays_silent_is_asked_again_after_a_second. Da provare col pannello vero. Il nome a video arriverà con ip-ui.
+07;07-39;DS916: invio JPEG;fatta;crates/ip-panels/src/jpeg_serial/session.rs:35 manda il JPEG senza alcuna busta, test a_ds916_session_is_that_of_the_c_sharp. Da provare col pannello vero.
+07;07-40;DS916: ripetizione dell'ultimo fotogramma;fatta;crates/ip-panels/src/jpeg_serial/session.rs:69 rimanda l'ultimo JPEG dopo 1000 ms di silenzio, test a_panel_left_without_pictures_is_spoken_to_after_one_second. Da provare col pannello vero.
+07;07-41;JPEG entro il limite di dimensione (DS916, JL);fatta;crates/ip-panels/src/jpeg_serial/picture.rs:24, test the_quality_drops_by_fifteen_until_the_picture_fits e a_picture_that_never_fits_is_not_sent. A differenza del C# il limite è rigido: sotto qualità 30 scende fino a 10 e poi non invia.
+07;07-42;Luminosità sui pixel (DS916, JL);fatta;crates/ip-frame/src/dim.rs:25 usato da crates/ip-panels/src/jpeg_serial/picture.rs:26, test the_brightness_dims_the_pixels_of_both_and_is_said_to_the_jl e the_color_matrix_matches_skia_on_every_value.
+07;07-43;Fotogramma nero senza profilo;fatta;crates/ip-panels/src/lifecycle/shown.rs:86, test with_no_profile_a_black_picture_leaves_at_every_period (DS916 e JL) e with_no_profile_black_pictures_leave_and_the_output_is_turned_on (DS339 e VMAX). Il JPEG nero usa la qualità impostata e non 50.
+07;07-44;JL: apertura e pulizia;fatta;crates/ip-panels/src/jpeg_serial/greet.rs:92 (attese di 200 ms, ripristino e svuotamento dell'ingresso), test a_jl_session_is_that_of_the_c_sharp. La porta vera a 2.000.000 baud è da provare col pannello vero.
+07;07-45;JL: costruzione dei comandi;fatta;crates/ip-panels/src/jpeg_serial/command.rs:31, test the_commands_of_the_jl_are_those_of_the_c_sharp e the_keep_alive_sums_to_0x117_and_not_to_what_the_document_says.
+07;07-46;JL: lettura delle risposte;fatta;crates/ip-panels/src/jpeg_serial/reply.rs:64, test bytes_before_the_magic_are_passed_over e a_silent_or_garbled_jl_ends_the_opening. Da provare col pannello vero.
+07;07-47;JL: informazioni sul pannello;fatta;crates/ip-panels/src/jpeg_serial/info.rs:45 e crates/ip-panels/src/jpeg_serial/driver.rs:45, test the_reply_of_get_device_info_is_read_as_the_c_sharp_reads_it e the_size_the_panel_says_wins_over_that_of_the_model. Da provare col pannello vero.
+07;07-48;JL: luminosità del pannello;fatta;crates/ip-panels/src/jpeg_serial/session.rs:93, più il comando mandato all'apertura, test the_brightness_dims_the_pixels_of_both_and_is_said_to_the_jl e a_jl_session_is_that_of_the_c_sharp. Da provare col pannello vero.
+07;07-49;JL: busta del fotogramma;fatta;crates/ip-panels/src/jpeg_serial/command.rs:40 e crates/ip-panels/src/jpeg_serial/session.rs:35, test the_envelope_carries_the_length_and_the_sum_of_both e a_jl_session_is_that_of_the_c_sharp. Da provare col pannello vero.
+07;07-50;JL: segnale di vita;fatta;crates/ip-panels/src/jpeg_serial/session.rs:29, prima di ogni fotogramma e dopo 1000 ms di silenzio, test a_panel_left_without_pictures_is_spoken_to_after_one_second. Da provare col pannello vero.
+07;07-51;JL: chiusura ordinata;fatta;crates/ip-panels/src/jpeg_serial/port.rs:55 (nessun comando dopo una scrittura fallita, per decisione scritta in docs/rust-port/PIANO.md), test a_jl_session_is_that_of_the_c_sharp e a_jl_that_refuses_is_told_to_close. Da provare col pannello vero.
+07;07-52;Lian Li: pacchetto cifrato;fatta;crates/ip-panels/src/des_usb/packet.rs:18, test the_lian_li_packets_are_those_of_the_csharp e a_lian_li_command_counts_from_the_day_before_the_first_one.
+07;07-53;Lian Li: scambio in un trasferimento solo;fatta;crates/ip-panels/src/des_usb/link.rs:32, test a_session_is_that_of_the_csharp e a_lian_li_that_does_not_acknowledge_its_pictures_goes_on. Da provare col pannello vero.
+07;07-54;Lian Li: Sync e controllo di prontezza;fatta;crates/ip-panels/src/des_usb/session.rs:81, test a_screen_that_does_not_answer_gets_the_exit_sequence e a_screen_deaf_after_the_brightness_gets_the_exit_sequence. Da provare col pannello vero. Il messaggio a video arriverà con ip-ui.
+07;07-55;Lian Li: orologio e livelli iniziali;fatta;crates/ip-panels/src/des_usb/layers.rs:30, test the_clock_of_a_lian_li_is_set_to_the_local_date, a_lian_li_starts_by_clearing_both_of_its_layers e every_lian_li_has_a_transparent_layer_of_its_size. Da provare col pannello vero.
+07;07-56;Lian Li: luminosità;fatta;crates/ip-panels/src/des_usb/session.rs:168, test a_session_is_that_of_the_csharp (cambio di luminosità tra due fotogrammi) e a_brightness_is_followed_by_a_sync_and_a_pause. Da provare col pannello vero.
+07;07-57;Lian Li: FPS del pannello;fatta;crates/ip-panels/src/des_usb/layers.rs:51, con il valore tenuto tra 1 e 60, test the_frame_rate_told_to_a_lian_li_stays_within_1_and_60 e a_lian_li_opened_again_is_told_the_frame_rate_of_the_moment. Da provare col pannello vero.
+07;07-58;Lian Li: controllo di flusso;fatta;crates/ip-panels/src/des_usb/link.rs:80, test a_full_buffer_is_waited_for_as_in_the_csharp e a_buffer_that_stays_full_is_not_waited_for_for_ever. Da provare col pannello vero.
+07;07-59;Lian Li: ritmo adattivo;fatta;crates/ip-panels/src/pacing.rs:21 con la quota del 100% data in crates/ip-panels/src/des_usb/session.rs:39, test the_description_tells_what_the_renderer_must_produce e a_slow_panel_sets_the_pace.
+07;07-60;Lian Li: uscita (ferma, luce 0);fatta;crates/ip-panels/src/des_usb/session.rs:125, test a_session_is_that_of_the_csharp e a_stop_during_the_handshake_still_sends_the_exit_sequence. Il reset USB finale del C# non c'è (secondo l'analisi con WinUSB non parte comunque). Da provare col pannello vero.
+07;07-61;VMAX: apertura e scelta dell'endpoint;fatta;crates/ip-panels/src/ms9132/driver.rs:39 e crates/ip-panels/src/ms9132/opening.rs:72, test the_vmax_turns_the_screen_on_after_the_first_picture (endpoint 04). Il ripiego sull'ultimo endpoint di uscita è scritto ma nessun test lo esercita. Da provare col pannello vero.
+07;07-62;VMAX: sequenza di avvio;fatta;crates/ip-panels/src/ms9132/startup.rs:86 e crates/ip-panels/src/ms9132/tables.rs:66, test the_vmax_turns_the_screen_on_after_the_first_picture. Da provare col pannello vero.
+07;07-63;VMAX: invio del fotogramma;fatta;crates/ip-panels/src/ms9132/picture.rs:25 e crates/ip-panels/src/ms9132/session.rs:53, test the_vmax_turns_the_screen_on_after_the_first_picture e an_unplugged_vmax_reports_the_error_of_the_transport. Da provare col pannello vero.
+07;07-64;VMAX: conversione BGR888 e luminosità intera;fatta;crates/ip-frame/src/dim.rs:31 e crates/ip-panels/src/ms9132/model.rs:41, test the_vmax_never_reaches_full_brightness e full_brightness_changes_only_the_vmax_picture.
+07;07-65;VMAX: interruttore schermo;fatta;crates/ip-panels/src/ms9132/video.rs:78, test the_vmax_screen_switched_off_is_said_after_the_first_picture e the_screen_switch_is_applied_after_the_next_picture_and_retried. Da provare col pannello vero. L'interruttore nella pagina arriverà con ip-ui.
+07;07-66;VMAX: lettura dello stato ogni 500 ms;fatta;crates/ip-panels/src/ms9132/video.rs:69, test the_vmax_status_is_read_every_half_second_only. Da provare col pannello vero.
+07;07-67;VMAX: coda di 2 fotogrammi;rimandata;Scelta dell'orchestratore del 24/12 (STATO.md): il VMAX usa il ciclo unico di crates/ip-panels/src/lifecycle/stream.rs:18, che chiede un fotogramma per volta, al posto della coda di 2 fotogrammi del C#. La coda si rivaluta dopo le misure di velocità sul pannello vero.
+07;07-68;Riconnessione con attese;fatta;crates/ip-panels/src/lifecycle.rs:60 (attese di 1000, 1000, 1000 e poi 5000 ms, 1300 fissi per Lian Li), test failed_openings_are_retried_with_growing_waits e a_panel_restarted_by_a_supervisor_is_never_waited_for_longer. Non riprende i 2000 ms del C# dopo un'apertura VMAX o una presentazione DS916 e JL fallita.
 08;P08-01;Trova i plugin inclusi ammessi;fatta;crates/ip-plugins/src/discovery.rs:57 (elenco ammessi alla riga 16). Test only_the_two_bundled_packages_are_taken_from_the_folder_of_the_program. La chiamata all'avvio è in P08-08
 08;P08-02;Trova i plugin aggiunti;da-fare;C'è la ricerca nella cartella passata dal chiamante (crates/ip-plugins/src/discovery.rs:57, test an_added_plugin_is_saved_with_its_full_path_after_the_bundled_ones). Manca la scelta del percorso vero (ProgramData o cartella propria) e la sua creazione all'avvio: nessun codice Rust la decide. Andrà in ip-app
 08;P08-03;Estrae all'avvio gli ZIP lasciati nella cartella;da-fare;C'è l'estrazione (crates/ip-plugins/src/install/apply.rs:111, test each_archive_left_in_the_folder_is_installed_on_its_own) e il ripristino delle installazioni interrotte (crates/ip-plugins/src/install/remove.rs:36). Manca la chiamata all'avvio, prima della ricerca, e l'avviso degli errori all'utente. Andrà in ip-app
