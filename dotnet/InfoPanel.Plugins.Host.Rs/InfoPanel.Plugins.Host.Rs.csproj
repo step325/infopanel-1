@@ -16,6 +16,8 @@
     <Nullable>enable</Nullable>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The host runs as administrator: no code named by DOTNET_STARTUP_HOOKS. -->
+    <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
 
   <!-- Named one by one instead of UseWPF and UseWindowsForms: those need the

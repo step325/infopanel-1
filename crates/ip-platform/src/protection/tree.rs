@@ -1,19 +1,26 @@
-//! The walk of the folder of the program: everything in it can be loaded or run by it.
+//! The walk of a folder whose content is loaded or run: that of the program and that of
+//! the added plugins.
 
 use std::path::{Path, PathBuf};
 
 use ip_paths::is_remote_or_device;
 
 use super::{Disk, ON_FOLDER, ON_PROGRAM, holds};
-use crate::PlatformError;
-
-/// The most files and folders the folder of the program may hold: the walk runs at
-/// every start.
+/// The most files and folders a walked folder may hold: the walk runs at every start of
+/// the program, or of a plugin host.
 pub const MAX_ENTRIES: usize = 20_000;
 
-const DIRECTORY: u32 = 0x10;
-const DEVICE: u32 = 0x40;
-const REPARSE_POINT: u32 = 0x400;
+pub(super) const DIRECTORY: u32 = 0x10;
+pub(super) const DEVICE: u32 = 0x40;
+pub(super) const REPARSE_POINT: u32 = 0x400;
+
+/// Why a folder does not pass.
+pub(super) enum Fault {
+    /// The first element that others could change, or that cannot be told.
+    Unprotected(PathBuf),
+    /// More than [`MAX_ENTRIES`] files and folders.
+    Crowded,
+}
 
 /// Whether `path`, listed in its folder, is a folder; `None` if it is not protected. A
 /// link, a junction or any other reparse point is not, nor what cannot be read, nor a
@@ -34,8 +41,8 @@ fn judged(path: &Path, disk: &impl Disk) -> Option<bool> {
 
 /// Judges every file and folder inside `top`, a folder at a time in the order of the
 /// names, and names the first that others than administrators could change.
-pub(super) fn check_inside(top: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
-    let unprotected = |path: &Path| PlatformError::UnprotectedProgram(path.to_path_buf());
+pub(super) fn check_inside(top: &Path, disk: &impl Disk) -> Result<(), Fault> {
+    let unprotected = |path: &Path| Fault::Unprotected(path.to_path_buf());
     let mut pending: Vec<PathBuf> = Vec::new();
     let mut seen = 0;
     let mut folder = Some(top.to_path_buf());
@@ -44,7 +51,7 @@ pub(super) fn check_inside(top: &Path, disk: &impl Disk) -> Result<(), PlatformE
             let mut inside = disk.list(&folder).ok_or_else(|| unprotected(&folder))?;
             seen += inside.len();
             if seen > MAX_ENTRIES {
-                return Err(PlatformError::CrowdedProgramFolder(top.to_path_buf()));
+                return Err(Fault::Crowded);
             }
             // The last is taken first.
             inside.sort_unstable_by(|a, b| b.cmp(a));

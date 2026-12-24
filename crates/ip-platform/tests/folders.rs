@@ -1,13 +1,17 @@
 //! The folders of the program. The rules of Windows are exercised with made up
-//! variables; the places of the original are read from `FileUtil.cs:15-27`.
+//! variables; the data folders are those of the original, `FileUtil.cs:15-27`.
 
 #![allow(clippy::unwrap_used)]
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use ip_platform::AppFolders;
+use ip_platform::{AppFolders, PlatformError};
 use ip_store::Platform;
+
+const WINDOWS: [(&str, &str); 2] = [("LOCALAPPDATA", "/local"), ("ProgramData", "/all")];
+/// Where the added plugins of an elevated program are: only administrators write there.
+const PROTECTED: &str = "/all/infopanel-rs/plugins";
 
 fn variables<'a>(set: &'a [(&str, &str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
     |name| {
@@ -20,42 +24,59 @@ fn program() -> &'static Path {
     Path::new("/apps/infopanel-rs/infopanel-rs.exe")
 }
 
+fn found(platform: Platform, set: &[(&str, &str)]) -> Result<AppFolders, PlatformError> {
+    AppFolders::find(platform, variables(set), program())
+}
+
 #[test]
-fn windows_keeps_its_data_apart_and_reads_the_plugins_of_the_original_in_program_data() {
-    let set = [("LOCALAPPDATA", "/local"), ("ProgramData", "/all")];
-    let folders = AppFolders::find(Platform::Windows, variables(&set), program()).unwrap();
+fn windows_keeps_the_added_plugins_in_program_data_and_not_in_the_data_folder() {
+    let folders = found(Platform::Windows, &WINDOWS).unwrap();
     assert_eq!(folders.data, Path::new("/local/infopanel-rs"));
     assert_eq!(folders.original, Path::new("/local/InfoPanel"));
     assert_eq!(folders.logs, Path::new("/local/infopanel-rs/logs"));
-    assert_eq!(folders.plugins, Path::new("/local/infopanel-rs/plugins"));
-    let theirs = PathBuf::from("/all/InfoPanel/plugins");
-    assert_eq!(folders.original_plugins, Some(theirs));
+    assert_eq!(folders.plugins, Path::new(PROTECTED));
     assert_eq!(folders.program, Path::new("/apps/infopanel-rs"));
 }
 
+/// Never the data folder in its place: a user can write there.
 #[test]
-fn without_program_data_there_are_no_plugins_of_the_original_to_read() {
+fn windows_without_program_data_has_no_folders() {
     for set in [vec![], vec![("ProgramData", "relative")]] {
         let mut all = vec![("LOCALAPPDATA", "/local")];
         all.extend(set);
-        let folders = AppFolders::find(Platform::Windows, variables(&all), program()).unwrap();
-        assert_eq!(folders.original_plugins, None);
+        let refused = found(Platform::Windows, &all);
+        assert!(
+            matches!(refused, Err(PlatformError::NoProgramData)),
+            "{refused:?}"
+        );
     }
 }
 
-/// The Linux port keeps its plugins inside its data folder, which the first run copies.
+/// The program is not elevated there.
 #[test]
-fn linux_has_no_plugin_folder_of_the_original_outside_its_data() {
+fn linux_keeps_the_added_plugins_in_its_data_folder() {
     let set = [("HOME", "/home/x"), ("ProgramData", "/all")];
-    let folders = AppFolders::find(Platform::Linux, variables(&set), program()).unwrap();
+    let folders = found(Platform::Linux, &set).unwrap();
     assert_eq!(folders.data, Path::new("/home/x/.local/share/infopanel-rs"));
-    assert_eq!(folders.original_plugins, None);
+    assert_eq!(folders.plugins, folders.data.join("plugins"));
+}
+
+#[test]
+fn another_data_folder_takes_the_logs_and_never_the_protected_plugins() {
+    let elsewhere = Path::new("/elsewhere");
+    let folders = found(Platform::Windows, &WINDOWS).unwrap();
+    let moved = folders.with_data(elsewhere.to_path_buf());
+    assert_eq!(moved.data, elsewhere);
+    assert_eq!(moved.logs, Path::new("/elsewhere/logs"));
+    assert_eq!(moved.plugins, Path::new(PROTECTED));
+    let folders = found(Platform::Linux, &[("HOME", "/home/x")]).unwrap();
+    let moved = folders.with_data(elsewhere.to_path_buf());
+    assert_eq!(moved.plugins, Path::new("/elsewhere/plugins"));
 }
 
 #[test]
 fn a_missing_variable_or_an_executable_without_folder_is_an_error() {
-    let none = variables(&[]);
-    assert!(AppFolders::find(Platform::Windows, none, program()).is_err());
+    assert!(found(Platform::Windows, &[("ProgramData", "/all")]).is_err());
     let set = [("HOME", "/home/x")];
     assert!(AppFolders::find(Platform::Linux, variables(&set), Path::new("alone")).is_err());
 }

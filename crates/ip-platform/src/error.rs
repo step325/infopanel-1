@@ -25,6 +25,9 @@ pub enum PlatformError {
     /// The data folders cannot be told.
     #[error(transparent)]
     Folders(#[from] ip_store::StoreError),
+    /// Windows does not tell where `ProgramData` is, where the added plugins are.
+    #[error("the folder shared by all users (ProgramData) is not known")]
+    NoProgramData,
     /// The system thread is not working.
     #[error("the system thread {0}")]
     Thread(&'static str),
@@ -59,6 +62,24 @@ pub enum PlatformError {
         .0.display(), crate::MAX_ENTRIES, COPY_ADVICE
     )]
     CrowdedProgramFolder(PathBuf),
+    /// Others than administrators can change the folder of the added plugins, something
+    /// in it or a folder that leads to it, or it cannot be told: no plugin of it is to
+    /// be started by this program, which is elevated. It carries the first such element.
+    #[error(
+        "{} can be changed without the rights of an administrator, is a link, or cannot \
+         be checked: the added plugins are not started. If it is \
+         C:\\ProgramData\\infopanel-rs or inside it, remove it as an administrator, \
+         restart the program and add the plugins again; otherwise restore the \
+         permissions of Windows on it", .0.display()
+    )]
+    UnprotectedPlugins(PathBuf),
+    /// The folder of the added plugins holds more than [`crate::MAX_ENTRIES`] elements.
+    #[error(
+        "{} holds more than {} files and folders, too many to check before a plugin \
+         starts: remove the plugins that are not used, as an administrator",
+        .0.display(), crate::MAX_ENTRIES
+    )]
+    CrowdedPluginFolder(PathBuf),
     /// The path holds a `%`, which the task scheduler reads as a variable.
     #[error(
         "the path {} holds a '%', which the task scheduler would replace: rename the \

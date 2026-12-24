@@ -61,3 +61,7 @@ jiff.workspace = true
 
 [dev-dependencies]
 ip-frame.workspace = true
+
+# Only to pin where ffmpeg is looked for once the environment is rebuilt.
+[target.'cfg(windows)'.dev-dependencies]
+ip-video.workspace = true

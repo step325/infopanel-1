@@ -1,6 +1,7 @@
 //! The program from its command line to its end.
 
 mod claim;
+mod refused;
 mod window;
 
 use std::ffi::OsString;
@@ -17,6 +18,7 @@ use crate::service::Cancel;
 use crate::session::Event;
 use crate::startup;
 
+pub use refused::run_hardened;
 pub use window::{Channel, run_window};
 
 /// Windows ends a program five seconds after its console is closed.

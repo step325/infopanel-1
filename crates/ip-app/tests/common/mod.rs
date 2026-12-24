@@ -69,7 +69,6 @@ pub fn folders(scratch: &Scratch) -> AppFolders {
         plugins: data.join("plugins"),
         data,
         original: scratch.path().join("original"),
-        original_plugins: None,
         program: built_programs(),
     }
 }

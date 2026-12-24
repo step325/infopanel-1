@@ -62,6 +62,9 @@ pub fn judge_program(program: &Path, disk: &impl Disk) -> Result<PathBuf, Platfo
     if let Some(path) = first_unprotected(&resolved, security) {
         return Err(unprotected(&path));
     }
-    tree::check_inside(folder, disk)?;
+    tree::check_inside(folder, disk).map_err(|fault| match fault {
+        tree::Fault::Unprotected(path) => PlatformError::UnprotectedProgram(path),
+        tree::Fault::Crowded => PlatformError::CrowdedProgramFolder(folder.to_path_buf()),
+    })?;
     Ok(resolved)
 }

@@ -1,5 +1,11 @@
 //! Where the program keeps and finds its files. The data folders are those of
 //! `ip-store`; here are added the ones it does not hold.
+//!
+//! The plugins the user adds are run by their hosts with the rights of the program. On
+//! Windows, where it is elevated, they are kept where only administrators write, made
+//! and judged by [`crate::ensure_protected_folder`] and
+//! [`crate::check_protected_tree`]. Those of the C# program are not taken from there:
+//! the user adds them again.
 
 use std::env;
 use std::ffi::OsString;
@@ -19,11 +25,9 @@ pub struct AppFolders {
     pub original: PathBuf,
     /// The log files.
     pub logs: PathBuf,
-    /// Plugins added by the user.
+    /// Plugins added by the user: on Windows `<ProgramData>\infopanel-rs\plugins`,
+    /// outside the data folder.
     pub plugins: PathBuf,
-    /// Plugins added to the C# program, only ever read: on Windows they are outside its
-    /// data folder, so the first run does not copy them.
-    pub original_plugins: Option<PathBuf>,
     /// Folder of the executable, with the helpers and the bundled plugins.
     pub program: PathBuf,
 }
@@ -48,12 +52,14 @@ impl AppFolders {
         executable: &Path,
     ) -> Result<Self, PlatformError> {
         let Folders { data, original } = Folders::find(platform, &variable)?;
-        let original_plugins = match platform {
+        let plugins = match platform {
             Platform::Windows => variable("ProgramData")
                 .map(PathBuf::from)
                 .filter(|path| path.has_root())
-                .map(|all| all.join("InfoPanel").join("plugins")),
-            Platform::Linux => None,
+                .ok_or(PlatformError::NoProgramData)?
+                .join("infopanel-rs")
+                .join("plugins"),
+            Platform::Linux => data.join("plugins"),
         };
         let program = executable
             .parent()
@@ -61,11 +67,22 @@ impl AppFolders {
             .ok_or_else(|| PlatformError::NoProgramFolder(executable.to_path_buf()))?;
         Ok(Self {
             logs: data.join("logs"),
-            plugins: data.join("plugins"),
+            plugins,
             data,
             original,
-            original_plugins,
             program: program.to_path_buf(),
         })
+    }
+
+    /// The same with `data` as the data folder. What is inside the data folder follows
+    /// it; the protected folder of the plugins stays where it is.
+    #[must_use]
+    pub fn with_data(mut self, data: PathBuf) -> Self {
+        if self.plugins.starts_with(&self.data) {
+            self.plugins = data.join("plugins");
+        }
+        self.logs = data.join("logs");
+        self.data = data;
+        self
     }
 }

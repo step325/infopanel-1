@@ -10,7 +10,10 @@ mod claim;
 use std::fs;
 
 use claim::Data;
-use ip_platform::{Autostart, Grant, PlatformError, TASK_NAME, check_protected, read_security};
+use ip_platform::{
+    Autostart, Grant, PlatformError, TASK_NAME, check_protected, check_protected_tree,
+    ensure_protected_folder, read_security,
+};
 
 #[test]
 fn wine_gives_a_new_file_an_owner_and_a_list_where_the_system_may_do_all() {
@@ -51,4 +54,26 @@ fn a_program_others_can_change_is_not_started_at_logon() {
     );
     let missing = check_protected(&data.0.join("missing.exe"));
     assert!(matches!(missing, Err(PlatformError::UnprotectedProgram(_))));
+}
+
+/// A folder of a user is neither accepted nor taken over, and nothing is created in it.
+#[test]
+fn a_folder_of_plugins_others_can_change_is_refused() {
+    let data = Data::new("plugins");
+    let base = fs::canonicalize(&data.0).unwrap();
+    let base = base.to_str().unwrap().trim_start_matches(r"\\?\");
+    let own = std::path::Path::new(base).join("infopanel-rs");
+    let plugins = own.join("plugins");
+    let refused = ensure_protected_folder(&plugins);
+    assert!(
+        matches!(refused, Err(PlatformError::UnprotectedPlugins(_))),
+        "{refused:?}"
+    );
+    assert!(own.is_dir() && !plugins.exists());
+    fs::create_dir_all(&plugins).unwrap();
+    let judged = check_protected_tree(&plugins);
+    assert!(
+        matches!(judged, Err(PlatformError::UnprotectedPlugins(_))),
+        "{judged:?}"
+    );
 }

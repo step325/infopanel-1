@@ -10,7 +10,7 @@ use std::os::windows::fs::symlink_dir;
 use std::path::{Path, PathBuf};
 
 use super::System;
-use crate::{Disk, Element, PlatformError, Security, judge_program};
+use crate::{Disk, Element, PlatformError, Security, ensure_judged, judge_program, judge_tree};
 
 /// The real system, but every permission is that of a protected element.
 struct Trusting;
@@ -101,4 +101,33 @@ fn a_link_in_the_folder_of_the_program_is_seen_and_refused() {
         matches!(&found, Err(PlatformError::UnprotectedProgram(at)) if at == &link),
         "{found:?}"
     );
+}
+
+/// The folder of the added plugins on a real disk: the root, the folders on the way and
+/// their attributes pass as the system tells them, and a link does not.
+#[test]
+fn the_folder_of_the_plugins_is_made_and_walked_on_the_real_disk() {
+    let name = format!("ip-plugins-{}", std::process::id());
+    let base = Removed(std::env::temp_dir().join(name));
+    fs::create_dir_all(&base.0).unwrap();
+    let base_path = System.resolve(&base.0).unwrap();
+    let plugins = base_path.join("infopanel-rs").join("plugins");
+    ensure_judged(&plugins, &Trusting, super::create).unwrap();
+    assert!(plugins.is_dir());
+    fs::write(plugins.join("a.dll"), "x").unwrap();
+    judge_tree(&plugins, &Trusting).unwrap();
+    // As made again: what is there stays.
+    ensure_judged(&plugins, &Trusting, super::create).unwrap();
+    assert!(plugins.join("a.dll").is_file());
+    let elsewhere = base_path.join("elsewhere");
+    fs::create_dir_all(elsewhere.join("plugins")).unwrap();
+    let link = base_path.join("linked");
+    symlink_dir(&elsewhere, &link).unwrap();
+    for folder in [link.clone(), link.join("plugins")] {
+        let found = judge_tree(&folder, &Trusting);
+        assert!(
+            matches!(&found, Err(PlatformError::UnprotectedPlugins(at)) if at == &link),
+            "{found:?}"
+        );
+    }
 }

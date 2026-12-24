@@ -1,23 +1,29 @@
 //! What InfoPanel asks of the system it runs on: the monitors and the choice of that of
 //! a profile, the folders, one instance at a time, privileges, the state of the process,
 //! the notification icon, the hotkeys, the start with Windows, the program in front, the
-//! events of power and session, opening with the associated program.
+//! events of power and session, opening with the associated program; and what keeps an
+//! elevated program from running what others chose: its environment and its folders.
 //!
 //! The rules are plain code, tried on Linux. Only the `cfg(windows)` modules call the
 //! system, with `unsafe`. The Linux side does the least that lets the program run; it
 //! lists no monitor yet.
 //!
-//! Order at startup: [`prepare_process`], [`claim`], then the first run of `ip-store`,
+//! Order at startup: [`harden_environment`] before anything, [`prepare_process`],
+//! [`claim`], then the first run of `ip-store`,
 //! which must find a data folder that nothing has written to yet. [`SystemThread`], which
 //! needs a thread with a message loop and has its own, can start at any time after.
 
 mod autostart;
 mod displays;
+mod environment;
 mod error;
 mod folders;
 mod foreground;
 mod hotkeys;
 mod instance;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod known;
 mod monitor;
 mod names;
 mod open;
@@ -32,6 +38,7 @@ mod tray;
 
 pub use autostart::{Autostart, TASK_NAME, task_xml};
 pub use displays::monitors;
+pub use environment::harden_environment;
 pub use error::PlatformError;
 pub use folders::AppFolders;
 pub use foreground::{
@@ -54,7 +61,8 @@ pub use pressed::{PressedKey, is_system_chord, pressed_of, system_chord_of};
 pub use pressed::{held_system_chord, pressed_from_message};
 pub use privilege::is_elevated;
 pub use protection::{
-    Disk, Element, Grant, MAX_ENTRIES, Security, check_protected, first_unprotected, judge_program,
+    Disk, Element, Grant, MAX_ENTRIES, Security, check_protected, check_protected_tree,
+    ensure_judged, ensure_protected_folder, first_unprotected, judge_program, judge_tree,
     local_path, read_security,
 };
 pub use router::{Effect, RESUME_DELAY, Router, Signal};

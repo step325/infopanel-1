@@ -1,10 +1,12 @@
-//! Whether only administrators and the system can change what an elevated start runs.
-//! The rules are here and in [`judge_program`]; `windows.rs` only reads the system.
+//! Whether only administrators and the system can change what an elevated process runs:
+//! the program and the folder of the added plugins. The rules are here, in
+//! [`judge_program`] and in [`judge_tree`]; `windows.rs` only reads and writes the system.
 
 use std::path::{Path, PathBuf};
 
 use crate::PlatformError;
 
+mod folder;
 mod judge;
 #[cfg(any(windows, test))]
 mod listing;
@@ -13,6 +15,7 @@ mod tree;
 #[allow(unsafe_code)]
 mod windows;
 
+pub use folder::{check_protected_tree, ensure_judged, ensure_protected_folder, judge_tree};
 pub use judge::{Disk, Element, judge_program};
 pub use tree::MAX_ENTRIES;
 
@@ -90,18 +93,24 @@ pub fn first_unprotected(
     program: &Path,
     read: impl Fn(&Path) -> Option<Security>,
 ) -> Option<PathBuf> {
-    let chain: Vec<&Path> = program.ancestors().collect();
+    first_held(program, &[ON_PROGRAM, ON_FOLDER], read)
+}
+
+/// The same from `path` upwards: `lowest` is what is refused on the first levels, the
+/// ones above them may be added to.
+fn first_held(
+    path: &Path,
+    lowest: &[u32],
+    read: impl Fn(&Path) -> Option<Security>,
+) -> Option<PathBuf> {
+    let chain: Vec<&Path> = path.ancestors().collect();
     if chain.len() < 2 {
-        return Some(program.to_path_buf());
+        return Some(path.to_path_buf());
     }
     let root = chain.len() - 1;
     let unprotected = |&(depth, path): &(usize, &&Path)| {
-        let forbidden = match depth {
-            0 => ON_PROGRAM,
-            1 => ON_FOLDER,
-            _ if depth == root => ON_ROOT,
-            _ => ON_ABOVE,
-        };
+        let above = if depth == root { ON_ROOT } else { ON_ABOVE };
+        let forbidden = lowest.get(depth).copied().unwrap_or(above);
         !read(path).is_some_and(|security| holds(&security, forbidden))
     };
     let found = chain.iter().enumerate().find(unprotected);
