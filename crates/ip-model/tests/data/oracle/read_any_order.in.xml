@@ -1,0 +1,1 @@
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><DisplayItem xsi:type="SensorDisplayItem"><DivisionToggle>1</DivisionToggle><Color>#111111</Color><Y> 5 </Y><Name>n</Name><Future><X>9</X></Future><Hidden>1</Hidden><Threshold1>INF</Threshold1><Threshold2>-INF</Threshold2><AdditionModifier>NaN</AdditionModifier></DisplayItem></ArrayOfDisplayItem>

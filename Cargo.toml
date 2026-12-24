@@ -17,6 +17,7 @@ ip-dotnet = { path = "crates/ip-dotnet" }
 ip-model = { path = "crates/ip-model" }
 ip-store = { path = "crates/ip-store" }
 thiserror = "2.0"
+quick-xml = { version = "0.43", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

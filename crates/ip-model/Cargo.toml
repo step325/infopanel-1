@@ -12,4 +12,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+ip-dotnet.workspace = true
+quick-xml.workspace = true
 thiserror.workspace = true

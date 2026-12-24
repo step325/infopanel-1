@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Named</Name>
+    <Hidden>true</Hidden>
+    <X>-7</X>
+    <Y>2147483647</Y>
+    <IsLocked>true</IsLocked>
+    <Rotation>270</Rotation>
+    <Font>Segoe UI</Font>
+    <FontSize>48</FontSize>
+    <Bold>true</Bold>
+    <Italic>true</Italic>
+    <Underline>true</Underline>
+    <Strikeout>true</Strikeout>
+    <Color>#80ff0000</Color>
+    <Uppercase>true</Uppercase>
+    <GlowRadius>12</GlowRadius>
+    <FontStyle>Semibold</FontStyle>
+    <RightAlign>true</RightAlign>
+    <CenterAlign>true</CenterAlign>
+    <Wrap>false</Wrap>
+    <Ellipsis>false</Ellipsis>
+    <Width>320</Width>
+    <Height>64</Height>
+    <Marquee>true</Marquee>
+    <MarqueeSpeed>75</MarqueeSpeed>
+    <MarqueeSpacing>12</MarqueeSpacing>
+    <GlowEnabled>true</GlowEnabled>
+    <GlowColor>#00FF00</GlowColor>
+    <GlowBlendMode>Screen</GlowBlendMode>
+  </DisplayItem>
+</ArrayOfDisplayItem>

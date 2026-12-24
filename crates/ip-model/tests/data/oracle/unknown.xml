@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Before>first</Before>
+    <Name>kept</Name>
+    <Binding kind="a&amp;b&lt;c&gt;d&quot;e'f&#x9;g&#xD;&#xA;h&#xA;i&#xD;j">
+      <Chip>x &amp; y
+z</Chip>
+      <Empty />
+      <Nil xsi:nil="true" />
+      <Full></Full>
+    </Binding>
+    <Hidden>true</Hidden>
+    <SensorType>Hwmon</SensorType>
+  </DisplayItem>
+  <DisplayItem xsi:type="FutureDisplayItem">
+    <Name>from the future</Name>
+  </DisplayItem>
+  <DisplayItem xsi:type="SensorDisplayItem">
+    <SensorType>Quantum</SensorType>
+    <ValueType>MEDIAN</ValueType>
+  </DisplayItem>
+  <Stranger>x</Stranger>
+</ArrayOfDisplayItem>

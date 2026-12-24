@@ -1,0 +1,127 @@
+//! The file `profiles/{guid}.xml`: the list of the display items of a profile.
+
+use crate::xml::{XmlContent, XmlElement, emit, parse};
+use crate::{DisplayItem, ModelError};
+
+const ROOT: &str = "ArrayOfDisplayItem";
+const BOM: &str = "\u{feff}";
+const DECLARATION: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>";
+const NAMESPACES: [(&str, &str); 2] = [
+    ("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance"),
+    ("xmlns:xsd", "http://www.w3.org/2001/XMLSchema"),
+];
+
+/// The line end of a file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Newline {
+    /// `\n`, as the Linux port writes.
+    Lf,
+    /// `\r\n`, as .NET writes on Windows.
+    CrLf,
+}
+
+/// How a file was written, so that it can be written the same way.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileFormat {
+    /// Whether the file starts with a byte order mark.
+    pub bom: bool,
+    /// Line end between elements and inside texts.
+    pub newline: Newline,
+    root_attributes: Vec<(String, String)>,
+}
+
+impl FileFormat {
+    /// What the C# program writes on Windows.
+    pub fn windows() -> Self {
+        Self::with(Newline::CrLf)
+    }
+
+    /// What the Linux port writes.
+    pub fn unix() -> Self {
+        Self::with(Newline::Lf)
+    }
+
+    fn with(newline: Newline) -> Self {
+        let owned = |(name, value): (&str, &str)| (name.to_owned(), value.to_owned());
+        Self {
+            bom: true,
+            newline,
+            root_attributes: NAMESPACES.into_iter().map(owned).collect(),
+        }
+    }
+}
+
+impl Default for FileFormat {
+    /// The format of the platform the program runs on.
+    fn default() -> Self {
+        if cfg!(windows) {
+            Self::windows()
+        } else {
+            Self::unix()
+        }
+    }
+}
+
+/// The display items of a profile, in drawing order.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DisplayItems {
+    /// The items: the first is drawn at the bottom.
+    pub items: Vec<DisplayItem>,
+    /// How to write the file.
+    pub format: FileFormat,
+}
+
+/// Reads a `profiles/{guid}.xml` file.
+///
+/// An item that cannot be understood is kept as it is; an error means the document as a
+/// whole is damaged, and is never to be taken for an empty list.
+pub fn read_display_items(bytes: &[u8]) -> Result<DisplayItems, ModelError> {
+    let text = std::str::from_utf8(bytes).map_err(|_| ModelError::NotUtf8)?;
+    let body = text.strip_prefix(BOM).unwrap_or(text);
+    let first_line = body.split_once('\n').map_or("", |(line, _)| line);
+    let newline = if first_line.ends_with('\r') {
+        Newline::CrLf
+    } else {
+        Newline::Lf
+    };
+    // The line end normalisation of every XML reader.
+    let root = parse(&body.replace("\r\n", "\n").replace('\r', "\n"))?;
+    if root.name() != ROOT {
+        return Err(ModelError::WrongRoot(root.name().to_owned()));
+    }
+    Ok(DisplayItems {
+        items: root
+            .children()
+            .iter()
+            .map(DisplayItem::from_element)
+            .collect(),
+        format: FileFormat {
+            bom: body.len() != text.len(),
+            newline,
+            root_attributes: root.attributes().to_vec(),
+        },
+    })
+}
+
+/// Writes the file as `XmlSerializer` does.
+pub fn write_display_items(list: &DisplayItems) -> Vec<u8> {
+    let format = &list.format;
+    let newline = match format.newline {
+        Newline::Lf => "\n",
+        Newline::CrLf => "\r\n",
+    };
+    let mut attributes = format.root_attributes.clone();
+    if !attributes.iter().any(|(name, _)| name == NAMESPACES[0].0) {
+        attributes = FileFormat::unix().root_attributes;
+    }
+    let children = list.items.iter().map(DisplayItem::to_element).collect();
+    let root = XmlElement::new(ROOT, attributes, XmlContent::Elements(children));
+    let mut out = String::new();
+    if format.bom {
+        out.push_str(BOM);
+    }
+    out.push_str(DECLARATION);
+    out.push_str(newline);
+    emit(&root, newline, &mut out);
+    out.into_bytes()
+}

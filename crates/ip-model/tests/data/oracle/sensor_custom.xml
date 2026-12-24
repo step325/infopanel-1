@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="SensorDisplayItem">
+    <Name>Named</Name>
+    <Hidden>true</Hidden>
+    <X>-7</X>
+    <Y>2147483647</Y>
+    <IsLocked>true</IsLocked>
+    <Rotation>270</Rotation>
+    <Font>Segoe UI</Font>
+    <FontSize>48</FontSize>
+    <Bold>true</Bold>
+    <Italic>true</Italic>
+    <Underline>true</Underline>
+    <Strikeout>true</Strikeout>
+    <Color>#80ff0000</Color>
+    <Uppercase>true</Uppercase>
+    <GlowRadius>12</GlowRadius>
+    <FontStyle>Semibold</FontStyle>
+    <RightAlign>true</RightAlign>
+    <CenterAlign>true</CenterAlign>
+    <Wrap>false</Wrap>
+    <Ellipsis>false</Ellipsis>
+    <Width>320</Width>
+    <Height>64</Height>
+    <Marquee>true</Marquee>
+    <MarqueeSpeed>75</MarqueeSpeed>
+    <MarqueeSpacing>12</MarqueeSpacing>
+    <GlowEnabled>true</GlowEnabled>
+    <GlowColor>#00FF00</GlowColor>
+    <GlowBlendMode>Screen</GlowBlendMode>
+    <_valueType>AVERAGE</_valueType>
+    <SensorName>CPU Package</SensorName>
+    <SensorType>Libre</SensorType>
+    <HwInfoRemoteIndex>2</HwInfoRemoteIndex>
+    <Id>4294967295</Id>
+    <Instance>1</Instance>
+    <EntryId>134217728</EntryId>
+    <LibreSensorId>/amdcpu/0/temperature/2</LibreSensorId>
+    <PluginSensorId>/plugin/x</PluginSensorId>
+    <ValueType>AVERAGE</ValueType>
+    <Threshold1>60.5</Threshold1>
+    <Threshold1Color>#FFFF00</Threshold1Color>
+    <Threshold2>1E+20</Threshold2>
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <ShowName>true</ShowName>
+    <Unit>°C</Unit>
+    <OverrideUnit>true</OverrideUnit>
+    <ShowUnit>false</ShowUnit>
+    <AutoScale>true</AutoScale>
+    <SeparateUnitWithSpace>true</SeparateUnitWithSpace>
+    <OverridePrecision>true</OverridePrecision>
+    <Precision>3</Precision>
+    <ShowThousandsSeparator>true</ShowThousandsSeparator>
+    <AdditionModifier>-0.1</AdditionModifier>
+    <AbsoluteAddition>false</AbsoluteAddition>
+    <MultiplicationModifier>1E-05</MultiplicationModifier>
+    <DivisionToggle>true</DivisionToggle>
+  </DisplayItem>
+</ArrayOfDisplayItem>

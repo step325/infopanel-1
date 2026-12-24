@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TableSensorDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <Font>Arial</Font>
+    <FontSize>20</FontSize>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <Color>#000000</Color>
+    <Uppercase>false</Uppercase>
+    <GlowRadius>8</GlowRadius>
+    <FontStyle />
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>Plugin</SensorType>
+    <ValueType>NOW</ValueType>
+    <PluginSensorId />
+    <MaxRows>10</MaxRows>
+    <ShowHeader>true</ShowHeader>
+    <TableFormat>0:10|1:10|2:10|3:10|4:10|5:10</TableFormat>
+  </DisplayItem>
+</ArrayOfDisplayItem>

@@ -1,0 +1,1 @@
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><DisplayItem xsi:type="SensorDisplayItem"><ValueType>MIN</ValueType><_valueType>MAX</_valueType></DisplayItem><DisplayItem xsi:type="TableSensorDisplayItem"><_valueType>MIN</_valueType><ValueType>MAX</ValueType></DisplayItem></ArrayOfDisplayItem>
