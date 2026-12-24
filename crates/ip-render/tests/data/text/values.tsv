@@ -1,0 +1,34 @@
+# kind	input
+color	#000
+color	#F00A
+color	#112233
+color	#80112233
+color	112233
+color	  #abcdef  
+color	##123
+color	#12345
+color	# 123456
+color	#GGGGGG
+color	
+color	   
+color	#
+color	# 12345
+color	#123456 
+color	#FF 0000
+color	red
+color	#1 2
+base	DejaVu Sans Condensed Bold
+base	Arial Narrow
+base	Segoe UI Semibold
+base	Futura BT
+base	Lightning Bold Italic
+base	Roboto
+base	Extra Black Condensed
+base	Ultra Condensed Sans
+base	Sansbold
+styles	Liberation Sans
+styles	Liberation Mono
+styles	DejaVu Serif
+styles	Noto Sans
+styles	Open Sans
+styles	No Such Font

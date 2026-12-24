@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Drawing oracle for crates/ip-render: the text functions of the original C#, cut out of
+       SkiaGraphics.cs and PanelDraw.cs by extract.sh, on the SkiaSharp and RichTextKit
+       versions of the Windows program. From the workspace root:
+       dotnet run -c Release (with this project) crates/ip-render/tests/data/text -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>InfoPanel.Drawing</RootNamespace>
+    <!-- The stub leaves most properties to reflection. -->
+    <NoWarn>CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.2" />
+    <PackageReference Include="Topten.RichTextKit" Version="0.4.167" />
+    <!-- The HarfBuzz the Windows program resolves, through Svg.Skia 4.3.0. -->
+    <PackageReference Include="HarfBuzzSharp" Version="7.3.0.3" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="7.3.0.3" />
+  </ItemGroup>
+</Project>

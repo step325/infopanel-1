@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Liberation Sans Regular 45 °C</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>8</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Liberation Sans Bold</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>40</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFC040</Color>
+    <FontStyle>Bold</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Liberation Serif Italic</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>72</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Serif</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Italic</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>DejaVu Sans 1,234.5 MB/s</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>104</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FF40C0FF</Color>
+    <FontStyle />
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Noto Sans Black 100%</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>140</Y>
+    <Rotation>0</Rotation>
+    <Font>Noto Sans</Font>
+    <FontSize>26</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Black</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Liberation Mono 0O1l</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>180</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Mono</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Small print AVATAR fi</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>212</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>8</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Big 72</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>230</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>60</FontSize>
+    <Color>#80FF4040</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>温度 ✓ → fallback</Name>
+    <Hidden>false</Hidden>
+    <X>250</X>
+    <Y>260</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>Open Sans condensed</Name>
+    <Hidden>false</Hidden>
+    <X>250</X>
+    <Y>300</Y>
+    <Rotation>0</Rotation>
+    <Font>Open Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Condensed Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+</ArrayOfDisplayItem>

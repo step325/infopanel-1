@@ -1,0 +1,33 @@
+color	#000	FF000000
+color	#F00A	FF0000AA
+color	#112233	FF112233
+color	#80112233	80112233
+color	112233	FF112233
+color	  #abcdef  	FFABCDEF
+color	##123	FF112233
+color	#12345	invalid
+color	# 123456	invalid
+color	#GGGGGG	invalid
+color		invalid
+color	   	invalid
+color	#	invalid
+color	# 12345	FF012345
+color	#123456 	FF123456
+color	#FF 0000	invalid
+color	red	invalid
+color	#1 2	invalid
+base	DejaVu Sans Condensed Bold	DejaVu Sans
+base	Arial Narrow	Arial
+base	Segoe UI Semibold	Segoe UI Semi
+base	Futura BT	Futura
+base	Lightning Bold Italic	ning
+base	Roboto	Roboto
+base	Extra Black Condensed	Extra
+base	Ultra Condensed Sans	Sans
+base	Sansbold	Sans
+styles	Liberation Sans	Bold|Bold Italic|Italic|Regular|Bold|Bold Italic|Italic|Regular
+styles	Liberation Mono	Medium|Bold|Bold Italic|Italic|Regular|Bold|Bold Italic|Italic|Regular
+styles	DejaVu Serif	Bold|Bold Italic|Italic|Book|Condensed Bold|Condensed Bold Italic|Condensed Italic|Condensed|Bold|Bold Italic|Italic|Book
+styles	Noto Sans	Black|Black Italic|Bold|Bold Italic|Italic|Light|Light Italic|Medium|Medium Italic|Regular|Thin|Thin Italic|Bold|Bold Italic|Italic|Regular
+styles	Open Sans	Bold|Bold Italic|Condensed Bold|Condensed Bold Italic|Condensed ExtraBold|Condensed ExtraBold Italic|Condensed Italic|Condensed Light|Condensed Light Italic|Condensed Regular|Condensed SemiBold|Condensed SemiBold Italic|ExtraBold|ExtraBold Italic|Italic|Light|Light Italic|Regular|SemiBold|SemiBold Italic
+styles	No Such Font	

@@ -1,0 +1,8 @@
+# name	width	height	background	fontScale	scale	utcMilliseconds
+fonts	480	360	#FF101418	1.33	1	0
+align	480	360	#FF101418	1.33	1	0
+wrap	480	420	#FF202830	1.33	1	0
+decor	480	360	#FF303040	1.33	1	0
+rotation	480	360	#00000000	1.33	1	0
+marquee	420	200	#FF101418	1.33	1	123456789012
+common	300	200	#FFF0F0F0	1	0.5	0

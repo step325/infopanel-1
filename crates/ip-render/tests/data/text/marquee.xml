@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>This text is far too long for its box and scrolls</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>10</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>200</Width>
+    <Height>0</Height>
+    <Marquee>true</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>This text is far too long for its box and scrolls</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>50</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>300</Width>
+    <Height>14</Height>
+    <Marquee>true</Marquee>
+    <MarqueeSpeed>0</MarqueeSpeed>
+    <MarqueeSpacing>10</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>This text is far too long for its box and scrolls</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>90</Y>
+    <Rotation>30</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>true</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>true</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>250</Width>
+    <Height>0</Height>
+    <Marquee>true</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>fits</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>130</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>true</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>200</Width>
+    <Height>0</Height>
+    <Marquee>true</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>This text is far too long for its box and scrolls</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>160</Y>
+    <Rotation>0</Rotation>
+    <Font>Liberation Sans</Font>
+    <FontSize>20</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>250</Width>
+    <Height>0</Height>
+    <Marquee>true</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>true</GlowEnabled>
+    <GlowColor />
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+</ArrayOfDisplayItem>

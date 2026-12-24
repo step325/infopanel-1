@@ -1,0 +1,70 @@
+//! The drawing of the elements of one profile into one frame.
+
+use ip_frame::Frame;
+use ip_model::{DisplayItem, Profile};
+use skia_safe::Color;
+
+use crate::color::parse_color;
+use crate::scene::{FrameContext, ItemFailure, Painter};
+use crate::surface::Surface;
+use crate::{FontLibrary, RenderError};
+
+/// A frame and what could not be put into it.
+#[derive(Debug, Clone)]
+pub struct Rendered {
+    /// Premultiplied BGRA, of the size of the profile.
+    pub frame: Frame,
+    /// The elements left out, each with its reason. The others are all drawn.
+    pub failures: Vec<ItemFailure>,
+}
+
+/// Owns the surface and the fonts. It is not `Send`: it lives on the drawing thread.
+#[derive(Default)]
+pub struct Renderer {
+    fonts: FontLibrary,
+    surface: Option<Surface>,
+}
+
+impl Renderer {
+    /// A renderer with the fonts of the system.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The fonts, also to measure text outside a frame.
+    pub fn fonts(&mut self) -> &mut FontLibrary {
+        &mut self.fonts
+    }
+
+    /// Draws the items in the order of the list: the last one is on top.
+    pub fn render(
+        &mut self,
+        profile: &Profile,
+        items: &[DisplayItem],
+        context: &FrameContext<'_>,
+    ) -> Result<Rendered, RenderError> {
+        let size = (profile.width, profile.height);
+        let mut surface = match self.surface.take() {
+            Some(surface) if surface.size() == size => surface,
+            _ => Surface::new(size.0, size.1)?,
+        };
+        let canvas = surface.canvas();
+        // The C# leaves a new bitmap as it is when the color is not one.
+        canvas.clear(Color::TRANSPARENT);
+        if let Some(background) = parse_color(&profile.background_color) {
+            canvas.clear(Color::new(background));
+        }
+        let mut painter = Painter {
+            canvas,
+            fonts: &mut self.fonts,
+            context,
+            font_scale: profile.font_scale,
+            failures: Vec::new(),
+        };
+        painter.items(items);
+        let failures = painter.failures;
+        let frame = surface.frame()?;
+        self.surface = Some(surface);
+        Ok(Rendered { frame, failures })
+    }
+}

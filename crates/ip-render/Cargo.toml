@@ -1,0 +1,26 @@
+[package]
+name = "ip-render"
+description = "Disegno di un profilo con Skia: superficie, regole comuni degli elementi, testo e confronto di immagini."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+harfrust.workspace = true
+ip-eval.workspace = true
+ip-frame.workspace = true
+ip-model.workspace = true
+skia-safe.workspace = true
+thiserror.workspace = true
+unicode-linebreak.workspace = true
+unicode-segmentation.workspace = true
+
+[dev-dependencies]
+ip-dotnet.workspace = true
+ip-sensors.workspace = true

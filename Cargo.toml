@@ -35,6 +35,11 @@ encoding_rs = { version = "0.8", default-features = false, features = ["alloc"] 
 windows-sys = "0.61.2"
 ureq = { version = "3.6", default-features = false }
 base64 = { version = "0.23", default-features = false, features = ["alloc"] }
+# Skia solo in ip-render. "no-compile": senza binario pronto la compilazione si ferma.
+skia-safe = { version = "=0.159.0", features = ["ganesh", "vulkan", "svg", "textlayout", "webp", "no-compile"] }
+harfrust = "0.16"
+unicode-linebreak = "0.1.5"
+unicode-segmentation = "1.14"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
