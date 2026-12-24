@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The time of the video bar, as InfoPanel/Drawing/PanelDraw.cs writes it.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-dotnet/tests/data/time_span.tsv -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

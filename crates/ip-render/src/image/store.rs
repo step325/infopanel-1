@@ -37,6 +37,8 @@ pub(crate) struct Wanted {
     /// The path was made by the program from the assets folder, not taken from the
     /// profile.
     pub(crate) from_assets: bool,
+    /// The volume of the element, which a video takes for its bar.
+    pub(crate) volume: i32,
 }
 
 /// What there is of an SVG for a box.

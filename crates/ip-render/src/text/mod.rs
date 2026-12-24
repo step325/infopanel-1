@@ -2,6 +2,7 @@
 //! `Topten.RichTextKit` 0.4.167 (Apache-2.0), of which this is a port of the part the
 //! program uses: one style, both directions, wrapping, ellipsis and three alignments.
 
+mod band;
 mod bidi;
 mod block;
 mod breaking;

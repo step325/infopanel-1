@@ -191,7 +191,8 @@ prove_con_finestre() {
   saltato+=" (SALTATE: $quante prove con finestre vere di $1, comando in testa a $file)"
 }
 
-# Le prove di ip-video con file veri escono subito, e passano, se ffmpeg non c'è.
+# Le prove di ip-video e di ip-render con file veri escono subito, e passano, se ffmpeg
+# non c'è.
 prove_video() {
   if ! command -v ffmpeg >/dev/null; then
     saltato+=" (SALTATO: prove video, ffmpeg non trovato)"
@@ -234,7 +235,7 @@ for crate in "${crates[@]}"; do
       fi
       ;;
   esac
-  if [ "$crate" = ip-video ]; then
+  if [ "$crate" = ip-video ] || [ "$crate" = ip-render ]; then
     prove_video
   fi
 done

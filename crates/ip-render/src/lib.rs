@@ -27,8 +27,19 @@
 //! the rules of their format, a failed download keeps the previous picture, and no more
 //! than 64 Mi pixels of a picture are held: a larger JPEG is decoded reduced, so it is
 //! less sharp when drawn near its own size, and a larger picture of another format or
-//! an animation is left out. Videos are not drawn yet. Downloads and plugin images come
-//! through [`Network`] and [`PluginImageSource`], which the program provides.
+//! an animation is left out. Downloads and plugin images come through [`Network`] and
+//! [`PluginImageSource`], which the program provides.
+//!
+//! A video file in an image element is played by `ip_video`, without sound: the renderer
+//! owns one player for each file in use and stops it 10 seconds after its last frame
+//! was asked for ([`Renderer::drop_unused`] does it when nothing is drawn). Differences
+//! from the original: streams and videos of the web are not played yet; a video that
+//! cannot be played, `ffmpeg` missing included, shows the placeholder, under the layer of
+//! the element if it has one, where the C# shows the layer alone; no more than 8 play at once; a video larger than 1920 x 1080 pixels is
+//! decoded at that size. The control bar of `ShowPanel` is that of `PanelDraw`, the
+//! volume it shows included, though nothing is heard: that of the loudest element over all
+//! the profiles, which here counts from the end of the frame that draws it, so a change
+//! shows one frame late, and a profile no longer drawn counts for a second more.
 //!
 //! SVG files are neither read nor drawn here: the `infopanel-svg` helper (`ip_svg`, which
 //! says where its pictures differ) does it in a process of its own, at the size each
@@ -44,13 +55,16 @@
 //! [`SharedFrames`] holds the one numbered frame of each profile for its consumers,
 //! [`fit_to_panel`] gives a frame the size and rotation of a panel,
 //! [`Renderer::save_png`] writes a still picture and [`SkiaJpegEncoder`] is the JPEG
-//! encoder of the panels. The `FPS` band of the windows is not here yet.
+//! encoder of the panels. The `FPS` band of the windows is drawn from the figures of
+//! [`Decorations::fps`]. [`Renderer::measure`] gives the rectangle of every element
+//! without drawing, for the hit test of the editor.
 //!
 //! The expected values of the tests come from `tools/oracle/render`, which runs the
 //! original C# text functions, `tools/oracle/charts`, which runs those of the charts and
 //! tables, `tools/oracle/images`, which runs those of the images, `tools/oracle/profile`,
-//! which runs the whole `PanelDraw.Run`, `tools/oracle/fit`, which runs
-//! `EnsureBitmapSize`, and `tools/oracle/jpeg`.
+//! which runs the whole `PanelDraw.Run`, `tools/oracle/video-bar`, which runs
+//! `CreateVideoOverlay`, `tools/oracle/fit`, which runs `EnsureBitmapSize`, and
+//! `tools/oracle/jpeg`.
 
 mod chart;
 mod color;
@@ -73,7 +87,7 @@ mod text;
 
 pub use color::parse_color;
 pub use compare::{Comparison, compare};
-pub use decorate::{Decorations, Grid, Selection};
+pub use decorate::{Decorations, FpsReading, Grid, ItemBounds, Selection};
 pub use error::RenderError;
 pub use fit::fit_to_panel;
 pub use image::{ImageLoadError, Network, PluginFrame, PluginImageSource, USER_AGENT};

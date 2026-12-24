@@ -46,7 +46,7 @@ pub(crate) fn picture(canvas: &Canvas, image: &Image, place: &Placement) {
     canvas.restore();
 }
 
-fn stretched(canvas: &Canvas, image: &Image, target: Rect) {
+pub(crate) fn stretched(canvas: &Canvas, image: &Image, target: Rect) {
     let sampling = SamplingOptions::new(FilterMode::Linear, MipmapMode::Nearest);
     let mut paint = Paint::default();
     paint.set_anti_alias(true);

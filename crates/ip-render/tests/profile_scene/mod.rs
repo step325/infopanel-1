@@ -11,7 +11,9 @@ use std::time::Duration;
 
 use ip_eval::Locale;
 use ip_model::{DisplayItem, ItemId, Profile, read_display_items};
-use ip_render::{Decorations, Grid, Pixels, Renderer, Selection};
+use ip_render::{
+    Decorations, FpsReading, FrameContext, Grid, Pixels, Rendered, Renderer, Selection,
+};
 use ip_sensors::{Cell, History, Snapshot, Table, Value};
 
 use crate::chart_common::{history, number as reading, snapshot};
@@ -106,13 +108,40 @@ pub fn profile(row: &[String]) -> Profile {
         height: full(&row[3], &row[10]),
         background_color: row[4].clone(),
         font_scale: number(&row[5]),
+        name: "Profile".to_owned(),
+        show_fps: row.len() > 11,
         ..Profile::default()
     }
 }
 
-/// Draws the scene of one row of `scenes.tsv`: once to start the animations and to ask
-/// for the pictures, then at the time of the row.
-pub fn render(row: &[String], data: &(Arc<Snapshot>, History)) -> Pixels {
+/// What the scene of one row of `scenes.tsv` is drawn from.
+pub struct Staged<'a, 'c> {
+    pub renderer: Renderer,
+    pub profile: Profile,
+    pub items: Vec<DisplayItem>,
+    pub context: FrameContext<'c>,
+    pub decorations: Decorations<'a>,
+}
+
+impl Staged<'_, '_> {
+    pub fn draw(&mut self, millis: u64) -> Rendered {
+        self.context.charts.now = Duration::from_millis(millis);
+        self.context.utc_millis = millis as i64;
+        let (items, decorations) = (&self.items, &self.decorations);
+        let rendered =
+            self.renderer
+                .render_decorated(&self.profile, items, &self.context, decorations);
+        rendered.unwrap()
+    }
+}
+
+/// Draws the scene once, to start the animations and to ask for the pictures, and again
+/// at the time of the row; then hands it to `then` with that last frame.
+pub fn staged<T>(
+    row: &[String],
+    data: &(Arc<Snapshot>, History),
+    then: impl FnOnce(&mut Staged<'_, '_>, Rendered) -> T,
+) -> T {
     let items = items(&row[1]);
     let selected = ids(&items, &row[7]);
     let hover = ids(&items, &row[8]).first().copied();
@@ -128,24 +157,37 @@ pub fn render(row: &[String], data: &(Arc<Snapshot>, History)) -> Pixels {
             grid,
         }),
         hover_group: hover,
+        fps: row.get(11).map(|figures| {
+            let (frames, millis) = figures.split_once(',').unwrap();
+            FpsReading {
+                frames_per_second: number(frames),
+                frame_time_ms: number(millis),
+            }
+        }),
     };
     let locale = Locale::INVARIANT;
     let mut frame_context = context(&data.0, &locale);
     frame_context.charts.history = &data.1;
     frame_context.scale = number(&row[10]);
-    let (mut renderer, profile) = (renderer(), profile(row));
-    let mut draw = |renderer: &mut Renderer, millis: u64| {
-        frame_context.charts.now = Duration::from_millis(millis);
-        frame_context.utc_millis = millis as i64;
-        renderer
-            .render_decorated(&profile, &items, &frame_context, &decorations)
-            .unwrap()
+    let mut scene = Staged {
+        renderer: renderer(),
+        profile: profile(row),
+        items,
+        context: frame_context,
+        decorations,
     };
-    draw(&mut renderer, 0);
-    assert!(renderer.wait_for_images(Duration::from_secs(20)));
-    let rendered = draw(&mut renderer, number(&row[6]));
+    scene.draw(0);
+    assert!(scene.renderer.wait_for_images(Duration::from_secs(20)));
+    let rendered = scene.draw(number(&row[6]));
     assert!(rendered.failures.is_empty(), "{:?}", rendered.failures);
-    Pixels::from_frame(&rendered.frame).unwrap()
+    then(&mut scene, rendered)
+}
+
+/// The pixels of the scene of one row.
+pub fn render(row: &[String], data: &(Arc<Snapshot>, History)) -> Pixels {
+    staged(row, data, |_, rendered| {
+        Pixels::from_frame(&rendered.frame).unwrap()
+    })
 }
 
 pub fn scenes() -> Vec<Vec<String>> {

@@ -31,7 +31,7 @@ fn placed(base: &ItemBase, style: &TextStyle, width: f32, height: f32) -> Rect {
 
 impl Painter<'_, '_> {
     /// `None` for an item that shows nothing to mark.
-    pub(super) fn bounds(&mut self, item: &DisplayItem) -> Result<Option<Rect>, RenderError> {
+    pub(crate) fn bounds(&mut self, item: &DisplayItem) -> Result<Option<Rect>, RenderError> {
         let chart = |base, width: i32, height: i32| Some(sized(base, width as f32, height as f32));
         Ok(match item {
             DisplayItem::Graph(i) => chart(&i.base, i.chart.width, i.chart.height),
@@ -126,7 +126,8 @@ impl Painter<'_, '_> {
         match origin {
             Origin::Path(key) | Origin::Asset(key) => {
                 let asset = self.images.store.asset(&key);
-                asset.map_or((0, 0), |asset| asset.size())
+                let size = asset.map(|asset| asset.size());
+                size.unwrap_or_else(|| self.images.videos.size(&key))
             }
             Origin::Nothing | Origin::Refused { .. } => (0, 0),
             plugin @ Origin::Plugin { .. } => {
