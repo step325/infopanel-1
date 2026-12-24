@@ -5,6 +5,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
+use super::gate::Gate;
 use super::session::Session;
 use super::{HostError, HostEvent, HostLauncher, HostSpec, HostState, Timings};
 use crate::PluginMetadata;
@@ -42,6 +43,7 @@ pub struct HostManager {
     launcher: Arc<dyn HostLauncher>,
     pub(super) timings: Timings,
     events: Sender<HostEvent>,
+    gate: Arc<Gate>,
     hosts: Mutex<BTreeMap<String, Entry>>,
 }
 
@@ -53,6 +55,7 @@ impl HostManager {
             launcher,
             timings,
             events,
+            gate: Arc::default(),
             hosts: Mutex::default(),
         };
         (manager, told)
@@ -69,8 +72,15 @@ impl HostManager {
     fn start(&self, entry: &mut Entry) -> Result<(), HostError> {
         entry.enabled = true;
         let previous = entry.ending.take();
-        let launcher = &self.launcher;
-        let session = Session::start(&entry.spec, launcher, self.timings, &self.events, previous)?;
+        let (launcher, gate) = (&self.launcher, &self.gate);
+        let session = Session::start(
+            &entry.spec,
+            launcher,
+            gate,
+            self.timings,
+            &self.events,
+            previous,
+        )?;
         entry.session = Some(session);
         Ok(())
     }

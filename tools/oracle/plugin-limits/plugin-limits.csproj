@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the time limit of the original really does to a call to the plugin host
+       (doubt 8.12 of docs/rust-port/analisi/08-plugin.md). From the workspace root:
+         dotnet build -c Release tools/oracle/plugin-limits
+         dotnet tools/oracle/plugin-limits/bin/Release/net8.0/plugin-limits.dll -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel.Plugins.Ipc/*.cs" />
+  </ItemGroup>
+  <!-- The version of the original projects. -->
+  <ItemGroup>
+    <PackageReference Include="StreamJsonRpc" Version="2.24.84" />
+  </ItemGroup>
+  <!-- Pulled in by StreamJsonRpc but unused by its JSON formatter: raised over the versions
+       with known vulnerabilities. -->
+  <ItemGroup>
+    <PackageReference Include="MessagePack" Version="2.5.315" />
+    <PackageReference Include="Nerdbank.MessagePack" Version="1.4.108" />
+  </ItemGroup>
+</Project>

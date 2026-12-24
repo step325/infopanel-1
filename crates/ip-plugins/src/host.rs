@@ -10,6 +10,7 @@ mod calls;
 mod connect;
 mod error;
 mod event;
+mod gate;
 mod handshake;
 mod launch;
 mod manager;

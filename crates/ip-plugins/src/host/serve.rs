@@ -1,13 +1,10 @@
-//! Following a connected host: the handshake, its notifications and its end.
+//! Following a loaded host: its notifications and its end.
 
-use std::collections::BTreeMap;
 use std::sync::mpsc::RecvTimeoutError;
 use std::time::{Duration, Instant};
 
 use super::connect::Running;
-use super::handshake::Handshake;
 use super::session::{Context, Signal};
-use crate::{Container, PluginMetadata};
 
 /// Why a run ended.
 pub(super) enum End {
@@ -27,45 +24,6 @@ impl End {
     }
 }
 
-type Loaded = (Vec<PluginMetadata>, BTreeMap<String, Vec<Container>>);
-
-/// Waits for the plugins of a new host.
-pub(super) fn handshake(context: &Context, run: u64) -> Result<Loaded, End> {
-    let mut handshake = Handshake::default();
-    // Runs from the answer, for the notification that should have preceded it.
-    let mut deadline: Option<Instant> = None;
-    while !handshake.is_complete() {
-        let left = deadline.map(|end| end.saturating_duration_since(Instant::now()));
-        match context
-            .signals
-            .recv_timeout(left.unwrap_or(context.timings.poll))
-        {
-            Ok(Signal::Answered(of, answer)) if of == run => {
-                let answer = answer.map_err(|e| End::lost(format!("cannot initialize: {e}")))?;
-                handshake.answered(answer);
-                deadline = Some(Instant::now() + context.timings.loaded);
-            }
-            Ok(Signal::Told(of, Ok(notification))) if of == run => {
-                if let Some(other) = handshake.take(notification) {
-                    context.slot.notify(other);
-                }
-            }
-            Ok(Signal::Told(of, Err(error))) if of == run => {
-                context.slot.bad_message(error.to_string());
-            }
-            Ok(Signal::Closed(of)) if of == run => {
-                return Err(End::lost("the host closed the pipe"));
-            }
-            Ok(Signal::Stop) | Err(RecvTimeoutError::Disconnected) => return Err(End::Stopped),
-            Ok(_) => {}
-            Err(RecvTimeoutError::Timeout) if deadline.is_some() => break,
-            Err(RecvTimeoutError::Timeout) => {}
-        }
-    }
-    let missing = || End::lost("the host did not answer");
-    handshake.finish().ok_or_else(missing)
-}
-
 /// Passes on what a loaded host says until it fails or is to be stopped.
 pub(super) fn serve(context: &Context, run: u64, running: &mut Running) -> End {
     let since = Instant::now();
@@ -74,6 +32,9 @@ pub(super) fn serve(context: &Context, run: u64, running: &mut Running) -> End {
         healthy: since.elapsed(),
     };
     loop {
+        if running.client.is_broken() {
+            return lost("cannot write to the host");
+        }
         match context.signals.recv_timeout(context.timings.poll) {
             Ok(Signal::Told(of, Ok(notification))) if of == run => {
                 context.slot.notify(notification);
@@ -94,13 +55,16 @@ pub(super) fn serve(context: &Context, run: u64, running: &mut Running) -> End {
     }
 }
 
-/// Asks a loaded host to leave. The separate host closes the pipe instead of answering,
-/// which counts as done; one that does neither, or stays, is killed.
+/// Asks a loaded host to leave. The separate host closes the pipe instead of answering and
+/// then exits by itself. One that answers stays until the app closes its pipe
+/// (`Program.cs:80-84`), so it is killed at once, as the original does
+/// (`PluginHostConnection.cs:205-217`); so is one that does neither.
 pub(super) fn shutdown(context: &Context, running: &mut Running) {
     let limits = context.timings;
     let asked = running.client.shutdown();
-    let answered = asked.and_then(|call| call.wait(limits.shutdown));
-    if answered.is_err() || !running.process.wait(limits.exit) {
+    let answered = asked.and_then(|call| call.wait_answered(limits.shutdown));
+    let leaving = matches!(answered, Ok(false)) && running.process.wait(limits.exit);
+    if !leaving {
         running.process.kill();
     }
 }

@@ -53,12 +53,15 @@ impl Restarts {
     }
 }
 
-/// Every wait of the manager. All of them end locally, whatever the host does.
+/// Every wait of the manager. All of them but `initialize` end locally, whatever the host
+/// does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Timings {
     /// For the host to connect to its pipe.
     pub connect: Duration,
-    /// For the answer to `InitializeAsync`.
+    /// Without the answer to `InitializeAsync` for this long, the start is told to be slow
+    /// ([`HostState::StartingSlowly`](super::HostState)); it is waited for as long as the
+    /// host lives, as in the original.
     pub initialize: Duration,
     /// For `OnPluginsLoaded` after that answer.
     pub loaded: Duration,

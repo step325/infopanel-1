@@ -7,7 +7,7 @@ mod host_common;
 use std::thread;
 use std::time::Duration;
 
-use host_common::{PATIENCE, rig, spec};
+use host_common::{PATIENCE, rig, rig_with, spec, timings};
 use ip_plugins::{HostEvent, HostState};
 
 #[test]
@@ -96,4 +96,19 @@ fn a_removed_plugin_is_forgotten() {
     host.exit();
     assert!(rig.manager.disabled().is_empty());
     assert!(rig.manager.reload("p").is_err());
+}
+
+#[test]
+fn a_host_that_answers_the_shutdown_and_stays_is_killed_at_once() {
+    // InfoPanel.exe --plugin-host: Program.cs:80-84 waits for the app to close the pipe,
+    // which the original does at once (PluginHostConnection.cs:205-217).
+    let mut patient = timings();
+    patient.exit = PATIENCE;
+    let rig = rig_with(patient);
+    let mut host = rig.start("p");
+    rig.manager.set_enabled("p", false).unwrap();
+    let call = host.request().unwrap();
+    host.reply(&call, serde_json::Value::Null);
+    assert!(rig.manager.stop_all(Duration::from_secs(1)));
+    assert!(host.was_killed());
 }

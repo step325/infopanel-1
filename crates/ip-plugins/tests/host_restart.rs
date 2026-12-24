@@ -82,3 +82,15 @@ fn a_plugin_turned_off_during_the_wait_is_not_started_again() {
     assert_eq!(rig.manager.state("p"), Some(HostState::Off));
     assert_eq!(rig.manager.disabled(), ["p"]);
 }
+
+#[test]
+fn a_host_that_can_no_longer_be_written_to_is_replaced() {
+    let rig = rig();
+    let mut first = rig.start("p");
+    first.stop_reading();
+    assert!(rig.manager.invoke_action("p", "p", "Start").is_err());
+    rig.until_state(restarting);
+    assert!(first.wait_exit(PATIENCE));
+    assert!(first.was_killed());
+    rig.serve("p");
+}

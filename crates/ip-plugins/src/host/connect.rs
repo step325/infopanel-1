@@ -2,6 +2,7 @@
 
 use std::io;
 use std::thread;
+use std::time::Duration;
 
 use super::HostProcess;
 use super::launch::Launched;
@@ -39,9 +40,11 @@ pub(super) fn open(context: &Context, run: u64) -> Result<Running, End> {
         let _ = signals.send(Signal::Closed(run));
     })?;
     let (caller, signals) = (client.clone(), context.sender.clone());
-    let limit = context.timings.initialize;
+    // No limit here: the wait ends with the answer or with the pipe.
     spawn("plugin-initialize", move || {
-        let answer = caller.initialize().and_then(|call| call.wait(limit));
+        let answer = caller
+            .initialize()
+            .and_then(|call| call.wait(Duration::MAX));
         let _ = signals.send(Signal::Answered(run, answer));
     })?;
     Ok(Running {
@@ -51,14 +54,16 @@ pub(super) fn open(context: &Context, run: u64) -> Result<Running, End> {
 }
 
 /// Launches on another thread, so that a stop does not wait for a host slow to connect. A
-/// host that connects after that is dropped with its channel, which kills it.
+/// host that connects after that is dropped with its channel, which kills it; until then the
+/// thread holds `done`, so the folder is not taken for free.
 fn launch(context: &Context, run: u64) -> Result<io::Result<Launched>, End> {
     let launcher = context.launcher.clone();
     let dll = context.spec.dll_path.clone();
     let limit = context.timings.connect;
-    let signals = context.sender.clone();
+    let (signals, done) = (context.sender.clone(), context.done.clone());
     spawn("plugin-launch", move || {
         let _ = signals.send(Signal::Launched(run, launcher.launch(&dll, limit)));
+        drop(done);
     })?;
     loop {
         match context.signals.recv() {

@@ -81,14 +81,31 @@ pub struct Pending<T> {
 impl<T: DeserializeOwned> Pending<T> {
     /// Waits for the answer. After a timeout a late answer is dropped.
     pub fn wait(self, timeout: Duration) -> Result<T> {
-        let text = match self.receiver.recv_timeout(timeout) {
-            Ok(answer) => return Ok(serde_json::from_str(answer?.get())?),
-            Err(RecvTimeoutError::Disconnected) => self.if_closed.ok_or(Error::Closed)?,
-            Err(RecvTimeoutError::Timeout) => {
-                self.calls.forget(self.id);
-                return Err(Error::Timeout);
+        self.wait_or_keep(timeout).unwrap_or_else(|late| {
+            late.calls.forget(late.id);
+            Err(Error::Timeout)
+        })
+    }
+
+    /// Like [`wait`](Self::wait), but an unanswered call is given back, still waiting.
+    pub(crate) fn wait_or_keep(self, timeout: Duration) -> std::result::Result<Result<T>, Self> {
+        let decode = |text: &str| Ok(serde_json::from_str(text)?);
+        match self.receiver.recv_timeout(timeout) {
+            Ok(answer) => Ok(answer.and_then(|raw| decode(raw.get()))),
+            Err(RecvTimeoutError::Disconnected) => {
+                Ok(self.if_closed.ok_or(Error::Closed).and_then(decode))
             }
-        };
-        Ok(serde_json::from_str(text)?)
+            Err(RecvTimeoutError::Timeout) => Err(self),
+        }
+    }
+
+    /// `true` if the host answered, `false` if it closed the pipe where that counts as done.
+    pub(crate) fn wait_answered(self, timeout: Duration) -> Result<bool> {
+        match self.receiver.recv_timeout(timeout) {
+            Ok(answer) => answer.map(|_| true),
+            Err(RecvTimeoutError::Disconnected) if self.if_closed.is_some() => Ok(false),
+            Err(RecvTimeoutError::Disconnected) => Err(Error::Closed),
+            Err(RecvTimeoutError::Timeout) => Err(Error::Timeout),
+        }
     }
 }

@@ -2,11 +2,13 @@
 //! every call, so after a restart it is the new one.
 
 use std::sync::Arc;
+use std::thread;
+use std::time::Duration;
 
 use super::manager::unknown;
 use super::slot::{Link, Slot};
 use super::{HostError, HostManager};
-use crate::{ConfigProperty, ConfigValue};
+use crate::{ConfigProperty, ConfigValue, Error, Pending};
 
 /// What a running host consumes.
 #[derive(Debug, Clone, PartialEq)]
@@ -66,7 +68,8 @@ impl HostManager {
     }
 
     /// Changes one setting and gives back all of them, the changed one too: the plugin may
-    /// have refused or corrected it, or changed others.
+    /// have refused or corrected it, or changed others. After a timeout, an answer that still
+    /// comes updates [`settings`](Self::settings).
     pub fn apply_setting(
         &self,
         key: &str,
@@ -76,7 +79,13 @@ impl HostManager {
     ) -> Result<Vec<ConfigProperty>, HostError> {
         let (slot, link) = self.running(key)?;
         let call = link.client.apply_config(plugin_id, property, value)?;
-        let settings = call.wait(self.timings.call)?;
+        let settings = match call.wait_or_keep(self.timings.call) {
+            Ok(answer) => answer?,
+            Err(late) => {
+                store_late(slot, plugin_id.to_owned(), late)?;
+                return Err(Error::Timeout.into());
+            }
+        };
         if settings.is_empty() {
             return Err(HostError::NotConfigurable(plugin_id.to_owned()));
         }
@@ -97,4 +106,23 @@ impl HostManager {
                 .collect(),
         })
     }
+}
+
+/// The original waits without a limit and takes the settings of the answer however late
+/// (`PluginHostConnection.cs:186`, `PluginsViewModel.cs:457-478`). The thread ends with the
+/// answer or with the connection.
+fn store_late(
+    slot: Arc<Slot>,
+    plugin_id: String,
+    call: Pending<Vec<ConfigProperty>>,
+) -> Result<(), HostError> {
+    let work = move || {
+        let answer = call.wait(Duration::MAX).ok();
+        if let Some(settings) = answer.filter(|settings| !settings.is_empty()) {
+            slot.store_settings(&plugin_id, &settings);
+        }
+    };
+    let name = "plugin-late-answer".to_owned();
+    thread::Builder::new().name(name).spawn(work)?;
+    Ok(())
 }

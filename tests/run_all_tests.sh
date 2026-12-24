@@ -15,7 +15,7 @@ saltato=""
 aiutante_libre() {
   echo "== aiutante LibreHardwareMonitor (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltato=" (SALTATO: aiutante C#, dotnet non trovato)"
+    saltato+=" (SALTATO: aiutante C#, dotnet non trovato)"
     echo "SALTATO: dotnet non trovato, aiutante C# non compilato né provato"
     return
   fi
@@ -35,7 +35,7 @@ aiutante_libre() {
 host_plugin() {
   echo "== host dei plugin (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltato=" (SALTATO: host dei plugin C#, dotnet non trovato)"
+    saltato+=" (SALTATO: host dei plugin C#, dotnet non trovato)"
     echo "SALTATO: dotnet non trovato, host C# non compilato né provato"
     return
   fi
@@ -47,6 +47,23 @@ host_plugin() {
   IP_PLUGIN_HOST="$PWD/tools/oracle/plugin-host/$uscita/InfoPanel.Plugins.Host.dll" \
     IP_PLUGIN_DLL="$PWD/tools/oracle/plugin-wire/plugin/$uscita/WirePlugin.dll" \
     cargo test -p ip-plugins -j 4 --test host_live -- --ignored
+}
+
+# Il codice Windows di ip-plugins (src/host/windows) su Linux non è compilato né da clippy
+# né dai test: si controlla per il target Windows. Le sue prove (tests/host_windows.rs) qui
+# sono un main vuoto e non provano nulla.
+codice_windows() {
+  echo "== clippy Windows ip-plugins"
+  if command -v cargo-xwin >/dev/null; then
+    cargo xwin clippy -p ip-plugins --all-targets --target x86_64-pc-windows-msvc -j 4 -- -D warnings
+  else
+    saltato+=" (SALTATO: codice Windows di ip-plugins, cargo-xwin non trovato)"
+    echo "SALTATO: cargo-xwin non trovato, codice Windows non compilato"
+  fi
+  if [ "$(uname -s)" = Linux ]; then
+    saltato+=" (SALTATO: prove host_windows, girano solo su Windows)"
+    echo "SALTATO: tests/host_windows.rs non prova nulla fuori da Windows"
+  fi
 }
 
 echo "== fmt"
@@ -62,6 +79,7 @@ for crate in "${crates[@]}"; do
   fi
   if [ "$crate" = ip-plugins ]; then
     host_plugin
+    codice_windows
   fi
 done
 

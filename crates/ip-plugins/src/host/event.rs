@@ -12,6 +12,8 @@ pub enum HostState {
     Off,
     /// Being launched and initialized.
     Starting,
+    /// Still initializing after the time it normally takes; it goes on.
+    StartingSlowly,
     /// Its plugins are loaded.
     Running,
     /// It failed and another one will be launched.

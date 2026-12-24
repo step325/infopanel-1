@@ -4,10 +4,11 @@
 
 mod common;
 
+use std::io::{self, Cursor, Write};
 use std::time::Duration;
 
-use common::{SOON, drain, ends, framed};
-use ip_plugins::{Error, Notification};
+use common::{SOON, Sent, drain, ends, framed};
+use ip_plugins::{ConfigValue, Error, Notification, connect};
 
 #[test]
 fn no_answer_in_time_and_a_late_answer_is_dropped() {
@@ -84,4 +85,43 @@ fn a_callback_sent_as_a_request_is_delivered_and_answered() {
         sent.bytes(),
         framed(&[r#"{"jsonrpc":"2.0","id":7,"result":null}"#])
     );
+}
+
+/// A pipe that takes `room` bytes, fails once as a write over its time limit, then works.
+struct Stalling {
+    sent: Sent,
+    room: Option<usize>,
+}
+
+impl Write for Stalling {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        let Some(room) = self.room else {
+            return self.sent.write(data);
+        };
+        if room == 0 {
+            self.room = None;
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        let taken = data.len().min(room);
+        self.room = Some(room - taken);
+        self.sent.write(&data[..taken])
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn nothing_is_written_after_a_message_cut_in_half() {
+    let sent = Sent::default();
+    let writer = Stalling {
+        sent: sent.clone(),
+        room: Some(60),
+    };
+    let (client, _dispatcher) = connect(Cursor::new(Vec::new()), writer);
+    let first = client.apply_config("p", "key", &ConfigValue::Integer(1));
+    assert!(matches!(first, Err(Error::Io(_))));
+    assert!(matches!(client.invoke_action("p", "m"), Err(Error::Closed)));
+    assert_eq!(sent.bytes().len(), 60);
 }

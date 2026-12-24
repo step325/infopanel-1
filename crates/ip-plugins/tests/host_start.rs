@@ -102,13 +102,58 @@ fn an_initialization_that_fails_is_tried_again() {
 }
 
 #[test]
-fn an_initialization_without_an_answer_is_given_up_locally() {
+fn a_slow_initialization_is_told_and_waited_for() {
+    // Observed, tools/oracle/plugin-limits: the limit of the original ends nothing.
     let mut short = timings();
     short.initialize = Duration::from_millis(100);
     let rig = rig_with(short);
     rig.manager.add(spec("p"), true).unwrap();
-    let host = rig.next_host();
+    let mut host = rig.next_host();
+    let call = host.request().unwrap();
+    rig.until_state(|state| *state == HostState::StartingSlowly);
+    assert!(!host.was_killed());
+    host.notify("OnPluginsLoaded", json!([plugins("p"), containers("p")]));
+    host.reply(&call, plugins("p"));
+    rig.until_running();
+}
+
+#[test]
+fn a_host_that_ends_while_initializing_is_noticed_with_its_pipe_open() {
+    let mut long = timings();
+    long.initialize = Duration::from_secs(60);
+    let rig = rig_with(long);
+    rig.manager.add(spec("p"), true).unwrap();
+    let mut host = rig.next_host();
+    host.request().unwrap();
+    host.exit_leaving_the_pipe_open();
     rig.until_state(|state| matches!(state, HostState::Restarting { .. }));
-    assert!(host.wait_exit(PATIENCE));
-    assert!(host.was_killed());
+}
+
+#[test]
+fn values_that_arrive_before_the_answer_follow_the_loaded_plugins() {
+    // PluginHostConnection.cs:310-410: the proxies exist from OnPluginsLoaded on.
+    let rig = rig();
+    rig.manager.add(spec("p"), true).unwrap();
+    let mut host = rig.next_host();
+    let call = host.request().unwrap();
+    host.notify("OnPluginsLoaded", json!([plugins("p"), containers("p")]));
+    let update = json!([{"PluginId": "p", "Updates": [{"ContainerId": "values",
+        "EntryId": "load", "Type": "sensor", "SensorValue": {"Value": 80}}]}]);
+    host.notify("OnSensorUpdate", json!([update]));
+    host.reply(&call, plugins("p"));
+    let mut seen = rig.until_running();
+    seen.extend(rig.events.recv_timeout(PATIENCE));
+    let loaded = seen
+        .iter()
+        .position(|event| matches!(event, HostEvent::Loaded { .. }));
+    let updated = seen.iter().position(|event| {
+        matches!(
+            event,
+            HostEvent::Notification {
+                notification: Notification::SensorUpdate(_),
+                ..
+            }
+        )
+    });
+    assert!(loaded.unwrap() < updated.unwrap(), "{seen:?}");
 }
