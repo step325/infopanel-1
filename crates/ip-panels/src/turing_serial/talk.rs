@@ -1,8 +1,6 @@
 //! The open port and the deadline of each thing said or heard on it. The DLL
 //! gives no deadline to the writes of revision A nor to a whole answer.
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
 
 use ip_transport::{Clock, SerialTransport, Timeout, TransportError};
@@ -13,9 +11,19 @@ use crate::{ExitBudget, PanelError, RunContext};
 pub(super) struct Port {
     pub transport: Box<dyn SerialTransport>,
     pub timeout: Timeout,
-    /// Bytes the panel still waits for, of a message cut short. It outlives the
-    /// port: the next opening makes them up.
-    pub owed: Arc<AtomicUsize>,
+    /// Bytes the panel still waits for, of a message cut short: nothing more
+    /// is written on this port.
+    pub unfinished: Option<usize>,
+}
+
+impl Port {
+    /// Fails once a message has been cut short.
+    pub fn intact(&self) -> Result<(), PanelError> {
+        match self.unfinished {
+            Some(left) => Err(PanelError::Unfinished(left)),
+            None => Ok(()),
+        }
+    }
 }
 
 /// One exchange with the panel. A stop raised while it runs leaves it the time
@@ -25,6 +33,8 @@ pub(super) struct Talk<'a> {
     pub(super) clock: &'a dyn Clock,
     running: Option<RunContext<'a>>,
     budget: Option<ExitBudget<'a>>,
+    /// When the stop was first seen.
+    stopped: Option<Duration>,
 }
 
 impl<'a> Talk<'a> {
@@ -34,6 +44,7 @@ impl<'a> Talk<'a> {
             clock: context.clock,
             running: Some(context),
             budget: None,
+            stopped: None,
         }
     }
 
@@ -44,6 +55,7 @@ impl<'a> Talk<'a> {
             clock: budget.clock(),
             running: None,
             budget: Some(budget),
+            stopped: None,
         }
     }
 
@@ -56,12 +68,13 @@ impl<'a> Talk<'a> {
         }
     }
 
-    /// Starts the exit budget when a stop is first seen; returns the length of
-    /// the budget once one has been.
+    /// Starts the exit budget when a stop is first seen; returns when that was
+    /// once one has been.
     pub(super) fn stopping(&mut self) -> Option<Duration> {
         let context = self.running.filter(|context| context.stop.is_stopped())?;
         self.budget.get_or_insert_with(|| context.farewell());
-        Some(context.exit_budget)
+        let now = self.clock.now();
+        Some(*self.stopped.get_or_insert(now))
     }
 
     /// Sends one message of one write.

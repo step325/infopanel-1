@@ -12,7 +12,7 @@ use ip_transport::{
     DeviceEnumerator, DeviceInfo, DeviceOpener, SerialSettings, Timeout, TransportKind, UsbId,
 };
 
-use super::{SerialDebts, TuringSerialModel};
+use super::TuringSerialModel;
 use crate::{PanelError, RunContext};
 
 const LIST_TIMEOUT: Timeout = Timeout::from_millis(2000);
@@ -28,8 +28,6 @@ pub struct SerialLinks {
     pub enumerator: Box<dyn DeviceEnumerator>,
     /// Opens them.
     pub opener: Box<dyn DeviceOpener>,
-    /// What the panels are still owed; clones of one for every driver.
-    pub debts: SerialDebts,
 }
 
 pub(super) fn is_port_of(device: &DeviceInfo, model: TuringSerialModel) -> bool {

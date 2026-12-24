@@ -6,7 +6,6 @@
 //! differs, [`SerialVariant`] selects it. Revision B (XuanFang) is not ported.
 
 mod blocks;
-mod debts;
 mod discovery;
 mod driver;
 mod message;
@@ -19,7 +18,6 @@ mod talk;
 mod tiles;
 mod variant;
 
-pub use debts::SerialDebts;
 pub use discovery::{SerialLinks, discover};
 pub use driver::TuringSerialDriver;
 pub use model::{Revision, TuringSerialModel};

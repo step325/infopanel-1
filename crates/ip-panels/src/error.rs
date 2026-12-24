@@ -34,8 +34,8 @@ pub enum PanelError {
     #[error("drawing failed: {0}")]
     Draw(String),
     /// A message to the panel was cut short and it still waits for its end. The
-    /// next driver of the same saved panel makes it up, if it has the same
-    /// debts (`SerialLinks::debts`).
+    /// session is over: nothing more is written on it, and the next opening
+    /// starts from scratch. The panel may have to be plugged in again.
     #[error("message cut short, {0} bytes still expected by the panel")]
     Unfinished(usize),
     /// A stop was requested while the panel was being opened.
