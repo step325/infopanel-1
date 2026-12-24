@@ -2,7 +2,10 @@
 
 use std::time::Duration;
 
-use crate::{ControlRequest, Endpoint, InEndpoint, OutEndpoint, ReportId, SerialSettings, Timeout};
+use crate::{
+    ControlRequest, Endpoint, InEndpoint, OutEndpoint, ReportId, SerialSettings, Timeout,
+    TransportKind,
+};
 
 /// One operation a driver asked for, whether or not it succeeded.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,6 +14,16 @@ use crate::{ControlRequest, Endpoint, InEndpoint, OutEndpoint, ReportId, SerialS
     reason = "the fields are the arguments of the trait methods"
 )]
 pub enum Operation {
+    /// A [`crate::FakeOpener`] opened a channel of this kind.
+    Opened(TransportKind),
+    /// The transport of an opened channel was dropped.
+    Closed(TransportKind),
+    /// The read half of [`crate::BulkTransport::write_with_pending_read`],
+    /// posted before the write that follows in the journal.
+    PendingRead {
+        endpoint: InEndpoint,
+        capacity: usize,
+    },
     /// [`crate::BulkTransport::write`].
     BulkWrite {
         endpoint: OutEndpoint,
@@ -83,8 +96,8 @@ impl Operation {
 pub struct Record {
     /// Instant on the fake clock when the operation started; zero without one.
     pub at: Duration,
-    /// Deadline the driver gave.
-    pub timeout: Timeout,
+    /// Deadline the driver gave; none for a closing.
+    pub timeout: Option<Timeout>,
     /// What the driver asked for.
     pub operation: Operation,
 }

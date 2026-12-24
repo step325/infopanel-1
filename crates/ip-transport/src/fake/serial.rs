@@ -1,6 +1,6 @@
-//! The fake as a serial port: prepared replies form a stream of bytes.
+//! The fake as a serial port. Each prepared reply is one arrival of bytes: a
+//! read takes from one only, and the next has not arrived until it is used up.
 
-use super::state::fill_truncated;
 use super::{FakeDevice, Operation};
 use crate::{SerialSettings, SerialTransport, Timeout, TransportError};
 
@@ -11,7 +11,7 @@ impl SerialTransport for FakeDevice {
         timeout: Timeout,
     ) -> Result<(), TransportError> {
         let operation = Operation::SerialConfigure(*settings);
-        self.state().begin(operation, timeout)
+        self.state().control(operation, timeout)
     }
 
     fn send(&mut self, data: &[u8], timeout: Timeout) -> Result<(), TransportError> {
@@ -29,19 +29,14 @@ impl SerialTransport for FakeDevice {
         }
         let capacity = buffer.len();
         let mut state = self.state();
-        let mut reply = state.reply(Operation::SerialRead { capacity }, timeout)?;
+        let reply = state.reply(Operation::SerialRead { capacity }, timeout)?;
         if reply.data.is_empty() {
             return state.silence(timeout);
         }
-        let length = fill_truncated(buffer, &reply.data);
-        reply.data.drain(..length);
-        if !reply.data.is_empty() {
-            state.replies.push_front(Ok(reply));
-        }
-        Ok(length)
+        Ok(state.hand_out(buffer, reply))
     }
 
-    /// Not recorded: drivers poll it.
+    /// What is left of the current arrival. Not recorded: drivers poll it.
     fn bytes_available(&mut self, _timeout: Timeout) -> Result<usize, TransportError> {
         let state = self.state();
         state.check_connected()?;
@@ -51,10 +46,10 @@ impl SerialTransport for FakeDevice {
 
     /// The prepared replies stay: they stand for what the device sends later.
     fn discard_input(&mut self, timeout: Timeout) -> Result<(), TransportError> {
-        self.state().begin(Operation::DiscardInput, timeout)
+        self.state().control(Operation::DiscardInput, timeout)
     }
 
     fn discard_output(&mut self, timeout: Timeout) -> Result<(), TransportError> {
-        self.state().begin(Operation::DiscardOutput, timeout)
+        self.state().control(Operation::DiscardOutput, timeout)
     }
 }

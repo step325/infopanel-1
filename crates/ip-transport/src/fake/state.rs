@@ -1,9 +1,11 @@
 //! What a fake device holds and how one operation goes.
 
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 
 use super::{FakeClock, Operation, Record};
-use crate::{Clock, ReportId, ReportLengths, ScsiDescriptor, Timeout, TransportError};
+use crate::{
+    Clock, Endpoint, EndpointInfo, ReportId, ReportLengths, ScsiDescriptor, Timeout, TransportError,
+};
 
 /// A prepared answer.
 #[derive(Debug)]
@@ -17,6 +19,9 @@ pub(super) struct State {
     pub records: Vec<Record>,
     pub replies: VecDeque<Result<Reply, TransportError>>,
     pub write_faults: VecDeque<Option<TransportError>>,
+    pub control_faults: VecDeque<Option<TransportError>>,
+    pub halted: HashSet<Endpoint>,
+    pub endpoints: Vec<EndpointInfo>,
     pub gone: bool,
     pub clock: Option<FakeClock>,
     pub report_lengths: Option<ReportLengths>,
@@ -32,24 +37,63 @@ impl State {
         Ok(())
     }
 
-    /// Records the attempt and refuses it if the device is gone.
-    pub fn begin(&mut self, operation: Operation, timeout: Timeout) -> Result<(), TransportError> {
+    /// Adds an entry to the journal, dated by the clock.
+    pub fn note(&mut self, operation: Operation, timeout: Option<Timeout>) {
         let at = self.clock.as_ref().map(Clock::now).unwrap_or_default();
         self.records.push(Record {
             at,
             timeout,
             operation,
         });
+    }
+
+    /// Records the attempt and refuses it if the device is gone.
+    pub fn begin(&mut self, operation: Operation, timeout: Timeout) -> Result<(), TransportError> {
+        self.note(operation, Some(timeout));
         self.check_connected()
     }
 
     /// An operation that carries data to the device.
     pub fn write(&mut self, operation: Operation, timeout: Timeout) -> Result<(), TransportError> {
         self.begin(operation, timeout)?;
+        self.planned_write(timeout)
+    }
+
+    /// The outcome the test planned for the write under way.
+    pub fn planned_write(&mut self, timeout: Timeout) -> Result<(), TransportError> {
         match self.write_faults.pop_front().flatten() {
             Some(error) => self.raise(error, timeout),
             None => Ok(()),
         }
+    }
+
+    /// An operation that neither carries nor brings data.
+    pub fn control(
+        &mut self,
+        operation: Operation,
+        timeout: Timeout,
+    ) -> Result<(), TransportError> {
+        self.begin(operation, timeout)?;
+        match self.control_faults.pop_front().flatten() {
+            Some(error) => self.raise(error, timeout),
+            None => Ok(()),
+        }
+    }
+
+    /// A transfer on a bulk endpoint: a stall halts it until it is cleared.
+    pub fn on_endpoint<T>(
+        &mut self,
+        endpoint: Endpoint,
+        transfer: impl FnOnce(&mut Self) -> Result<T, TransportError>,
+    ) -> Result<T, TransportError> {
+        if self.halted.contains(&endpoint) {
+            return Err(TransportError::Stalled);
+        }
+        let result = transfer(self);
+        if matches!(result, Err(TransportError::Stalled)) {
+            self.halted.insert(endpoint);
+        }
+        result
     }
 
     /// An operation answered by the next prepared reply.
@@ -59,11 +103,26 @@ impl State {
         timeout: Timeout,
     ) -> Result<Reply, TransportError> {
         self.begin(operation, timeout)?;
+        self.answer(timeout)
+    }
+
+    /// The next prepared reply, or the silence that follows them.
+    pub fn answer(&mut self, timeout: Timeout) -> Result<Reply, TransportError> {
         match self.replies.pop_front() {
             Some(Ok(reply)) => Ok(reply),
             Some(Err(error)) => self.raise(error, timeout),
             None => self.silence(timeout),
         }
+    }
+
+    /// Copies what fits of `reply`; the rest is what the next read gets.
+    pub fn hand_out(&mut self, buffer: &mut [u8], mut reply: Reply) -> usize {
+        let length = fill_truncated(buffer, &reply.data);
+        reply.data.drain(..length);
+        if !reply.data.is_empty() {
+            self.replies.push_front(Ok(reply));
+        }
+        length
     }
 
     /// What a read of silence gives.

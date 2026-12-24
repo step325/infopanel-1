@@ -2,6 +2,8 @@
 
 use std::time::Duration;
 
+use crate::StopSignal;
+
 /// The date and time of day, for the packets that carry them.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct WallTime {
@@ -19,6 +21,11 @@ pub trait Clock: Send + Sync {
     /// The current date and time of day.
     fn wall_time(&self) -> WallTime;
 
-    /// Waits for `duration`.
+    /// Waits for `duration`; for pauses too short to interrupt.
     fn sleep(&self, duration: Duration);
+
+    /// Waits for `duration` or until `stop` is raised, whichever comes first:
+    /// true when the whole duration passed, false when the stop did. A real
+    /// clock returns `!stop.wait_timeout(duration)`.
+    fn wait(&self, duration: Duration, stop: &StopSignal) -> bool;
 }

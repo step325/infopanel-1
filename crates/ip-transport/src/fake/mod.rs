@@ -6,6 +6,7 @@ mod device;
 mod enumerator;
 mod hid;
 mod journal;
+mod opener;
 mod scsi;
 mod serial;
 mod state;
@@ -16,6 +17,7 @@ pub use clock::FakeClock;
 pub use device::FakeDevice;
 pub use enumerator::FakeEnumerator;
 pub use journal::{Operation, Record};
+pub use opener::{FakeOpener, Opening};
 
 /// A test that panicked while holding the lock must not hide its own failure.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {

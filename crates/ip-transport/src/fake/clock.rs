@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::lock;
-use crate::{Clock, WallTime};
+use crate::{Clock, StopSignal, WallTime};
 
 #[derive(Debug, Default)]
 struct ClockState {
@@ -12,6 +12,8 @@ struct ClockState {
     /// Wall clock at `now` zero.
     start: WallTime,
     sleeps: Vec<Duration>,
+    /// Signal to raise when the clock reaches the instant.
+    stop: Option<(Duration, StopSignal)>,
 }
 
 fn millis(duration: Duration) -> u64 {
@@ -35,6 +37,18 @@ impl FakeClock {
     pub fn advance(&self, duration: Duration) {
         let mut state = lock(&self.state);
         state.now = state.now.saturating_add(duration);
+        if let Some((at, signal)) = &state.stop
+            && *at <= state.now
+        {
+            signal.stop();
+        }
+    }
+
+    /// Raises `signal` when the clock reaches `instant`; a wait on it ends
+    /// there. One instant at a time.
+    pub fn stop_at(&self, instant: Duration, signal: &StopSignal) {
+        lock(&self.state).stop = Some((instant, signal.clone()));
+        self.advance(Duration::ZERO);
     }
 
     /// Sets the date and time of day of the present instant.
@@ -47,7 +61,7 @@ impl FakeClock {
         };
     }
 
-    /// The sleeps asked for, in order.
+    /// The sleeps and waits asked for, in order, whole even if interrupted.
     #[must_use]
     pub fn sleeps(&self) -> Vec<Duration> {
         lock(&self.state).sleeps.clone()
@@ -71,5 +85,23 @@ impl Clock for FakeClock {
     fn sleep(&self, duration: Duration) {
         lock(&self.state).sleeps.push(duration);
         self.advance(duration);
+    }
+
+    fn wait(&self, duration: Duration, stop: &StopSignal) -> bool {
+        let passing = {
+            let mut state = lock(&self.state);
+            state.sleeps.push(duration);
+            match &state.stop {
+                Some((at, signal)) if signal.same(stop) => {
+                    duration.min(at.saturating_sub(state.now))
+                }
+                _ => duration,
+            }
+        };
+        if stop.is_stopped() {
+            return false;
+        }
+        self.advance(passing);
+        !stop.is_stopped()
     }
 }

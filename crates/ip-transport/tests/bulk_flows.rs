@@ -1,53 +1,100 @@
-//! Flushing and the write with a pending read, built on read and write. No
-//! oracle: the shapes are deduced from reading the C#.
+//! Flushing and the write with a pending read. The flush is
+//! `UsbEndpointReader.ReadFlush` of LibUsbDotNet 2.2.75, which the exchanges of
+//! the C# call (`_reader.ReadFlush()`, `TuringDevice.cs:344`, `:419`,
+//! `LianLiUsbScreenDevice.cs:249`): its IL is observed by `tools/oracle/usbflush`.
+//! The pending read is deduced from reading the C#.
+
+use std::time::Duration;
 
 use ip_transport::{
-    BulkRead, BulkTransport, BulkWrite, FakeDevice, InEndpoint, Operation, OutEndpoint, Timeout,
-    TransportError,
+    BulkRead, BulkTransport, BulkWrite, FakeClock, FakeDevice, InEndpoint, Operation, OutEndpoint,
+    Timeout, TransportError,
 };
 
 const OUT: OutEndpoint = OutEndpoint::new(0x02);
 const IN: InEndpoint = InEndpoint::new(0x82);
 const SHORT: Timeout = Timeout::from_millis(100);
+const FLUSH_READ: Operation = Operation::BulkRead {
+    endpoint: IN,
+    capacity: 64,
+};
 
-// `TuringDevice.ReadFlush` (`TuringDevice.cs:439-466`): reads of 512 bytes until
-// one times out or is empty, five at most. Deduced from reading.
+// Observed in the IL: reads of 64 bytes with 10 ms until one fails; an empty
+// read is not a failure.
 #[test]
-fn drain_discards_until_the_device_is_silent() {
+fn drain_reads_until_a_read_fails() {
     let mut device = FakeDevice::new();
-    device.push_read(&[0; 512]);
-    device.push_read(&[0; 3]);
-    assert_eq!(device.drain(IN, SHORT, 5), Ok(515));
-    assert_eq!(device.operations().len(), 3);
-    assert_eq!(
-        device.operations()[0],
-        Operation::BulkRead {
-            endpoint: IN,
-            capacity: 512
-        }
-    );
+    device.push_read(&[7; 512]);
+    device.push_read(&[]);
+    device.push_read(&[1; 3]);
+    assert_eq!(device.drain(IN), Ok(515));
+    assert_eq!(device.remaining_replies(), 0);
+    assert_eq!(device.operations(), vec![FLUSH_READ; 11]);
+    let deadline = Some(Timeout::from_millis(10));
+    assert_eq!(device.records()[0].timeout, deadline);
 }
 
 #[test]
-fn drain_stops_at_its_read_limit_and_on_an_empty_read() {
+fn drain_stops_after_129_reads() {
     let mut device = FakeDevice::new();
-    for _ in 0..3 {
+    for _ in 0..130 {
         device.push_read(&[1]);
     }
-    assert_eq!(device.drain(IN, SHORT, 2), Ok(2));
-    assert_eq!(device.remaining_replies(), 1);
-    device.drain(IN, SHORT, 1).unwrap();
-    device.push_read(&[]);
-    device.push_read(&[1]);
-    assert_eq!(device.drain(IN, SHORT, 5), Ok(0));
+    assert_eq!(device.drain(IN), Ok(129));
     assert_eq!(device.remaining_replies(), 1);
 }
 
+// Observed in the IL: `ReadFlush` always returns `ErrorCode.None`. The only
+// error kept is the one a driver cannot go on after.
 #[test]
-fn drain_reports_errors_other_than_silence() {
+fn drain_keeps_errors_to_itself_unless_the_device_is_gone() {
     let mut device = FakeDevice::new();
+    device.push_read(&[1]);
     device.push_read_error(TransportError::Stalled);
-    assert_eq!(device.drain(IN, SHORT, 5), Err(TransportError::Stalled));
+    device.push_read(&[2]);
+    assert_eq!(device.drain(IN), Ok(1));
+    assert_eq!(device.remaining_replies(), 1);
+    device.disconnect();
+    assert_eq!(device.drain(IN), Err(TransportError::Disconnected));
+}
+
+fn exchange(
+    device: &mut FakeDevice,
+    buffer: &mut [u8],
+    lead: Duration,
+) -> Result<Result<usize, TransportError>, TransportError> {
+    let write = BulkWrite {
+        endpoint: OUT,
+        data: &[2, 0xff],
+        timeout: SHORT,
+    };
+    let read = BulkRead {
+        endpoint: IN,
+        buffer,
+        timeout: SHORT,
+        lead,
+    };
+    device.write_with_pending_read(write, read)
+}
+
+// Ali posts the read 50 ms before the init write
+// (`ThermalrightPanelDeviceTask.cs:1490-1498`).
+#[test]
+fn a_pending_read_is_posted_before_the_write() {
+    let mut device = FakeDevice::with_clock(FakeClock::new());
+    device.push_read(&[3]);
+    let lead = Duration::from_millis(50);
+    assert_eq!(exchange(&mut device, &mut [0; 16], lead), Ok(Ok(1)));
+    let posted = Operation::PendingRead {
+        endpoint: IN,
+        capacity: 16,
+    };
+    let written = Operation::BulkWrite {
+        endpoint: OUT,
+        data: vec![2, 0xff],
+    };
+    assert_eq!(device.operations(), vec![posted, written]);
+    assert_eq!(device.records()[1].at, lead);
 }
 
 // LY, LY1 and Ali post the read together with the init write
@@ -56,27 +103,17 @@ fn drain_reports_errors_other_than_silence() {
 fn a_write_with_a_pending_read_tells_the_two_failures_apart() {
     let mut device = FakeDevice::new();
     let mut buffer = [0; 16];
-    let mut exchange = |device: &mut FakeDevice| {
-        let write = BulkWrite {
-            endpoint: OUT,
-            data: &[2, 0xff],
-            timeout: SHORT,
-        };
-        let read = BulkRead {
-            endpoint: IN,
-            buffer: &mut buffer,
-            timeout: SHORT,
-        };
-        device.write_with_pending_read(write, read)
+    let none = Duration::ZERO;
+    device.push_read(&[3]);
+    assert_eq!(exchange(&mut device, &mut buffer, none), Ok(Ok(1)));
+    let silent = Ok(Err(TransportError::Timeout { transferred: 0 }));
+    assert_eq!(exchange(&mut device, &mut buffer, none), silent);
+    let short = TransportError::ShortWrite {
+        expected: 2,
+        written: 1,
     };
+    device.fail_write(0, short.clone());
     device.push_read(&[3]);
-    assert_eq!(exchange(&mut device), Ok(Ok(1)));
-    assert_eq!(
-        exchange(&mut device),
-        Ok(Err(TransportError::Timeout { transferred: 0 }))
-    );
-    device.fail_write(0, TransportError::Stalled);
-    device.push_read(&[3]);
-    assert_eq!(exchange(&mut device), Err(TransportError::Stalled));
-    assert_eq!(device.remaining_replies(), 1);
+    assert_eq!(exchange(&mut device, &mut buffer, none), Err(short));
+    assert_eq!(device.remaining_replies(), 1, "the read is cancelled");
 }

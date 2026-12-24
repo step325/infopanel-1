@@ -57,4 +57,11 @@ fn a_stream_keeps_what_does_not_fit_the_buffer() {
         port.receive(&mut rest, SHORT),
         Err(TransportError::Timeout { transferred: 0 })
     );
+    // Two prepared replies are two arrivals: the second has not come yet when
+    // the first is counted (`JonsboSerialDevice.cs:100-102` polls again).
+    port.push_read(b"VMAXB16");
+    port.push_read(b"0462*1920");
+    assert_eq!(port.bytes_available(SHORT), Ok(7));
+    assert_eq!(port.receive(&mut [0; 64], SHORT), Ok(7));
+    assert_eq!(port.bytes_available(SHORT), Ok(9));
 }

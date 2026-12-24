@@ -10,7 +10,7 @@ const MAX_CDB: usize = 32;
 impl ScsiTransport for FakeDevice {
     fn describe(&mut self, timeout: Timeout) -> Result<ScsiDescriptor, TransportError> {
         let mut state = self.state();
-        state.begin(Operation::ScsiDescribe, timeout)?;
+        state.control(Operation::ScsiDescribe, timeout)?;
         Ok(state.descriptor.clone())
     }
 

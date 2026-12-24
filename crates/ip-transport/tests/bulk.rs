@@ -4,8 +4,8 @@
 use std::time::Duration;
 
 use ip_transport::{
-    BulkTransport, ControlKind, ControlRequest, Endpoint, FakeClock, FakeDevice, InEndpoint,
-    Operation, OutEndpoint, Recipient, Timeout, TransportError,
+    BulkTransport, ControlKind, ControlRequest, Endpoint, EndpointInfo, FakeClock, FakeDevice,
+    InEndpoint, Operation, OutEndpoint, Recipient, Timeout, TransferType, TransportError,
 };
 
 const OUT: OutEndpoint = OutEndpoint::new(0x02);
@@ -72,7 +72,8 @@ fn every_operation_is_recorded_in_order_with_its_deadline() {
             },
         ]
     );
-    assert_eq!(device.records()[2].timeout, Timeout::from_millis(7));
+    let deadline = Some(Timeout::from_millis(7));
+    assert_eq!(device.records()[2].timeout, deadline);
     assert_eq!(device.sent(), vec![vec![1, 2, 3], vec![], vec![4]]);
 }
 
@@ -90,17 +91,42 @@ fn reads_answer_with_the_prepared_replies_and_then_time_out() {
     );
 }
 
+// LY1 reads a 512-byte packet with 511 bytes
+// (`ThermalrightPanelDeviceTask.cs:1280`). Deduced from the WinUSB
+// documentation (partial reads on, auto flush off), not observed.
 #[test]
-fn a_reply_longer_than_the_buffer_overflows() {
+fn a_transfer_longer_than_the_buffer_is_handed_out_in_pieces() {
     let mut device = FakeDevice::new();
-    device.push_read(&[1, 2, 3]);
-    assert_eq!(
-        device.read(IN, &mut [0; 2], SHORT),
-        Err(TransportError::Overflow {
-            capacity: 2,
-            actual: 3
-        })
-    );
+    let mut sent = [7; 512];
+    sent[511] = 9;
+    device.push_read(&sent);
+    let mut buffer = [0; 511];
+    assert_eq!(device.read(IN, &mut buffer, SHORT), Ok(511));
+    assert_eq!(buffer, [7; 511]);
+    assert_eq!(device.read(IN, &mut buffer, SHORT), Ok(1));
+    assert_eq!(buffer[0], 9);
+    assert_eq!(device.remaining_replies(), 0);
+}
+
+// The C# drivers look for their endpoints when they open
+// (`ThermalrightPanelDeviceTask.cs:620-650`, `VmaxUsbDevice.cs:164-197`).
+#[test]
+fn the_endpoints_come_in_descriptor_order() {
+    let endpoint = |endpoint, interface| EndpointInfo {
+        endpoint,
+        interface,
+        transfer: TransferType::Bulk,
+        max_packet_size: 512,
+    };
+    let listed = vec![
+        endpoint(InEndpoint::new(0x81).into(), 0),
+        endpoint(OutEndpoint::new(0x02).into(), 0),
+        endpoint(OutEndpoint::new(0x04).into(), 3),
+    ];
+    let device = FakeDevice::new();
+    device.set_endpoints(listed.clone());
+    let boxed: Box<dyn BulkTransport> = Box::new(device);
+    assert_eq!(boxed.endpoints(), listed);
 }
 
 #[test]

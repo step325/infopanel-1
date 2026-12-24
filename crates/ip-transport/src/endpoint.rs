@@ -60,6 +60,32 @@ impl From<InEndpoint> for Endpoint {
     }
 }
 
+/// How an endpoint moves its data.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransferType {
+    /// Control.
+    Control,
+    /// Isochronous.
+    Isochronous,
+    /// Bulk.
+    Bulk,
+    /// Interrupt.
+    Interrupt,
+}
+
+/// One endpoint as its descriptor declares it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EndpointInfo {
+    /// Address and direction.
+    pub endpoint: Endpoint,
+    /// Number of the interface that holds it.
+    pub interface: u8,
+    /// Transfer type.
+    pub transfer: TransferType,
+    /// Largest packet, in bytes.
+    pub max_packet_size: u16,
+}
+
 /// Who defines a control request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ControlKind {

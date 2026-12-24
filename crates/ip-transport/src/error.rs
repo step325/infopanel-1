@@ -23,7 +23,7 @@ pub enum TransportError {
         /// Bytes sent.
         written: usize,
     },
-    /// The device sent more than the buffer holds.
+    /// The device sent more than the buffer holds; a bulk read never says so.
     #[error("{actual} bytes received, buffer of {capacity}")]
     Overflow {
         /// Size of the buffer.

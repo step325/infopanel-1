@@ -1,8 +1,8 @@
 //! Errors, short writes and unplugging simulated by the fake.
 
 use ip_transport::{
-    BulkTransport, Endpoint, FakeDevice, InEndpoint, OutEndpoint, SerialSettings, SerialTransport,
-    Timeout, TransportError,
+    BulkTransport, Endpoint, FakeDevice, InEndpoint, OutEndpoint, ScsiTransport, SerialSettings,
+    SerialTransport, Timeout, TransportError,
 };
 
 const OUT: OutEndpoint = OutEndpoint::new(0x01);
@@ -30,10 +30,56 @@ fn queued_write_faults_follow_each_other() {
     device.fail_write(0, TransportError::AccessDenied);
     assert_eq!(device.write(OUT, &[1], SHORT), Ok(()));
     assert_eq!(device.write(OUT, &[1], SHORT), Err(TransportError::Stalled));
+    device.clear_halt(OUT.into(), SHORT).unwrap();
     assert_eq!(
         device.write(OUT, &[1], SHORT),
         Err(TransportError::AccessDenied)
     );
+}
+
+// Without `AUTO_CLEAR_STALL` a WinUSB pipe stays stalled until it is reset;
+// the C# resets it (`JonsboMs9132Device.cs:412`).
+#[test]
+fn a_stalled_endpoint_stays_halted_until_it_is_cleared() {
+    let mut device = FakeDevice::new();
+    let stalled = Err(TransportError::Stalled);
+    device.fail_write(0, TransportError::Stalled);
+    assert_eq!(device.write(OUT, &[1], SHORT), stalled);
+    assert_eq!(device.write(OUT, &[1], SHORT), stalled);
+    assert_eq!(device.write_zlp(OUT, SHORT), stalled);
+    device.push_read_error(TransportError::Stalled);
+    device.push_read(&[1]);
+    let mut buffer = [0; 1];
+    let halted = Err(TransportError::Stalled);
+    assert_eq!(device.read(IN, &mut buffer, SHORT), halted);
+    assert_eq!(device.read(IN, &mut buffer, SHORT), halted);
+    assert_eq!(device.remaining_replies(), 1);
+    device.clear_halt(OUT.into(), SHORT).unwrap();
+    assert_eq!(device.write(OUT, &[1], SHORT), Ok(()));
+    assert_eq!(device.read(IN, &mut buffer, SHORT), halted);
+    device.clear_halt(IN.into(), SHORT).unwrap();
+    assert_eq!(device.read(IN, &mut buffer, SHORT), Ok(1));
+}
+
+#[test]
+fn a_chosen_control_operation_fails_once() {
+    let mut device = FakeDevice::new();
+    let denied = TransportError::AccessDenied;
+    device.fail_control(0, denied.clone());
+    assert_eq!(device.describe(SHORT), Err(denied.clone()));
+    assert!(device.describe(SHORT).is_ok());
+    device.fail_control(1, TransportError::Unsupported);
+    let settings = SerialSettings::new(9600);
+    assert_eq!(device.configure(&settings, SHORT), Ok(()));
+    let unsupported = Err(TransportError::Unsupported);
+    assert_eq!(device.discard_input(SHORT), unsupported);
+    assert_eq!(device.discard_output(SHORT), Ok(()));
+    device.fail_write(0, TransportError::Stalled);
+    assert!(device.write(OUT, &[1], SHORT).is_err());
+    device.fail_control(0, denied.clone());
+    assert_eq!(device.clear_halt(OUT.into(), SHORT), Err(denied));
+    let still = Err(TransportError::Stalled);
+    assert_eq!(device.write(OUT, &[1], SHORT), still);
 }
 
 #[test]

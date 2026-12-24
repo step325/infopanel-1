@@ -4,7 +4,22 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::state::{Reply, State};
 use super::{FakeClock, Operation, Record, lock};
-use crate::{ReportId, ReportLengths, ScsiDescriptor, TransportError};
+use crate::{
+    EndpointInfo, ReportId, ReportLengths, ScsiDescriptor, Timeout, TransportError, TransportKind,
+};
+
+/// Records the closing of a channel when its last handle is dropped.
+#[derive(Debug)]
+struct Channel {
+    state: Arc<Mutex<State>>,
+    kind: TransportKind,
+}
+
+impl Drop for Channel {
+    fn drop(&mut self) {
+        lock(&self.state).note(Operation::Closed(self.kind), None);
+    }
+}
 
 /// A device that records what it is told and answers with prepared replies.
 ///
@@ -14,6 +29,8 @@ use crate::{ReportId, ReportLengths, ScsiDescriptor, TransportError};
 #[derive(Debug, Clone, Default)]
 pub struct FakeDevice {
     state: Arc<Mutex<State>>,
+    /// Set on the handles a [`super::FakeOpener`] gives to the drivers.
+    _channel: Option<Arc<Channel>>,
 }
 
 impl FakeDevice {
@@ -34,6 +51,25 @@ impl FakeDevice {
 
     pub(super) fn state(&self) -> MutexGuard<'_, State> {
         lock(&self.state)
+    }
+
+    /// The handle of an opened channel, apart from that of the test.
+    pub(super) fn open_channel(
+        &self,
+        kind: TransportKind,
+        timeout: Timeout,
+    ) -> Result<Self, TransportError> {
+        let mut state = self.state();
+        state.check_connected()?;
+        state.note(Operation::Opened(kind), Some(timeout));
+        let channel = Channel {
+            state: Arc::clone(&self.state),
+            kind,
+        };
+        Ok(Self {
+            state: Arc::clone(&self.state),
+            _channel: Some(Arc::new(channel)),
+        })
     }
 
     /// Queues the answer to the next read, of any transport.
@@ -60,14 +96,30 @@ impl FakeDevice {
         state.write_faults.push_back(Some(error));
     }
 
+    /// Like [`FakeDevice::fail_write`] for the operations that move no data:
+    /// `clear_halt`, `configure`, `discard_input`, `discard_output` and
+    /// `describe`.
+    pub fn fail_control(&self, skip: usize, error: TransportError) {
+        let mut state = self.state();
+        state.control_faults.extend(std::iter::repeat_n(None, skip));
+        state.control_faults.push_back(Some(error));
+    }
+
+    /// Sets the endpoints of the bulk interface.
+    pub fn set_endpoints(&self, endpoints: Vec<EndpointInfo>) {
+        self.state().endpoints = endpoints;
+    }
+
     /// Unplugs the device: every operation fails until [`FakeDevice::reconnect`].
     pub fn disconnect(&self) {
         self.state().gone = true;
     }
 
-    /// Plugs the device back in.
+    /// Plugs the device back in, with no endpoint halted.
     pub fn reconnect(&self) {
-        self.state().gone = false;
+        let mut state = self.state();
+        state.gone = false;
+        state.halted.clear();
     }
 
     /// Sets the HID report sizes; longer reports are then refused.

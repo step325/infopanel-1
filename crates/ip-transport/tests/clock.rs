@@ -2,7 +2,9 @@
 
 use std::time::Duration;
 
-use ip_transport::{BulkTransport, Clock, FakeClock, FakeDevice, OutEndpoint, Timeout, WallTime};
+use ip_transport::{
+    BulkTransport, Clock, FakeClock, FakeDevice, OutEndpoint, StopSignal, Timeout, WallTime,
+};
 
 #[test]
 fn sleeping_moves_the_clock_without_waiting() {
@@ -46,4 +48,34 @@ fn a_shared_clock_dates_the_writes_around_a_wait() {
     device.write(out, &[3], Timeout::from_millis(2000)).unwrap();
     let instants: Vec<_> = device.records().iter().map(|record| record.at).collect();
     assert_eq!(instants, vec![Duration::ZERO, Duration::from_millis(1000)]);
+}
+
+// The C# cancels its 10 s backoff with the token
+// (`ThermalrightPanelDeviceTask.cs:589`, `:601`).
+#[test]
+fn a_stop_interrupts_a_wait_at_its_instant() {
+    let clock = FakeClock::new();
+    let stop = StopSignal::new();
+    let second = Duration::from_secs(1);
+    let backoff = Duration::from_secs(10);
+    assert!(clock.wait(second, &stop));
+    clock.stop_at(Duration::from_secs(3), &stop);
+    assert!(clock.wait(second, &StopSignal::new()));
+    assert!(!clock.wait(backoff, &stop));
+    assert!(stop.is_stopped());
+    assert!(!clock.wait(backoff, &stop));
+    assert_eq!(clock.now(), Duration::from_secs(3));
+    assert_eq!(clock.sleeps(), vec![second, second, backoff, backoff]);
+}
+
+#[test]
+fn a_real_wait_ends_when_the_signal_is_raised() {
+    assert!(!StopSignal::new().wait_timeout(Duration::from_millis(1)));
+    let stop = StopSignal::new();
+    let other = stop.clone();
+    let started = std::time::Instant::now();
+    let thread = std::thread::spawn(move || other.stop());
+    assert!(stop.wait_timeout(Duration::from_secs(30)));
+    assert!(started.elapsed() < Duration::from_secs(20));
+    thread.join().unwrap();
 }
