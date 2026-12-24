@@ -1,5 +1,9 @@
 //! SVG files, drawn as vectors at every frame (`CanvasExtensions.DrawPicture`). The C#
 //! reads them with `Svg.Skia`, here the SVG module of Skia does.
+//!
+//! Known gap: that module does not read `<style>` sheets, which `Svg.Skia` does, so a
+//! shape colored by a class comes out black (observed on both with a red rectangle).
+//! Colors in attributes and in `style="..."` are read.
 
 use skia_safe::{Canvas, FontMgr, Point, Size, svg};
 
