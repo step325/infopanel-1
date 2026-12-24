@@ -1,23 +1,40 @@
 //! Elements, profiles and settings of InfoPanel, with XML reading and writing that the
-//! C# program accepts. So far: the XML layer and the list of display items of a profile,
-//! with every type of the Windows program; an unknown type is kept as it is.
+//! C# program accepts: the display items of a profile, with every type of the Windows
+//! program, the list of profiles and the settings, whose panel devices are not modelled
+//! yet. What is not known is kept as it is.
 //!
 //! Reading is tolerant, writing is faithful: a file written by .NET, read and written
-//! back untouched, comes out byte for byte the same. What the C# setters change while
-//! reading is applied only on request, by [`DisplayItem::normalize`].
+//! back untouched, comes out byte for byte the same. What the C# program changes while
+//! reading is applied only on request, by the `normalize` methods.
 
 mod document;
 mod error;
+mod field;
+mod input;
 mod item;
+mod listed;
+mod profile;
+mod settings;
 mod xml;
 
 pub use document::{DisplayItems, FileFormat, Newline, read_display_items, write_display_items};
 pub use error::{ItemError, ModelError};
+pub use input::{Key, Modifiers};
+/// The identifier of a profile, as .NET reads and writes it.
+pub use ip_dotnet::xml::Guid;
 pub use item::{
     BarItem, CalendarItem, ChartProperties, ClockItem, DisplayItem, DonutItem, GaugeImage,
     GaugeItem, GradientType, GraphItem, GraphType, GroupItem, GuideItem, HttpImageItem, ImageItem,
     ImageProperties, ImageType, ItemBase, Layout, OpaqueItem, ReadRadius, SensorBinding,
     SensorImageItem, SensorItem, SensorType, SensorValueType, ShapeItem, ShapeType,
     TableSensorItem, TextItem, TextStyle,
+};
+pub use listed::Listed;
+pub use profile::{
+    Profile, Profiles, TargetWindow, read_profile, read_profiles, write_profile, write_profiles,
+};
+pub use settings::{
+    EditorSettings, HotkeyBinding, InterfaceSettings, MultiDeviceModes, SensorSettings, Settings,
+    Shortcut, StopwatchHotkeys, WebServerSettings, read_settings, write_settings,
 };
 pub use xml::{XmlContent, XmlElement};

@@ -1,4 +1,5 @@
-//! The file `profiles/{guid}.xml`: the list of the display items of a profile.
+//! The frame every file of the program shares, and `profiles/{guid}.xml`: the list of
+//! the display items of a profile.
 
 use crate::xml::{XmlContent, XmlElement, emit, parse};
 use crate::{DisplayItem, ModelError};
@@ -76,6 +77,25 @@ pub struct DisplayItems {
 /// An item that cannot be understood is kept as it is; an error means the document as a
 /// whole is damaged, and is never to be taken for an empty list.
 pub fn read_display_items(bytes: &[u8]) -> Result<DisplayItems, ModelError> {
+    let (root, format) = read_root(bytes, ROOT)?;
+    let children = root.children().iter();
+    Ok(DisplayItems {
+        items: children.map(DisplayItem::from_element).collect(),
+        format,
+    })
+}
+
+/// Writes the file as `XmlSerializer` does.
+pub fn write_display_items(list: &DisplayItems) -> Vec<u8> {
+    let children = list.items.iter().map(DisplayItem::to_element).collect();
+    write_root(ROOT, XmlContent::Elements(children), &list.format)
+}
+
+/// Parses a document whose root must be called `expected`.
+pub(crate) fn read_root(
+    bytes: &[u8],
+    expected: &str,
+) -> Result<(XmlElement, FileFormat), ModelError> {
     let text = std::str::from_utf8(bytes).map_err(|_| ModelError::NotUtf8)?;
     let body = text.strip_prefix(BOM).unwrap_or(text);
     let first_line = body.split_once('\n').map_or("", |(line, _)| line);
@@ -86,36 +106,28 @@ pub fn read_display_items(bytes: &[u8]) -> Result<DisplayItems, ModelError> {
     };
     // The line end normalisation of every XML reader.
     let root = parse(&body.replace("\r\n", "\n").replace('\r', "\n"))?;
-    if root.name() != ROOT {
+    if root.name() != expected {
         return Err(ModelError::WrongRoot(root.name().to_owned()));
     }
-    Ok(DisplayItems {
-        items: root
-            .children()
-            .iter()
-            .map(DisplayItem::from_element)
-            .collect(),
-        format: FileFormat {
-            bom: body.len() != text.len(),
-            newline,
-            root_attributes: root.attributes().to_vec(),
-        },
-    })
+    let format = FileFormat {
+        bom: body.len() != text.len(),
+        newline,
+        root_attributes: root.attributes().to_vec(),
+    };
+    Ok((root, format))
 }
 
-/// Writes the file as `XmlSerializer` does.
-pub fn write_display_items(list: &DisplayItems) -> Vec<u8> {
-    let format = &list.format;
+/// Writes a document with its declaration and the namespaces of its root.
+pub(crate) fn write_root(name: &str, content: XmlContent, format: &FileFormat) -> Vec<u8> {
     let newline = match format.newline {
         Newline::Lf => "\n",
         Newline::CrLf => "\r\n",
     };
     let mut attributes = format.root_attributes.clone();
-    if !attributes.iter().any(|(name, _)| name == NAMESPACES[0].0) {
+    if !attributes.iter().any(|(key, _)| key == NAMESPACES[0].0) {
         attributes = FileFormat::unix().root_attributes;
     }
-    let children = list.items.iter().map(DisplayItem::to_element).collect();
-    let root = XmlElement::new(ROOT, attributes, XmlContent::Elements(children));
+    let root = XmlElement::new(name, attributes, content);
     let mut out = String::new();
     if format.bom {
         out.push_str(BOM);

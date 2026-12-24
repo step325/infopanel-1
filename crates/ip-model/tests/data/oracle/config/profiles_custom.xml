@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfProfile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Profile>
+    <Guid>b1480583-5510-4f08-9ecb-acc427ab1afe</Guid>
+    <Name>Second &lt;screen&gt; &amp; "co"</Name>
+    <Width>1920</Width>
+    <Height>480</Height>
+    <Drag>false</Drag>
+    <BackgroundColor>#80000000</BackgroundColor>
+    <Active>false</Active>
+    <Topmost>true</Topmost>
+    <Font>Segoe UI</Font>
+    <FontSize>48</FontSize>
+    <Color>#FF00FF00</Color>
+    <WindowX>-15</WindowX>
+    <WindowY>25</WindowY>
+    <TargetWindow>
+      <X>-1920</X>
+      <Y>8</Y>
+      <Width>1920</Width>
+      <Height>1080</Height>
+      <DeviceName>\\.\DISPLAY2</DeviceName>
+    </TargetWindow>
+    <Resize>false</Resize>
+    <StrictWindowMatching>true</StrictWindowMatching>
+    <TriggerProcessNames>game.exe, another.exe</TriggerProcessNames>
+    <IsSelected>true</IsSelected>
+    <ShowFps>true</ShowFps>
+    <OpenGL>true</OpenGL>
+    <FontScale>1.5</FontScale>
+  </Profile>
+  <Profile>
+    <Guid>00010203-0405-0607-0809-0a0b0c0d0e0f</Guid>
+    <Name>Profile</Name>
+    <Width>600</Width>
+    <Height>400</Height>
+    <Drag>true</Drag>
+    <BackgroundColor>#FFFFFFFF</BackgroundColor>
+    <Active>true</Active>
+    <Topmost>false</Topmost>
+    <Font>Arial</Font>
+    <FontSize>26</FontSize>
+    <Color>#FF000000</Color>
+    <WindowX>0</WindowX>
+    <WindowY>0</WindowY>
+    <TargetWindow>
+      <X>0</X>
+      <Y>0</Y>
+      <Width>800</Width>
+      <Height>480</Height>
+    </TargetWindow>
+    <Resize>true</Resize>
+    <StrictWindowMatching>false</StrictWindowMatching>
+    <IsSelected>false</IsSelected>
+    <ShowFps>false</ShowFps>
+    <OpenGL>false</OpenGL>
+    <FontScale>0.33333334</FontScale>
+  </Profile>
+</ArrayOfProfile>

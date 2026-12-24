@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfProfile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Profile>
+    <Guid>b1480583-5510-4f08-9ecb-acc427ab1afe</Guid>
+    <Name>first</Name>
+    <Width>20</Width>
+    <Height>10</Height>
+    <Drag>false</Drag>
+    <BackgroundColor>#FFFFFFFF</BackgroundColor>
+    <Active>true</Active>
+    <Topmost>false</Topmost>
+    <Font>Arial</Font>
+    <FontSize>26</FontSize>
+    <Color>#FF000000</Color>
+    <WindowX>0</WindowX>
+    <WindowY>0</WindowY>
+    <Resize>true</Resize>
+    <StrictWindowMatching>false</StrictWindowMatching>
+    <IsSelected>true</IsSelected>
+    <ShowFps>false</ShowFps>
+    <OpenGL>false</OpenGL>
+    <FontScale>2</FontScale>
+  </Profile>
+</ArrayOfProfile>

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfProfile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"><Profile><TargetWindow /></Profile><Profile><TargetWindow xsi:nil="true" /></Profile><Profile><TargetWindow><DeviceName></DeviceName><Height>5</Height><Width>-3</Width></TargetWindow></Profile></ArrayOfProfile>

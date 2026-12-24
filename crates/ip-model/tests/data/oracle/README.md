@@ -12,3 +12,16 @@ of SkiaSharp 3.119.2), with tab and line feed written `\t` and `\n`.
 
     dotnet build -c Release tools/oracle/xml-items
     dotnet tools/oracle/xml-items/bin/Release/net8.0/XmlItems.dll crates/ip-model/tests/data/oracle
+
+## `config/`
+
+Written by `tools/oracle/xml-settings`, which compiles `Profile.cs`, `Settings.cs` and
+`HotkeyBinding.cs` of the Windows program, unchanged, and serialises them as
+`ConfigModel` does: `profiles*.xml` and `profile_archive.xml` with a byte order mark,
+`settings*.xml` without. The line end is `\r\n`; `read_*.out.xml` use `\n`. The panel
+devices are stubs, so their lists are always empty. `keys.tsv` and `modifiers.tsv` hold
+what is written for every member of the two WPF enums, `*_reads.tsv` what each text is
+read as. The default font is fixed to `Arial`.
+
+    dotnet build -c Release tools/oracle/xml-settings
+    dotnet tools/oracle/xml-settings/bin/Release/net8.0/XmlSettings.dll crates/ip-model/tests/data/oracle/config

@@ -14,6 +14,7 @@ impl Slot<'_> {
     pub(crate) fn write(&self, name: &str) -> Option<XmlElement> {
         let mut attributes = Vec::new();
         let content = match self {
+            Self::Field(field) => return field.write(name),
             Self::Images(images) => gauge::write_images(images),
             Self::Items(items) => group::write_items(items),
             Self::Nullable(None) => {
@@ -38,7 +39,7 @@ impl Slot<'_> {
                 (**value).clone()
             }
             Self::OptionalText(value) | Self::Address(value, _) => return (**value).clone(),
-            Self::Images(_) | Self::Items(_) => return None,
+            Self::Images(_) | Self::Items(_) | Self::Field(_) => return None,
             Self::Nullable(value) => return (**value).map(xml::write_f64),
             Self::Radius(radius, sides) => return radius.written(*sides).map(|r| r.to_string()),
             Self::Fixed(text) => (*text).to_owned(),

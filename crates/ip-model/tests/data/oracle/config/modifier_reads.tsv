@@ -1,0 +1,15 @@
+None	0
+Alt	1
+Control Alt	3
+Alt Control	3
+ Windows \t Shift 	12
+Control\nAlt	3
+Alt Alt	1
+None Alt	1
+Control, Alt	error
+Control,Alt	error
+control	error
+3	error
+Ctrl	error
+	0
+   	0

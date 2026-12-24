@@ -25,9 +25,13 @@ pub enum ModelError {
     /// The root element is of another kind of document.
     #[error("unexpected root element: {0:?}")]
     WrongRoot(String),
+    /// A value .NET refuses, in a document that cannot be kept in part.
+    #[error("unreadable value: {0}")]
+    Content(#[from] ItemError),
 }
 
-/// Why one item of a known type could not be understood; it is kept as it is.
+/// Why one element of a known type could not be understood. An element of a list (item,
+/// profile, hotkey) is then kept as it is.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum ItemError {
     /// A value .NET would refuse for the type of its element.

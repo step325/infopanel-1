@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Profile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Guid>b1480583-5510-4f08-9ecb-acc427ab1afe</Guid>
+  <Name>Second &lt;screen&gt; &amp; "co"</Name>
+  <Width>1920</Width>
+  <Height>480</Height>
+  <Drag>false</Drag>
+  <BackgroundColor>#80000000</BackgroundColor>
+  <Active>false</Active>
+  <Topmost>true</Topmost>
+  <Font>Segoe UI</Font>
+  <FontSize>48</FontSize>
+  <Color>#FF00FF00</Color>
+  <WindowX>-15</WindowX>
+  <WindowY>25</WindowY>
+  <TargetWindow>
+    <X>-1920</X>
+    <Y>8</Y>
+    <Width>1920</Width>
+    <Height>1080</Height>
+    <DeviceName>\\.\DISPLAY2</DeviceName>
+  </TargetWindow>
+  <Resize>false</Resize>
+  <StrictWindowMatching>true</StrictWindowMatching>
+  <TriggerProcessNames>game.exe, another.exe</TriggerProcessNames>
+  <IsSelected>true</IsSelected>
+  <ShowFps>true</ShowFps>
+  <OpenGL>true</OpenGL>
+  <FontScale>1.5</FontScale>
+</Profile>

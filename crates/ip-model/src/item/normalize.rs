@@ -6,7 +6,7 @@ use super::{DisplayItem, DonutItem, GaugeImage, GaugeItem};
 use crate::DisplayItems;
 
 /// The mark the color setters put in front of a text that lacks it.
-fn mark<'a>(colors: impl IntoIterator<Item = &'a mut String>) {
+pub(crate) fn mark<'a>(colors: impl IntoIterator<Item = &'a mut String>) {
     for color in colors {
         if !color.starts_with('#') {
             color.insert(0, '#');

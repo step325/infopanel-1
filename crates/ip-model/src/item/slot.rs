@@ -9,6 +9,7 @@ use super::enums::XmlName;
 use super::gauge::{self, GaugeImage};
 use super::group;
 use crate::ItemError;
+use crate::field::Field;
 use crate::xml::XmlElement;
 
 const NIL: &str = "xsi:nil";
@@ -67,6 +68,8 @@ pub(crate) enum Slot<'a> {
     Items(&'a mut Vec<DisplayItem>),
     /// The number of items of a group: what the file says is ignored.
     Count(usize),
+    /// A property that reads and writes its whole element.
+    Field(&'a mut dyn Field),
 }
 
 fn is_address(text: &str, [any_case, exact]: [&str; 2]) -> bool {
@@ -90,6 +93,7 @@ impl Slot<'_> {
             Self::Images(images) => *images = gauge::read_images(element),
             Self::Items(items) => *items = group::read_items(element),
             Self::Count(_) => {}
+            Self::Field(field) => field.read(element)?,
             Self::Nullable(value) if is_nil(element).map_err(refused)? => *value = None,
             slot => {
                 let text = element.text();
@@ -110,6 +114,8 @@ impl Slot<'_> {
                 }
             }
             Self::Fixed(_) | Self::Images(_) | Self::Items(_) | Self::Count(_) => {}
+            // Read whole, before the text is looked at.
+            Self::Field(_) => {}
             Self::Positive(_)
             | Self::Side(..)
             | Self::Radius(..)

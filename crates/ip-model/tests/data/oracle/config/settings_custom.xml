@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BeadaPanelDevices />
+  <TuringPanelDevices />
+  <LianLiPanelDevices />
+  <ThermalrightPanelDevices />
+  <ThermaltakePanelDevices />
+  <JlPanelDevices />
+  <JonsboPanelDevices />
+  <VmaxPanelDevices />
+  <HotkeyBindings>
+    <HotkeyBinding>
+      <ModifierKeys>Alt Control</ModifierKeys>
+      <Key>F12</Key>
+      <DeviceType>Thermalright</DeviceType>
+      <DeviceId>USB\VID_0416&amp;PID_5302\A&lt;1&gt;</DeviceId>
+      <DeviceLocation>usbdev3.9</DeviceLocation>
+      <ProfileGuid>b1480583-5510-4f08-9ecb-acc427ab1afe</ProfileGuid>
+    </HotkeyBinding>
+    <HotkeyBinding>
+      <ModifierKeys>Alt Control Shift Windows</ModifierKeys>
+      <Key>Return</Key>
+      <DeviceType>Turing</DeviceType>
+      <DeviceId>COM3</DeviceId>
+      <DeviceLocation />
+      <ProfileGuid>00010203-0405-0607-0809-0a0b0c0d0e0f</ProfileGuid>
+    </HotkeyBinding>
+    <HotkeyBinding>
+      <ModifierKeys>None</ModifierKeys>
+      <Key>None</Key>
+      <DeviceType />
+      <DeviceId />
+      <DeviceLocation />
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+    </HotkeyBinding>
+  </HotkeyBindings>
+  <UiWidth>1854.5</UiWidth>
+  <UiHeight>1011.25</UiHeight>
+  <UiScale>1.1</UiScale>
+  <AppTheme>0</AppTheme>
+  <IsPaneOpen>false</IsPaneOpen>
+  <AutoStart>true</AutoStart>
+  <AutoStartDelay>12</AutoStartDelay>
+  <StartMinimized>true</StartMinimized>
+  <MinimizeToTray>false</MinimizeToTray>
+  <CloseToMinimize>true</CloseToMinimize>
+  <SelectedItemColor>#80FF0000</SelectedItemColor>
+  <ShowGridLines>false</ShowGridLines>
+  <GridLinesSpacing>12.5</GridLinesSpacing>
+  <GridLinesColor>#FF112233</GridLinesColor>
+  <LibreHardwareMonitor>false</LibreHardwareMonitor>
+  <LibreHardwareMonitorStorage>false</LibreHardwareMonitorStorage>
+  <LibreHardwareMonitorStorageInterval>300</LibreHardwareMonitorStorageInterval>
+  <BeadaPanelMultiDeviceMode>true</BeadaPanelMultiDeviceMode>
+  <TuringPanelMultiDeviceMode>true</TuringPanelMultiDeviceMode>
+  <LianLiPanelMultiDeviceMode>true</LianLiPanelMultiDeviceMode>
+  <ThermalrightPanelMultiDeviceMode>true</ThermalrightPanelMultiDeviceMode>
+  <ThermaltakePanelMultiDeviceMode>true</ThermaltakePanelMultiDeviceMode>
+  <JlPanelMultiDeviceMode>true</JlPanelMultiDeviceMode>
+  <JonsboPanelMultiDeviceMode>true</JonsboPanelMultiDeviceMode>
+  <VmaxPanelMultiDeviceMode>true</VmaxPanelMultiDeviceMode>
+  <StopwatchHotkeyStartModifiers>Control Shift</StopwatchHotkeyStartModifiers>
+  <StopwatchHotkeyStartKey>S</StopwatchHotkeyStartKey>
+  <StopwatchHotkeyStopModifiers>Windows</StopwatchHotkeyStopModifiers>
+  <StopwatchHotkeyStopKey>Next</StopwatchHotkeyStopKey>
+  <StopwatchHotkeyResetModifiers>Alt</StopwatchHotkeyResetModifiers>
+  <StopwatchHotkeyResetKey>NumPad0</StopwatchHotkeyResetKey>
+  <WebServer>true</WebServer>
+  <WebServerListenIp>0.0.0.0</WebServerListenIp>
+  <WebServerListenPort>10001</WebServerListenPort>
+  <WebServerRefreshRate>1000</WebServerRefreshRate>
+  <TargetFrameRate>60</TargetFrameRate>
+  <TargetGraphUpdateRate>100</TargetGraphUpdateRate>
+  <Version>131</Version>
+  <AutosaveEnabled>true</AutosaveEnabled>
+  <AutosaveIdleSeconds>500</AutosaveIdleSeconds>
+  <ProgramSpecificPanelsEnabled>true</ProgramSpecificPanelsEnabled>
+  <HideOtherProfilesWhenProgramSpecificShown>false</HideOtherProfilesWhenProgramSpecificShown>
+</Settings>
