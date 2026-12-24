@@ -25,6 +25,40 @@ pub(super) struct Icon {
     /// The handle made here, to be destroyed; null for that of the system.
     own: HICON,
     shown: Arc<AtomicBool>,
+    /// Whether the shell has been asked to show it.
+    asked: bool,
+}
+
+/// One addition of the icon. The shell may have this thread handle a message while it
+/// answers, so it is asked with a copy and nothing stays lent meanwhile.
+pub(super) struct Addition {
+    data: NOTIFYICONDATAW,
+    shown: Arc<AtomicBool>,
+    anew: bool,
+}
+
+fn send(message: u32, data: &NOTIFYICONDATAW) -> bool {
+    // SAFETY: the structure is complete and `cbSize` is its size.
+    unsafe { Shell_NotifyIconW(message, data) != 0 }
+}
+
+impl Addition {
+    /// Shows the icon and says whether the shell took it.
+    pub(super) fn send(self) -> bool {
+        // A try that seemed to fail may have left an icon, which would refuse this one.
+        // The first time there is nothing to delete: one call less to a slow shell.
+        if self.anew {
+            send(NIM_DELETE, &self.data);
+        }
+        let added = send(NIM_ADD, &self.data);
+        self.shown.store(added, Ordering::SeqCst);
+        added
+    }
+}
+
+/// Shows the notification made by [`Icon::notification`].
+pub(super) fn show_notification(data: &NOTIFYICONDATAW) {
+    send(NIM_MODIFY, data);
 }
 
 /// An icon from the image of the file that suits the notification area.
@@ -50,7 +84,7 @@ fn load(file: &[u8]) -> HICON {
 }
 
 impl Icon {
-    /// Prepares the icon of `window`; [`Icon::add`] shows it.
+    /// Prepares the icon of `window`; [`Icon::addition`] shows it.
     pub(super) fn new(window: HWND, tooltip: &str, file: &[u8], shown: Arc<AtomicBool>) -> Self {
         let own = load(file);
         let mut data = NOTIFYICONDATAW {
@@ -67,35 +101,38 @@ impl Icon {
             data.hIcon = unsafe { LoadIconW(ptr::null_mut(), IDI_APPLICATION) };
         }
         copy_wide(&mut data.szTip, tooltip);
-        Self { data, own, shown }
+        Self {
+            data,
+            own,
+            shown,
+            asked: false,
+        }
     }
 
-    fn send(message: u32, data: &NOTIFYICONDATAW) -> bool {
-        // SAFETY: the structure is complete and `cbSize` is its size.
-        unsafe { Shell_NotifyIconW(message, data) != 0 }
+    /// What shows the icon, anew if it was asked before.
+    pub(super) fn addition(&mut self) -> Addition {
+        Addition {
+            data: self.data,
+            shown: Arc::clone(&self.shown),
+            anew: std::mem::replace(&mut self.asked, true),
+        }
     }
 
-    /// Shows the icon, anew if it was there, and says whether the shell took it.
-    pub(super) fn add(&mut self) -> bool {
-        Self::send(NIM_DELETE, &self.data);
-        let added = Self::send(NIM_ADD, &self.data);
-        self.shown.store(added, Ordering::SeqCst);
-        added
-    }
-
-    pub(super) fn notify(&self, title: &str, text: &str) {
+    pub(super) fn notification(&self, title: &str, text: &str) -> NOTIFYICONDATAW {
         let mut data = self.data;
         data.uFlags = NIF_INFO;
         data.dwInfoFlags = NIIF_INFO;
         copy_wide(&mut data.szInfoTitle, title);
         copy_wide(&mut data.szInfo, text);
-        Self::send(NIM_MODIFY, &data);
+        data
     }
 }
 
 impl Drop for Icon {
     fn drop(&mut self) {
-        Self::send(NIM_DELETE, &self.data);
+        if self.asked {
+            send(NIM_DELETE, &self.data);
+        }
         self.shown.store(false, Ordering::SeqCst);
         if !self.own.is_null() {
             // SAFETY: made by `load` and no longer used.

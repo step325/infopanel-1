@@ -8,6 +8,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WM_HOTKEY, WM_POWERBROADCAST, WM_QUERYENDSESSION, WM_TIMER,
 };
 
+use super::icon::{self, Addition, Icon};
 use super::{COMMANDS, ICON, ROUTER, TASKBAR_CREATED, hotkeys, menu, tell};
 use crate::service::SystemCommand;
 use crate::{Effect, RESUME_DELAY, Signal, SystemEvent};
@@ -16,6 +17,8 @@ use crate::{Effect, RESUME_DELAY, Signal, SystemEvent};
 pub(super) const COMMANDS_WAITING: u32 = WM_APP;
 /// The message of the icon.
 pub(super) const ICON_MESSAGE: u32 = WM_APP + 1;
+/// The icon is to be shown for the first time.
+pub(super) const ICON_DUE: u32 = WM_APP + 2;
 
 const RESUME_TIMER: usize = 1;
 const ICON_TIMER: usize = 2;
@@ -24,8 +27,9 @@ const ICON_RETRY_MILLISECONDS: u32 = 2000;
 
 /// Adds the icon, or tries again later if the shell does not take it.
 pub(super) fn show_icon(window: HWND) {
-    let shown = ICON.with(|icon| icon.borrow_mut().as_mut().map(|icon| icon.add()));
-    match shown {
+    // The borrow ends here: a `TaskbarCreated` handled during the call asks again.
+    let addition = ICON.with(|icon| icon.borrow_mut().as_mut().map(Icon::addition));
+    match addition.map(Addition::send) {
         // SAFETY: a window of this thread.
         Some(false) => unsafe {
             SetTimer(window, ICON_TIMER, ICON_RETRY_MILLISECONDS, None);
@@ -69,6 +73,14 @@ fn next_command() -> Option<SystemCommand> {
     COMMANDS.with(|commands| commands.borrow().as_ref()?.try_recv().ok())
 }
 
+/// Without an icon nothing is shown. Nothing stays lent during the call to the shell.
+fn notify(title: &str, text: &str) {
+    let made = |icon: &Icon| icon.notification(title, text);
+    if let Some(data) = ICON.with(|icon| icon.borrow().as_ref().map(made)) {
+        icon::show_notification(&data);
+    }
+}
+
 fn run_commands(window: HWND) {
     while let Some(command) = next_command() {
         match command {
@@ -76,11 +88,7 @@ fn run_commands(window: HWND) {
                 let refused = hotkeys::register(window, wanted);
                 tell(SystemEvent::HotkeysRegistered(refused));
             }
-            SystemCommand::Notify { title, text } => ICON.with(|icon| {
-                if let Some(icon) = icon.borrow().as_ref() {
-                    icon.notify(&title, &text);
-                }
-            }),
+            SystemCommand::Notify { title, text } => notify(&title, &text),
             // SAFETY: closes an open menu, whose loop would hold the quit, and ends the
             // loop of this thread.
             SystemCommand::Quit => unsafe {
@@ -105,6 +113,7 @@ fn timer(window: HWND, which: usize) {
 fn handle(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     match message {
         COMMANDS_WAITING => run_commands(window),
+        ICON_DUE => show_icon(window),
         ICON_MESSAGE => act(window, Signal::Tray(lparam as u32 & 0xffff)),
         WM_HOTKEY => act(window, Signal::Hotkey(wparam as i32)),
         WM_TIMER => timer(window, wparam),

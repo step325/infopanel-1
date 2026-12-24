@@ -19,6 +19,11 @@ fn only_the_addresses_of_the_list_are_opened() {
             "https://github.com/step325/infopanel-1/releases",
             "https://www.hwinfo.com/download/",
             "https://github.com/emaspa/infopanel-guide",
+            // `HwInfoSensors.xaml.cs:194`, `UsbPanelsPage.xaml:67`, `AboutPage.xaml:49`.
+            "https://www.hwinfo.com/",
+            "https://www.nxelec.com/service/beadatools/",
+            "https://github.com/habibrehmansg/infopanel",
+            "https://github.com/step325/infopanel-1",
         ]
     );
     for address in ADDRESSES {

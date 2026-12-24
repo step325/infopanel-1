@@ -18,12 +18,18 @@ mod windows;
 pub const RELEASES_PAGE: &str = "https://github.com/step325/infopanel-1/releases";
 
 /// The addresses that may be opened: the site of the PawnIO driver, the releases, the
-/// download of HWiNFO and the guide of the original.
-pub const ADDRESSES: [&str; 4] = [
+/// download of HWiNFO, the guide of the original, the site of HWiNFO, BeadaTools and the
+/// repositories of the original and of this fork. Addresses that vary, such as those of
+/// plugins and licenses, are not among them.
+pub const ADDRESSES: [&str; 8] = [
     "https://pawnio.eu/",
     RELEASES_PAGE,
     "https://www.hwinfo.com/download/",
     "https://github.com/emaspa/infopanel-guide",
+    "https://www.hwinfo.com/",
+    "https://www.nxelec.com/service/beadatools/",
+    "https://github.com/habibrehmansg/infopanel",
+    "https://github.com/step325/infopanel-1",
 ];
 
 /// The files that may be opened: those of configuration and of text, which the system

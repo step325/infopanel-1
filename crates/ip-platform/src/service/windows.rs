@@ -4,7 +4,11 @@
 //!
 //! Windows may send a message while this thread waits for another program, as it does to
 //! show the icon, and the menu runs a loop of its own. So the router, the icon and the
-//! listener are lent separately, each only for as long as it is used.
+//! listener are lent separately, each only for as long as it is used, and the icon is not
+//! lent while the shell is called.
+//!
+//! The shell may be slow, as Explorer at logon, so the thread says it has started before
+//! it asks the shell for anything.
 
 mod hotkeys;
 mod icon;
@@ -83,7 +87,10 @@ pub(super) fn run(
     if let Some(file) = options.icon {
         let icon = Icon::new(window, &options.tooltip, file, ready.icon_flag());
         ICON.set(Some(icon));
-        procedure::show_icon(window);
+        // Posted before `up`, so it is ahead of any command: a notification asked right
+        // after the start finds the icon there.
+        // SAFETY: a window of this thread; a message without pointers.
+        unsafe { PostMessageW(window, procedure::ICON_DUE, 0, 0) };
     }
     // A window handle is not `Send`; its number is, and posting to it is thread safe.
     let address = window as isize;
