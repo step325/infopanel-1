@@ -17,6 +17,7 @@ ip-dotnet = { path = "crates/ip-dotnet" }
 ip-frame = { path = "crates/ip-frame" }
 ip-model = { path = "crates/ip-model" }
 ip-store = { path = "crates/ip-store" }
+ip-transport = { path = "crates/ip-transport" }
 thiserror = "2.0"
 jpeg-encoder = "0.7.1"
 zune-jpeg = "0.5.19"

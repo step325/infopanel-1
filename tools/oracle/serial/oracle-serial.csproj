@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>OracleSerial</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same System.IO.Ports version as InfoPanel/InfoPanel.csproj. -->
+    <PackageReference Include="System.IO.Ports" Version="10.0.12" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The very DLL the C# program uses for the serial Turing panels. -->
+    <Reference Include="TuringSmartScreenLib">
+      <HintPath>../../../InfoPanel/Lib/TuringSmartScreenLib.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

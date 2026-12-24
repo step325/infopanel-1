@@ -33,6 +33,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ip-transport"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
 name = "jpeg-encoder"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

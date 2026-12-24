@@ -1,0 +1,112 @@
+//! The handle a test uses to prepare and inspect a fake device.
+
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use super::state::{Reply, State};
+use super::{FakeClock, Operation, Record, lock};
+use crate::{ReportId, ReportLengths, ScsiDescriptor, TransportError};
+
+/// A device that records what it is told and answers with prepared replies.
+///
+/// It implements the four transports, so a panel with two channels (HID and
+/// bulk) keeps one journal and a test sees their order. Clones share the state:
+/// a test keeps one and gives the other to the driver.
+#[derive(Debug, Clone, Default)]
+pub struct FakeDevice {
+    state: Arc<Mutex<State>>,
+}
+
+impl FakeDevice {
+    /// A connected device with no prepared reply.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// A device whose timeouts take their time on `clock`, which also dates
+    /// the journal.
+    #[must_use]
+    pub fn with_clock(clock: FakeClock) -> Self {
+        let device = Self::new();
+        device.state().clock = Some(clock);
+        device
+    }
+
+    pub(super) fn state(&self) -> MutexGuard<'_, State> {
+        lock(&self.state)
+    }
+
+    /// Queues the answer to the next read, of any transport.
+    pub fn push_read(&self, data: &[u8]) {
+        self.push_report(ReportId::Unnumbered, data);
+    }
+
+    /// Queues an answer with a HID report number.
+    pub fn push_report(&self, id: ReportId, data: &[u8]) {
+        let data = data.to_vec();
+        self.state().replies.push_back(Ok(Reply { id, data }));
+    }
+
+    /// Makes the next unanswered read fail.
+    pub fn push_read_error(&self, error: TransportError) {
+        self.state().replies.push_back(Err(error));
+    }
+
+    /// Lets `skip` writes succeed and fails the one after with `error`. Calls
+    /// queue up. Writes are what [`Operation::payload`] covers.
+    pub fn fail_write(&self, skip: usize, error: TransportError) {
+        let mut state = self.state();
+        state.write_faults.extend(std::iter::repeat_n(None, skip));
+        state.write_faults.push_back(Some(error));
+    }
+
+    /// Unplugs the device: every operation fails until [`FakeDevice::reconnect`].
+    pub fn disconnect(&self) {
+        self.state().gone = true;
+    }
+
+    /// Plugs the device back in.
+    pub fn reconnect(&self) {
+        self.state().gone = false;
+    }
+
+    /// Sets the HID report sizes; longer reports are then refused.
+    pub fn set_report_lengths(&self, lengths: ReportLengths) {
+        self.state().report_lengths = Some(lengths);
+    }
+
+    /// Sets the strings of the SCSI descriptor.
+    pub fn set_scsi_descriptor(&self, vendor: &str, product: &str) {
+        self.state().descriptor = ScsiDescriptor {
+            vendor: vendor.to_owned(),
+            product: product.to_owned(),
+        };
+    }
+
+    /// The journal so far.
+    #[must_use]
+    pub fn records(&self) -> Vec<Record> {
+        self.state().records.clone()
+    }
+
+    /// The operations of the journal, without instants and deadlines.
+    #[must_use]
+    pub fn operations(&self) -> Vec<Operation> {
+        let state = self.state();
+        state.records.iter().map(|r| r.operation.clone()).collect()
+    }
+
+    /// The bytes of every write, failed ones included, in order.
+    #[must_use]
+    pub fn sent(&self) -> Vec<Vec<u8>> {
+        let state = self.state();
+        let payloads = state.records.iter().filter_map(|r| r.operation.payload());
+        payloads.map(<[u8]>::to_vec).collect()
+    }
+
+    /// Prepared replies not yet used.
+    #[must_use]
+    pub fn remaining_replies(&self) -> usize {
+        self.state().replies.len()
+    }
+}
