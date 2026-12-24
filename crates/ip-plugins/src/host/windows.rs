@@ -41,7 +41,11 @@ impl WindowsLauncher {
     }
 
     fn start(&self, pipe: &str, dll: &Path) -> io::Result<HostChild> {
-        let child = Command::new(self.program.program())
+        let mut command = Command::new(self.program.program());
+        if let Some(folder) = self.program.working_folder() {
+            command.current_dir(folder);
+        }
+        let child = command
             .args(self.program.arguments(pipe, dll))
             .envs(self.program.environment())
             .stdin(Stdio::null())

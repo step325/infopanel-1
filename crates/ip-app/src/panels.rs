@@ -7,6 +7,7 @@
 
 mod artist;
 mod board;
+mod brake;
 mod build;
 mod feed;
 mod hardware;
@@ -22,6 +23,7 @@ mod time;
 mod told;
 mod wanted;
 
+pub(crate) use brake::Brake;
 pub use hardware::{Hardware, SystemHardware};
 pub(crate) use models::model_info;
 pub(crate) use search::Found;

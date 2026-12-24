@@ -28,6 +28,8 @@ pub(super) enum Answer {
     Told(&'static str, &'static str),
     /// The task of the start with Windows was removed, with why.
     Revoked(String),
+    /// The task of the start with Windows could not be made: why.
+    Refused(String),
 }
 
 /// The way an answer goes back.
@@ -110,6 +112,7 @@ impl Program {
                     state.notify(notice);
                 }
                 Answer::Revoked(why) => self.startup_revoked(state, why),
+                Answer::Refused(why) => self.startup_refused(state, &why),
             }
         }
     }

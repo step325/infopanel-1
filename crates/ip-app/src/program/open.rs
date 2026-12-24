@@ -41,6 +41,8 @@ pub(crate) struct Opening {
     /// Shared with whoever hears the windows.
     pub(crate) grip: Grip,
     pub(crate) ended: Ended,
+    /// When the program started, before it wrote anything in its log.
+    pub(crate) started: SystemTime,
 }
 
 /// The state the interface begins with, written the way the user reads dates and numbers.
@@ -48,7 +50,6 @@ fn first_state(store: Store, settings: Settings, profiles: Profiles, locale: &Lo
     let mut state = AppState::new(store, settings, profiles);
     state.dates = locale.dates.clone();
     state.numbers = locale.numbers.clone();
-    state.started = Some(SystemTime::now());
     state
 }
 
@@ -80,9 +81,11 @@ impl Program {
             overlays,
             grip,
             ended,
+            started,
         } = opening;
         let locale = crate::tools::locale(&log);
         let mut state = first_state(store, settings, profiles, &locale);
+        state.started = Some(started);
         warnings.into_iter().for_each(|warning| state.warn(warning));
         let engine = Engine::start(wiring, &state, locale, &log, &mail)?;
         let feed = &engine.feed;

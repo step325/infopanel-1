@@ -116,7 +116,7 @@ fn an_entry_that_is_off_keeps_the_device_nobody_else_names() {
 fn a_suspend_waits_for_a_stuck_panel_no_longer_than_it_is_given() {
     let mut panels = panels();
     let stuck = |_: &ip_transport::StopSignal| thread::sleep(Duration::from_secs(20));
-    assert!(panels.set.start("stuck", stuck).unwrap_or(false));
+    assert!(panels.brake.start("stuck", stuck).unwrap_or(false));
     let asked = Instant::now();
     panels.suspend_within(Duration::from_millis(200));
     assert!(
@@ -124,8 +124,10 @@ fn a_suspend_waits_for_a_stuck_panel_no_longer_than_it_is_given() {
         "{:?}",
         asked.elapsed()
     );
-    assert!(panels.suspended);
-    assert_eq!(panels.set.ids(), ["stuck"], "still held: never two of them");
+    let started = panels.brake.start("other", |_| {});
+    assert!(!started.unwrap_or(true), "nothing starts while pulled");
+    let held = panels.brake.set().ids();
+    assert_eq!(held, ["stuck"], "still held: never two of them");
 }
 
 /// Shorter than the stop at the end, and than what Windows gives a suspend.

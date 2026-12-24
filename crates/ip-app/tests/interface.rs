@@ -12,6 +12,7 @@ use std::thread;
 use std::time::Duration;
 
 use common::{DEMO, Scratch, add_profile, logged, wiring};
+use eframe::egui::OutputCommand;
 use egui_kittest::kittest::Queryable;
 use ip_app::app::run_window;
 use ip_app::mailbox;
@@ -151,5 +152,25 @@ fn a_second_start_wakes_the_program() {
         assert!(said.contains("have been shown"), "{said}");
         // The overlay window is brought forward.
         assert_eq!(seen.opened().0, DEMO);
+    });
+}
+
+/// 11-25, 11-26: the log of the run, as the page shows and copies it, begins with the
+/// program and not with its window.
+#[test]
+fn the_logs_page_holds_the_run_from_its_first_line() {
+    let scratch = Scratch::new();
+    let wiring = wiring(&scratch);
+    play(&wiring, |window, _| {
+        window.state_mut().state_mut().go_to(Page::Logs);
+        window.run_steps(3);
+        window.get_by_label("Copy to Clipboard").click();
+        window.step();
+        let commands = &window.output().platform_output.commands;
+        let copied = |command: &OutputCommand| match command {
+            OutputCommand::CopyText(text) => text.contains("data in "),
+            _ => false,
+        };
+        assert!(commands.iter().any(copied), "{commands:?}");
     });
 }

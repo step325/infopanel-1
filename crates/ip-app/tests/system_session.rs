@@ -11,6 +11,7 @@ mod windows_fake;
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
+use std::thread;
 use std::time::Duration;
 
 use common::Scratch;
@@ -86,5 +87,39 @@ fn the_end_of_the_session_saves_and_stops_before_windows_is_answered() {
         assert!(window.state().backend().finished());
         to_the_end(window);
         assert_eq!(port.sent().len(), sent, "stopped before the answer");
+    });
+}
+
+/// A window of the system to choose a file holds the interface: the panels are stopped
+/// all the same, at a suspend and at the end of the session.
+#[test]
+fn the_panels_are_stopped_while_the_interface_does_not_run() {
+    let _turn = alone();
+    let scratch = Scratch::new();
+    let (bench, port) = with_turing("panel-a");
+    let shell = FakeShell::with_icon();
+    let mut wiring = panel_bench::program(&scratch, &bench, |settings| {
+        settings.multi_device.turing = true;
+        let list = &mut settings.devices.turing;
+        list.push(turing_entry("panel-a", "COM3"));
+    });
+    wiring.shell = Arc::new(shell.clone());
+    let silent = |event: SystemEvent| {
+        shell.tell_unheeded(event);
+        let sent = port.sent().len();
+        thread::sleep(Duration::from_millis(1500));
+        assert_eq!(port.sent().len(), sent, "ended before the answer");
+    };
+    play(&wiring, |window, _| {
+        until(window, "nothing sent", |_| !port.sent().is_empty());
+        silent(SystemEvent::Suspending);
+        wait(window, Duration::from_millis(1500));
+        assert_eq!(openings(&bench), 1, "nothing starts while suspended");
+        shell.tell_unheeded(SystemEvent::Resumed);
+        until(window, "not running again", |_| openings(&bench) == 2);
+        let sent = port.sent().len();
+        until(window, "nothing sent again", |_| port.sent().len() > sent);
+        silent(SystemEvent::SessionEnding);
+        to_the_end(window);
     });
 }

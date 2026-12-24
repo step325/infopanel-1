@@ -98,8 +98,8 @@ impl Program {
     }
 
     /// Stops every panel and waits a short while; none starts until
-    /// [`resume_panels`](Program::resume_panels). For the suspend of the system, which
-    /// does not wait longer.
+    /// [`resume_panels`](Program::resume_panels). The suspend of the system does the
+    /// same from its own thread, which does not wait for the interface.
     pub fn suspend_panels(&mut self) {
         self.panels.suspend_within(SUSPEND_LIMIT);
     }

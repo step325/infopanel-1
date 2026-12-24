@@ -53,6 +53,7 @@ pub struct HostProgram {
     leading: Vec<OsString>,
     /// Where the shipped host writes; other hosts decide for themselves.
     data_folder: Option<PathBuf>,
+    working_folder: Option<PathBuf>,
 }
 
 impl HostProgram {
@@ -62,6 +63,7 @@ impl HostProgram {
             program: program.into(),
             leading: Vec::new(),
             data_folder: None,
+            working_folder: None,
         }
     }
 
@@ -69,20 +71,37 @@ impl HostProgram {
     /// and the logs of the plugins under `data_folder`, a folder of this program (that of
     /// the hosts, protected where it is elevated): never in the one of the original.
     ///
-    /// A relative `data_folder` is resolved from the current folder, because the host
-    /// ignores a path that is not fully qualified. An empty one is an error.
+    /// A relative folder is resolved from the current one: the host ignores a data folder
+    /// that is not fully qualified. An empty one is an error.
+    ///
+    /// The host starts in `app_folder`, which the original makes its current one
+    /// (`App.xaml.cs:310-315`): a plugin may name a file from there.
     pub fn beside(app_folder: &Path, data_folder: impl Into<PathBuf>) -> io::Result<Self> {
-        let folder = app_folder.join(DOTNET_FOLDER).join(HOST_FOLDER);
-        Ok(Self {
+        let app = std::path::absolute(app_folder)?;
+        let folder = app.join(DOTNET_FOLDER).join(HOST_FOLDER);
+        let program = Self {
             data_folder: Some(std::path::absolute(data_folder.into())?),
             ..Self::new(folder.join(HOST_FILE_NAME))
-        })
+        };
+        Ok(program.in_folder(app))
     }
 
     /// The `InfoPanel.exe` of an installation of the original, the emergency way: its host
     /// is chosen by a first argument. It writes in the data folder of the original.
     pub fn installed_app(program: impl Into<PathBuf>) -> Self {
         Self::new(program).arg("--plugin-host")
+    }
+
+    /// Starts the host with `folder` as its current one.
+    #[must_use]
+    pub fn in_folder(mut self, folder: impl Into<PathBuf>) -> Self {
+        self.working_folder = Some(folder.into());
+        self
+    }
+
+    /// The current folder the host starts with; that of this program when `None`.
+    pub fn working_folder(&self) -> Option<&Path> {
+        self.working_folder.as_deref()
     }
 
     /// Adds an argument before those of the pipe and of the DLL.

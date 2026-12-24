@@ -11,12 +11,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ip_model::Guid;
-use ip_panels::PanelSet;
 use ip_render::SharedFrames;
 use ip_transport::StopSignal;
 
 use super::Hardware;
 use super::board::Board;
+use super::brake::Brake;
 use super::build::{Built, Handles};
 use super::feed::Desk;
 use super::links::Links;
@@ -46,7 +46,7 @@ pub(crate) struct Panels {
     log: Log,
     mail: Mail,
     board: Board,
-    set: PanelSet,
+    brake: Brake,
     running: HashMap<Identity, Running>,
     /// Drivers of saved panels not running, which keep them from the others.
     held: HashMap<Identity, Built>,
@@ -55,7 +55,6 @@ pub(crate) struct Panels {
     /// Models not supported, not to be tried again (05-22).
     refused: HashSet<Identity>,
     masks: Masks,
-    suspended: bool,
     /// Raised at the end, for the searches under way.
     ending: StopSignal,
 }
@@ -82,16 +81,15 @@ impl Panels {
         Self {
             links: Arc::new(Links::new(hardware)),
             frames,
+            brake: Brake::new(log.clone()),
             log,
             mail,
             board: Board::default(),
-            set: PanelSet::default(),
             running: HashMap::new(),
             held: HashMap::new(),
             wanted: Vec::new(),
             refused: HashSet::new(),
             masks: Masks::default(),
-            suspended: false,
             ending: StopSignal::new(),
         }
     }
@@ -145,7 +143,7 @@ impl Panels {
         let keeps = |identity: &Identity, running: &Running| {
             let asked = wanted.get(identity);
             asked.is_some_and(|entry| entry.enabled && entry.spec == running.spec)
-                && self.set.is_running(&identity.name())
+                && self.brake.set().is_running(&identity.name())
         };
         let going: Vec<Identity> = self
             .running
@@ -156,7 +154,7 @@ impl Panels {
         for identity in &going {
             self.running.remove(identity);
             // Without waiting: the next rounds see it end.
-            self.set.stop(&identity.name(), Duration::ZERO);
+            self.brake.set().stop(&identity.name(), Duration::ZERO);
             self.log
                 .info(SOURCE, &format!("{}: stopped", identity.name()));
         }
@@ -165,18 +163,20 @@ impl Panels {
         !going.is_empty()
     }
 
+    /// What stops the panels from another thread; those it has stopped are seen to
+    /// have ended at the next [`Self::supervise`].
+    pub(crate) fn brake(&self) -> Brake {
+        self.brake.clone()
+    }
+
     /// Stops every panel and waits `limit` for them; nothing starts until
-    /// [`Self::resume`]. One that has not ended by then is left to finish by itself.
+    /// [`Self::resume`].
     pub(crate) fn suspend_within(&mut self, limit: Duration) {
-        self.suspended = true;
         self.running.clear();
-        for identity in self.set.stop_all(limit) {
-            let why = "did not stop in time";
-            self.log.warning(SOURCE, &format!("{identity}: {why}"));
-        }
+        self.brake.pull(limit);
     }
 
     pub(crate) fn resume(&mut self) {
-        self.suspended = false;
+        self.brake.release();
     }
 }

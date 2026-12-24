@@ -21,6 +21,10 @@ pub fn host(pipe: &str, dll: &str) {
         "silent.dll" => return std::thread::sleep(LIFETIME),
         _ => {}
     }
+    if let Some(marker) = dll.strip_prefix("where:") {
+        let here = std::env::current_dir().unwrap();
+        return std::fs::write(marker, here.display().to_string()).unwrap();
+    }
     let path = format!(r"\\.\pipe\{pipe}");
     let mut pipe = OpenOptions::new()
         .read(true)

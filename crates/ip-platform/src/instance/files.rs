@@ -45,8 +45,17 @@ pub fn record_process(data: &DataDir) -> Result<(), StoreError> {
 }
 
 /// Takes the number away, to be called as the program ends, before its claim is given
-/// up: see [`DataDir::remove_beside`].
+/// up: see [`DataDir::remove_beside`]. Where Windows follows the junctions of others
+/// ([`crate::junctions_followed`]) it stays: deleting it after a check would leave the
+/// same race as a write, and it is believed only of a copy of this program.
 pub fn forget_process(data: &DataDir) -> Result<(), StoreError> {
+    forget_unless_followed(data, crate::junctions_followed().is_some())
+}
+
+fn forget_unless_followed(data: &DataDir, followed: bool) -> Result<(), StoreError> {
+    if followed {
+        return Ok(());
+    }
     data.remove_beside("pid")
 }
 
@@ -90,3 +99,6 @@ impl Asking {
         next
     }
 }
+
+#[cfg(test)]
+mod tests;

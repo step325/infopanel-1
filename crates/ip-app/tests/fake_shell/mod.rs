@@ -117,6 +117,14 @@ impl FakeShell {
         step_until(window, &at);
     }
 
+    /// Tells `event` while the interface does not run, as when a window of the system to
+    /// choose a file holds it; returns once the listener has.
+    pub fn tell_unheeded(&self, event: SystemEvent) {
+        let (returned, at) = channel();
+        self.poke(Poke::Tell(event, returned));
+        at.recv_timeout(LIMIT).unwrap();
+    }
+
     /// The shell takes the icon, or loses it.
     pub fn icon(&self, window: &mut Window, shown: bool) {
         let (returned, at) = channel();

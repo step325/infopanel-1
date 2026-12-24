@@ -129,7 +129,8 @@ impl Program {
     /// The icon comes on its own time: a window that starts hidden waits a little for
     /// it, and one that comes later is told as an event.
     pub(super) fn start_system(&mut self, shell: &dyn Shell, state: &mut AppState) {
-        let thread = match shell.start(listener(self.mail.clone())) {
+        let heard = listener(self.mail.clone(), self.panels.brake());
+        let thread = match shell.start(heard) {
             Ok(thread) => thread,
             Err(error) => {
                 let said = format!("no notification icon: {error}");
@@ -160,16 +161,10 @@ impl Program {
                 self.system.notify();
             }
             SystemEvent::NotificationClicked => open_page(state, Page::Updates),
-            // The plugins are left alone, as the original leaves them.
-            SystemEvent::Suspending => {
-                self.log.info(SOURCE, "the system suspends");
-                self.suspend_panels();
-                answer(done);
-            }
-            SystemEvent::Resumed => {
-                self.log.info(SOURCE, "the system resumed");
-                self.resume_panels();
-            }
+            // The panels were stopped, or let go, on the thread of the system
+            // ([`listener`]). The plugins are left alone, as the original leaves them.
+            SystemEvent::Suspending => self.log.info(SOURCE, "the system suspends"),
+            SystemEvent::Resumed => self.log.info(SOURCE, "the system resumed"),
             SystemEvent::SessionEnding => {
                 self.log.info(SOURCE, "the session is ending");
                 self.system.ending = true;

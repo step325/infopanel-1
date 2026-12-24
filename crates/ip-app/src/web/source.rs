@@ -28,6 +28,8 @@ pub(super) const IDLE_AFTER: Duration = Duration::from_secs(5);
 
 struct Watched {
     subscription: Arc<Subscription>,
+    /// Frames per second of the subscription.
+    rate: u32,
     asked: Instant,
 }
 
@@ -95,17 +97,24 @@ impl Source {
         (1000 / millis.max(1)).clamp(1, self.rate.get())
     }
 
-    /// The subscription to the profile at `index`, made at its first request; the
-    /// program is then woken to hand it to the drawing.
-    fn watch(&self, index: usize) -> Option<Arc<Subscription>> {
+    /// The subscription to the profile at `index`, made at its first request, when the
+    /// program is woken to hand it to the drawing, and made anew when the settings ask
+    /// for another rate.
+    pub(super) fn watch(&self, index: usize) -> Option<Arc<Subscription>> {
         let frames_per_second = self.frames_per_second();
         let mut state = self.state();
         let guid = state.list.get(index)?.0;
         let new = !state.watched.contains_key(&guid);
         let watched = state.watched.entry(guid).or_insert_with(|| Watched {
             subscription: Arc::new(self.frames.subscribe(guid, frames_per_second)),
+            rate: frames_per_second,
             asked: Instant::now(),
         });
+        if watched.rate != frames_per_second {
+            // The new one is there before the old one goes: the profile stays drawn.
+            watched.subscription = Arc::new(self.frames.subscribe(guid, frames_per_second));
+            watched.rate = frames_per_second;
+        }
         watched.asked = Instant::now();
         let subscription = watched.subscription.clone();
         drop(state);

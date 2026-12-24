@@ -42,11 +42,17 @@ fn the_installed_app_used_as_a_host_wants_its_switch_first() {
 fn the_host_shipped_with_the_program_is_in_its_dotnet_folder() {
     // The layout `packaging/windows/build-dotnet.sh` writes; `dist.rs` checks its output.
     let program = HostProgram::beside(Path::new("app"), "data").unwrap();
-    let expected = Path::new("app")
+    let app = std::path::absolute("app").unwrap();
+    let expected = app
         .join("dotnet")
         .join("host")
         .join("InfoPanel.Plugins.Host.exe");
     assert_eq!(program.program(), expected);
+    // It starts in the folder of the program, as under the original, which makes it the
+    // current one (`App.xaml.cs:310-315`): a plugin may name a file from there.
+    assert_eq!(program.working_folder(), Some(app.as_path()));
+    let elsewhere = HostProgram::installed_app("InfoPanel.exe");
+    assert_eq!(elsewhere.working_folder(), None);
     let arguments = program.arguments("name", Path::new("Extras.dll"));
     assert_eq!(
         texts(arguments),

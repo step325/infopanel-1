@@ -86,13 +86,18 @@ fn make(shared: &Path, system_of: &impl SharedSystem) -> io::Result<()> {
 }
 
 /// Makes `shared` a folder of our making, to be done before anything in it is used. One
-/// that is there and is not ours is set aside, and its new path given to be told. All of
-/// it is done under one lock: two programs at their first start would otherwise set
-/// aside what the other had made and not yet marked.
+/// that is there and is not ours is set aside, and its new path given to be told. A folder
+/// is made or set aside under one lock: two programs at their first start would otherwise
+/// set aside what the other had made and not yet marked. The one already marked as ours is
+/// known without it, since its name can be taken first by a program without rights.
 pub fn settle_shared(
     shared: &Path,
     system_of: &impl SharedSystem,
 ) -> Result<Option<PathBuf>, PlatformError> {
+    // A look that fails is made again under the lock, and reported from there.
+    if let Ok(Verdict::Ours) = read(shared, system_of) {
+        return Ok(None);
+    }
     let _held = system_of.lock().map_err(foreign(shared))?;
     let aside = match read(shared, system_of)? {
         Verdict::Ours => return Ok(None),

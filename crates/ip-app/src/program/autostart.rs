@@ -36,12 +36,11 @@ pub(super) fn startup_task(task: Arc<dyn StartupTask>, reply: Reply) -> Latest<W
                 Err(why) => failed(&reply, why),
             }
         }
-        let done = if enabled {
-            task.enable(delay)
-        } else {
-            task.disable()
-        };
-        if let Err(why) = done {
+        if enabled {
+            if let Err(why) = task.enable(delay) {
+                reply.send(Answer::Refused(why));
+            }
+        } else if let Err(why) = task.disable() {
             failed(&reply, why);
         }
     })
@@ -64,6 +63,15 @@ impl Program {
         if let Err(error) = task.ask(wanted) {
             failed(&self.reply(), error.to_string());
         }
+    }
+
+    /// The task could not be made: the switch goes off, so that it says what there is
+    /// and the next start does not try again, and a task left from before goes with it.
+    pub(super) fn startup_refused(&mut self, state: &mut AppState, why: &str) {
+        state.settings.ui.auto_start = false;
+        self.settings_save.touch(Instant::now());
+        self.autostart(&state.settings);
+        self.failed(state, TITLE, why);
     }
 
     /// The task was removed: the switch goes off with it, and the user is told why.

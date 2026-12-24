@@ -1,7 +1,7 @@
 //! The program with its windows, from the claim of the data folder to the end.
 
 use std::sync::PoisonError;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use ip_model::{Profiles, Settings};
 use ip_overlay::{Listener, OverlayError, Overlays};
@@ -118,6 +118,7 @@ fn serve<W, I>(
     (mail, inbox): Channel,
     windows: W,
     interface: I,
+    started: SystemTime,
 ) -> Result<(), AppError>
 where
     W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
@@ -146,6 +147,7 @@ where
         overlays,
         grip,
         ended: ended.clone(),
+        started,
     };
     let (state, program) = Program::open(wiring, opening)?;
     interface(state, program)?;
@@ -170,13 +172,15 @@ where
     W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
     I: FnOnce(AppState, Program) -> Result<(), AppError>,
 {
+    // Taken before anything is logged: the Logs page shows the run from here.
+    let started = SystemTime::now();
     // Held until the end.
     let _instance = claim_data(wiring, events.0.clone())?;
     // Dropped before the claim on every way out, so that a request meets nobody.
     let events = events;
     let (start, number) = read(wiring)?;
     let log = start.log.clone();
-    let ran = serve(wiring, start, events, windows, interface);
+    let ran = serve(wiring, start, events, windows, interface, started);
     if let Err(error) = &ran {
         log.write(Level::Fatal, SOURCE, &error.to_string());
     }

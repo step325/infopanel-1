@@ -5,115 +5,12 @@
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
-use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
-use std::io;
+mod fake_shared;
+
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 
-use ip_platform::{PlatformError, SharedSystem, check_ours, settle_shared};
-
-const SHARED: &str = "/disk/ProgramData/infopanel-rs";
-
-/// Folders by path, each with an identity, and the mark.
-#[derive(Default)]
-struct Fake {
-    folders: RefCell<BTreeMap<PathBuf, String>>,
-    mark: RefCell<Option<String>>,
-    made: Cell<u32>,
-    stuck: bool,
-    /// Somebody else makes the folder just before we do.
-    raced: bool,
-    /// The lock cannot be had.
-    locked_out: bool,
-    held: Rc<Cell<bool>>,
-    /// Looks and changes made while the lock was not held.
-    unlocked: Cell<u32>,
-}
-
-/// The lock of the fake, held until dropped.
-struct Held(Rc<Cell<bool>>);
-
-impl Drop for Held {
-    fn drop(&mut self) {
-        self.0.set(false);
-    }
-}
-
-impl Fake {
-    fn with(folders: &[(&str, &str)], mark: Option<&str>) -> Self {
-        let fake = Self::default();
-        for (path, identity) in folders {
-            let path = PathBuf::from(path);
-            fake.folders
-                .borrow_mut()
-                .insert(path, (*identity).to_owned());
-        }
-        *fake.mark.borrow_mut() = mark.map(str::to_owned);
-        fake
-    }
-
-    fn used(&self) {
-        let outside = u32::from(!self.held.get());
-        self.unlocked.set(self.unlocked.get() + outside);
-    }
-
-    fn at(&self, path: &str) -> Option<String> {
-        self.folders.borrow().get(Path::new(path)).cloned()
-    }
-}
-
-impl SharedSystem for Fake {
-    type Held = Held;
-
-    fn lock(&self) -> io::Result<Held> {
-        if self.locked_out || self.held.replace(true) {
-            return Err(io::Error::other("the lock is taken"));
-        }
-        Ok(Held(Rc::clone(&self.held)))
-    }
-
-    fn identity(&self, path: &Path) -> io::Result<Option<String>> {
-        self.used();
-        Ok(self.folders.borrow().get(path).cloned())
-    }
-
-    fn create_new(&self, path: &Path) -> io::Result<bool> {
-        self.used();
-        let mut folders = self.folders.borrow_mut();
-        if self.raced {
-            folders.insert(path.into(), "theirs".to_owned());
-        }
-        if folders.contains_key(path) {
-            return Ok(false);
-        }
-        self.made.set(self.made.get() + 1);
-        folders.insert(path.into(), format!("new-{}", self.made.get()));
-        Ok(true)
-    }
-
-    fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
-        self.used();
-        if self.stuck {
-            return Err(io::Error::other("in use"));
-        }
-        let mut folders = self.folders.borrow_mut();
-        let moved = folders.remove(from).unwrap();
-        folders.insert(to.into(), moved);
-        Ok(())
-    }
-
-    fn mark(&self) -> io::Result<Option<String>> {
-        self.used();
-        Ok(self.mark.borrow().clone())
-    }
-
-    fn set_mark(&self, identity: &str) -> io::Result<()> {
-        self.used();
-        *self.mark.borrow_mut() = Some(identity.to_owned());
-        Ok(())
-    }
-}
+use fake_shared::{Fake, SHARED};
+use ip_platform::{PlatformError, check_ours, settle_shared};
 
 fn settle(fake: &Fake) -> Result<Option<PathBuf>, PlatformError> {
     settle_shared(Path::new(SHARED), fake)
@@ -172,11 +69,10 @@ fn what_cannot_be_set_aside_or_is_made_by_another_is_refused_and_never_marked() 
 /// Two elevated programs at their first start would otherwise set aside the folder each
 /// other had just made and not yet marked.
 #[test]
-fn the_folder_is_settled_under_one_lock_and_not_at_all_without_it() {
+fn the_folder_is_made_or_set_aside_under_one_lock_and_not_at_all_without_it() {
     for fake in [
         Fake::with(&[], None),
         Fake::with(&[(SHARED, "planted")], None),
-        Fake::with(&[(SHARED, "a")], Some("a")),
     ] {
         settle(&fake).unwrap();
         assert_eq!(fake.unlocked.get(), 0);
@@ -188,4 +84,30 @@ fn the_folder_is_settled_under_one_lock_and_not_at_all_without_it() {
     assert!(said.contains(SHARED), "{said}");
     assert_eq!(fake.at(SHARED).unwrap(), "planted");
     assert_eq!(fake.made.get(), 0);
+}
+
+/// Decision 15: the name of the lock can be taken first by a program without rights,
+/// which then stops no host once the folder is ours.
+#[test]
+fn the_folder_marked_as_ours_is_known_without_the_lock() {
+    let mut fake = Fake::with(&[(SHARED, "a")], Some("a"));
+    fake.locked_out = true;
+    assert_eq!(settle(&fake).unwrap(), None);
+    assert_eq!(
+        (fake.at(SHARED).unwrap().as_str(), fake.made.get()),
+        ("a", 0)
+    );
+}
+
+/// What was seen before the lock is not acted on: another copy of the program may have
+/// made the folder while this one waited.
+#[test]
+fn the_folder_is_looked_at_again_once_the_lock_is_had() {
+    for folders in [&[][..], &[(SHARED, "planted")][..]] {
+        let mut fake = Fake::with(folders, None);
+        fake.settled_meanwhile = true;
+        assert_eq!(settle(&fake).unwrap(), None);
+        assert_eq!(fake.at(SHARED).unwrap(), "other");
+        assert_eq!(fake.made.get(), 0);
+    }
 }

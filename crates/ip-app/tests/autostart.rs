@@ -99,7 +99,8 @@ fn an_unprotected_program_loses_its_task_and_its_switch_at_the_start() {
 }
 
 /// What the settings ask is done when they are loaded and when they change, after the
-/// task has been judged; a refusal is shown with its own words.
+/// task has been judged; a refusal is shown with its own words and the switch goes off,
+/// as there is no task, so that the next start does not try again.
 #[test]
 fn the_task_follows_the_settings_and_a_refusal_is_shown() {
     let _turn = alone();
@@ -128,5 +129,13 @@ fn the_task_follows_the_settings_and_a_refusal_is_shown() {
             assert!(started.elapsed() < LIMIT, "the refusal is not shown");
             frame(window);
         }
+        until(window, "still on", |state| !state.settings.ui.auto_start);
+        until(window, "not removed", |_| task.asked().len() == 4);
+        assert_eq!(task.asked()[3], "disable");
+    });
+    assert!(settings_file(&scratch).contains("<AutoStart>false</AutoStart>"));
+    play(&wiring, |window, _| {
+        until(window, "not asked", |_| task.asked().len() == 6);
+        assert_eq!(task.asked()[4..], ["revoke", "disable"]);
     });
 }

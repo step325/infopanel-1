@@ -47,7 +47,7 @@ impl Panels {
         let name = identity.name();
         let known = self.running.contains_key(identity) || self.refused.contains(identity);
         // Never two threads for one panel: the old one is waited for.
-        if self.suspended || known || !self.set.stop(&name, Duration::ZERO) {
+        if self.brake.is_pulled() || known || !self.brake.set().stop(&name, Duration::ZERO) {
             return false;
         }
         self.board.forget(identity);
@@ -65,7 +65,7 @@ impl Panels {
             observer: self.observer(identity, built.told),
             links: self.links.clone(),
         };
-        match self.set.start(&name, move |stop| job.run(stop)) {
+        match self.brake.start(&name, move |stop| job.run(stop)) {
             Ok(started) => {
                 if started {
                     let running = Running {

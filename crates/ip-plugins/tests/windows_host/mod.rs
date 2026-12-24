@@ -28,15 +28,16 @@ pub fn main() {
     }
     a_host_that_ends_before_connecting_fails_at_once();
     a_host_that_never_connects_is_given_up();
+    a_host_starts_in_the_folder_it_is_given();
     the_manager_runs_restarts_and_stops_a_real_process();
     // Wine 11.23 never returns from a process creation made inside a job that has the
     // "kill on close" limit, which the original uses too. Only Windows can run this one.
     if std::env::var_os("WINEHOMEDIR").is_some() {
-        println!("windows host: 3 checks passed, SKIPPED under Wine: the process tree");
+        println!("windows host: 4 checks passed, SKIPPED under Wine: the process tree");
         return;
     }
     killing_a_host_ends_what_it_started();
-    println!("windows host: 4 checks passed");
+    println!("windows host: 5 checks passed");
 }
 
 fn launch_error(dll: &str, limit: Duration) -> std::io::Error {
@@ -56,6 +57,23 @@ fn a_host_that_ends_before_connecting_fails_at_once() {
 fn a_host_that_never_connects_is_given_up() {
     let error = launch_error("silent.dll", Duration::from_millis(500));
     assert_eq!(error.kind(), std::io::ErrorKind::TimedOut, "{error}");
+}
+
+fn a_host_starts_in_the_folder_it_is_given() {
+    let folder = std::env::temp_dir().join(format!("ip-cwd-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let marker = folder.join("where.txt");
+    let program = HostProgram::new(std::env::current_exe().unwrap()).in_folder(&folder);
+    let launcher = WindowsLauncher::new(program).unwrap();
+    let dll = format!("where:{}", marker.display());
+    assert!(
+        launcher.launch(Path::new(&dll), PATIENCE).is_err(),
+        "it leaves"
+    );
+    let told = std::fs::read_to_string(&marker).unwrap();
+    let real = |path: &Path| std::fs::canonicalize(path).unwrap();
+    assert_eq!(real(Path::new(&told)), real(&folder));
+    std::fs::remove_dir_all(&folder).unwrap();
 }
 
 fn until(events: &Receiver<HostEvent>, wanted: impl Fn(&HostEvent) -> bool) {

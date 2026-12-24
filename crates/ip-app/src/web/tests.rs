@@ -85,3 +85,36 @@ fn a_request_that_waits_for_a_picture_gives_up_when_the_server_stops() {
     source.stopping(true);
     assert!(at.recv_timeout(Duration::from_millis(600)).unwrap());
 }
+
+/// How many pictures the drawing is asked for in the second after `from`.
+fn drawn(frames: &SharedFrames, from: Duration) -> usize {
+    let step = |milli| frames.due(from + Duration::from_millis(milli)).len();
+    (0..1000).map(step).sum()
+}
+
+/// A profile shown only on the web follows the frame rate of the settings while the page
+/// stays open, as the windows do.
+#[test]
+fn the_rate_of_a_watched_profile_follows_the_settings() {
+    let (mail, _inbox) = mailbox();
+    let (rate, frames) = (Rate::default(), SharedFrames::new());
+    rate.set(1);
+    let source = Source::new(frames.clone(), rate.clone(), mail, Log::silent());
+    source.set_refresh(16);
+    let summary = ProfileSummary {
+        name: "One".to_owned(),
+        width: 200,
+        height: 100,
+    };
+    source.show(vec![(Guid::default(), summary)]);
+    let first = source.watch(0);
+    assert!(drawn(&frames, Duration::from_secs(10)) <= 2);
+    rate.set(60);
+    drop(source.watch(0));
+    drop(first);
+    let fast = drawn(&frames, Duration::from_secs(20));
+    assert!((50..=62).contains(&fast), "{fast}");
+    source.set_refresh(1000);
+    drop(source.watch(0));
+    assert!(drawn(&frames, Duration::from_secs(30)) <= 2);
+}
