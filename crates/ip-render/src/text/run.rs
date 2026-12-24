@@ -28,6 +28,8 @@ pub struct GlyphRun {
     pub len: usize,
     /// Left edge in the text.
     pub x: f32,
+    /// The run reads right to left.
+    pub rtl: bool,
     /// Advance of the whole run.
     pub width: f32,
     /// Glyph identifiers.
@@ -36,7 +38,8 @@ pub struct GlyphRun {
     pub positions: Vec<(f32, f32)>,
     /// The character of each glyph.
     pub(super) clusters: Vec<usize>,
-    /// The pen position before each character, from the left of the run.
+    /// The pen position before each character, from the left of the run; right to left
+    /// that is where the character ends, on its right.
     pub(super) xs: Vec<f32>,
     pub(super) face: Rc<Face>,
     pub(super) size: f32,
@@ -57,6 +60,7 @@ impl GlyphRun {
             start,
             len,
             x: 0.0,
+            rtl: false,
             width: 0.0,
             glyphs: Vec::new(),
             positions: Vec::new(),
@@ -78,7 +82,7 @@ impl GlyphRun {
         (scaled(ascent), scaled(descent), scaled(leading))
     }
 
-    /// The width of the run before a character.
+    /// The width of the text of the run before a character, from the side it starts on.
     pub(super) fn leading_width(&self, character: usize) -> f32 {
         if character == self.end() {
             return self.width;
@@ -88,10 +92,11 @@ impl GlyphRun {
             return 0.0;
         }
         let inside = character.checked_sub(self.start);
-        inside
-            .and_then(|at| self.xs.get(at))
-            .copied()
-            .unwrap_or(0.0)
+        match inside.and_then(|at| self.xs.get(at)) {
+            Some(&x) if self.rtl => self.width - x,
+            Some(&x) => x,
+            None => 0.0,
+        }
     }
 
     /// The last character before which the run fits in `room`; with `force`, at least
@@ -119,16 +124,34 @@ impl GlyphRun {
         }
     }
 
+    /// The first glyph of the part on the right when the run is cut before `character`.
+    fn glyph_cut(&self, character: usize) -> usize {
+        let mut clusters = self.clusters.iter();
+        match self.rtl {
+            true => clusters
+                .rposition(|&c| c >= character)
+                .map_or(0, |at| at + 1),
+            false => clusters
+                .position(|&c| c >= character)
+                .unwrap_or(self.clusters.len()),
+        }
+    }
+
+    /// Moves the pen positions and the glyphs to the left.
+    fn shift(&mut self, by: f32) {
+        self.xs.iter_mut().for_each(|x| *x -= by);
+        self.positions.iter_mut().for_each(|place| place.0 -= by);
+    }
+
     /// Cuts the run before `character`, which lies inside it, and returns the rest.
     pub(super) fn split_off(&mut self, character: usize) -> Self {
         let at = character - self.start;
-        let glyph = self.clusters.iter().position(|&c| c >= character);
-        let glyph = glyph.unwrap_or(self.clusters.len());
+        let glyph = self.glyph_cut(character);
         let left = self.xs.get(at).copied().unwrap_or(self.width);
+        let right = self.width - left;
         let mut rest = Self {
             start: character,
             len: self.len - at,
-            width: self.width - left,
             glyphs: self.glyphs.split_off(glyph),
             positions: self.positions.split_off(glyph),
             clusters: self.clusters.split_off(glyph),
@@ -137,10 +160,18 @@ impl GlyphRun {
             face: self.face.clone(),
             ..*self
         };
-        rest.xs.iter_mut().for_each(|x| *x -= left);
-        rest.positions.iter_mut().for_each(|place| place.0 -= left);
-        self.width = left;
         self.len = at;
+        if self.rtl {
+            // The characters that come later are drawn on the left.
+            std::mem::swap(&mut self.glyphs, &mut rest.glyphs);
+            std::mem::swap(&mut self.positions, &mut rest.positions);
+            std::mem::swap(&mut self.clusters, &mut rest.clusters);
+            self.shift(left);
+            (rest.width, self.width) = (left, right);
+        } else {
+            rest.shift(left);
+            (self.width, rest.width) = (left, right);
+        }
         rest
     }
 }

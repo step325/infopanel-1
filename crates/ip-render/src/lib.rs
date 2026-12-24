@@ -5,9 +5,12 @@
 //! creates it and only bytes leave it. The text is laid out with the rules of
 //! `Topten.RichTextKit` 0.4.167, which the C# program uses (see [`FontLibrary::layout`]).
 //!
-//! Not done: bidirectional text. A word written right to left alone is drawn in its
-//! order; mixed directions, and the breaking and cutting of such text, are not those of
-//! the original.
+//! Text of both directions is placed as `RichTextKit` places it, odd parts included: a
+//! text whose first strong character is right to left is aligned to the right unless the
+//! element centres it. Known to differ, in text mixing directions with invisible
+//! characters (joiners, soft hyphen, embedding controls): where the spaces and signs
+//! next to them go. Marks placed without the help of the font may sit a fraction of a
+//! pixel higher or lower.
 //!
 //! Graphs, bars, donuts and tables are drawn as `GraphDraw.cs` and `PanelDraw.cs` do, the
 //! odd parts included: the newest sample is at the left of a graph, and a scale that does

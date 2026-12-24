@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>02:05:09 م</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>10</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>24</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>45 שלום</Name>
+    <Hidden>false</Hidden>
+    <X>250</X>
+    <Y>10</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>24</FontSize>
+    <Color>#FFFF8080</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>שלום 45 °C</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>60</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>24</FontSize>
+    <Color>#FF80FF80</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>true</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>300</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>CPU שלום עולם 99%</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>110</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>24</FontSize>
+    <Color>#FF8080FF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>true</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>0</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>שלום עולם 45 שלום CPU load עולם 99%</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>160</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>18</FontSize>
+    <Color>#FFFFFF80</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>true</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>false</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>300</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>שלום עולם 45 שלום CPU load עולם 99%</Name>
+    <Hidden>false</Hidden>
+    <X>330</X>
+    <Y>160</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>24</FontSize>
+    <Color>#FF80FFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>false</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>140</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>الحرارة مرحبا 45</Name>
+    <Hidden>false</Hidden>
+    <X>10</X>
+    <Y>300</Y>
+    <Rotation>0</Rotation>
+    <Font>DejaVu Sans</Font>
+    <FontSize>24</FontSize>
+    <Color>#FFFFFFFF</Color>
+    <FontStyle>Regular</FontStyle>
+    <Bold>false</Bold>
+    <Italic>false</Italic>
+    <Underline>false</Underline>
+    <Strikeout>false</Strikeout>
+    <RightAlign>false</RightAlign>
+    <CenterAlign>true</CenterAlign>
+    <Wrap>true</Wrap>
+    <Ellipsis>true</Ellipsis>
+    <Width>460</Width>
+    <Height>0</Height>
+    <Marquee>false</Marquee>
+    <MarqueeSpeed>50</MarqueeSpeed>
+    <MarqueeSpacing>40</MarqueeSpacing>
+    <GlowRadius>8</GlowRadius>
+    <GlowEnabled>false</GlowEnabled>
+    <GlowColor>#000000</GlowColor>
+    <GlowBlendMode>SrcOver</GlowBlendMode>
+  </DisplayItem>
+</ArrayOfDisplayItem>

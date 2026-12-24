@@ -19,6 +19,7 @@ ip-model.workspace = true
 ip-sensors.workspace = true
 skia-safe.workspace = true
 thiserror.workspace = true
+unicode-bidi.workspace = true
 unicode-linebreak.workspace = true
 unicode-segmentation.workspace = true
 

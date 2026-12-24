@@ -40,6 +40,7 @@ skia-safe = { version = "=0.159.0", features = ["ganesh", "vulkan", "svg", "text
 harfrust = "0.16"
 unicode-linebreak = "0.1.5"
 unicode-segmentation = "1.14"
+unicode-bidi = { version = "0.3.18", default-features = false, features = ["hardcoded-data", "std"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

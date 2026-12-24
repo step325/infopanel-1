@@ -40,6 +40,7 @@ impl FontLibrary {
             characters: &[u32::from('…')],
             start: 0,
             pitch: pitch(&face, &base),
+            rtl: block.base_rtl,
         };
         Ok(ellipsis(shape(face, &piece, block.size)?))
     }
@@ -62,7 +63,7 @@ impl FontLibrary {
         remove(line, total + dots.width - max);
         line.runs.push(dots);
         block.height -= line.height;
-        layout_line(line);
+        layout_line(line, block.base_rtl);
         block.height += line.height;
         Ok(())
     }

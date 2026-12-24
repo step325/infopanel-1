@@ -4,6 +4,7 @@ use skia_safe::Typeface;
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::FontLibrary;
+use super::spaces::is_fallback_space;
 
 /// A stretch of characters drawn with one font.
 pub(super) struct Span {
@@ -24,15 +25,11 @@ fn push(spans: &mut Vec<Span>, start: usize, end: usize, typeface: Typeface) {
     if start >= end {
         return;
     }
-    // Contiguous spans of one font are shaped together, which keeps the kerning.
-    match spans.last_mut() {
-        Some(last) if last.typeface.unique_id() == typeface.unique_id() => last.end = end,
-        _ => spans.push(Span {
-            start,
-            end,
-            typeface,
-        }),
-    }
+    spans.push(Span {
+        start,
+        end,
+        typeface,
+    });
 }
 
 impl FontLibrary {
@@ -65,7 +62,9 @@ impl FontLibrary {
         base.unichars_to_glyphs(&characters, &mut glyphs);
         let (mut spans, mut done, mut at) = (Vec::new(), 0, 0);
         while at < characters.len() {
+            // A space the font lacks stays with it: the shaper gives it a width.
             let missing = glyphs[at] == 0
+                && !is_fallback_space(characters[at] as u32)
                 && starts[at]
                 && self.match_character(base, characters[at] as u32).is_some();
             if !missing {

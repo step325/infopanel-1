@@ -142,3 +142,51 @@ align-er240	DejaVu Sans	Regular	20	1.33	er	240	Aligned text\nshort
 align-ec0	DejaVu Sans	Regular	20	1.33	ec	0	Aligned text\nshort
 align-ec240	DejaVu Sans	Regular	20	1.33	ec	240	Aligned text\nshort
 right-cut	Liberation Sans	Regular	20	1.33	werc	120	The quick brown fox jumps over the lazy dog
+bidi-ar-clock	DejaVu Sans	-	20	1.33	we	0	02:05:09 م
+bidi-he-number	DejaVu Sans	-	20	1.33	we	0	45 שלום
+bidi-he-temperature	DejaVu Sans	-	20	1.33	we	0	שלום 45 °C
+bidi-latin-he	Liberation Sans	-	20	1.33	we	0	CPU שלום 45
+bidi-ar-joined	DejaVu Sans	-	20	1.33	we	0	الحرارة 45 °C
+bidi-ar-digits	DejaVu Sans	Regular	20	1.33	we	0	٤٥ مرحبا 12
+bidi-brackets	DejaVu Sans	-	20	1.33	we	0	(שלום) [45] עולם
+bidi-levels	Liberation Sans	-	20	1.33	we	0	abc שלום 12abc 3
+bidi-mono	Liberation Mono	Regular	20	1.33	we	0	ab שלום مرحبا cd 45
+bidi-newline	Liberation Sans	Regular	20	1.33	e	0	abc\nשלום 45\nעולם
+bidi-newline-rtl	Liberation Sans	Regular	20	1.33	e	0	שלום\nabc 45
+bidi-he90-e	DejaVu Sans	Regular	20	1.33	e	90	שלום עולם 45 שלום CPU load עולם 99%
+bidi-mixed90-e	Liberation Sans	Regular	20	1.33	e	90	CPU שלום עולם 45 שלום CPU load עולם 99%
+bidi-he90-we	DejaVu Sans	Regular	20	1.33	we	90	שלום עולם 45 שלום CPU load עולם 99%
+bidi-mixed90-we	Liberation Sans	Regular	20	1.33	we	90	CPU שלום עולם 45 שלום CPU load עולם 99%
+bidi-he90-w	DejaVu Sans	Regular	20	1.33	w	90	שלום עולם 45 שלום CPU load עולם 99%
+bidi-mixed90-w	Liberation Sans	Regular	20	1.33	w	90	CPU שלום עולם 45 שלום CPU load עולם 99%
+bidi-ar90-e	DejaVu Sans	Regular	20	1.33	e	90	الحرارة مرحبا 45 الحرارة
+bidi-he220-e	DejaVu Sans	Regular	20	1.33	e	220	שלום עולם 45 שלום CPU load עולם 99%
+bidi-mixed220-e	Liberation Sans	Regular	20	1.33	e	220	CPU שלום עולם 45 שלום CPU load עולם 99%
+bidi-he220-we	DejaVu Sans	Regular	20	1.33	we	220	שלום עולם 45 שלום CPU load עולם 99%
+bidi-mixed220-we	Liberation Sans	Regular	20	1.33	we	220	CPU שלום עולם 45 שלום CPU load עולם 99%
+bidi-he220-w	DejaVu Sans	Regular	20	1.33	w	220	שלום עולם 45 שלום CPU load עולם 99%
+bidi-mixed220-w	Liberation Sans	Regular	20	1.33	w	220	CPU שלום עולם 45 שלום CPU load עולם 99%
+bidi-ar220-e	DejaVu Sans	Regular	20	1.33	e	220	الحرارة مرحبا 45 الحرارة
+bidi-box-we	DejaVu Sans	Regular	20	1.33	we	240	שלום 45
+bidi-box-wer	DejaVu Sans	Regular	20	1.33	wer	240	שלום 45
+bidi-box-wec	DejaVu Sans	Regular	20	1.33	wec	240	שלום 45
+bidi-right-nowidth	DejaVu Sans	Regular	20	1.33	wer	0	שלום 45
+bidi-rules	Liberation Sans	Regular	20	1.33	bius	130	CPU שלום עולם  world
+bidi-trailing	Liberation Sans	Regular	20	1.33	eus	110	CPU שלום   world
+space-thin	Liberation Mono	Regular	20	1.33	we	0	72 °C
+space-nnbsp	Liberation Mono	Regular	20	1.33	we	0	72 °C
+space-em	Liberation Mono	Regular	20	1.33	we	0	12 345
+space-ideographic	Liberation Sans	Regular	20	1.33	we	0	CPU　45
+space-zero-width	Liberation Sans	Regular	20	1.33	we	0	CPU​45
+space-zero-width-mono	Liberation Mono	Regular	20	1.33	we	0	CPU​45
+space-fallback	Liberation Sans	Regular	20	1.33	we	0	温 度　度
+space-third-em	Liberation Mono	Regular	20	1.33	we	0	12 345
+space-medium-math	Liberation Mono	Regular	33	1.33	we	0	12 345
+space-kerned	Liberation Sans	Regular	33	1.33	we	0	 T
+space-marked	Liberation Mono	Regular	33	1.33	we	0	 ּו
+space-figure	Liberation Mono	Regular	20	1.33	we	0	1 2 3
+bidi-zwnj-persian	DejaVu Sans	-	20	1.33	we	0	می‌شود 45
+bidi-zwnj-latin	DejaVu Sans	-	20	1.33	we	0	CPU می‌شود
+bidi-soft-hyphen	Liberation Sans	-	20	1.33	we	0	ש­45
+bidi-override	DejaVu Sans	-	20	1.33	we	0	‮45
+bidi-embedded-space	DejaVu Sans	-	20	1.33	e	220	‭ 

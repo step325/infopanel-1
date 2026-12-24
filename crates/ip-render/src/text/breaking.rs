@@ -4,7 +4,6 @@ use super::FontLibrary;
 use super::block::Block;
 use super::breaks::{Break, mandatory, opportunities};
 use super::classes::is_space;
-use super::run::GlyphRun;
 use crate::RenderError;
 
 /// Where the best break of the line so far is.
@@ -35,7 +34,7 @@ impl FontLibrary {
                 continue;
             }
             let (split, end) = block.cut(&mut scan, index, required);
-            block.build_line(split, end);
+            self.build_line(block, split, end)?;
             scan.split_run = None;
             (index, consumed) = (0, 0.0);
             if !self.has_room(block)? {
@@ -44,7 +43,7 @@ impl FontLibrary {
         }
         if !block.runs.is_empty() {
             let count = block.runs.len();
-            block.build_line(count, count);
+            self.build_line(block, count, count)?;
             self.has_room(block)?;
         }
         Ok(())
@@ -143,10 +142,5 @@ impl Block {
             end += 1;
         }
         (split, end)
-    }
-
-    fn build_line(&mut self, split: usize, end: usize) {
-        let runs: Vec<GlyphRun> = self.runs.drain(..end.min(self.runs.len())).collect();
-        self.add_line(runs, split);
     }
 }

@@ -2,7 +2,8 @@
   <!-- Drawing oracle for crates/ip-render: the text functions of the original C#, cut out of
        SkiaGraphics.cs and PanelDraw.cs by extract.sh, on the SkiaSharp and RichTextKit
        versions of the Windows program. From the workspace root:
-       dotnet run -c Release (with this project) crates/ip-render/tests/data/text -->
+       dotnet run -c Release (with this project) crates/ip-render/tests/data/text
+       It also dumps the characters RichTextKit counts as spaces (Spaces.cs). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>

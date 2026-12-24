@@ -1,7 +1,8 @@
 //! Text as `SkiaGraphics` draws it: the system font the C# picks, then the layout of
 //! `Topten.RichTextKit` 0.4.167 (Apache-2.0), of which this is a port of the part the
-//! program uses: one style, left to right, wrapping, ellipsis and three alignments.
+//! program uses: one style, both directions, wrapping, ellipsis and three alignments.
 
+mod bidi;
 mod block;
 mod breaking;
 mod breaks;
@@ -16,9 +17,11 @@ mod lines;
 mod names;
 mod paint;
 mod pair_table;
+mod reorder;
 mod run;
 mod select;
 mod shape;
+mod spaces;
 mod table;
 
 pub use library::{FaceInfo, FontLibrary, InstalledFont};
@@ -72,7 +75,7 @@ pub struct TextLine {
     pub baseline: f32,
     /// Width without the trailing spaces.
     pub width: f32,
-    /// The runs of glyphs, in reading order.
+    /// The runs of glyphs, in the order of the text; `x` says where each one is.
     pub runs: Vec<GlyphRun>,
 }
 
