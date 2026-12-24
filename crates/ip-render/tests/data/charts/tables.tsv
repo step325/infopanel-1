@@ -1,0 +1,6 @@
+# table	row of cells; the first row of a table names its columns
+drives	Drive|Used|Free|Temp
+drives	C:|81.5%|120.0GB|41.0°C
+drives	D: a very long volume name|7.0%|1.8TB|35.5°C
+drives	E:|100%|0.0B|29.0°C
+drives	F:|0%|500.0GB|

@@ -7,7 +7,7 @@ mod common;
 use common::context;
 use ip_eval::Locale;
 use ip_frame::{AlphaType, PixelFormat};
-use ip_model::{BarItem, DisplayItem, GroupItem, Profile, TextItem};
+use ip_model::{DisplayItem, GroupItem, Profile, ShapeItem, TextItem};
 use ip_render::{RenderError, Rendered, Renderer, position};
 use ip_sensors::Snapshot;
 
@@ -113,11 +113,11 @@ fn an_item_that_fails_is_reported_and_the_others_are_drawn() {
 
 #[test]
 fn kinds_not_drawn_yet_are_reported_not_skipped_in_silence() {
-    let rendered = draw(vec![DisplayItem::Bar(BarItem::default())], "#FF000000");
+    let rendered = draw(vec![DisplayItem::Shape(ShapeItem::default())], "#FF000000");
     let [failure] = rendered.failures.as_slice() else {
         panic!("{:?}", rendered.failures);
     };
-    assert!(matches!(failure.error, RenderError::NotDrawnYet("bar")));
+    assert!(matches!(failure.error, RenderError::NotDrawnYet("shape")));
 }
 
 #[test]

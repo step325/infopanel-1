@@ -1,0 +1,8 @@
+# name	width	height	background	fontScale	scale
+line	340	290	#FF101418	1	1
+thresholds	340	290	#FF101418	1	1
+histogram	340	290	#FF101418	1	1
+bar	340	320	#FF101418	1	1
+donut	400	300	#FF101418	1	1
+table	420	320	#FF101418	1.33	1
+placed	260	200	#FF101418	1	0.5

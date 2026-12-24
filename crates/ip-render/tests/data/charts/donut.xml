@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>third at 5,5</Name><X>5</X><Y>5</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>third</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>full at 105,5</Name><X>105</X><Y>5</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>full</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>mid at 205,5</Name><X>205</X><Y>5</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>true</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>full at 305,5</Name><X>305</X><Y>5</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>true</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>full</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>mid at 5,105</Name><X>5</X><Y>105</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>true</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>270</Span><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>full at 105,105</Name><X>105</X><Y>105</Y><Rotation>135</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>270</Span><SensorType>Plugin</SensorType><PluginSensorId>full</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>high at 205,105</Name><X>205</X><Y>105</Y><Rotation>180</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>180</Span><Background>false</Background><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>mid at 305,105</Name><X>305</X><Y>105</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>80</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>third at 5,205</Name><X>5</X><Y>205</Y><Rotation>0</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>third</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>mid at 105,205</Name><X>105</X><Y>205</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>300</Span><FlipX>true</FlipX><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>zero at 205,205</Name><X>205</X><Y>205</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>true</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>90</Span><SensorType>Plugin</SensorType><PluginSensorId>zero</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>high at 305,205</Name><X>305</X><Y>205</Y><Rotation>90</Rotation><Width>41</Width><Height>20</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>6</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>none at 355,250</Name><X>355</X><Y>250</Y><Rotation>90</Rotation><Width>40</Width><Height>40</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>none</PluginSensorId>
+  </DisplayItem>
+</ArrayOfDisplayItem>

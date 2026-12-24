@@ -19,6 +19,7 @@ mod pair_table;
 mod run;
 mod select;
 mod shape;
+mod table;
 
 pub use library::{FaceInfo, FontLibrary, InstalledFont};
 pub use names::extract_base_family_name;

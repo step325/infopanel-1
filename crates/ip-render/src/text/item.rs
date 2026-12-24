@@ -9,7 +9,7 @@ use crate::placement::{position, with_clip};
 use crate::scene::Painter;
 
 /// What the element asks of the font engine at this scale.
-fn request(style: &TextStyle, scale: f32) -> TextRequest<'_> {
+pub(super) fn request(style: &TextStyle, scale: f32) -> TextRequest<'_> {
     TextRequest {
         font: FontChoice {
             family: &style.font,
@@ -29,7 +29,7 @@ fn request(style: &TextStyle, scale: f32) -> TextRequest<'_> {
     }
 }
 
-fn glow(style: &TextStyle) -> Option<Glow<'_>> {
+pub(super) fn glow(style: &TextStyle) -> Option<Glow<'_>> {
     style.glow_enabled.then_some(Glow {
         radius: style.glow_radius,
         color: &style.glow_color,

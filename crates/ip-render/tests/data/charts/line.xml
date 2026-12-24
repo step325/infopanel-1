@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>wave at 5,5</Name><X>5</X><Y>5</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><SensorType>Plugin</SensorType><PluginSensorId>wave</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>short at 175,5</Name><X>175</X><Y>5</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><SensorType>Plugin</SensorType><PluginSensorId>short</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>wave at 5,75</Name><X>5</X><Y>75</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>5</Thickness><Step>7</Step><Fill>false</Fill><Frame>false</Frame><Background>false</Background><SensorType>Plugin</SensorType><PluginSensorId>wave</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>signed at 175,75</Name><X>175</X><Y>75</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><MinValue>-50</MinValue><MaxValue>50</MaxValue><SensorType>Plugin</SensorType><PluginSensorId>signed</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>wave at 5,145</Name><X>5</X><Y>145</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><MinValue>20</MinValue><MaxValue>60</MaxValue><SensorType>Plugin</SensorType><PluginSensorId>wave</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>wave at 175,145</Name><X>175</X><Y>145</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><AutoValue>true</AutoValue><SensorType>Plugin</SensorType><PluginSensorId>wave</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>short at 5,215</Name><X>5</X><Y>215</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><FlipX>true</FlipX><SensorType>Plugin</SensorType><PluginSensorId>short</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>none at 175,215</Name><X>175</X><Y>215</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><SensorType>Plugin</SensorType><PluginSensorId>none</PluginSensorId>
+  </DisplayItem>
+</ArrayOfDisplayItem>

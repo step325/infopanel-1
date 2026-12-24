@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Drawing oracle for the tables and charts of crates/ip-render: GraphDraw.cs of the
+       Windows program, compiled as it is, and the drawing members of SkiaGraphics.cs and
+       PanelDraw.cs cut out by extract.sh, together with the text functions of the render
+       oracle. The scenes, sensors and tables it reads are written by scenes.py.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-render/tests/data/charts -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>InfoPanel.Drawing</RootNamespace>
+    <NoWarn>CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel/Drawing/GraphDraw.cs" Link="GraphDraw.cs" />
+    <Compile Include="../../../InfoPanel/Drawing/GradientType.cs" Link="GradientType.cs" />
+    <Compile Include="../render/Copied.g.cs" Link="Text.g.cs" />
+    <Compile Include="../render/Stubs.cs" Link="TextStubs.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.2" />
+    <PackageReference Include="Topten.RichTextKit" Version="0.4.167" />
+    <PackageReference Include="HarfBuzzSharp" Version="7.3.0.3" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="7.3.0.3" />
+  </ItemGroup>
+</Project>

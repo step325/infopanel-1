@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TableSensorDisplayItem">
+    <Name>table</Name><X>5</X><Y>5</Y><Font>Liberation Sans</Font><FontStyle>Regular</FontStyle><FontSize>13</FontSize><Color>#FFE0E0E0</Color><PluginSensorId>drives</PluginSensorId><TableFormat>0:60|1:50|2:60|3:50</TableFormat>
+  </DisplayItem>
+  <DisplayItem xsi:type="TableSensorDisplayItem">
+    <Name>table</Name><X>5</X><Y>100</Y><Font>Liberation Sans</Font><FontStyle>Regular</FontStyle><FontSize>13</FontSize><Color>#FFE0E0E0</Color><PluginSensorId>drives</PluginSensorId><TableFormat>0:80|1:60|2:70</TableFormat><RightAlign>true</RightAlign><MaxRows>2</MaxRows>
+  </DisplayItem>
+  <DisplayItem xsi:type="TableSensorDisplayItem">
+    <Name>table</Name><X>260</X><Y>100</Y><Font>Liberation Sans</Font><FontStyle>Regular</FontStyle><FontSize>13</FontSize><Color>FFFFD040</Color><PluginSensorId>drives</PluginSensorId><TableFormat>1:60|9:10|x|0:80|2</TableFormat><ShowHeader>false</ShowHeader>
+  </DisplayItem>
+  <DisplayItem xsi:type="TableSensorDisplayItem">
+    <Name>table</Name><X>5</X><Y>170</Y><Font>Liberation Sans</Font><FontStyle></FontStyle><FontSize>13</FontSize><Color>#FFE0E0E0</Color><PluginSensorId>drives</PluginSensorId><TableFormat>0:50|1:60</TableFormat><Wrap>false</Wrap><Ellipsis>false</Ellipsis><Bold>true</Bold>
+  </DisplayItem>
+  <DisplayItem xsi:type="TableSensorDisplayItem">
+    <Name>table</Name><X>160</X><Y>170</Y><Font>Liberation Sans</Font><FontStyle>Regular</FontStyle><FontSize>13</FontSize><Color>#FFE0E0E0</Color><PluginSensorId>drives</PluginSensorId><TableFormat>0:60|3:60</TableFormat><GlowEnabled>true</GlowEnabled><GlowColor>#FFFF4040</GlowColor><GlowRadius>3</GlowRadius><Rotation>45</Rotation>
+  </DisplayItem>
+</ArrayOfDisplayItem>

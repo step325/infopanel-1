@@ -14,13 +14,11 @@ mod common;
 
 use std::fs;
 
-use common::{context, data, number, rows};
+use common::{Budget, context, data, mismatch, number, rows};
 use ip_eval::Locale;
 use ip_model::{Profile, read_display_items};
-use ip_render::{Pixels, Renderer, compare};
+use ip_render::{Pixels, Renderer};
 use ip_sensors::Snapshot;
-
-const CHANNEL_TOLERANCE: u8 = 2;
 
 /// Pixels allowed over the tolerance, by scene; 0 for those not listed.
 const BUDGETS: [(&str, usize); 3] = [("fonts", 900), ("wrap", 3000), ("common", 250)];
@@ -51,22 +49,12 @@ fn every_scene_looks_like_the_oracle_observed() {
     for row in rows("scenes.tsv") {
         let name = &row[0];
         let actual = render(&row, &mut renderer);
-        let png = fs::read(data(&format!("{name}.png"))).unwrap();
-        let reference = Pixels::from_png(&png).unwrap();
-        let comparison = compare(&reference, &actual, CHANNEL_TOLERANCE).unwrap();
-        println!(
-            "{name}: max {}, mean {:.4}, over tolerance {}",
-            comparison.max_delta, comparison.mean_delta, comparison.different
-        );
         let budget = BUDGETS.iter().find(|(scene, _)| scene == name);
-        if comparison.different > budget.map_or(0, |(_, pixels)| *pixels) {
-            let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
-            let actual_png = folder.join(format!("{name}-actual.png"));
-            fs::write(actual_png, actual.to_png().unwrap()).unwrap();
-            let diff = comparison.diff.to_png().unwrap();
-            fs::write(folder.join(format!("{name}-diff.png")), diff).unwrap();
-            failed.push(format!("{name} ({})", folder.display()));
-        }
+        let budget = Budget {
+            pixels: budget.map_or(0, |(_, pixels)| *pixels),
+            max_delta: u8::MAX,
+        };
+        failed.extend(mismatch("text", name, &actual, budget));
     }
     assert!(failed.is_empty(), "scenes that differ: {failed:?}");
 }

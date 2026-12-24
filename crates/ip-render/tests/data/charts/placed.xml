@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>wave at 11,13</Name><X>11</X><Y>13</Y><Width>201</Width><Height>81</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><Rotation>20</Rotation><SensorType>Plugin</SensorType><PluginSensorId>wave</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 21,201</Name><X>21</X><Y>201</Y><Width>301</Width><Height>31</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><CornerRadius>9</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>third at 381,27</Name><X>381</X><Y>27</Y><Rotation>90</Rotation><Width>121</Width><Height>121</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><SensorType>Plugin</SensorType><PluginSensorId>third</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="TableSensorDisplayItem">
+    <Name>table</Name><X>21</X><Y>261</Y><Font>Liberation Sans</Font><FontStyle>Regular</FontStyle><FontSize>27</FontSize><Color>#FFE0E0E0</Color><PluginSensorId>drives</PluginSensorId><TableFormat>0:60|1:70</TableFormat>
+  </DisplayItem>
+</ArrayOfDisplayItem>

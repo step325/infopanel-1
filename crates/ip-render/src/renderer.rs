@@ -4,6 +4,7 @@ use ip_frame::Frame;
 use ip_model::{DisplayItem, Profile};
 use skia_safe::Color;
 
+use crate::chart::ChartMemory;
 use crate::color::parse_color;
 use crate::scene::{FrameContext, ItemFailure, Painter};
 use crate::surface::Surface;
@@ -18,11 +19,12 @@ pub struct Rendered {
     pub failures: Vec<ItemFailure>,
 }
 
-/// Owns the surface and the fonts. It is not `Send`: it lives on the drawing thread.
+/// Owns the surface, the fonts and what the charts remember. It is not `Send`: it lives on the drawing thread.
 #[derive(Default)]
 pub struct Renderer {
     fonts: FontLibrary,
     surface: Option<Surface>,
+    charts: ChartMemory,
 }
 
 impl Renderer {
@@ -59,6 +61,9 @@ impl Renderer {
             fonts: &mut self.fonts,
             context,
             font_scale: profile.font_scale,
+            charts: &mut self.charts,
+            profile: profile.guid,
+            place: Vec::new(),
             failures: Vec::new(),
         };
         painter.items(items);

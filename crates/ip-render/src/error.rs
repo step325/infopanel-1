@@ -23,6 +23,9 @@ pub enum RenderError {
     /// The kind of element this crate does not draw yet.
     #[error("elements of kind {0} are not drawn yet")]
     NotDrawnYet(&'static str),
+    /// A donut narrower than two pixels has no ring; the C# throws on it.
+    #[error("no ring in a donut {0} pixels wide")]
+    Donut(i32),
     /// A picture cannot be decoded or encoded.
     #[error("cannot {0} the picture")]
     Picture(&'static str),

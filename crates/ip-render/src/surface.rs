@@ -1,7 +1,7 @@
 //! The CPU surface the drawing thread owns.
 
 use ip_frame::{AlphaType as FrameAlpha, Frame, PixelFormat};
-use skia_safe::{AlphaType, Canvas, ColorType, ImageInfo, surfaces};
+use skia_safe::{AlphaType, Canvas, ColorType, Image, ImageInfo, surfaces};
 
 use crate::RenderError;
 
@@ -42,6 +42,11 @@ impl Surface {
 
     pub(crate) fn canvas(&mut self) -> &Canvas {
         self.surface.canvas()
+    }
+
+    /// What is drawn, as a picture to copy elsewhere.
+    pub(crate) fn image(&mut self) -> Image {
+        self.surface.image_snapshot()
     }
 
     /// A copy of the pixels, which is all that leaves the drawing thread.

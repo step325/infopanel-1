@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 5,5</Name><X>5</X><Y>5</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>high at 175,5</Name><X>175</X><Y>5</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><Gradient>false</Gradient><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 5,35</Name><X>5</X><Y>35</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><CornerRadius>12</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>low at 175,35</Name><X>175</X><Y>35</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><CornerRadius>20</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>low</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 5,65</Name><X>5</X><Y>65</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><Frame>false</Frame><CornerRadius>8</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>third at 175,65</Name><X>175</X><Y>65</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><Background>false</Background><SensorType>Plugin</SensorType><PluginSensorId>third</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>over at 5,95</Name><X>5</X><Y>95</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><CornerRadius>6</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>over</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>zero at 175,95</Name><X>175</X><Y>95</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><CornerRadius>6</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>zero</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>none at 5,125</Name><X>5</X><Y>125</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><SensorType>Plugin</SensorType><PluginSensorId>none</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 175,125</Name><X>175</X><Y>125</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><AutoValue>true</AutoValue><MaxValue>60</MaxValue><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 5,155</Name><X>5</X><Y>155</Y><Width>24</Width><Height>150</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>low at 35,155</Name><X>35</X><Y>155</Y><Width>40</Width><Height>150</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><CornerRadius>20</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>low</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>high at 85,155</Name><X>85</X><Y>155</Y><Width>30</Width><Height>150</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><FlipX>true</FlipX><Frame>false</Frame><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 125,155</Name><X>125</X><Y>155</Y><Width>60</Width><Height>60</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 195,155</Name><X>195</X><Y>155</Y><Width>2</Width><Height>30</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>high at 205,165</Name><X>205</X><Y>165</Y><Width>120</Width><Height>20</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><Rotation>30</Rotation><CornerRadius>4</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>third at 205,220</Name><X>205</X><Y>220</Y><Width>120</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><FlipX>true</FlipX><SensorType>Plugin</SensorType><PluginSensorId>third</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>high at 205,255</Name><X>205</X><Y>255</Y><Width>120</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#8040FF80</Color><GradientColor>#C0104020</GradientColor><CornerRadius>6</CornerRadius><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>high at 205,285</Name><X>205</X><Y>285</Y><Width>120</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#8040FF80</Color><GradientColor>#FF104020</GradientColor><Gradient>false</Gradient><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+</ArrayOfDisplayItem>

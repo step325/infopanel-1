@@ -1,9 +1,13 @@
 //! The rules common to every element: visibility, order, groups and failures.
 
+use std::time::Duration;
+
 use ip_eval::{TextContent, TextContext, text_content};
-use ip_model::DisplayItem;
+use ip_model::{DisplayItem, Guid};
+use ip_sensors::History;
 use skia_safe::Canvas;
 
+use crate::chart::ChartMemory;
 use crate::{FontLibrary, RenderError};
 
 /// What a frame reads besides the profile.
@@ -16,6 +20,22 @@ pub struct FrameContext<'a> {
     pub utc_millis: i64,
     /// 1 for the frame at its size, less for a preview.
     pub scale: f32,
+    /// What graphs, bars and donuts read besides the readings.
+    pub charts: ChartClock<'a>,
+}
+
+/// The samples of the charts and the pace of their animations.
+#[derive(Debug, Clone, Copy)]
+pub struct ChartClock<'a> {
+    /// The samples. A frame with a chart adds one to every series when it is due, so
+    /// all consumers share one history.
+    pub history: &'a History,
+    /// Time from any fixed, monotonic origin.
+    pub now: Duration,
+    /// The `TargetFrameRate` setting, which sets the pace of the animations.
+    pub frame_rate: i32,
+    /// A still picture: values are shown at once.
+    pub preview: bool,
 }
 
 /// An element that was left out of the frame.
@@ -33,6 +53,10 @@ pub(crate) struct Painter<'a, 'c> {
     pub(crate) fonts: &'a mut FontLibrary,
     pub(crate) context: &'a FrameContext<'c>,
     pub(crate) font_scale: f32,
+    pub(crate) charts: &'a mut ChartMemory,
+    pub(crate) profile: Guid,
+    /// Where the item being drawn is: its index in the list, and in each group.
+    pub(crate) place: Vec<usize>,
     pub(crate) failures: Vec<ItemFailure>,
 }
 
@@ -40,16 +64,18 @@ impl Painter<'_, '_> {
     /// Draws the visible items in order. A failure leaves out its item only, and no
     /// item can leave the canvas turned or clipped for the next.
     pub(crate) fn items(&mut self, items: &[DisplayItem]) {
-        for item in items {
+        for (index, item) in items.iter().enumerate() {
             if item.base().is_some_and(|base| base.hidden) {
                 continue;
             }
             let saved = self.canvas.save();
+            self.place.push(index);
             if let Err(error) = self.item(item) {
                 let name = item.base().map(|base| base.name.clone());
                 let name = name.unwrap_or_default();
                 self.failures.push(ItemFailure { name, error });
             }
+            self.place.pop();
             self.canvas.restore_to_count(saved);
         }
     }
@@ -66,6 +92,9 @@ impl Painter<'_, '_> {
             DisplayItem::Clock(text) => self.text_family(item, &text.base, &text.style),
             DisplayItem::Calendar(text) => self.text_family(item, &text.base, &text.style),
             DisplayItem::TableSensor(text) => self.text_family(item, &text.base, &text.style),
+            DisplayItem::Graph(graph) => self.graph(graph),
+            DisplayItem::Bar(bar) => self.bar(bar),
+            DisplayItem::Donut(donut) => self.donut(donut),
             other => Err(RenderError::NotDrawnYet(kind(other))),
         }
     }
@@ -78,7 +107,7 @@ impl Painter<'_, '_> {
     ) -> Result<(), RenderError> {
         match text_content(item, &self.context.text) {
             Some(TextContent::Text { text, color }) => self.text(base, style, &text, &color),
-            Some(TextContent::Table(_)) => Err(RenderError::NotDrawnYet("table")),
+            Some(TextContent::Table(table)) => self.table(base, style, &table),
             None => Ok(()),
         }
     }
@@ -90,9 +119,6 @@ fn kind(item: &DisplayItem) -> &'static str {
         DisplayItem::HttpImage(_) => "HTTP image",
         DisplayItem::SensorImage(_) => "sensor image",
         DisplayItem::Gauge(_) => "gauge",
-        DisplayItem::Graph(_) => "graph",
-        DisplayItem::Bar(_) => "bar",
-        DisplayItem::Donut(_) => "donut",
         DisplayItem::Shape(_) => "shape",
         DisplayItem::Guide(_) => "guide",
         _ => "unknown",

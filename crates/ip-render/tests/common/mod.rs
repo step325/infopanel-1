@@ -7,21 +7,32 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::LazyLock;
+use std::time::Duration;
 
 use ip_dotnet::{DateTimeValue, DayOfWeek};
 use ip_eval::{Locale, TextContext};
-use ip_render::{FontChoice, FontLibrary, FrameContext};
-use ip_sensors::Snapshot;
+use ip_render::{ChartClock, FontChoice, FontLibrary, FrameContext, Pixels, compare};
+use ip_sensors::{History, Snapshot};
+
+pub fn data_in(folder: &str, name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(folder)
+        .join(name)
+}
 
 pub fn data(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/data/text")
-        .join(name)
+    data_in("text", name)
 }
 
 /// The rows of a tab separated file, without comments.
 pub fn rows(name: &str) -> Vec<Vec<String>> {
-    let text = fs::read_to_string(data(name)).unwrap();
+    rows_in("text", name)
+}
+
+pub fn rows_in(folder: &str, name: &str) -> Vec<Vec<String>> {
+    let text = fs::read_to_string(data_in(folder, name)).unwrap();
     text.lines()
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
         .map(|line| line.split('\t').map(str::to_owned).collect())
@@ -70,6 +81,9 @@ pub const NOW: DateTimeValue = DateTimeValue {
     offset_minutes: 60,
 };
 
+/// A history nobody fills, for the frames without charts.
+static NO_HISTORY: LazyLock<History> = LazyLock::new(|| History::new(Duration::MAX));
+
 pub fn context<'a>(snapshot: &'a Snapshot, locale: &'a Locale) -> FrameContext<'a> {
     FrameContext {
         text: TextContext {
@@ -79,5 +93,48 @@ pub fn context<'a>(snapshot: &'a Snapshot, locale: &'a Locale) -> FrameContext<'
         },
         utc_millis: 0,
         scale: 1.0,
+        charts: ChartClock {
+            history: &NO_HISTORY,
+            now: Duration::ZERO,
+            frame_rate: 15,
+            preview: true,
+        },
     }
+}
+
+/// Channels may differ by this much before a pixel counts as different.
+const CHANNEL_TOLERANCE: u8 = 2;
+
+/// What a scene may differ by: pixels over the tolerance, and the worst channel.
+#[derive(Clone, Copy)]
+pub struct Budget {
+    pub pixels: usize,
+    pub max_delta: u8,
+}
+
+/// Compares a frame with the reference `<name>.png` of a folder. When it differs by more
+/// than the budget, writes the frame and the difference beside the build and says so.
+#[allow(clippy::print_stdout)]
+pub fn mismatch(folder: &str, name: &str, actual: &Pixels, budget: Budget) -> Option<String> {
+    let reference = fs::read(data_in(folder, &format!("{name}.png"))).unwrap();
+    let reference = Pixels::from_png(&reference).unwrap();
+    let comparison = compare(&reference, actual, CHANNEL_TOLERANCE).unwrap();
+    println!(
+        "{name}: max {}, mean {:.4}, over tolerance {}",
+        comparison.max_delta, comparison.mean_delta, comparison.different
+    );
+    if comparison.different <= budget.pixels && comparison.max_delta <= budget.max_delta {
+        return None;
+    }
+    let out = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let actual_png = out.join(format!("{name}-actual.png"));
+    fs::write(actual_png, actual.to_png().unwrap()).unwrap();
+    let diff = comparison.diff.to_png().unwrap();
+    fs::write(out.join(format!("{name}-diff.png")), diff).unwrap();
+    Some(format!(
+        "{name}: {} pixels, worst {} ({})",
+        comparison.different,
+        comparison.max_delta,
+        out.display()
+    ))
 }

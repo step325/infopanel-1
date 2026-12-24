@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>ramp at 5,5</Name><X>5</X><Y>5</Y><Width>330</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><Threshold>50</Threshold><Threshold2>80</Threshold2><ThresholdColor>#FFDD8800</ThresholdColor><Threshold2Color>#FFFF2020</Threshold2Color><SensorType>Plugin</SensorType><PluginSensorId>ramp</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>wave at 5,75</Name><X>5</X><Y>75</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>3</Thickness><Step>4</Step><Threshold2>70</Threshold2><Threshold2Color>#FFFF2020</Threshold2Color><Fill>false</Fill><SensorType>Plugin</SensorType><PluginSensorId>wave</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>ramp at 175,75</Name><X>175</X><Y>75</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>HISTOGRAM</Type><Thickness>5</Thickness><Step>1</Step><Threshold>50</Threshold><Threshold2>80</Threshold2><ThresholdColor>#FFDD8800</ThresholdColor><Threshold2Color>#FFFF2020</Threshold2Color><SensorType>Plugin</SensorType><PluginSensorId>ramp</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>wave at 5,145</Name><X>5</X><Y>145</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><Threshold>50</Threshold><Threshold2>80</Threshold2><ThresholdColor>#FFDD8800</ThresholdColor><Threshold2Color>#FFFF2020</Threshold2Color><SensorType>Plugin</SensorType><PluginSensorId>wave</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>low at 175,145</Name><X>175</X><Y>145</Y><Width>160</Width><Height>60</Height><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40C0FF</Color><FillColor>#6040C0FF</FillColor><Type>LINE</Type><Thickness>2</Thickness><Step>4</Step><Threshold>50</Threshold><Threshold2>80</Threshold2><ThresholdColor>#FFDD8800</ThresholdColor><Threshold2Color>#FFFF2020</Threshold2Color><SensorType>Plugin</SensorType><PluginSensorId>low</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>mid at 5,215</Name><X>5</X><Y>215</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><Threshold>50</Threshold><Threshold2>80</Threshold2><ThresholdColor>#FFDD8800</ThresholdColor><Threshold2Color>#FFFF2020</Threshold2Color><SensorType>Plugin</SensorType><PluginSensorId>mid</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>high at 175,215</Name><X>175</X><Y>215</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><Threshold>50</Threshold><Threshold2>80</Threshold2><ThresholdColor>#FFDD8800</ThresholdColor><Threshold2Color>#FFFF2020</Threshold2Color><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>third at 5,245</Name><X>5</X><Y>245</Y><Width>160</Width><Height>24</Height><BackgroundColor>#FF303840</BackgroundColor><FrameColor>#FFFFFFFF</FrameColor><Color>#FF40FF80</Color><GradientColor>#FF104020</GradientColor><Gradient>false</Gradient><Threshold>30</Threshold><ThresholdColor>#FFDD8800</ThresholdColor><SensorType>Plugin</SensorType><PluginSensorId>third</PluginSensorId>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>high at 175,195</Name><X>175</X><Y>195</Y><Rotation>90</Rotation><Width>90</Width><Height>90</Height><Frame>false</Frame><BackgroundColor>#FF404850</BackgroundColor><Color>#FFFF8040</Color><FrameColor>#FFFFFFFF</FrameColor><Thickness>12</Thickness><Span>360</Span><Threshold>50</Threshold><Threshold2>80</Threshold2><ThresholdColor>#FFDD8800</ThresholdColor><Threshold2Color>#FFFF2020</Threshold2Color><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId>
+  </DisplayItem>
+</ArrayOfDisplayItem>
