@@ -185,60 +185,60 @@ zona;id;funzione;stato;nota
 03;03-71;Nomi di file ripuliti, sottocartelle, URL validi;da-fare;
 03;03-72;Lettura di valori da dizionario (import SensorPanel);da-fare;
 03;03-73;Descrizione degli enum;da-fare;
-04;04-01;Apertura della memoria condivisa locale di HWiNFO;da-fare;
-04;04-02;Scoperta dei PC remoti, con nuova ricerca ogni 5 giri;da-fare;
-04;04-03;Lettura di intestazione, gruppi e letture;da-fare;
-04;04-04;Rilevamento della memoria «DEAD» e ricollegamento;da-fare;
-04;04-05;Registro delle letture HWiNFO con ordine originale;da-fare;
-04;04-06;Elenco delle connessioni con nome leggibile;da-fare;
-04;04-07;Stato «HWiNFO disponibile» che scopre le istruzioni;da-fare;
-04;04-08;Servizio LHM: apertura, ciclo da 2 s, chiusura;da-fare;
-04;04-09;Attivazione e intervallo dei dischi SMART;da-fare;
-04;04-10;Unità delle grandezze LHM;da-fare;
-04;04-11;Ordinamento dei sensori LHM;da-fare;
-04;04-12;Riavvio di LHM al cambio delle impostazioni;da-fare;
-04;04-13;Impostazioni Libre e valori predefiniti;da-fare;
-04;04-14;Rilevamento di PawnIO e testo di stato;da-fare;
-04;04-15;Installazione di PawnIO con richiesta di elevazione;da-fare;
-04;04-16;Proposta di installare PawnIO all'avvio;da-fare;
-04;04-17;Controllo di PawnIO dalle impostazioni e riavvio di LHM;da-fare;
-04;04-18;Lettura unificata delle tre fonti;da-fare;
-04;04-19;Campi di collegamento nei cinque tipi di elemento e nella tabella;da-fare;
-04;04-20;Scelta Now, Min, Max, Average;da-fare;
-04;04-21;Modificatori: moltiplica o dividi, somma, valore assoluto;da-fare;
-04;04-22;Decimali automatici per unità e decimali scelti;da-fare;
-04;04-23;Riscalatura automatica dei prefissi;da-fare;
-04;04-24;Migliaia, unità, spazio, nome;da-fare;
-04;04-25;Colori a due soglie;da-fare;
-04;04-26;Immagine visibile entro un intervallo;da-fare;
-04;04-27;Indice dell'immagine del gauge dal valore;da-fare;
-04;04-28;URL dell'immagine da un sensore di testo;da-fare;
-04;04-29;Storico dei campioni per i grafici;da-fare;
-04;04-30;Ricollegamento per nome all'importazione;da-fare;
-04;04-31;Corrispondenza delle chiavi AIDA64;da-fare;
-04;04-32;Albero dei sensori HWiNFO con dettagli;da-fare;
-04;04-33;Albero dei sensori Libre;da-fare;
-04;04-34;Albero dei sensori dei plugin;da-fare;
-04;04-35;Icone per hardware, categoria e nome;da-fare;
-04;04-36;Aggiunta di un elemento da un sensore;da-fare;
-04;04-37;Sostituzione del sensore di un elemento;da-fare;
-04;04-38;Aggiunta di tabella e immagine HTTP da plugin;da-fare;
-04;04-39;Etichetta della fonte e id esadecimali;da-fare;
-04;04-40;Identificatore e registro dei sensori dei plugin;da-fare;
-04;04-41;Nomi commerciali dei monitor;da-fare;
-04;04-42;Linux: catalogo hwmon e zone termiche con id stabili;da-fare;
-04;04-43;Linux: derivazione dell'identità dell'hardware;da-fare;
-04;04-44;Linux: risoluzione e migrazione dei vecchi id;da-fare;
-04;04-45;Linux: lettura dei soli sensori richiesti;da-fare;
-04;04-46;Linux: potenza dai contatori di energia;da-fare;
-04;04-47;Linux: CPU, memoria, carico, uptime, processi;da-fare;
-04;04-48;Linux: dischi, rete, filesystem, batteria, RAPL;da-fare;
-04;04-49;Linux: NVIDIA con NVML;da-fare;
-04;04-50;Linux: hotspot, VRAM e tensione NVIDIA con NvAPI;da-fare;
-04;04-51;Linux: AMD con ROCm SMI;da-fare;
-04;04-52;Linux: Intel i915 e xe;da-fare;
-04;04-53;Linux: VRAM Intel xe;da-fare;
-04;04-54;Linux: uso per motore Intel xe;da-fare;
+04;04-01;Apertura della memoria condivisa locale di HWiNFO;solo-windows;ip-sensors/src/hwinfo/windows.rs:55, ciclo in hwinfo/monitor.rs:120, logica provata da readings_are_published_at_the_first_tick_and_refreshed_at_the_next con una fonte finta, sul PC Windows va provata l'apertura della memoria vera di HWiNFO in Global (i test di hwinfo_windows.rs usano una memoria creata da loro), poi ip-app deve avviare HwInfoService
+04;04-02;Scoperta dei PC remoti, con nuova ricerca ogni 5 giri;solo-windows;ip-sensors/src/hwinfo/monitor.rs:111 e nomi _REMOTE_n in hwinfo/windows.rs:37, logica provata da new_remotes_are_searched_every_five_ticks e the_search_stops_at_the_first_missing_number, sul PC Windows va provato un HWiNFO con un PC remoto vero collegato, avvio da fare in ip-app
+04;04-03;Lettura di intestazione, gruppi e letture;fatta;ip-sensors/src/hwinfo/layout.rs:61, test oracle_readings_keep_keys_order_names_units_and_values
+04;04-04;Rilevamento della memoria «DEAD» e ricollegamento;solo-windows;ip-sensors/src/hwinfo/monitor.rs:120 e :169, logica provata da dead_memory_is_dropped_and_never_connected e hwinfo_closing_and_starting_again_is_followed, sul PC Windows va provato chiudere e riaprire HWiNFO e spegnere la memoria condivisa mentre il programma legge
+04;04-05;Registro delle letture HWiNFO con ordine originale;fatta;ip-sensors/src/hwinfo/entries.rs:19 e snapshot.rs:30, test a_repeated_id_keeps_its_place_and_the_last_reading, l'ordine di HWiNFO è provato anche da oracle_readings_keep_keys_order_names_units_and_values
+04;04-06;Elenco delle connessioni con nome leggibile;da-fare;elenco e nomi pronti in ip-sensors/src/hwinfo/connection.rs:40 (test oracle_connection_names) e scelta della connessione in ip-editor/src/sensor_tree/hwinfo.rs:99 (test the_connection_stays_or_falls_back_to_the_local_one), manca il menu che li mostra, ip-ui
+04;04-07;Stato «HWiNFO disponibile» che scopre le istruzioni;da-fare;stato pronto in ip-sensors/src/snapshot.rs:69 e hwinfo/service.rs:85 (test losing_the_local_hwinfo_drops_the_remotes_and_the_availability), manca la scheda che mostra o nasconde le istruzioni, ip-ui
+04;04-08;Servizio LHM: apertura, ciclo da 2 s, chiusura;solo-windows;ip-sensors/src/libre/service.rs e dotnet/InfoPanel.Sensors.Libre/Host.cs:49, su Linux provati solo con aiutante finto (a_running_helper_feeds_the_store_and_is_stopped_politely) o hardware simulato, sul PC Windows va provata la libreria vera con i privilegi di amministratore e con PawnIO, avvio da fare in ip-app
+04;04-09;Attivazione e intervallo dei dischi SMART;solo-windows;ip-sensors/src/libre/command.rs:65 e dotnet/InfoPanel.Sensors.Libre/Source.cs:12, logica provata da the_smart_interval_becomes_update_cycles e the_disks_are_switched_without_restarting, sul PC Windows vanno provati i dischi veri accesi e spenti e la frequenza delle letture SMART
+04;04-10;Unità delle grandezze LHM;fatta;ip-sensors/src/libre/units.rs:5, test units_are_those_of_csharp
+04;04-11;Ordinamento dei sensori LHM;fatta;dotnet/InfoPanel.Sensors.Libre/Round.cs:45, test identifiers_are_the_ones_of_the_library_in_the_order_of_the_c_sharp_lists per la lettura via web e controllo C# «every sensor of a healthy computer» in InfoPanel.Sensors.Libre.Tests/Program.cs per l'aiutante
+04;04-12;Riavvio di LHM al cambio delle impostazioni;da-fare;c'è solo il comando per accendere e spegnere i dischi (ip-sensors/src/libre/service.rs:121, test the_disks_are_switched_without_restarting) oltre ad avvio e arresto, manca chi osserva le impostazioni e ferma o riavvia il servizio, anche al cambio dell'intervallo SMART, ip-app
+04;04-13;Impostazioni Libre e valori predefiniti;da-fare;valori salvati e predefiniti pronti in ip-model/src/settings/hardware.rs:9 (test every_value_is_read e new_settings_are_written_as_dotnet_writes_them), mancano la pagina con i limiti 1-300 s in ip-ui e il passaggio a LibreSettings in ip-app
+04;04-14;Rilevamento di PawnIO e testo di stato;solo-windows;lettura del registro in ip-sensors/src/pawnio/windows.rs:16, versione e testi provati da detection_matches_csharp_except_for_missing_parts, sul PC Windows va provato detect con PawnIO assente, vecchio e aggiornato, il testo va poi mostrato in ip-ui
+04;04-15;Installazione di PawnIO con richiesta di elevazione;rimandata;esclusa per scelta, il driver non si ridistribuisce e si rimanda al sito ufficiale (docs/rust-port/corsie/web-piattaforma-pacchetto.json, docs/rust-port/ANALISI.md:79 e ip-sensors/src/pawnio.rs:18), la proposta con il collegamento è in 04-16 e 04-17
+04;04-16;Proposta di installare PawnIO all'avvio;da-fare;ci sono rilevamento e indirizzo del sito (ip-sensors/src/pawnio/windows.rs:16 e pawnio.rs:18), manca la domanda all'avvio che apre il sito ufficiale, ip-app e ip-ui
+04;04-17;Controllo di PawnIO dalle impostazioni e riavvio di LHM;da-fare;ci sono rilevamento e testo di stato (ip-sensors/src/pawnio.rs:36), mancano il pulsante nelle impostazioni in ip-ui e il riavvio dell'aiutante dopo l'installazione in ip-app
+04;04-18;Lettura unificata delle tre fonti;fatta;ip-sensors/src/snapshot.rs:56 e ip-eval/src/reading.rs:12, test readings_are_found_by_identity_in_every_source
+04;04-19;Campi di collegamento nei cinque tipi di elemento e nella tabella;fatta;ip-model/src/item/binding.rs:8 e item/table.rs:21, test sensor e table_sensor di ip-model/tests/custom.rs (confronto con i file dell'oracolo .NET), solo dati salvati
+04;04-20;Scelta Now, Min, Max, Average;fatta;ip-eval/src/reading.rs:34, test text_and_color_match_the_original, il testo è già disegnato da ip-render, la scelta nella pagina è ip-ui
+04;04-21;Modificatori: moltiplica o dividi, somma, valore assoluto;fatta;ip-eval/src/sensor_text.rs:13, test text_and_color_match_the_original, i campi nella pagina sono ip-ui
+04;04-22;Decimali automatici per unità e decimali scelti;fatta;ip-eval/src/sensor_text.rs:31 e :41, test text_and_color_match_the_original, i campi nella pagina sono ip-ui
+04;04-23;Riscalatura automatica dei prefissi;fatta;ip-eval/src/scale.rs:45, test text_and_color_match_the_original, i campi nella pagina sono ip-ui
+04;04-24;Migliaia, unità, spazio, nome;fatta;ip-eval/src/sensor_text.rs:85 e thousands.rs:12, test text_and_color_match_the_original e the_thousands_separator_keeps_the_decimals_of_a_comma_culture (con la virgola decimale differisce di proposito dal C#), i campi nella pagina sono ip-ui
+04;04-25;Colori a due soglie;fatta;ip-eval/src/color.rs:22, test text_and_color_match_the_original, i campi nella pagina sono ip-ui
+04;04-26;Immagine visibile entro un intervallo;da-fare;regola pronta in ip-eval/src/images.rs:10 (test sensor_images_show_like_the_original), manca il disegno dell'immagine da sensore, oggi rifiutato in ip-render/src/scene.rs:93
+04;04-27;Indice dell'immagine del gauge dal valore;da-fare;indice, movimento e dissolvenza pronti in ip-eval/src/gauge.rs:61 (test gauges_move_like_the_original), manca il disegno del gauge, oggi rifiutato in ip-render/src/scene.rs:93
+04;04-28;URL dell'immagine da un sensore di testo;da-fare;indirizzo pronto in ip-eval/src/images.rs:19 (test the_address_of_an_http_image_is_the_text_of_its_sensor), mancano scaricamento e disegno dell'immagine, oggi rifiutata in ip-render/src/scene.rs:93
+04;04-29;Storico dei campioni per i grafici;fatta;ip-sensors/src/history.rs:50 usato da ip-render/src/chart/mod.rs:60, test a_missing_hwinfo_or_libre_sensor_adds_zero e the_history_is_sampled_by_the_frames_that_draw_a_chart, resta a ip-app passare l'intervallo TargetGraphUpdateRate delle impostazioni
+04;04-30;Ricollegamento per nome all'importazione;da-fare;regola pronta in ip-store/src/rebind.rs:67 (test the_reading_of_the_same_name_is_taken_groups_included) e in ip-sensors/src/relink.rs:9 (test oracle_relink_by_name_matches_the_import), mancano il ponte tra i due (HwInfoSensors non è realizzato sulle letture vere e HwInfoKey è doppio) e la chiamata alla prima lettura dopo l'importazione, ip-app
+04;04-31;Corrispondenza delle chiavi AIDA64;rimandata;serve solo all'importazione AIDA64, esclusa in PIANO.md «Scelte dell'orchestratore», riga Rimandati
+04;04-32;Albero dei sensori HWiNFO con dettagli;da-fare;albero pronto in ip-editor/src/sensor_tree/hwinfo.rs:90 (test the_hwinfo_tree_of_each_connection_is_that_of_the_original), manca che ip-sensors pubblichi i nomi dei gruppi e manca la scheda con il valore dal vivo e i dettagli, ip-ui
+04;04-33;Albero dei sensori Libre;da-fare;albero pronto in ip-editor/src/sensor_tree/libre.rs:34 (test the_libre_tree_is_that_of_the_original), mancano la scheda con il valore dal vivo e l'invito ad attivare Libre, ip-ui
+04;04-34;Albero dei sensori dei plugin;da-fare;albero pronto in ip-editor/src/sensor_tree/plugin.rs:45 (test the_plugin_tree_is_that_of_the_original) e catalogo in ip-plugins/src/bridge.rs:42 (test the_tree_of_plugins_containers_and_entries_can_be_asked_at_any_time), mancano la conversione tra i due in ip-app e la scheda in ip-ui
+04;04-35;Icone per hardware, categoria e nome;da-fare;nomi dei file scelti in ip-editor/src/sensor_tree/icons.rs:28 (confrontati dai test di oracle_trees.rs, per esempio the_libre_tree_is_that_of_the_original), mancano le immagini nel programma, il ripiego per quelle inesistenti e la loro comparsa nell'albero, ip-ui
+04;04-36;Aggiunta di un elemento da un sensore;da-fare;creazione pronta in ip-editor/src/creation.rs:58 (test new_items_have_the_values_the_original_gives_them), mancano i pulsanti, ip-ui
+04;04-37;Sostituzione del sensore di un elemento;da-fare;sostituzione pronta in ip-editor/src/sensor.rs:143 (test replacing_a_sensor_changes_what_the_original_changes), manca il pulsante, ip-ui
+04;04-38;Aggiunta di tabella e immagine HTTP da plugin;da-fare;creazione pronta in ip-editor/src/creation.rs:58 (test a_web_image_and_a_table_need_a_plugin_sensor e new_items_have_the_values_the_original_gives_them), mancano i pulsanti in ip-ui e il passaggio del formato della tabella dal plugin in ip-app
+04;04-39;Etichetta della fonte e id esadecimali;da-fare;id esadecimali pronti in ip-editor/src/sensor.rs:32 (test the_identifiers_under_the_tree_are_written_as_the_original_does), manca del tutto l'etichetta della fonte (HWiNFO Remote Sensor n, Libre Sensor, Plugin Sensor) e la sua comparsa, ip-ui
+04;04-40;Identificatore e registro dei sensori dei plugin;fatta;ip-plugins/src/bridge/block.rs:41 e bridge.rs:48, test an_entry_has_the_long_path_and_an_ephemeral_one_the_short e an_unloaded_plugin_leaves_the_store_and_the_others_stay
+04;04-41;Nomi commerciali dei monitor;da-fare;nessun codice che legga i nomi commerciali dei monitor, ip-platform non esiste ancora (fase 3), il menu di scelta è ip-ui
+04;04-42;Linux: catalogo hwmon e zone termiche con id stabili;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust, esiste solo la fonte Hwmon come identità (ip-sensors/src/id.rs:46)
+04;04-43;Linux: derivazione dell'identità dell'hardware;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-44;Linux: risoluzione e migrazione dei vecchi id;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust, i vecchi id si conservano soltanto come testo
+04;04-45;Linux: lettura dei soli sensori richiesti;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-46;Linux: potenza dai contatori di energia;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-47;Linux: CPU, memoria, carico, uptime, processi;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-48;Linux: dischi, rete, filesystem, batteria, RAPL;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-49;Linux: NVIDIA con NVML;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-50;Linux: hotspot, VRAM e tensione NVIDIA con NvAPI;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-51;Linux: AMD con ROCm SMI;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-52;Linux: Intel i915 e xe;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-53;Linux: VRAM Intel xe;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
+04;04-54;Linux: uso per motore Intel xe;rimandata;solo Linux, fase 10 di PIANO.md (Windows prima, Linux dopo), nessun lettore nel codice Rust
 05;05-01;Interruttore generale BeadaPanel;da-fare;
 05;05-02;Interruttore generale Turing;da-fare;
 05;05-03;Ricerca BeadaPanel;da-fare;
@@ -447,63 +447,63 @@ zona;id;funzione;stato;nota
 07;07-66;VMAX: lettura dello stato ogni 500 ms;da-fare;
 07;07-67;VMAX: coda di 2 fotogrammi;da-fare;
 07;07-68;Riconnessione con attese;da-fare;
-08;P08-01;Trova i plugin inclusi ammessi;da-fare;
-08;P08-02;Trova i plugin aggiunti;da-fare;
-08;P08-03;Estrae all'avvio gli ZIP lasciati nella cartella;da-fare;
-08;P08-04;Legge `PluginInfo.ini`;da-fare;
-08;P08-05;Legge e scrive `.hub`;da-fare;
-08;P08-06;Legge `plugins.bin`;da-fare;
-08;P08-07;Scrive `plugins.bin`;da-fare;
-08;P08-08;Avvia in sequenza i plugin attivi;da-fare;
-08;P08-09;Crea il pipe con nome casuale;da-fare;
-08;P08-10;Lancia l'host nascosto;da-fare;
-08;P08-11;Lega l'host alla vita dell'app;da-fare;
-08;P08-12;Limiti di tempo di avvio (30, 30, 10 s);da-fare;
-08;P08-13;Client JSON-RPC: richieste e risposte;da-fare;
-08;P08-14;Ricezione delle notifiche;da-fare;
-08;P08-15;Chiamata `InitializeAsync`;da-fare;
-08;P08-16;Costruzione dei proxy da `OnPluginsLoaded`;da-fare;
-08;P08-17;Registro dei sensori con id a percorso;da-fare;
-08;P08-18;Aggiornamento di sensori e testi;da-fare;
-08;P08-19;Aggiornamento e ricostruzione delle tabelle;da-fare;
-08;P08-20;Lettura di un valore per il disegno;da-fare;
-08;P08-21;Testo di sensore e di tabella;da-fare;
-08;P08-22;Apertura della memoria condivisa di un'immagine;da-fare;
-08;P08-23;Copia del fotogramma attivo;da-fare;
-08;P08-24;Cambio di dimensione di un'immagine;da-fare;
-08;P08-25;Indirizzo `plugin-image://`;da-fare;
-08;P08-26;Invalidazione delle immagini alla chiusura;da-fare;
-08;P08-27;Fermata ordinata di un host;da-fare;
-08;P08-28;Uccisione dell'host e dei suoi figli;da-fare;
-08;P08-29;Fermata di tutti gli host entro 2 s;da-fare;
-08;P08-30;Rilevamento della caduta;da-fare;
-08;P08-31;Riavvio automatico;da-fare;
-08;P08-32;Pulizia dei sensori di un plugin fermo;da-fare;
-08;P08-33;Accensione e spegnimento;da-fare;
-08;P08-34;Ricaricamento;da-fare;
-08;P08-35;Esecuzione di un'azione;da-fare;
-08;P08-36;Tasti rapidi del cronometro;da-fare;
-08;P08-37;Lettura delle impostazioni di un plugin, dai metadati (non da `GetConfigPropertiesAsync`, mai chiamata);da-fare;
-08;P08-38;Modifica di un'impostazione con limiti e tipo;da-fare;
-08;P08-39;Riallineamento delle altre impostazioni;da-fare;
-08;P08-40;Apertura del file di configurazione;da-fare;
-08;P08-41;CPU dell'host;da-fare;
-08;P08-42;Memoria dell'host;da-fare;
-08;P08-43;Importazione di uno ZIP a mano;da-fare;
-08;P08-44;Riconoscimento ZIP con cartella o piatto;da-fare;
-08;P08-45;Installazione e aggiornamento da ZIP;da-fare;
-08;P08-46;Disinstallazione con conferma;da-fare;
-08;P08-47;Elenco e schede dei plugin installati;da-fare;
-08;P08-48;Albero dei sensori dei plugin;da-fare;
-08;P08-49;Aggiunta di immagine o tabella al profilo;da-fare;
-08;P08-50;Catalogo: elenco, ricerca, filtri, pagine;da-fare;
-08;P08-51;Catalogo: installato e aggiornabile;da-fare;
-08;P08-52;Catalogo: dettaglio e versioni;da-fare;
-08;P08-53;Catalogo: scarica e installa;da-fare;
-08;P08-54;Catalogo: disinstalla;da-fare;
-08;P08-55;Catalogo: voto;da-fare;
-08;P08-56;Esclusione degli host dal controllo «già in esecuzione»;da-fare;
-08;P08-57;Apertura della cartella dei plugin;da-fare;
+08;P08-01;Trova i plugin inclusi ammessi;fatta;crates/ip-plugins/src/discovery.rs:57 (elenco ammessi alla riga 16). Test only_the_two_bundled_packages_are_taken_from_the_folder_of_the_program. La chiamata all'avvio è in P08-08
+08;P08-02;Trova i plugin aggiunti;da-fare;C'è la ricerca nella cartella passata dal chiamante (crates/ip-plugins/src/discovery.rs:57, test an_added_plugin_is_saved_with_its_full_path_after_the_bundled_ones). Manca la scelta del percorso vero (ProgramData o cartella propria) e la sua creazione all'avvio: nessun codice Rust la decide. Andrà in ip-app
+08;P08-03;Estrae all'avvio gli ZIP lasciati nella cartella;da-fare;C'è l'estrazione (crates/ip-plugins/src/install/apply.rs:111, test each_archive_left_in_the_folder_is_installed_on_its_own) e il ripristino delle installazioni interrotte (crates/ip-plugins/src/install/remove.rs:36). Manca la chiamata all'avvio, prima della ricerca, e l'avviso degli errori all'utente. Andrà in ip-app
+08;P08-04;Legge `PluginInfo.ini`;fatta;crates/ip-plugins/src/info.rs:24. Test what_the_original_reads_is_read_the_same (atteso ricavato dall'oracolo tools/oracle/plugin-files)
+08;P08-05;Legge e scrive `.hub`;fatta;Lettura crates/ip-plugins/src/discovery/package.rs:54 e scrittura crates/ip-plugins/src/discovery/package.rs:110. Test the_name_and_the_catalogue_origin_are_read_from_the_folder e the_hub_file_holds_only_the_text_given
+08;P08-06;Legge `plugins.bin`;fatta;crates/ip-plugins/src/state.rs:40. Test lines_are_split_as_read_all_lines_of_dotnet_does. Il percorso lo passa il chiamante e l'uso all'avvio è in P08-08
+08;P08-07;Scrive `plugins.bin`;fatta;crates/ip-plugins/src/state.rs:49. Test a_file_of_the_original_is_written_back_byte_for_byte e saving_creates_the_folder_and_leaves_no_other_file. Il salvataggio dopo il clic dell'utente è in P08-33
+08;P08-08;Avvia in sequenza i plugin attivi;da-fare;Ci sono i pezzi: HostManager::add (crates/ip-plugins/src/host/manager.rs:96) e il limite di avvii insieme (crates/ip-plugins/src/host/gate.rs:8, quattro alla volta e non uno solo come nel C#, test only_a_few_hosts_start_at_the_same_time). Manca in ip-app la sequenza di avvio: ricerca, plugins.bin, avvio dei soli attivi e ponte verso i sensori
+08;P08-09;Crea il pipe con nome casuale;solo-windows;crates/ip-plugins/src/host/windows/pipe.rs:40, nome in crates/ip-plugins/src/host/spec.rs:118. Su Linux è provato solo il nome (a_pipe_name_has_the_prefix_of_the_original_and_32_random_digits). Sul PC Windows: collegamento dell'host .NET vero al pipe con la lista di accesso, anche con il programma avviato da amministratore
+08;P08-10;Lancia l'host nascosto;solo-windows;crates/ip-plugins/src/host/windows.rs:43. Su Linux sono provati solo gli argomenti (the_separate_host_takes_a_pipe_and_a_dll). Sul PC Windows: InfoPanel.Plugins.Host.exe distribuito parte senza finestra di console, anche da percorsi con spazi, e carica Extras, StopWatch e un plugin con WPF
+08;P08-11;Lega l'host alla vita dell'app;solo-windows;crates/ip-plugins/src/host/windows/job.rs:37. Nessuna prova su Linux. Sul PC Windows: chiudere di forza il programma da Gestione attività e controllare che nessun host resti vivo
+08;P08-12;Limiti di tempo di avvio (30, 30, 10 s);solo-windows;Limiti in crates/ip-plugins/src/host/restart.rs:84. I 30 s della connessione sono in crates/ip-plugins/src/host/windows/pipe.rs:67, provati solo sotto Wine. Su Linux sono provati gli altri due (a_slow_initialization_is_told_and_waited_for e without_the_loaded_notification_the_answer_is_used_and_there_are_no_containers). Dopo 30 s l'inizializzazione lenta viene segnalata e non interrotta. Sul PC Windows: host che muore subito e host che non si collega
+08;P08-13;Client JSON-RPC: richieste e risposte;fatta;crates/ip-plugins/src/client.rs:106 e crates/ip-plugins/src/dispatcher.rs:77. Test every_method_of_the_full_session e, contro l'host C# vero, the_real_host_is_driven_restarted_and_stopped
+08;P08-14;Ricezione delle notifiche;fatta;crates/ip-plugins/src/notification.rs:39. Test updates_resizes_errors_and_performance_of_the_full_session
+08;P08-15;Chiamata `InitializeAsync`;fatta;crates/ip-plugins/src/client.rs:74 e crates/ip-plugins/src/host/connect.rs:46. Test a_started_host_gives_its_plugins_and_containers e, contro l'host C# vero, the_real_host_is_driven_restarted_and_stopped
+08;P08-16;Costruzione dei proxy da `OnPluginsLoaded`;fatta;crates/ip-plugins/src/bridge.rs:66 e crates/ip-plugins/src/bridge/convert.rs:48. Test a_table_keeps_its_columns_cells_and_format e, contro l'host C# vero, the_real_host_is_driven_restarted_and_stopped
+08;P08-17;Registro dei sensori con id a percorso;fatta;crates/ip-plugins/src/bridge/block.rs:41. Test an_entry_has_the_long_path_and_an_ephemeral_one_the_short
+08;P08-18;Aggiornamento di sensori e testi;fatta;crates/ip-plugins/src/bridge.rs:94 e crates/ip-plugins/src/bridge/convert.rs:68. Test a_new_value_replaces_the_old_and_old_snapshots_keep_theirs. A differenza del C# si aggiorna anche l'unità (test a_new_unit_is_taken_with_the_value_that_brings_it)
+08;P08-19;Aggiornamento e ricostruzione delle tabelle;fatta;crates/ip-plugins/src/bridge/convert.rs:84 (la tabella si sostituisce sempre intera). Test a_table_of_the_same_shape_takes_its_new_names_and_units e, contro l'host C# vero, the_real_host_is_driven_restarted_and_stopped
+08;P08-20;Lettura di un valore per il disegno;fatta;crates/ip-sensors/src/snapshot.rs:56 e, nel ramo rust, scelta di min max media e attuale in crates/ip-eval/src/reading.rs:34. Test a_new_value_replaces_the_old_and_old_snapshots_keep_theirs e, nel ramo rust, text_and_color_match_the_original
+08;P08-21;Testo di sensore e di tabella;fatta;crates/ip-sensors/src/table.rs:38 e, nel ramo rust, crates/ip-eval/src/reading.rs:60. Test the_summary_joins_the_cells_of_the_first_row e, nel ramo rust, a_table_reads_as_its_first_row
+08;P08-22;Apertura della memoria condivisa di un'immagine;solo-windows;crates/ip-plugins/src/image/windows.rs:39. Il test the_active_buffer_is_read_even_after_the_writer_has_closed gira solo su Windows o Wine, con memoria creata dal test. Sul PC Windows: aprire la memoria creata dall'host .NET vero
+08;P08-23;Copia del fotogramma attivo;solo-windows;crates/ip-plugins/src/image/reader.rs:86. Su Linux la copia è provata su memoria finta o su file (observed_the_memory_of_the_original_writer_gives_premultiplied_rgba e a_frame_published_during_the_copy_is_read_again). Sul PC Windows: immagine animata di un plugin letta dalla memoria condivisa vera, senza strappi e con i colori giusti
+08;P08-24;Cambio di dimensione di un'immagine;solo-windows;crates/ip-plugins/src/image/set.rs:86. Su Linux la memoria è sostituita da file (a_resize_moves_the_image_to_the_new_memory e the_real_host_is_driven_restarted_and_stopped). Sul PC Windows: più ridimensionamenti ravvicinati, con la vecchia memoria già chiusa dall'host
+08;P08-25;Indirizzo `plugin-image://`;da-fare;C'è l'analisi dell'indirizzo (crates/ip-plugins/src/image.rs:54, test the_value_of_an_image_entry_names_the_image) e la lettura per id (crates/ip-plugins/src/image/set.rs:127). Manca il disegno dell'elemento immagine con quel fotogramma, senza scadenza e con ridimensionamento Mitchell. Andrà in ip-render e ip-app
+08;P08-26;Invalidazione delle immagini alla chiusura;da-fare;C'è il rilascio delle memorie quando un host si ferma (crates/ip-plugins/src/image/set.rs:56, test the_images_of_an_unloaded_host_are_forgotten). Manca la parte del disegno: togliere l'immagine tenuta in cache quando arriva HostEvent::Unloaded. Andrà in ip-render e ip-app
+08;P08-27;Fermata ordinata di un host;fatta;crates/ip-plugins/src/host/serve.rs:68. Test a_host_that_closes_instead_of_answering_is_stopped_without_being_killed e, contro l'host C# vero, the_real_host_is_driven_restarted_and_stopped
+08;P08-28;Uccisione dell'host e dei suoi figli;solo-windows;crates/ip-plugins/src/host/windows/process.rs:66 e crates/ip-plugins/src/host/windows/job.rs:69. Su Linux è provata solo la decisione di uccidere (a_host_that_ignores_the_shutdown_is_killed). La prova killing_a_host_ends_what_it_started è saltata sotto Wine: va eseguita sul PC Windows con cargo test o con un plugin che avvia un processo figlio
+08;P08-29;Fermata di tutti gli host entro 2 s;da-fare;C'è la fermata insieme con limite (crates/ip-plugins/src/host/manager.rs:174, test closing_stops_every_host_and_saves_none_as_off) e i 2 s alla distruzione del gestore (crates/ip-plugins/src/host/manager.rs:192, senza un test proprio). Manca la chiusura ordinata nell'eseguibile, in ip-app. Chi resta vivo dopo 2 s dipende dal job object, da provare su Windows
+08;P08-30;Rilevamento della caduta;fatta;crates/ip-plugins/src/host/serve.rs:28. Test a_process_that_ends_with_its_pipe_still_open_is_noticed e a_closed_pipe_with_a_living_process_kills_it e, contro l'host C# vero, the_real_host_is_driven_restarted_and_stopped
+08;P08-31;Riavvio automatico;fatta;crates/ip-plugins/src/host/supervisor.rs:17 e crates/ip-plugins/src/host/restart.rs:43 (tre riavvii con attesa crescente, corretto rispetto al C#). Test after_three_restarts_the_host_is_failed_but_not_disabled e, contro l'host C# vero, the_real_host_is_driven_restarted_and_stopped
+08;P08-32;Pulizia dei sensori di un plugin fermo;fatta;crates/ip-plugins/src/bridge.rs:83. Test an_unloaded_plugin_leaves_the_store_and_the_others_stay
+08;P08-33;Accensione e spegnimento;da-fare;C'è HostManager::set_enabled (crates/ip-plugins/src/host/manager.rs:119, test a_plugin_that_was_off_is_not_launched_until_turned_on) e l'elenco dei plugin spenti (crates/ip-plugins/src/host/manager.rs:150). Mancano l'interruttore in ip-ui e in ip-app il salvataggio di plugins.bin dopo il clic
+08;P08-34;Ricaricamento;da-fare;C'è HostManager::reload (crates/ip-plugins/src/host/manager.rs:134, test reloading_waits_for_the_old_host_to_end). Manca il pulsante Reload in ip-ui
+08;P08-35;Esecuzione di un'azione;da-fare;C'è HostManager::invoke_action (crates/ip-plugins/src/host/calls.rs:35, provata contro l'host C# vero in the_real_host_is_driven_restarted_and_stopped). Mancano in ip-ui i pulsanti delle azioni e il messaggio di errore quando arriva OnPluginError
+08;P08-36;Tasti rapidi del cronometro;da-fare;C'è HostManager::invoke_hotkey (crates/ip-plugins/src/host/calls.rs:43, test a_hot_key_finds_the_plugin_ignoring_the_case_of_its_id_but_not_of_the_action). Mancano RegisterHotKey in ip-platform, il collegamento in ip-app e i riquadri dei tasti in ip-ui
+08;P08-37;Lettura delle impostazioni di un plugin, dai metadati (non da `GetConfigPropertiesAsync`, mai chiamata);da-fare;C'è la lettura dai metadati (crates/ip-plugins/src/host/calls.rs:64, test settings_start_from_what_the_host_said_when_loading). Manca il riquadro delle impostazioni in ip-ui
+08;P08-38;Modifica di un'impostazione con limiti e tipo;da-fare;Ci sono tipo e limiti (crates/ip-plugins/src/dto/limits.rs:11, test a_whole_number_is_rounded_to_even_and_kept_inside_its_limits) e l'invio (crates/ip-plugins/src/host/calls.rs:74, provato contro l'host C# vero). Mancano in ip-ui i controlli per testo, numero, interruttore e scelta
+08;P08-39;Riallineamento delle altre impostazioni;da-fare;HostManager::apply_setting restituisce tutte le proprietà aggiornate (crates/ip-plugins/src/host/calls.rs:74, test after_a_restart_actions_and_settings_reach_the_new_host) e una risposta tardiva arriva come evento (test an_answer_after_the_limit_updates_the_settings_and_says_so). Manca il riallineamento dei controlli in ip-ui, compreso quello appena modificato
+08;P08-40;Apertura del file di configurazione;da-fare;Arriva solo il percorso del file nei metadati (crates/ip-plugins/src/dto/metadata.rs:22). Mancano l'apertura con il programma associato in ip-platform e il pulsante in ip-ui
+08;P08-41;CPU dell'host;da-fare;Il valore c'è (crates/ip-plugins/src/host/calls.rs:104, test consumption_is_the_processor_of_the_host_and_the_memory_of_its_process). Manca la visualizzazione nella pagina dei plugin, in ip-ui
+08;P08-42;Memoria dell'host;da-fare;C'è la lettura per Windows (crates/ip-plugins/src/host/windows/process.rs:87), su Linux provata solo con un valore finto (consumption_is_the_processor_of_the_host_and_the_memory_of_its_process). Mancano la visualizzazione in MB o GB in ip-ui e il confronto con Gestione attività sul PC Windows
+08;P08-43;Importazione di uno ZIP a mano;da-fare;C'è l'installazione del file scelto (crates/ip-plugins/src/install/apply.rs:102, test a_zip_chosen_by_hand_names_a_flat_plugin_and_is_not_deleted). Mancano in ip-ui la finestra di scelta, i messaggi di errore e la fermata e il riavvio dell'host attorno all'installazione
+08;P08-44;Riconoscimento ZIP con cartella o piatto;fatta;crates/ip-plugins/src/install/plan/layout.rs:30. Test the_archives_written_by_dotnet_are_recognized e the_folder_the_original_picks_is_picked_for_its_good_archives
+08;P08-45;Installazione e aggiornamento da ZIP;da-fare;C'è la parte sui file (crates/ip-plugins/src/install/apply.rs:31, test archives_of_dotnet_are_extracted_with_their_folders e an_update_drops_old_program_files_and_keeps_those_of_the_user). Manca in ip-app la sequenza completa: fermare l'host, aspettare che finisca, installare, registrarlo di nuovo rispettando acceso o spento. Su Windows va provato con le DLL appena usate
+08;P08-46;Disinstallazione con conferma;da-fare;C'è la cancellazione (crates/ip-plugins/src/install/remove.rs:15, test uninstalling_removes_an_added_plugin_only) e HostManager::remove (crates/ip-plugins/src/host/manager.rs:142). Mancano la conferma in ip-ui e in ip-app la sequenza: fermare l'host, aspettare, cancellare, togliere la riga da plugins.bin
+08;P08-47;Elenco e schede dei plugin installati;da-fare;Ci sono i dati: cartelle e PluginInfo.ini (crates/ip-plugins/src/discovery/package.rs:24), stato (crates/ip-plugins/src/host/manager.rs:157) e moduli caricati (crates/ip-plugins/src/host/manager.rs:165). Manca la pagina con le schede, in ip-ui
+08;P08-48;Albero dei sensori dei plugin;da-fare;C'è l'albero dei dati (crates/ip-plugins/src/bridge.rs:42, test the_tree_of_plugins_containers_and_entries_can_be_asked_at_any_time). La costruzione dei nodi è già nel ramo rust-indipendenti (crates/ip-editor/src/sensor_tree/plugin.rs:45). Manca la vista con valori aggiornati, in ip-ui
+08;P08-49;Aggiunta di immagine o tabella al profilo;da-fare;Dal lato plugin ci sono id e formato predefinito della tabella (crates/ip-plugins/src/bridge/convert.rs:42, test a_table_keeps_its_columns_cells_and_format). La creazione degli elementi è già nel ramo rust-indipendenti (crate ip-editor, test a_web_image_and_a_table_need_a_plugin_sensor). Mancano il passaggio dei dati dal ponte dei plugin e i pulsanti, in ip-app e ip-ui
+08;P08-50;Catalogo: elenco, ricerca, filtri, pagine;da-fare;Ci sono elenco, ricerca e categorie da plugins.json (crates/ip-plugins/src/catalog/registry.rs:103, test search_looks_at_names_and_descriptions_and_sorts_by_name). Manca la pagina Discover in ip-ui, con le pagine o uno scorrimento. L'ordine per voti e scaricamenti è escluso dal piano (docs/rust-port/PIANO.md:33)
+08;P08-51;Catalogo: installato e aggiornabile;da-fare;C'è il calcolo dello stato (crates/ip-plugins/src/catalog/status.rs:43, test installed_and_updatable_follow_the_folder_and_the_hub_file). Manca la segnalazione accanto a ogni plugin, in ip-ui
+08;P08-52;Catalogo: dettaglio e versioni;da-fare;Ci sono versioni e note di rilascio da GitHub (crates/ip-plugins/src/catalog/client.rs:42, test a_recorded_answer_of_github_gives_the_releases_and_their_archives). Manca la schermata di dettaglio in ip-ui. Voti e conteggi sono esclusi dal piano (docs/rust-port/PIANO.md:33)
+08;P08-53;Catalogo: scarica e installa;da-fare;C'è lo scaricamento con controllo e installazione (crates/ip-plugins/src/catalog/download.rs:20, test a_release_is_downloaded_installed_and_marked_as_from_the_catalogue). Mancano il pulsante e la richiesta di conferma in ip-ui, e la fermata e il riavvio dell'host in ip-app
+08;P08-54;Catalogo: disinstalla;da-fare;Ci sono la ricerca del plugin installato (crates/ip-plugins/src/catalog/status.rs:26) e la cancellazione (crates/ip-plugins/src/install/remove.rs:15, test uninstalling_removes_an_added_plugin_only). Mancano il pulsante in ip-ui e la stessa sequenza di P08-46 in ip-app
+08;P08-55;Catalogo: voto;rimandata;Il voto richiede l'account di infopanel.net, escluso dal piano (docs/rust-port/PIANO.md:33)
+08;P08-56;Esclusione degli host dal controllo «già in esecuzione»;rimandata;Non serve: l'host è un eseguibile separato (crates/ip-plugins/src/host/spec.rs:13) e non si confonde con il programma. Motivo scritto in docs/rust-port/analisi/08-plugin.md:564. Da ricordare solo se il controllo di istanza singola guardasse i nomi dei processi
+08;P08-57;Apertura della cartella dei plugin;da-fare;Non c'è nulla che apra la cartella. Mancano l'apertura in Esplora file in ip-platform e il pulsante in ip-ui, dopo aver deciso il percorso (P08-02)
 09;UI-01;Istanza singola con richiesta di chiudere l'altra;da-fare;
 09;UI-02;Privilegi di amministratore all'avvio;da-fare;
 09;UI-03;Nitidezza su schermi con scala diversa;da-fare;

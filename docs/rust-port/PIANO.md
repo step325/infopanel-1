@@ -217,6 +217,19 @@ Emerse dalla corsia della logica indipendente (`ip-editor`, 24/12/2026):
 - **Misure per il ridimensionamento**: la misura passata dall'interfaccia parte dalla X e Y dell'elemento e, per i testi, comprende il bagliore come `EvaluateBounds`; `ip-render` deve fornirla così.
 - **Tasti del mouse sulle due superfici** (scelta da confermare quando c'è l'interfaccia): sulla tela interna seleziona il sinistro e il centrale non fa nulla; sull'overlay vale il centrale come nell'originale.
 
+Emerse abbinando al codice le zone 04 (sensori) e 08 (plugin) del registro, a corsia 3 chiusa (24/12/2026). Le librerie sono pronte e provate, ma oggi nessun eseguibile le chiama:
+
+- **Fonti dei sensori**: avviare `HwInfoService` e `LibreService` secondo le impostazioni, fermarli e riavviarli quando le impostazioni cambiano, passare allo storico l'intervallo `TargetGraphUpdateRate`.
+- **Plugin all'avvio**, in quest'ordine: `recover_installs`, `install_pending_zips`, ricerca delle cartelle, lettura di `plugins.bin`, avvio dei soli plugin attivi con `HostManager`; gli `HostEvent` vanno passati a `SensorBridge::apply` e `PluginImages::apply`, e gli `ImageFailure` e gli errori dei plugin vanno nel log e mostrati all'utente.
+- **Plugin alla chiusura**: fermata degli host entro 2 secondi. Prima di installare, aggiornare o disinstallare un plugin: fermare il suo host e aspettare l'uscita del processo; mai due installazioni insieme; dopo una disinstallazione togliere la riga da `DisabledPlugins`.
+- **Cartelle**: `HostProgram::beside`, `PluginFolders::beside` e `HelperCommand::beside` con la cartella dell'eseguibile. **Scelta dell'orchestratore**: i plugin aggiunti dall'utente stanno in una cartella `plugins` dentro la cartella dati propria del programma, non in `%ProgramData%\InfoPanel\plugins` dell'originale; al primo avvio quelli dell'originale vengono copiati (la cartella dell'originale non si scrive e non si ripulisce), come per profili e impostazioni.
+- **Immagini dei plugin**: manca in `ip-render` l'elemento immagine `plugin-image://` e lo svuotamento della sua cache quando l'host si ferma.
+- **Disegno di gauge, immagine da sensore e immagine HTTP**: le regole sono in `ip-eval`, il disegno in `ip-render` va completato.
+- **PawnIO**: rilevamento, testi e indirizzo del sito esistono; mancano la proposta all'avvio, il pulsante nelle impostazioni e il riavvio dell'aiutante.
+- **Riaggancio dei sensori HWiNFO** dopo un'importazione: la regola esiste due volte (`ip-store` e `ip-sensors`, due tipi `HwInfoKey`); va tenuta una sola e chiamata quando arrivano le letture.
+- **Nomi commerciali dei monitor** (04-41): nessun codice, va in `ip-platform`.
+- **Campione di diagnosi di HWiNFO**: `save_sample` esiste ma nessun comando lo offre; serve un'opzione dell'eseguibile perché l'amico possa mandarlo (mostrando prima all'utente i testi non ripuliti).
+
 ## Come si verifica senza hardware
 
 - **XML**: ogni file letto e riscritto deve tornare identico; i file scritti dal Rust vanno riaperti dal C# su una copia della cartella, mai sull'originale.
