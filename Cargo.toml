@@ -15,8 +15,10 @@ publish = false
 [workspace.dependencies]
 ip-dotnet = { path = "crates/ip-dotnet" }
 ip-model = { path = "crates/ip-model" }
+ip-sensors = { path = "crates/ip-sensors" }
 ip-store = { path = "crates/ip-store" }
 thiserror = "2.0"
+encoding_rs = { version = "0.8", default-features = false, features = ["alloc"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
