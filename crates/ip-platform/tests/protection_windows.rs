@@ -7,9 +7,7 @@
 
 mod claim;
 
-use std::env;
 use std::fs;
-use std::path::PathBuf;
 
 use claim::Data;
 use ip_platform::{
@@ -58,45 +56,30 @@ fn a_program_others_can_change_is_not_started_at_logon() {
     assert!(matches!(missing, Err(PlatformError::UnprotectedProgram(_))));
 }
 
-/// A folder of a user is neither accepted nor taken over, and nothing is created in it.
+/// A folder somebody else made is neither accepted nor taken over, and nothing is
+/// created in it.
 #[test]
-fn a_folder_of_plugins_others_can_change_is_refused() {
+fn a_shared_folder_of_others_is_refused() {
     let data = Data::new("plugins");
     let base = fs::canonicalize(&data.0).unwrap();
     let base = base.to_str().unwrap().trim_start_matches(r"\\?\");
     let own = std::path::Path::new(base).join("infopanel-rs");
     let plugins = own.join("plugins");
-    let refused = ensure_protected_folder(&plugins);
-    assert!(
-        matches!(refused, Err(PlatformError::UnprotectedPlugins(_))),
-        "{refused:?}"
-    );
-    assert!(own.is_dir() && !plugins.exists());
+    for there in [false, true] {
+        if there {
+            fs::create_dir_all(&own).unwrap();
+        }
+        let refused = ensure_protected_folder(&plugins);
+        assert!(
+            matches!(refused, Err(PlatformError::ForeignShared { .. })),
+            "{refused:?}"
+        );
+        assert!(own.is_dir() == there && !plugins.exists());
+    }
     fs::create_dir_all(&plugins).unwrap();
     let judged = check_protected_tree(&plugins);
     assert!(
         matches!(judged, Err(PlatformError::UnprotectedPlugins(_))),
         "{judged:?}"
     );
-}
-
-/// Only on real Windows, from a prompt of an administrator, as Wine keeps neither the
-/// owner nor the list a folder is created with. It makes and removes a folder of its own
-/// under `ProgramData`:
-/// `cargo test -p ip-platform --test protection_windows -- --ignored`
-#[test]
-#[ignore = "real Windows, as administrator"]
-fn on_real_windows_the_folder_of_plugins_is_made_and_passes() {
-    let name = format!("{TASK_NAME}-test-{}", std::process::id());
-    let own = PathBuf::from(env::var_os("ProgramData").unwrap()).join(name);
-    let plugins = own.join("plugins");
-    let made = ensure_protected_folder(&plugins);
-    // What is added afterwards takes its permissions from the folder.
-    let added = fs::write(plugins.join("a.dll"), "x");
-    let judged = check_protected_tree(&plugins);
-    let removed = fs::remove_dir_all(&own);
-    made.unwrap();
-    added.unwrap();
-    judged.unwrap();
-    removed.unwrap();
 }

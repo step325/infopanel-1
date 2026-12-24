@@ -66,10 +66,11 @@ pub use pressed::{PressedKey, is_system_chord, pressed_of, system_chord_of};
 pub use pressed::{held_system_chord, pressed_from_message};
 pub use privilege::is_elevated;
 pub use protection::{
-    Disk, Element, Grant, MAX_ENTRIES, Making, Security, check_protected, check_protected_folder,
-    check_protected_tree, ensure_judged, ensure_private_folder, ensure_private_judged,
-    ensure_protected_folder, first_unprotected, judge_folder, judge_private_tree, judge_program,
-    judge_tree, local_path, read_security,
+    Disk, Element, Grant, MAX_ENTRIES, Making, Security, SharedSystem, check_ours, check_protected,
+    check_protected_folder, check_protected_tree, ensure_judged, ensure_private_folder,
+    ensure_private_judged, ensure_protected_folder, first_unprotected, judge_folder,
+    judge_private_tree, judge_program, judge_tree, local_path, read_security, settle_shared,
+    settle_shared_folder,
 };
 pub use router::{Effect, RESUME_DELAY, Router, Signal};
 pub use service::{

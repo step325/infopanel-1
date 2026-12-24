@@ -5,15 +5,16 @@
 //! the data folder and follow the rule about links of [`DataDir`]. The hosts write with
 //! the rights of the program: where they do is looked at before every launch.
 
-use std::fs::{self, File};
-use std::io;
+use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
-use ip_plugins::{PluginFolders, host_settings_folder};
+use ip_plugins::PluginFolders;
 use ip_store::DataDir;
 
 use super::Guard;
+
+mod data;
 
 /// A name that is never made, to have the folders above it prepared.
 const PROBE: &str = ".probe";
@@ -31,6 +32,8 @@ pub(super) struct Places {
     /// Where the hosts of an elevated program write.
     pub(super) hosts: PathBuf,
     pub(super) guard: Arc<dyn Guard>,
+    /// What [`Places::settle`] gave: asked once, the clones see it too.
+    pub(super) root: Arc<OnceLock<Result<Option<PathBuf>, String>>>,
 }
 
 fn text<E: ToString>(error: E) -> String {
@@ -42,8 +45,23 @@ impl Places {
         PluginFolders::beside(&self.program, &self.external)
     }
 
+    /// Before anything in the shared folder of an elevated program is used, it is made
+    /// one of this program. Gives where a folder of others was set aside.
+    pub(super) fn settle(&self) -> &Result<Option<PathBuf>, String> {
+        self.root.get_or_init(|| {
+            let shared = self.external.parent().filter(|_| self.protected);
+            shared.map_or(Ok(None), |shared| self.guard.settle(shared))
+        })
+    }
+
+    fn trusted(&self) -> Result<(), String> {
+        self.settle().as_ref().map_err(Clone::clone)?;
+        Ok(())
+    }
+
     /// Makes the folder of the added plugins; the error says what is wrong with it.
     pub(super) fn prepare(&self) -> Result<(), String> {
+        self.trusted()?;
         if self.protected {
             return self.guard.prepare(&self.external);
         }
@@ -53,6 +71,7 @@ impl Places {
 
     /// Whether the host of `dll` may be launched.
     pub(super) fn may_run(&self, dll: &Path) -> Result<(), String> {
+        self.trusted()?;
         self.vet_host()?;
         if !dll.starts_with(&self.external) {
             return Ok(());
@@ -67,6 +86,7 @@ impl Places {
     /// Whether something may be installed in the folders `names` of the added plugins:
     /// what an update keeps of them must be as protected as what it installs.
     pub(super) fn may_write(&self, names: &[&str]) -> Result<(), String> {
+        self.trusted()?;
         if self.protected {
             self.guard.folder(&self.external)?;
         } else {
@@ -90,6 +110,7 @@ impl Places {
     }
 
     fn judge(&self, folder: &Path) -> Result<(), String> {
+        self.trusted()?;
         if self.protected {
             self.guard.tree(folder)
         } else {
@@ -99,6 +120,7 @@ impl Places {
 
     /// Whether `folder` of the added plugins may be removed.
     pub(super) fn may_remove(&self, folder: &Path) -> Result<(), String> {
+        self.trusted()?;
         if self.protected {
             self.guard.folder(&self.external)
         } else {
@@ -114,41 +136,6 @@ impl Places {
             return judged.map_err(|why| format!("the folder of the plugin hosts: {why}"));
         }
         self.vet_data()
-    }
-
-    /// Elsewhere they keep them in the data folder, which other programs of the user
-    /// write too: a link left there would send their writes elsewhere.
-    fn vet_data(&self) -> Result<(), String> {
-        let root = self.data.root();
-        let logs = root.join("InfoPanel").join("logs");
-        for folder in [host_settings_folder(root), logs] {
-            self.data.prepare_write(&folder.join(PROBE)).map_err(text)?;
-            let entries = match fs::read_dir(&folder) {
-                Ok(entries) => entries,
-                Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
-                Err(error) => return Err(format!("{}: {error}", folder.display())),
-            };
-            for entry in entries {
-                self.plain(&entry.map_err(text)?.path())?;
-            }
-        }
-        Ok(())
-    }
-
-    /// Refuses a link, and a file that has another name somewhere else.
-    fn plain(&self, path: &Path) -> Result<(), String> {
-        self.data.check_no_link(path).map_err(text)?;
-        if !path.is_file() {
-            return Ok(());
-        }
-        let file = File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
-        if ip_platform::has_other_names(&file).map_err(text)? {
-            let name = path.display();
-            return Err(format!(
-                "{name} has another name elsewhere: delete it and start the program again"
-            ));
-        }
-        Ok(())
     }
 
     /// The C# program keeps its added plugins where any program of the user may write:

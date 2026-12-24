@@ -2,7 +2,7 @@
 //! its place.
 
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ip_plugins::{Fetch, HostLauncher, HttpFetch, ImageOpener, Timings};
@@ -10,6 +10,10 @@ use ip_plugins::{Fetch, HostLauncher, HttpFetch, ImageOpener, Timings};
 /// Judges the folders of the added plugins and of the hosts of an elevated program,
 /// whose hosts run with its rights (`PIANO.md`, the elevated program).
 pub trait Guard: fmt::Debug + Send + Sync {
+    /// Makes `shared`, the folder that holds the other two, one of this program: what
+    /// somebody else made is set aside, and its new path given. An error keeps every
+    /// host from starting.
+    fn settle(&self, shared: &Path) -> Result<Option<PathBuf>, String>;
     /// Creates the folder, if it is not there, with permissions of its own, and judges it
     /// with all it holds.
     fn prepare(&self, folder: &Path) -> Result<(), String>;
@@ -27,6 +31,10 @@ pub trait Guard: fmt::Debug + Send + Sync {
 pub struct Protected;
 
 impl Guard for Protected {
+    fn settle(&self, shared: &Path) -> Result<Option<PathBuf>, String> {
+        ip_platform::settle_shared_folder(shared).map_err(|error| error.to_string())
+    }
+
     fn prepare(&self, folder: &Path) -> Result<(), String> {
         ip_platform::ensure_protected_folder(folder).map_err(|error| error.to_string())
     }

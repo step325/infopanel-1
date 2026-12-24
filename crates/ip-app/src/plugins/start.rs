@@ -1,6 +1,8 @@
 //! What is done once, before the first host: the folder of the added plugins, what an
 //! install left in it and the plugins of the C# program (`PluginMonitor.cs:82-99`).
 
+use std::path::Path;
+
 use ip_plugins::{install_pending_zips, recover_installs};
 
 use super::news::News;
@@ -29,8 +31,8 @@ fn unpack(shared: &Shared) {
     }
 }
 
-pub(super) fn run(shared: &Shared) {
-    let mut notes = Vec::new();
+/// Finishes and installs what is in the folder of the added plugins, if it passes.
+fn folder(shared: &Shared, notes: &mut Vec<String>) {
     let external = shared.places.external.display().to_string();
     match shared
         .places
@@ -42,6 +44,31 @@ pub(super) fn run(shared: &Shared) {
             let note = format!("The folder of the added plugins, {external}: {why}");
             shared.tell.warning(&note);
             notes.push(note);
+        }
+    }
+}
+
+/// What the user is told of a shared folder that was not of this program.
+fn set_aside(aside: &Path) -> String {
+    format!(
+        "A folder that this program had not made was set aside as {}. The added plugins \
+         that were there are not loaded: add each of them again from its ZIP with \
+         \"Import Plugin\".",
+        aside.display()
+    )
+}
+
+pub(super) fn run(shared: &Shared) {
+    let mut notes = Vec::new();
+    // Before anything there is read, written or run.
+    match shared.places.settle() {
+        Ok(aside) => {
+            notes.extend(aside.as_deref().map(set_aside));
+            folder(shared, &mut notes);
+        }
+        Err(why) => {
+            shared.tell.warning(why);
+            notes.push(why.clone());
         }
     }
     notes.extend(shared.places.original_note());

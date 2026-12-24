@@ -4,6 +4,7 @@
 #![allow(dead_code, unused_imports, clippy::unwrap_used)]
 
 mod host;
+mod judge;
 mod system;
 
 use std::fs;

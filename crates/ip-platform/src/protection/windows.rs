@@ -21,12 +21,14 @@ use crate::known::{known_folder, units};
 
 mod acl;
 mod create;
+mod root;
 #[cfg(test)]
 mod system_tests;
 #[cfg(test)]
 mod tests;
 
 pub(super) use create::{create, restrict};
+pub(super) use root::Marked;
 
 /// Memory that the system allocated with `LocalAlloc`.
 struct Local(*mut c_void);

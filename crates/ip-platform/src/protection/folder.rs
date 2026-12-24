@@ -126,13 +126,16 @@ pub fn check_protected_folder(folder: &Path) -> Result<(), PlatformError> {
     }
 }
 
-/// Creates `folder`, and the one above it, with permissions of its own: only
-/// administrators and the system write there. A folder that exists keeps its permissions
-/// and is judged: the result is that of [`check_protected_tree`], and nothing is created
+/// Creates `folder` in the shared folder, with permissions of its own: only
+/// administrators and the system write there. The shared folder must be the one
+/// [`super::settle_shared_folder`] made. A folder that exists keeps its permissions and
+/// is judged: the result is that of [`check_protected_tree`], and nothing is created
 /// inside a folder that does not pass. It asks for an elevated process.
 pub fn ensure_protected_folder(folder: &Path) -> Result<(), PlatformError> {
     #[cfg(windows)]
     {
+        let shared = folder.parent().ok_or_else(|| unprotected(folder))?;
+        super::shared::check_ours(shared, &super::windows::Marked::MACHINE)?;
         let create = |path: &Path| super::windows::create(path, FOLDER_SDDL);
         ensure_judged(folder, &super::windows::System, create)
     }

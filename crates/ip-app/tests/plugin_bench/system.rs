@@ -15,46 +15,10 @@ use ip_plugins::{
 };
 
 use super::host::{self, Said};
+use super::judge::Judge;
 
 pub const CLOCK_REPO: &str = "owner/InfoPanel.Clock";
 const ASSET: &str = "https://github.com/owner/InfoPanel.Clock/releases/download/v2/x.zip";
-
-/// Refuses every folder that is, or holds, one whose name has "Loose", and notes those
-/// it is asked to make private.
-#[derive(Debug)]
-struct Judge(Arc<Mutex<Vec<PathBuf>>>);
-
-fn loose(folder: &Path) -> bool {
-    let named = folder.file_name().unwrap_or_default().to_string_lossy();
-    if named.contains("Loose") {
-        return true;
-    }
-    let entries = fs::read_dir(folder).into_iter().flatten().flatten();
-    entries.map(|e| e.path()).any(|path| loose(&path))
-}
-
-impl Guard for Judge {
-    fn prepare(&self, folder: &Path) -> Result<(), String> {
-        fs::create_dir_all(folder).map_err(|error| error.to_string())
-    }
-
-    fn private(&self, folder: &Path) -> Result<(), String> {
-        self.0.lock().unwrap().push(folder.to_path_buf());
-        self.prepare(folder)?;
-        self.tree(folder)
-    }
-
-    fn folder(&self, _: &Path) -> Result<(), String> {
-        Ok(())
-    }
-
-    fn tree(&self, folder: &Path) -> Result<(), String> {
-        if loose(folder) {
-            return Err(format!("{} can be written by others", folder.display()));
-        }
-        Ok(())
-    }
-}
 
 /// The registry, the releases of the clock and its archive.
 #[derive(Default)]

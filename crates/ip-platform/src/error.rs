@@ -28,6 +28,19 @@ pub enum PlatformError {
     /// Windows does not tell where `ProgramData` is, where the added plugins are.
     #[error("the folder shared by all users (ProgramData) is not known")]
     NoProgramData,
+    /// The folder shared by all users was not made by this program, and cannot be set
+    /// aside or made anew.
+    #[error(
+        "{} was not made by this program and cannot be replaced ({source}): the plugins \
+         are not started. Delete or rename it as an administrator, then start the program \
+         again", .path.display()
+    )]
+    ForeignShared {
+        /// The shared folder.
+        path: PathBuf,
+        /// What the system said.
+        source: io::Error,
+    },
     /// Windows does not tell who the user is, whose folder the plugin hosts write in.
     #[error(
         "Windows does not tell who this user is, so the folder of the plugin hosts cannot \

@@ -11,6 +11,7 @@ mod judge;
 #[cfg(any(windows, test))]
 mod listing;
 mod private;
+mod shared;
 mod tree;
 #[cfg(windows)]
 #[allow(unsafe_code)]
@@ -24,6 +25,7 @@ pub use folder::{
 };
 pub use judge::{Disk, Element, judge_program};
 pub use private::{Making, ensure_private_folder, ensure_private_judged, judge_private_tree};
+pub use shared::{SharedSystem, check_ours, settle_shared, settle_shared_folder};
 pub use tree::MAX_ENTRIES;
 
 /// An entry of a permission list that grants.

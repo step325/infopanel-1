@@ -58,16 +58,22 @@ fn wide(path: &Path) -> Vec<u16> {
 /// Creates `path`, inside a folder that is there, with the permissions of `sddl`. One
 /// that exists keeps its own.
 pub(in crate::protection) fn create(path: &Path, sddl: &str) -> io::Result<()> {
+    create_new(path, sddl).map(|_| ())
+}
+
+/// As [`create`], telling whether it is this call that made the folder: it has its
+/// permissions from the start.
+pub(in crate::protection) fn create_new(path: &Path, sddl: &str) -> io::Result<bool> {
     let held = descriptor(sddl)?;
     let attributes = attributes(&held);
     let name = wide(path);
     // SAFETY: a NUL terminated name, and attributes whose descriptor is alive in `held`.
     if unsafe { CreateDirectoryW(name.as_ptr(), &attributes) } != 0 {
-        return Ok(());
+        return Ok(true);
     }
     let error = io::Error::last_os_error();
     if error.raw_os_error() == Some(ERROR_ALREADY_EXISTS.cast_signed()) {
-        return Ok(());
+        return Ok(false);
     }
     Err(error)
 }

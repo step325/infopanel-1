@@ -102,7 +102,8 @@ pub fn ensure_private_judged(
     judge_private_tree(folder, disk)
 }
 
-/// Creates `folder`, the two above it too, and judges it as [`judge_private_tree`]. A
+/// Creates `folder` and the one above it, in the shared folder that
+/// [`super::settle_shared_folder`] made, and judges it as [`judge_private_tree`]. A
 /// folder of the hosts that exists with wider permissions is restricted if its owner is
 /// the administrators or the system, and refused otherwise. It asks for an elevated
 /// process.
@@ -110,7 +111,10 @@ pub fn ensure_private_folder(folder: &Path) -> Result<(), PlatformError> {
     #[cfg(windows)]
     {
         use super::folder::FOLDER_SDDL;
-        use super::windows::{System, create, restrict};
+        use super::windows::{Marked, System, create, restrict};
+        let shared = folder.parent().and_then(Path::parent);
+        let shared = shared.ok_or_else(|| unprotected(folder))?;
+        super::shared::check_ours(shared, &Marked::MACHINE)?;
         ensure_private_judged(folder, &System, |path, making| match making {
             Making::Shared => create(path, FOLDER_SDDL),
             Making::Private => create(path, PRIVATE_SDDL),

@@ -107,6 +107,7 @@ impl Plugins {
             data: start.store.dir().clone(),
             hosts: start.folders.host_data.clone(),
             guard: start.system.guard(),
+            root: Arc::default(),
         };
         let listening = events::Listening {
             bridge: bridge.clone(),
