@@ -1,46 +1,38 @@
 {
- "radice": "/home/step325/Projects/infopanelrust",
- "corsia": "web, integrazione col sistema, video e pacchetto (fasi 8 e 9)",
- "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito).",
- "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Nome del programma infopanel-rs; attività pianificata, cartella dati e identificativi diversi da quelli del programma C#, per farli convivere sullo stesso PC.\n- Nessuna telemetria e nessun aggiornamento scaricato ed eseguito: solo un avviso con il collegamento alle release del fork step325/infopanel-1.\n- Il driver PawnIO non si ridistribuisce: se manca si indica il sito ufficiale. FFmpeg non si incorpora nell'eseguibile: il video usa un ffmpeg trovato accanto al programma o nel PATH, e la sua assenza è un messaggio chiaro, non un errore.\n- Prima consegna come zip portatile; l'installatore è secondario.\n- Codice legato a Windows dentro moduli cfg(windows) separati, con la logica pura fuori e provata su Linux; solo lì è autorizzato unsafe, con un commento SAFETY per blocco. Ogni compito che tocca codice Windows deve finire anche con «cargo xwin check -p <crate> --target x86_64-pc-windows-msvc -j 4» senza errori.\n- MEMORIA: prima di ogni compilazione pesante (crate windows, Skia, eframe, cargo-xwin, dotnet publish) esegui «free -m»: se «available» è sotto 6000 aspetta due minuti e ricontrolla (al massimo dieci volte, poi fermati e riferisci). Una alla volta, mai in background.\n- Non aprire finestre sullo schermo dell'utente; le prove con Wine usano un prefisso dedicato sotto /tmp/claude-1000/s/450095570311/scratchpad.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente.",
- "compiti": [
-  {
-   "id": "8.1",
-   "crate": "ip-web",
-   "effort": "high",
-   "titolo": "Server web integrato",
-   "fonti": "docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.3, §3.4, §6, §7.2, §7.4; docs/rust-port/analisi/12-ecosistema-rust.md §3.9. C#: InfoPanel/Services/WebServerTask.cs.",
-   "cosa": "Crea il crate ip-web: i tre percorsi dell'originale (pagina indice, pagina di un profilo per posizione, immagine del profilo) con lo stesso HTML essenziale e lo stesso aggiornamento automatico; indirizzo, porta e intervallo dalle impostazioni (predefiniti 127.0.0.1, 80, 66 ms); immagine presa dal fotogramma condiviso, codificata una volta per versione del fotogramma e riusata tra i client; PNG predefinito e JPEG a richiesta; porta occupata o non permessa segnalata come errore visibile, non solo nel log; casi limite (id non numerico, negativo, fuori elenco, barra finale, HEAD). Server piccolo: valuta le librerie con context7 e cargo audit e motiva la scelta. Test che chiamano il server su una porta libera locale."
-  },
-  {
-   "id": "8.2",
-   "crate": "ip-platform",
-   "effort": "high",
-   "titolo": "Piattaforma, parte 2: icona di notifica, tasti globali, avvio con Windows, eventi di sistema",
-   "fonti": "docs/rust-port/analisi/09-interfaccia-pagine.md §3.4, §3.5, §3.7, §3.8; docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.15, §3.16 e i rischi sui nomi dei tasti; docs/rust-port/analisi/02-configurazione-persistenza.md §3.10 e sezione 9 (nomi dell'enum Key, separatore dei modificatori); docs/rust-port/analisi/12-ecosistema-rust.md §3.10, §6.5. C#: InfoPanel/Services/GlobalHotkeyService.cs, ForegroundAppMonitor.cs, InfoPanel/Models/HotkeyBinding.cs, InfoPanel/Utils/ForegroundWindowHelper.cs.",
-   "cosa": "Aggiungi a ip-platform: icona nell'area di notifica con il menu dell'originale; tasti globali con la tabella completa di conversione dai nomi WPF (Key e ModifierKeys, doppioni compresi) ai codici di Windows, e le azioni dell'originale (cambio del profilo dei pannelli, cronometro); avvio con Windows tramite attività pianificata con nome proprio, creata e rimossa senza toccare quella del programma C#; programma in primo piano per i profili legati a un programma; eventi di sospensione, ripresa e fine sessione consegnati al programma perché fermi e riavvii i pannelli aspettando la fine; notifiche di sistema. Decidi e documenta su quale thread vivono icona e tasti (serve un ciclo dei messaggi). Logica pura e tabella dei tasti provate su Linux."
-  },
-  {
-   "id": "9.1",
-   "crate": "ip-video",
-   "effort": "high",
-   "titolo": "Video di sfondo e video negli elementi",
-   "fonti": "docs/rust-port/analisi/03-disegno.md §3.13 e sezione 9; docs/rust-port/analisi/12-ecosistema-rust.md §3.5; docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.9. C#: InfoPanel/Models/LockedImage.cs (parte video), VideoBackgroundHelper.cs. Port Linux: src/InfoPanel.Rendering/Video.",
-   "cosa": "Crea il crate ip-video (dipende da ip-frame): riproduzione di un file video tramite un processo ffmpeg che manda fotogrammi grezzi su una pipe, con durata, dimensione e frequenza lette prima (ffprobe se presente, altrimenti dall'uscita di ffmpeg), ripetizione continua, pausa, ridimensionamento alla dimensione richiesta, arresto pulito del processo anche quando il programma cade; senza audio, dichiarato come limite della prima versione; ffmpeg assente gestito con un errore chiaro. Collega la fonte video a ip-render come fonte di immagini esterna, senza far dipendere ip-video da Skia. Test con un video piccolo generato da ffmpeg stesso, saltati con un messaggio esplicito se ffmpeg manca."
-  },
-  {
-   "id": "8.3",
-   "crate": "ip-app",
-   "effort": "high",
-   "titolo": "Collegamento finale, pacchetto per Windows e documento di collaudo",
-   "fonti": "docs/rust-port/PIANO.md, docs/rust-port/STATO.md, docs/rust-port/inventario.csv; docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.9, §3.10, §3.11, §3.14, §6.4, §7.3; docs/rust-port/analisi/12-ecosistema-rust.md §3.0, §3.11; packaging/windows/ già presente.",
-   "cosa": "(a) Collega in ip-app server web, icona di notifica, tasti globali, avvio con Windows, eventi di sistema e video. (b) Completa packaging/windows/build.sh: compila infopanel-rs.exe con cargo-xwin, pubblica aiutante dei sensori, host dei plugin e plugin inclusi, aggiunge le DLL di Visual C++ necessarie (dichiara da dove vengono e con quale licenza; se la ridistribuzione non è chiaramente permessa, fermati e riferisci invece di includerle), il file delle licenze di terze parti, un LEGGIMI in italiano semplice, e produce dist/infopanel-rs-windows-x64.zip; stampa l'elenco dei file con le dimensioni. (c) Esegui sotto Wine l'eseguibile del pacchetto con --version e con --render-once sul profilo di prova che contiene ogni tipo di elemento, e riporta l'output vero. (d) Scrivi docs/rust-port/COLLAUDO.md: l'elenco passo per passo di ciò che l'amico deve provare sul suo PC, in italiano semplice, con per ogni passo cosa fare, cosa deve vedere e cosa annotare o rimandarci: installazione e primo avvio con copia dei dati, overlay, sensori HWiNFO, sensori LibreHardwareMonitor nei due modi, pannelli USB, plugin, editor, pagina web, tasti globali, avvio con Windows, chiusura. Non modificare inventario.csv: riporta nel resoconto, per ogni zona, quali funzioni risultano fatte, quali rimandate e quali da provare solo su Windows."
-  }
- ],
- "gruppi": [
-  {"crate": "ip-web", "ids": ["8.1"]},
-  {"crate": "ip-platform", "ids": ["8.2"]},
-  {"crate": "ip-video", "ids": ["9.1"]},
-  {"crate": "ip-app", "ids": ["8.3"]}
- ]
+  "radice": "/home/step325/Projects/infopanelrust",
+  "corsia": "web, integrazione col sistema, video e pacchetto (fasi 8 e 9)",
+  "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito).",
+  "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Nome del programma infopanel-rs; attività pianificata, cartella dati e identificativi diversi da quelli del programma C#, per farli convivere sullo stesso PC.\n- Nessuna telemetria e nessun aggiornamento scaricato ed eseguito: solo un avviso con il collegamento alle release del fork step325/infopanel-1.\n- Il driver PawnIO non si ridistribuisce: se manca si indica il sito ufficiale. FFmpeg non si incorpora nell'eseguibile: il video usa un ffmpeg trovato accanto al programma o nel PATH, e la sua assenza è un messaggio chiaro, non un errore.\n- Prima consegna come zip portatile; l'installatore è secondario.\n- Codice legato a Windows dentro moduli cfg(windows) separati, con la logica pura fuori e provata su Linux; solo lì è autorizzato unsafe, con un commento SAFETY per blocco. Ogni compito che tocca codice Windows deve finire anche con «cargo xwin check -p <crate> --target x86_64-pc-windows-msvc -j 4» senza errori.\n- MEMORIA: prima di ogni compilazione pesante (crate windows, Skia, eframe, cargo-xwin, dotnet publish) esegui «free -m»: se «available» è sotto 6000 aspetta due minuti e ricontrolla (al massimo dieci volte, poi fermati e riferisci). Una alla volta, mai in background.\n- Non aprire finestre sullo schermo dell'utente; le prove con Wine usano un prefisso dedicato sotto /tmp/claude-1000/s/450095570311/scratchpad.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente.\n- I compiti 7.1, 7.2 (ip-editor), 8.1 (ip-web) e 9.1 (ip-video) sono stati fatti nella corsia «logica-indipendente» (ramo rust-indipendenti, poi unito in rust): quei crate esistono già, leggili prima di usarli e non riscriverli.",
+  "compiti": [
+    {
+      "id": "8.2",
+      "crate": "ip-platform",
+      "effort": "high",
+      "titolo": "Piattaforma, parte 2: icona di notifica, tasti globali, avvio con Windows, eventi di sistema",
+      "fonti": "docs/rust-port/analisi/09-interfaccia-pagine.md §3.4, §3.5, §3.7, §3.8; docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.15, §3.16 e i rischi sui nomi dei tasti; docs/rust-port/analisi/02-configurazione-persistenza.md §3.10 e sezione 9 (nomi dell'enum Key, separatore dei modificatori); docs/rust-port/analisi/12-ecosistema-rust.md §3.10, §6.5. C#: InfoPanel/Services/GlobalHotkeyService.cs, ForegroundAppMonitor.cs, InfoPanel/Models/HotkeyBinding.cs, InfoPanel/Utils/ForegroundWindowHelper.cs.",
+      "cosa": "Aggiungi a ip-platform: icona nell'area di notifica con il menu dell'originale; tasti globali con la tabella completa di conversione dai nomi WPF (Key e ModifierKeys, doppioni compresi) ai codici di Windows, e le azioni dell'originale (cambio del profilo dei pannelli, cronometro); avvio con Windows tramite attività pianificata con nome proprio, creata e rimossa senza toccare quella del programma C#; programma in primo piano per i profili legati a un programma; eventi di sospensione, ripresa e fine sessione consegnati al programma perché fermi e riavvii i pannelli aspettando la fine; notifiche di sistema. Decidi e documenta su quale thread vivono icona e tasti (serve un ciclo dei messaggi). Logica pura e tabella dei tasti provate su Linux."
+    },
+    {
+      "id": "8.3",
+      "crate": "ip-app",
+      "effort": "high",
+      "titolo": "Collegamento finale, pacchetto per Windows e documento di collaudo",
+      "fonti": "docs/rust-port/PIANO.md, docs/rust-port/STATO.md, docs/rust-port/inventario.csv; docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.9, §3.10, §3.11, §3.14, §6.4, §7.3; docs/rust-port/analisi/12-ecosistema-rust.md §3.0, §3.11; packaging/windows/ già presente.",
+      "cosa": "(a) Collega in ip-app server web, icona di notifica, tasti globali, avvio con Windows, eventi di sistema e video. (b) Completa packaging/windows/build.sh: compila infopanel-rs.exe con cargo-xwin, pubblica aiutante dei sensori, host dei plugin e plugin inclusi, aggiunge accanto all'eseguibile le DLL di Visual C++ che l'eseguibile importa davvero (elenco ricavato dagli import dell'exe, non a memoria). Già verificato dall'orchestratore il 24/12/2026: il runtime NON si può collegare staticamente, perché rust-skia 0.159.0 non pubblica binari pronti \"static\" per x86_64-pc-windows-msvc (404 sul pacchetto, elenco delle release controllato) e compilare Skia è vietato. Le DLL vanno prese SOLO dal pacchetto ufficiale Microsoft Visual C++ Redistributable 2015-2022 x64 (vc_redist.x64.exe scaricato da https://aka.ms/vs/17/release/vc_redist.x64.exe, firma e versione annotate), mai dalle DLL di Wine né da siti terzi; scrivi in LEGGIMI e nel file delle licenze da dove vengono, che sono di Microsoft e distribuite secondo i termini di licenza di Visual Studio per il codice ridistribuibile, e che in alternativa basta installare il pacchetto di Microsoft. Se non riesci a estrarle in modo pulito, non includerle di altra provenienza: lascia nel LEGGIMI l'istruzione di installare il pacchetto di Microsoft e riferiscilo chiaramente, il file delle licenze di terze parti, un LEGGIMI in italiano semplice, e produce dist/infopanel-rs-windows-x64.zip; stampa l'elenco dei file con le dimensioni. (c) Esegui sotto Wine l'eseguibile del pacchetto con --version e con --render-once sul profilo di prova che contiene ogni tipo di elemento, e riporta l'output vero. (d) Scrivi docs/rust-port/COLLAUDO.md: l'elenco passo per passo di ciò che l'amico deve provare sul suo PC, in italiano semplice, con per ogni passo cosa fare, cosa deve vedere e cosa annotare o rimandarci: installazione e primo avvio con copia dei dati, overlay, sensori HWiNFO, sensori LibreHardwareMonitor nei due modi, pannelli USB, plugin, editor, pagina web, tasti globali, avvio con Windows, chiusura. Non modificare inventario.csv: riporta nel resoconto, per ogni zona, quali funzioni risultano fatte, quali rimandate e quali da provare solo su Windows."
+    }
+  ],
+  "gruppi": [
+    {
+      "crate": "ip-platform",
+      "ids": [
+        "8.2"
+      ]
+    },
+    {
+      "crate": "ip-app",
+      "ids": [
+        "8.3"
+      ]
+    }
+  ]
 }

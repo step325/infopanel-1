@@ -1,0 +1,61 @@
+{
+  "radice": "/home/step325/Projects/infopanelrust/.worktrees/indipendenti",
+  "corsia": "logica indipendente dal disegno: editor, server web, video (parti delle fasi 7, 8 e 9)",
+  "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito): ha già una tela interna con zoom e maniglie in src/InfoPanel.App/Designer, utile come esempio.",
+  "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Questa corsia scrive SOLO i crate ip-editor, ip-web e ip-video, che non dipendono dal disegno. In questa copia di lavoro NON esistono ancora ip-render, ip-app, ip-ui, ip-overlay e ip-platform (li scrive un'altra corsia in un'altra cartella): non crearli e non dipenderne. ip-eval esiste ma può cambiare: non dipenderne.\n- ip-editor: tutta la logica dell'editor, puro e senza interfaccia (niente egui, niente Skia), guidato da eventi astratti, così si prova su Linux senza finestre. Dipende da ip-model e ip-store; per gli alberi dei sensori può dipendere da ip-sensors (già completo qui) ma non da ip-plugins (in lavorazione altrove): i sensori dei plugin arrivano come dati in una struttura propria di ip-editor.\n- Limiti dei campi e valori predefiniti: quelli di Windows. Le funzioni che la guida utente promette ma che nel codice non esistono (Ctrl+D, frecce da 1 px, trascinamento dei sensori sulla tela, annulla illimitato) NON si fanno: vanno segnate come rimandate nel rapporto. I difetti elencati in docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.18 si correggono.\n- ip-web: dipende da ip-frame (e, se serve per le impostazioni, da ip-store), NON da Skia. Riceve l'elenco dei profili e l'ultimo fotogramma con la sua versione attraverso un trait definito in ip-web; il PNG si codifica con un crate Rust puro verificato con cargo audit, il JPEG attraverso il trait JpegEncoder di ip-frame ricevuto da fuori. Ascolta solo sull'indirizzo delle impostazioni (predefinito 127.0.0.1); nessuna intestazione che riveli il nome del computer; ogni parametro del percorso è validato; nessun percorso serve file dal disco.\n- ip-video: il percorso del file e gli argomenti passano a ffmpeg come argomenti separati di Command, mai attraverso una shell; FFmpeg non si incorpora: si usa quello accanto al programma o nel PATH, e la sua assenza è un messaggio chiaro.\n- Nessuna telemetria, nessuna chiamata a servizi esterni.\n- Codice legato a Windows dentro moduli cfg(windows) separati, con la logica pura fuori; unsafe vietato in questi tre crate. Ogni compito finisce anche con «cargo xwin check -p <crate> --target x86_64-pc-windows-msvc -j 4» senza errori.\n- MEMORIA: prima di ogni compilazione esegui «free -m»: se «available» è sotto 6000 aspetta due minuti e ricontrolla (al massimo dieci volte, poi fermati e riferisci). Una alla volta, mai in background, sempre «-p <crate> -j 4».\n- Non aprire finestre sullo schermo dell'utente.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente e aggiungendoli a [workspace] nella radice della copia di lavoro; le dipendenze nuove vanno in [workspace.dependencies] con la versione bloccata e solo dopo cargo audit.",
+  "compiti": [
+    {
+      "id": "7.1",
+      "crate": "ip-editor",
+      "effort": "high",
+      "titolo": "Logica dell'editor: selezione, modifiche, gruppi, annulla e ripeti",
+      "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.6, §3.8, §3.9, §3.10, §3.18, §6.4, §6.6; docs/rust-port/analisi/01-modello-elementi.md §3.10 e sezione 9; docs/rust-port/analisi/02-configurazione-persistenza.md §3.11, §3.12, §3.13, §3.14. C#: InfoPanel/Models/SharedModel.cs, InfoPanel/Services/UndoManager.cs, InfoPanel/Views/Components/DisplayItems.xaml.cs, CommonActions.xaml.cs.",
+      "cosa": "Crea il crate ip-editor (dipende da ip-model e ip-store), senza interfaccia: sessione di modifica di un profilo; selezione singola e multipla; aggiunta di ogni tipo di elemento con i predefiniti che l'originale assegna alla creazione; duplica, elimina, riordina, blocca, mostra e nascondi; gruppi (crea, sciogli, entra ed esci, regole di posizione dei figli); copia e incolla; annulla e ripeti con 50 passi per profilo e modifiche vicine raggruppate entro 400 ms; salvataggio esplicito e copia automatica con richiesta di ripristino; ricerca nell'elenco (parole tutte nel nome oppure tutte nel tipo, gruppo mostrato se corrisponde un figlio)."
+    },
+    {
+      "id": "7.2",
+      "crate": "ip-editor",
+      "effort": "high",
+      "titolo": "Logica dell'editor: mouse, tastiera, guide, alberi dei sensori, profili per programma",
+      "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.5, §3.7, §3.8, §3.11, §3.15, §6.6; docs/rust-port/analisi/04-sensori.md §3.9. C#: InfoPanel/Views/DisplayWindow.xaml.cs (mouse e tastiera), InfoPanel/Views/Components/Sensors/, InfoPanel/ViewModels/Components/TreeItem.cs, InfoPanel/Services/ForegroundAppMonitor.cs.",
+      "cosa": "Aggiungi a ip-editor, sempre come logica pura guidata da eventi astratti: quale elemento sta sotto un punto, tenendo conto di ordine, gruppi, blocco e rotazione; trascinamento con passo, aggancio alle guide e blocco dell'asse con Maiusc, con gli arrotondamenti dell'originale; spostamento con le frecce ed eliminazione da tastiera; ridimensionamento con maniglie per la tela interna; il modello degli alberi dei sensori per HWiNFO, LibreHardwareMonitor e plugin con ricerca e scelta del sensore per un elemento; la regola dei profili legati a un programma in primo piano come funzione pura."
+    },
+    {
+      "id": "8.1",
+      "crate": "ip-web",
+      "effort": "high",
+      "titolo": "Server web integrato",
+      "fonti": "docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.3, §3.4, §6, §7.2, §7.4; docs/rust-port/analisi/12-ecosistema-rust.md §3.9. C#: InfoPanel/Services/WebServerTask.cs.",
+      "cosa": "Crea il crate ip-web: i tre percorsi dell'originale (pagina indice, pagina di un profilo per posizione, immagine del profilo) con lo stesso HTML essenziale e lo stesso aggiornamento automatico; indirizzo, porta e intervallo dalle impostazioni (predefiniti 127.0.0.1, 80, 66 ms); immagine presa dal fotogramma condiviso, codificata una volta per versione del fotogramma e riusata tra i client; PNG predefinito e JPEG a richiesta; porta occupata o non permessa segnalata come errore visibile, non solo nel log; casi limite (id non numerico, negativo, fuori elenco, barra finale, HEAD). Server piccolo: valuta le librerie con context7 e cargo audit e motiva la scelta. Test che chiamano il server su una porta libera locale."
+    },
+    {
+      "id": "9.1",
+      "crate": "ip-video",
+      "effort": "high",
+      "titolo": "Video di sfondo e video negli elementi",
+      "fonti": "docs/rust-port/analisi/03-disegno.md §3.13 e sezione 9; docs/rust-port/analisi/12-ecosistema-rust.md §3.5; docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.9. C#: InfoPanel/Models/LockedImage.cs (parte video), VideoBackgroundHelper.cs. Port Linux: src/InfoPanel.Rendering/Video.",
+      "cosa": "Crea il crate ip-video (dipende da ip-frame): riproduzione di un file video tramite un processo ffmpeg che manda fotogrammi grezzi su una pipe, con durata, dimensione e frequenza lette prima (ffprobe se presente, altrimenti dall'uscita di ffmpeg), ripetizione continua, pausa, ridimensionamento alla dimensione richiesta, arresto pulito del processo anche quando il programma cade; senza audio, dichiarato come limite della prima versione; ffmpeg assente gestito con un errore chiaro. Esponi la fonte video come tipo pubblico che restituisce fotogrammi ip-frame con il loro istante (un trait o una struttura semplice, documentata), pronta per essere collegata a ip-render da un altro compito: ip-video NON dipende da ip-render né da Skia, e ip-render in questa copia di lavoro non esiste ancora. Test con un video piccolo generato da ffmpeg stesso, saltati con un messaggio esplicito se ffmpeg manca."
+    }
+  ],
+  "gruppi": [
+    {
+      "crate": "ip-editor",
+      "ids": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "crate": "ip-web",
+      "ids": [
+        "8.1"
+      ]
+    },
+    {
+      "crate": "ip-video",
+      "ids": [
+        "9.1"
+      ]
+    }
+  ]
+}
