@@ -23,4 +23,8 @@
     <Compile Include="../../../InfoPanel/Utils/FpsCounter.cs" Link="FpsCounter.cs" />
     <Compile Include="../../../InfoPanel/Extensions/SKBitmapExtensions.cs" Link="SKBitmapExtensions.cs" />
   </ItemGroup>
+  <!-- kernel32 of ScsiPanelDevice.cs on Linux. -->
+  <Target Name="Shim" AfterTargets="Build">
+    <Exec Command="gcc -shared -fPIC -o &quot;$(OutDir)libkernel32shim.so&quot; shim.c" />
+  </Target>
 </Project>

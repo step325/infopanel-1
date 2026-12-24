@@ -23,11 +23,11 @@ pub enum Protocol {
     ChiZhu,
     /// `DA DB DC DD`, packets of 512 bytes.
     Trofeo,
-    /// The LY chipset. Not ported yet.
+    /// The LY chipset, `02 FF`.
     TrofeoBulk,
-    /// The LY1 chipset. Not ported yet.
+    /// The LY1 chipset, `02 FF` with other sizes.
     TrofeoBulkLy1,
-    /// The ALi chipset. Not ported yet.
+    /// The ALi chipset, `F5`.
     Ali,
 }
 

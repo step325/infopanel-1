@@ -6,6 +6,9 @@ use std::time::Duration;
 
 use ip_transport::{Timeout, TransportError};
 
+#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+use crate::{PanelError, RunContext};
+
 /// The longest a message under way is carried on after a stop is seen. Our
 /// choice, not observed in the C#, which waits for as long as it takes. A whole
 /// picture of serial revision A is one message, 26.7 s at 115200 baud: a slow
@@ -48,4 +51,43 @@ pub(crate) fn under_way(timeout: Timeout, stopped: Duration, now: Duration) -> O
     let remaining = end.saturating_sub(now).as_millis();
     let remaining = u32::try_from(remaining).unwrap_or(u32::MAX);
     (remaining > 0).then(|| timeout.min(Timeout::from_millis(remaining)))
+}
+
+/// What a failed write becomes for a message of which `sent` bytes had left and
+/// `left` had not: [`PanelError::Unfinished`] if it is known to be cut.
+#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+pub(crate) fn failed_write(error: TransportError, sent: usize, left: usize) -> PanelError {
+    match owed(&error, sent, left) {
+        Owed::Cut(waited) => PanelError::Unfinished(waited),
+        Owed::Unknown | Owed::Nothing => error.into(),
+    }
+}
+
+/// Sends `writes` as one message. A stop seen once it has begun does not cut it:
+/// each write keeps its own deadline, and all of them have [`STOP_CEILING`].
+/// Nothing may be written on the connection after a failure.
+#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+pub(crate) fn send_message(
+    writes: &[&[u8]],
+    timeout: Timeout,
+    context: RunContext<'_>,
+    mut write: impl FnMut(&[u8], Timeout) -> Result<(), TransportError>,
+) -> Result<(), PanelError> {
+    let mut sent = 0;
+    let mut left: usize = writes.iter().map(|data| data.len()).sum();
+    let mut stopped = None;
+    for data in writes {
+        let now = context.clock.now();
+        if context.stop.is_stopped() {
+            stopped.get_or_insert(now);
+        }
+        let deadline = match stopped.filter(|_| sent > 0) {
+            Some(since) => under_way(timeout, since, now).ok_or(PanelError::Unfinished(left))?,
+            None => timeout,
+        };
+        write(data, deadline).map_err(|error| failed_write(error, sent, left))?;
+        sent += data.len();
+        left -= data.len();
+    }
+    Ok(())
 }

@@ -2,6 +2,8 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use ip_transport::DeviceInfo;
+
 #[derive(Debug, Default)]
 struct Paths {
     /// Saved by a driver, open or not.
@@ -10,14 +12,13 @@ struct Paths {
     open: Vec<String>,
 }
 
-/// Shared by every Thermalright driver: one clone in each of their
-/// [`super::ThermalrightLinks`].
+/// Shared by every driver of a family: one clone in each of their links.
 #[derive(Debug, Clone, Default)]
 pub struct Claims(Arc<Mutex<Paths>>);
 
 /// A path spoken for until this is dropped.
 #[derive(Debug)]
-pub(super) struct Claim {
+pub(crate) struct Claim {
     claims: Claims,
     path: String,
     open: bool,
@@ -38,14 +39,14 @@ impl Claims {
     }
 
     /// Notes the path a driver was saved with.
-    pub(super) fn reserve(&self, path: &str) -> Claim {
+    pub(crate) fn reserve(&self, path: &str) -> Claim {
         let claim = self.claim(path, false);
         self.paths().saved.push(claim.path.clone());
         claim
     }
 
     /// Takes a path to open it; none if another session holds it.
-    pub(super) fn hold(&self, path: &str) -> Option<Claim> {
+    pub(crate) fn hold(&self, path: &str) -> Option<Claim> {
         let path = path.to_ascii_lowercase();
         let mut paths = self.paths();
         if paths.open.contains(&path) {
@@ -56,8 +57,30 @@ impl Claims {
         Some(self.claim(&path, true))
     }
 
+    /// Which of `found` is the panel saved as `saved`, each named by `key`. A
+    /// panel moved to another port has another name: it is taken if it is the
+    /// only one that no driver is saved with and no session holds, and never
+    /// guessed among two.
+    pub(crate) fn choose(
+        &self,
+        found: &[DeviceInfo],
+        saved: &str,
+        key: impl Fn(&DeviceInfo) -> String,
+    ) -> Option<usize> {
+        let same = |d: &DeviceInfo| key(d).eq_ignore_ascii_case(saved);
+        found.iter().position(same).or_else(|| {
+            let free: Vec<usize> = (0..found.len())
+                .filter(|&at| !self.is_taken(&key(&found[at])))
+                .collect();
+            match free[..] {
+                [only] => Some(only),
+                _ => None,
+            }
+        })
+    }
+
     /// Whether a driver is saved with the path or a session holds it.
-    pub(super) fn is_taken(&self, path: &str) -> bool {
+    fn is_taken(&self, path: &str) -> bool {
         let path = path.to_ascii_lowercase();
         let paths = self.paths();
         paths.saved.contains(&path) || paths.open.contains(&path)

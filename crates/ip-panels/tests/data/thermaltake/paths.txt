@@ -1,0 +1,6 @@
+\\?\hid#vid_264a&pid_2347#7&1a2b3c4d&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}|vid_264a&pid_2347\7&1a2b3c4d&0&0000|7&1a2b3c4d&0&0000
+\\?\hid#vid_26ce&pid_0a10#SERIAL123#{guid}|vid_26ce&pid_0a10\SERIAL123|SERIAL123
+\\?\hid#vid_264a&pid_2347#only|vid_264a&pid_2347\only|only
+a#b|a#b|
+plain|plain|
+##|\|

@@ -121,13 +121,9 @@ fn masked(sub: u8) -> Vec<u8> {
     config.mask = Some(MaskOverlays([10, 20, 30, 40].map(overlay)));
     let links = bench.links();
     let encoder = bench.encoder.clone();
-    let driver = ip_panels::thermalright::ThermalrightDriver::new(config, links, encoder);
+    let mut driver = ip_panels::thermalright::ThermalrightDriver::new(config, links, encoder);
     let settings = PanelSettings::default();
-    let mut session = driver
-        .unwrap()
-        .open(settings, bench.context())
-        .ok()
-        .unwrap();
+    let mut session = driver.open(settings, bench.context()).ok().unwrap();
     let turns = [
         Rotation::None,
         Rotation::Deg90,

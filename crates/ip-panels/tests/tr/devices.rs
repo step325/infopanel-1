@@ -38,8 +38,9 @@ pub fn saved_at(bench: &Bench, path: &str) -> ThermalrightDriver {
         location: path.to_owned(),
         model: Some(model("TrofeoVision")),
         mask: None,
+        flicker_fix: false,
     };
-    ThermalrightDriver::new(config, bench.links(), bench.encoder.clone()).unwrap()
+    ThermalrightDriver::new(config, bench.links(), bench.encoder.clone())
 }
 
 pub fn open(

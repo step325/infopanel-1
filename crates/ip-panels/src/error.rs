@@ -35,6 +35,10 @@ pub enum PanelError {
     /// The panel did not introduce itself as expected.
     #[error("handshake failed: {0}")]
     Handshake(&'static str),
+    /// The panel stopped confirming the pictures it was sent: the count is of
+    /// those in a row.
+    #[error("{0} pictures in a row not acknowledged")]
+    Unacknowledged(u32),
     /// The renderer failed.
     #[error("drawing failed: {0}")]
     Draw(String),

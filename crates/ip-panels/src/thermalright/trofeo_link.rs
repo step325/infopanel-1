@@ -4,9 +4,13 @@ use std::time::Duration;
 
 use ip_transport::{HidTransport, TransportError};
 
-use super::channel::{HID_TIMEOUT, REPORT, send_message};
+use super::channel::{Channel, HID_TIMEOUT, REPORT};
+use super::chizhu_link::OPEN_TIMEOUT;
+use super::opened::{Opened, Shape, pause, settle};
 use super::trofeo::identify;
-use super::{Identity, ThermalrightModel, trofeo_init};
+use super::upgrade::bulk_of;
+use super::{Identity, ThermalrightConfig, ThermalrightLinks, ThermalrightModel, trofeo_init};
+use crate::message::send_message;
 use crate::{PanelError, RunContext};
 
 const ATTEMPTS: u32 = 3;
@@ -14,11 +18,6 @@ const BETWEEN_ATTEMPTS: Duration = Duration::from_millis(500);
 const BEFORE_INIT: Duration = Duration::from_millis(50);
 const AFTER_INIT: Duration = Duration::from_millis(200);
 const ANSWER: usize = 512;
-
-fn pause(duration: Duration, context: RunContext<'_>) -> Result<(), PanelError> {
-    let passed = context.wait(duration);
-    passed.then_some(()).ok_or(PanelError::Stopped)
-}
 
 /// Sends the init; false if it may be sent again, nothing of it having left.
 fn init(hid: &mut dyn HidTransport, context: RunContext<'_>) -> Result<bool, PanelError> {
@@ -37,7 +36,7 @@ fn init(hid: &mut dyn HidTransport, context: RunContext<'_>) -> Result<bool, Pan
 }
 
 /// Tries three times to have an answer to the init.
-pub(super) fn greet(
+fn greet(
     hid: &mut dyn HidTransport,
     saved: &'static ThermalrightModel,
     context: RunContext<'_>,
@@ -61,4 +60,36 @@ pub(super) fn greet(
         }
     }
     Err(PanelError::Handshake("HID init failed after 3 attempts"))
+}
+
+/// `switches` to the bulk interface when the device has one.
+pub(super) fn open(
+    links: &mut ThermalrightLinks,
+    config: &ThermalrightConfig,
+    saved: &'static ThermalrightModel,
+    switches: bool,
+    context: RunContext<'_>,
+) -> Result<Opened, PanelError> {
+    let (device, panels, claim) = links.trofeo(&config.location)?;
+    let mut hid = links.opener.open_hid(&device, OPEN_TIMEOUT)?;
+    let identity = greet(hid.as_mut(), saved, context)?;
+    settle(context)?;
+    let bulk = match switches {
+        true => bulk_of(links, &device, panels),
+        false => None,
+    };
+    let channel = match bulk {
+        Some((bulk, out)) => Channel::Switched {
+            bulk,
+            out,
+            _hid: hid,
+        },
+        None => Channel::Hid(hid),
+    };
+    Ok(Opened {
+        shape: Shape::of(identity.model),
+        channel,
+        identity,
+        claim,
+    })
 }

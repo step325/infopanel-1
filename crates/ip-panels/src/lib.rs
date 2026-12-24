@@ -5,15 +5,26 @@
 //! [`run_panel`] drives it on a [`ip_transport::Clock`], so that every wait can
 //! be tested, and [`PanelSet`] runs one thread per panel.
 
+#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+mod claims;
 mod context;
 mod driver;
 mod error;
 mod feed;
 mod lifecycle;
-#[cfg(any(feature = "thermalright", feature = "turing-serial"))]
+#[cfg(any(
+    feature = "thermalright",
+    feature = "thermaltake",
+    feature = "turing-serial"
+))]
 mod message;
 mod pacing;
-#[cfg(any(feature = "lianli", feature = "thermalright", feature = "turing-usb"))]
+#[cfg(any(
+    feature = "lianli",
+    feature = "thermalright",
+    feature = "thermaltake",
+    feature = "turing-usb"
+))]
 mod prepared;
 mod threads;
 
@@ -25,6 +36,8 @@ mod des_usb;
 pub mod lianli;
 #[cfg(feature = "thermalright")]
 pub mod thermalright;
+#[cfg(feature = "thermaltake")]
+pub mod thermaltake;
 #[cfg(feature = "turing-serial")]
 pub mod turing_serial;
 #[cfg(feature = "turing-usb")]
@@ -41,6 +54,11 @@ pub use error::PanelError;
 pub use feed::{PanelEvent, PanelFeed, PanelObserver, PanelSettings};
 pub use lifecycle::{LifecyclePolicy, PanelJob, run_panel};
 pub use pacing::{Cadence, FpsCounter};
-#[cfg(any(feature = "lianli", feature = "thermalright", feature = "turing-usb"))]
+#[cfg(any(
+    feature = "lianli",
+    feature = "thermalright",
+    feature = "thermaltake",
+    feature = "turing-usb"
+))]
 pub use prepared::SharedEncoder;
 pub use threads::{PanelSet, PanelThread};

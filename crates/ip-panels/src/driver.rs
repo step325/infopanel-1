@@ -51,6 +51,18 @@ pub struct PanelDescription {
     pub max_fps: u32,
 }
 
+#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+impl PanelDescription {
+    /// Refuses a frame that is not what the description asks for.
+    pub(crate) fn require_taken(&self, frame: &Frame) -> Result<(), PanelError> {
+        frame.require_size(self.width, self.height)?;
+        match (frame.format(), frame.alpha()) == (self.format, self.alpha) {
+            true => Ok(()),
+            false => Err(PanelError::Format),
+        }
+    }
+}
+
 /// What the renderer has to produce. It fits and rotates the picture; the
 /// drivers never scale.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

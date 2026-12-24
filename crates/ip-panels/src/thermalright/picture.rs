@@ -5,7 +5,8 @@
 use std::sync::Arc;
 
 use ip_frame::{
-    ByteLimit, Dimming, Frame, JpegSettings, PixelFormat, QualityDrop, Rotation, encode_within,
+    ByteLimit, Dimming, Frame, JpegSettings, PixelFormat, QualityDrop, Rect, Rotation,
+    encode_within,
 };
 
 use super::Pixels;
@@ -16,6 +17,10 @@ use crate::{PanelError, SharedEncoder};
 /// one picture and then stays black until plugged in again. The C# caps only
 /// the Trofeo, and only down to quality 50; this is a hard limit for both.
 pub const MAX_JPEG_BYTES: usize = 400_000;
+
+/// The limit of the LY and LY1 panels (`TDT:1129`, `:1369`): a hard one here,
+/// where the C# sends a larger picture at quality 50.
+pub const MAX_LY_JPEG_BYTES: usize = 230_000;
 
 /// The pictures drawn over the frames to hide the camera hole of the 6.67"
 /// panels, premultiplied, one for each rotation: none, 90, 180 and 270 degrees
@@ -37,10 +42,19 @@ pub(super) struct Picture {
     pub mask: Option<MaskOverlays>,
     /// The camera of the Levita is on the other side.
     pub half_turned: bool,
+    /// Limit of the JPEG.
+    pub limit: usize,
+    /// Rows kept by the flicker fix; the rest is cut from the bottom.
+    pub crop: Option<u32>,
 }
 
 impl Picture {
     fn jpeg(&self, mut frame: Frame, look: Look) -> Result<Vec<u8>, PanelError> {
+        // The overlays are those of the C#, drawn at the top left corner. They
+        // are 1600x720 at 0 and 180 degrees and 720x1600 at 90 and 270, while
+        // the picture stays 1600x720: turned, they cover only part of an edge,
+        // and at 180 the other side of a hole that does not move. It looks like
+        // a defect, which only a panel can tell; it is reproduced as it is.
         if let Some(MaskOverlays(overlays)) = &self.mask {
             let turns = match look.rotation {
                 Rotation::None => 0,
@@ -51,8 +65,11 @@ impl Picture {
             let turns = (turns + 2 * usize::from(self.half_turned)) % 4;
             frame.overlay(&overlays[turns])?;
         }
+        if let Some(rows) = self.crop.filter(|&rows| rows < frame.height()) {
+            frame = frame.crop(Rect::new(0, 0, frame.width(), rows))?;
+        }
         let settings = JpegSettings::new(look.quality);
-        let limit = ByteLimit::new(MAX_JPEG_BYTES, QualityDrop::Thermalright);
+        let limit = ByteLimit::new(self.limit, QualityDrop::Thermalright);
         let fitted = encode_within(self.encoder.as_ref(), &frame, settings, limit)?;
         Ok(fitted.data)
     }

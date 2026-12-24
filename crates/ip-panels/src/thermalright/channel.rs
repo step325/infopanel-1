@@ -2,10 +2,13 @@
 
 use std::time::Duration;
 
-use ip_transport::{BulkTransport, HidTransport, OutEndpoint, ReportId, Timeout, TransportError};
+use ip_transport::{BulkTransport, HidTransport, OutEndpoint, ReportId, Timeout};
 
+use super::ali_link::AliLink;
+use super::ly_link::LyLink;
+use super::scsi_link::ScsiLink;
 use super::{Pixels, ThermalrightModel, chizhu_packet, trofeo_message};
-use crate::message::{Owed, owed, under_way};
+use crate::message::send_message;
 use crate::{PanelError, RunContext};
 
 /// The number of the one report of a Trofeo, zero: the transport puts that byte
@@ -32,40 +35,9 @@ pub(super) enum Channel {
         /// Kept open as long as the pictures go by bulk, as in the C#.
         _hid: Box<dyn HidTransport>,
     },
-}
-
-/// Sends `writes` as one message. A stop seen once it has begun does not cut it:
-/// each write keeps its own deadline, and all of them have
-/// [`crate::message::STOP_CEILING`]. Nothing may be written on the connection
-/// after a failure.
-pub(super) fn send_message(
-    writes: &[&[u8]],
-    timeout: Timeout,
-    context: RunContext<'_>,
-    mut write: impl FnMut(&[u8], Timeout) -> Result<(), TransportError>,
-) -> Result<(), PanelError> {
-    let mut sent = 0;
-    let mut left: usize = writes.iter().map(|data| data.len()).sum();
-    let mut stopped = None;
-    for data in writes {
-        let now = context.clock.now();
-        if context.stop.is_stopped() {
-            stopped.get_or_insert(now);
-        }
-        let deadline = match stopped.filter(|_| sent > 0) {
-            Some(since) => under_way(timeout, since, now).ok_or(PanelError::Unfinished(left))?,
-            None => timeout,
-        };
-        if let Err(error) = write(data, deadline) {
-            return Err(match owed(&error, sent, left) {
-                Owed::Cut(waited) => PanelError::Unfinished(waited),
-                Owed::Unknown | Owed::Nothing => error.into(),
-            });
-        }
-        sent += data.len();
-        left -= data.len();
-    }
-    Ok(())
+    Ly(LyLink),
+    Ali(AliLink),
+    Scsi(ScsiLink),
 }
 
 /// One transfer of header and picture (`TDT:851-876`).
@@ -122,7 +94,8 @@ fn send_packets(
 }
 
 impl Channel {
-    /// Sends the bytes of one picture and waits as the protocol wants.
+    /// Sends the bytes of one picture and waits as the protocol wants; the LY,
+    /// ALi and SCSI panels are not waited for.
     pub(super) fn send(
         &mut self,
         model: &ThermalrightModel,
@@ -146,6 +119,9 @@ impl Channel {
                 send_packets(bulk.as_mut(), *out, &message, context)?;
                 TICK
             }
+            Self::Ly(link) => return link.send(data, context),
+            Self::Ali(link) => return link.send(data, context),
+            Self::Scsi(link) => return link.send(data, context),
         };
         context.clock.sleep(pause);
         Ok(())

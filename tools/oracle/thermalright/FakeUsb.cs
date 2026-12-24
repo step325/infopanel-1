@@ -23,13 +23,15 @@ public static class Bus
         lock (Journal) Journal.Add(line);
     }
 
-    // A ChiZhu or Trofeo header that carries a picture (command 2 or 3).
+    // The first bytes of a picture: ChiZhu (command 2 or 3), Trofeo, LY or ALi.
     public static void Watch(byte[] data, int at, int count)
     {
         if (count - at < 8) return;
         var chizhu = data[at] == 0x12 && data[at + 4] is 2 or 3 && data[at + 56] == 2;
         var trofeo = data[at] == 0xda && data[at + 4] == 2;
-        if (chizhu || trofeo) FrameSeen = true;
+        var ly = data[at] == 0x01 && data[at + 1] == 0xff;
+        var ali = data[at] == 0xf5 && data[at + 1] == 0x01;
+        if (chizhu || trofeo || ly || ali) FrameSeen = true;
     }
 
     public static string Describe(byte[] data, int offset, int count)
@@ -154,7 +156,7 @@ namespace LibUsbDotNet
         }
 
         public void Abort() { }
-        public void Reset() { }
+        public void Reset() => Bus.Note($"reset {endpoint:x2}");
         public void Dispose() { }
     }
 
@@ -168,7 +170,7 @@ namespace LibUsbDotNet
         }
 
         public void Abort() { }
-        public void Reset() { }
+        public void Reset() => Bus.Note($"reset {endpoint:x2}");
         public void Dispose() { }
     }
 }

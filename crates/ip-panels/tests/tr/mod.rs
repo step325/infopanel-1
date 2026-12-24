@@ -6,6 +6,7 @@
 mod devices;
 mod encoder;
 mod journal;
+mod newer;
 mod oracle;
 mod slow;
 
@@ -25,6 +26,7 @@ use ip_transport::{
 pub use devices::{TROFEO_BULK, bulk_at, connect, open, opened_paths, saved_at};
 pub use encoder::{FakeEncoder, pattern};
 pub use journal::{journal, line};
+pub use newer::{DISK, DISK_PATH, raw_frame, scsi_disk};
 pub use oracle::{CHIZHU, Case, TROFEO, cases, chizhu_reply, trofeo_reply};
 pub use slow::SlowOpener;
 
@@ -74,6 +76,8 @@ pub fn endpoints(interfaces: &[Vec<u8>]) -> Vec<EndpointInfo> {
 
 pub struct Bench {
     pub saved: Option<&'static ThermalrightModel>,
+    pub device_id: String,
+    pub flicker_fix: bool,
     pub location: String,
     pub clock: FakeClock,
     pub stop: StopSignal,
@@ -90,11 +94,14 @@ impl Bench {
         let panel = FakeDevice::with_clock(clock.clone());
         let opener = FakeOpener::with_clock(clock.clone());
         opener.set_device(&info.path, panel.clone());
+        let device_id = info.instance_id.clone();
         let enumerator = FakeEnumerator::new();
         let location = info.path.clone();
         enumerator.set_devices(vec![info]);
         Self {
             saved,
+            device_id,
+            flicker_fix: false,
             location,
             clock,
             stop: StopSignal::new(),
@@ -136,17 +143,17 @@ impl Bench {
     }
 
     pub fn config(&self) -> ThermalrightConfig {
-        let trofeo = self.location.starts_with("hid");
         ThermalrightConfig {
-            device_id: (if trofeo { HID_PANEL } else { CHIZHU_PANEL }).to_owned(),
+            device_id: self.device_id.clone(),
             location: self.location.clone(),
             model: self.saved,
             mask: None,
+            flicker_fix: self.flicker_fix,
         }
     }
 
     pub fn driver_with(&self, links: ThermalrightLinks) -> ThermalrightDriver {
-        ThermalrightDriver::new(self.config(), links, self.encoder.clone()).unwrap()
+        ThermalrightDriver::new(self.config(), links, self.encoder.clone())
     }
 
     pub fn driver(&self) -> ThermalrightDriver {

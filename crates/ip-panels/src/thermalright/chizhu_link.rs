@@ -4,11 +4,14 @@ use std::time::Duration;
 
 use ip_transport::{BulkTransport, Endpoint, InEndpoint, OutEndpoint, Timeout, TransportError};
 
-use super::channel::send_message;
+use super::channel::Channel;
 use super::chizhu::{identify, is_booting};
-use super::{Identity, ThermalrightModel, chizhu_init};
+use super::opened::{Opened, Shape, pause, settle};
+use super::{CHIZHU_USB_ID, Identity, ThermalrightConfig, ThermalrightLinks, ThermalrightModel};
+use crate::message::send_message;
 use crate::{PanelError, RunContext};
 
+pub(super) const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
 const TIMEOUT: Timeout = Timeout::from_millis(5000);
 const ATTEMPTS: u32 = 5;
 const BOOT_WAIT: Duration = Duration::from_millis(3000);
@@ -29,17 +32,17 @@ pub(super) fn endpoints(bulk: &dyn BulkTransport) -> (OutEndpoint, InEndpoint) {
 
 /// Sends the init until the panel has booted, five times at most. The C# then
 /// sends pictures to a panel still booting; this leaves it for the next opening.
-pub(super) fn introduce(
+fn introduce(
     bulk: &mut dyn BulkTransport,
     (out, into): (OutEndpoint, InEndpoint),
     saved: Option<&'static ThermalrightModel>,
     context: RunContext<'_>,
 ) -> Result<Identity, PanelError> {
-    let init = chizhu_init();
+    let init = super::chizhu_init();
     let mut reply = [0; ANSWER];
     for attempt in 0..ATTEMPTS {
-        if attempt > 0 && !context.wait(BOOT_WAIT) {
-            return Err(PanelError::Stopped);
+        if attempt > 0 {
+            pause(BOOT_WAIT, context)?;
         }
         send_message(&[&init], TIMEOUT, context, |data, timeout| {
             bulk.write(out, data, timeout)
@@ -55,4 +58,23 @@ pub(super) fn introduce(
         }
     }
     Err(PanelError::Handshake("the panel is still booting"))
+}
+
+pub(super) fn open(
+    links: &mut ThermalrightLinks,
+    config: &ThermalrightConfig,
+    context: RunContext<'_>,
+) -> Result<Opened, PanelError> {
+    let (device, claim) = links.bulk(CHIZHU_USB_ID, &config.device_id)?;
+    // Interface 0: the opener selects configuration 1 only if it must.
+    let mut bulk = links.opener.open_bulk(&device, 0, OPEN_TIMEOUT)?;
+    let (out, into) = endpoints(bulk.as_ref());
+    let identity = introduce(bulk.as_mut(), (out, into), config.model, context)?;
+    settle(context)?;
+    Ok(Opened {
+        shape: Shape::of(identity.model),
+        channel: Channel::ChiZhu { bulk, out },
+        identity,
+        claim,
+    })
 }

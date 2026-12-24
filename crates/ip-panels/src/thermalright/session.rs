@@ -5,9 +5,10 @@ use std::sync::Arc;
 use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
 
 use super::channel::Channel;
-use super::claims::Claim;
+use super::opened::Shape;
 use super::picture::Picture;
-use super::{MAX_JPEG_BYTES, Pixels, ThermalrightModel};
+use super::{Pixels, ThermalrightModel};
+use crate::claims::Claim;
 use crate::prepared::Prepared;
 use crate::{
     Cadence, ExitBudget, FramePlan, PanelDescription, PanelError, PanelSession, RepeatPolicy,
@@ -25,12 +26,12 @@ pub(super) struct ThermalrightSession {
     _claim: Claim,
 }
 
-fn describe(model: &ThermalrightModel) -> PanelDescription {
+fn describe(model: &ThermalrightModel, shape: Shape) -> PanelDescription {
     let jpeg = model.pixels == Pixels::Jpeg;
     PanelDescription {
         model: model.name,
-        width: model.width,
-        height: model.height,
+        width: shape.width,
+        height: shape.height,
         format: PixelFormat::Rgba8888,
         alpha: AlphaType::Opaque,
         // The C# draws and sends at every period, changed or not.
@@ -39,7 +40,7 @@ fn describe(model: &ThermalrightModel) -> PanelDescription {
         cadence: Cadence {
             send_time_percent: 0,
         },
-        max_frame_bytes: jpeg.then_some(MAX_JPEG_BYTES),
+        max_frame_bytes: jpeg.then_some(shape.limit),
         max_fps: 60,
     }
 }
@@ -48,25 +49,17 @@ impl ThermalrightSession {
     pub(super) fn new(
         channel: Channel,
         model: &'static ThermalrightModel,
+        shape: Shape,
         pictures: Prepared<Picture>,
         claim: Claim,
     ) -> Self {
         Self {
             channel,
             model,
-            description: describe(model),
+            description: describe(model, shape),
             pictures: Arc::new(pictures),
             broken: None,
             _claim: claim,
-        }
-    }
-
-    fn require_taken(&self, frame: &Frame) -> Result<(), PanelError> {
-        frame.require_size(self.description.width, self.description.height)?;
-        let expected = (self.description.format, self.description.alpha);
-        match (frame.format(), frame.alpha()) == expected {
-            true => Ok(()),
-            false => Err(PanelError::Format),
         }
     }
 }
@@ -89,7 +82,7 @@ impl PanelSession for ThermalrightSession {
     }
 
     fn prepare(&mut self, frame: &Frame) -> Result<(), PanelError> {
-        self.require_taken(frame)?;
+        self.description.require_taken(frame)?;
         self.pictures.of(frame)?;
         Ok(())
     }
@@ -102,7 +95,7 @@ impl PanelSession for ThermalrightSession {
         if let Some(error) = &self.broken {
             return Err(error.clone());
         }
-        self.require_taken(frame)?;
+        self.description.require_taken(frame)?;
         let data = self.pictures.of(frame)?;
         let sent = self.channel.send(self.model, &data, context);
         self.broken = sent.clone().err();
