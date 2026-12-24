@@ -14,7 +14,7 @@ use crate::unused::unused_assets;
 use crate::{DataDir, Store, StoreError};
 
 /// Why nothing was moved.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PruneSkip {
     /// There is no `profiles.xml`.
     NoProfileList,
@@ -24,8 +24,9 @@ pub enum PruneSkip {
     NoProfiles,
     /// It holds a profile that cannot be read, whose files cannot be told apart.
     UnknownProfile,
-    /// A damaged list was set aside and is still there.
-    DamagedListKept,
+    /// A damaged copy of the list, here the latest, is still there: see
+    /// [`Store::dismiss_damaged_list`].
+    DamagedListKept(PathBuf),
 }
 
 /// What [`Store::prune`] did.
@@ -48,8 +49,8 @@ fn listed(path: &Path) -> Result<Result<Vec<Guid>, PruneSkip>, StoreError> {
     if list.profiles.is_empty() {
         return Ok(Err(PruneSkip::NoProfiles));
     }
-    if kept_aside(path)?.is_some() {
-        return Ok(Err(PruneSkip::DamagedListKept));
+    if let Some(copy) = kept_aside(path)? {
+        return Ok(Err(PruneSkip::DamagedListKept(copy)));
     }
     let guids = list.profiles.iter().map(|profile| match profile {
         Listed::Known(profile) => Some(profile.guid),

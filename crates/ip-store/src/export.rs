@@ -5,16 +5,18 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use ip_model::{DisplayItems, FileFormat, Profile, write_display_items, write_profile};
+use ip_model::{
+    DisplayItems, FileFormat, Profile, read_display_items, write_display_items, write_profile,
+};
 use zip::ZipWriter;
 use zip::write::SimpleFileOptions;
 
-use crate::aside::now;
-use crate::atomic::{read_optional, write_through};
+use crate::aside::{kept_aside, now};
+use crate::atomic::{backup_of, read_optional, write_through};
 use crate::error::io_error;
 use crate::name::sanitize;
 use crate::prune::entries;
-use crate::{Loaded, Store, StoreError, new_guid};
+use crate::{Store, StoreError, new_guid};
 
 /// Extension of a profile archive.
 const EXTENSION: &str = "infopanel";
@@ -43,6 +45,17 @@ fn detached(profile: &Profile) -> Result<Profile, StoreError> {
     };
     copy.normalize();
     Ok(copy)
+}
+
+/// `stem.infopanel` in `folder`, or if it is taken `stem-2.infopanel`, `stem-3`…
+fn free_archive(folder: &Path, stem: &str) -> PathBuf {
+    let mut target = folder.join(format!("{stem}.{EXTENSION}"));
+    let mut number = 2_u64;
+    while target.exists() {
+        target = folder.join(format!("{stem}-{number}.{EXTENSION}"));
+        number += 1;
+    }
+    target
 }
 
 /// Adds the files of a folder under `assets/`, in the order of their names.
@@ -77,17 +90,28 @@ fn fill(file: &mut File, documents: [(&str, &[u8]); 2], assets: &Path) -> Result
 }
 
 impl Store {
-    /// The items file as it is on disk; an empty list for a profile never saved.
+    /// The items file as it is on disk; an empty list for a profile never saved. Nothing
+    /// is restored or moved: that is for [`Store::load_items`], which says so.
     fn exported_items(&self, profile: &Profile) -> Result<Vec<u8>, StoreError> {
-        if let Loaded::Damaged { aside, .. } = self.load_items(&profile.guid)? {
+        let path = self.dir().items(&profile.guid);
+        if let Some(saved) = read_optional(&path)? {
+            return match read_display_items(&saved) {
+                Ok(_) => Ok(saved),
+                Err(_) => Err(StoreError::DamagedItems(path)),
+            };
+        }
+        // Gone, though something was saved once: not a profile without items.
+        if let Some(aside) = kept_aside(&path)? {
             return Err(StoreError::DamagedItems(aside));
         }
-        let saved = read_optional(&self.dir().items(&profile.guid))?;
-        Ok(saved.unwrap_or_else(|| write_display_items(&DisplayItems::default())))
+        if backup_of(&path).exists() {
+            return Err(StoreError::DamagedItems(path));
+        }
+        Ok(write_display_items(&DisplayItems::default()))
     }
 
     /// Writes `name-seconds.infopanel` into `folder`, from what is saved on disk, and
-    /// gives its path.
+    /// gives its path. No file already there is replaced.
     pub fn export(&self, profile: &Profile, folder: &Path) -> Result<PathBuf, StoreError> {
         if !folder.is_dir() {
             let absent = io::Error::from(io::ErrorKind::NotFound);
@@ -96,7 +120,7 @@ impl Store {
         let items = self.exported_items(profile)?;
         let document = write_profile(&detached(profile)?, &FileFormat::default());
         let name = sanitize(&profile.name).replace(' ', "_");
-        let target = folder.join(format!("{name}-{}.{EXTENSION}", now()));
+        let target = free_archive(folder, &format!("{name}-{}", now()));
         let assets = self.dir().assets(&profile.guid);
         write_through(&target, |file| {
             let documents = [

@@ -83,7 +83,11 @@ fn images_are_copied_into_the_assets_of_their_profile() {
 fn a_file_without_images_to_copy_is_not_rewritten_and_an_unreadable_one_stays() {
     let (folder, store) = store();
     let text = DisplayItems {
-        items: vec![DisplayItem::Text(TextItem::default())],
+        // An image not chosen yet is not a missing file (`ConfigModel.cs:1060-1062`).
+        items: vec![
+            DisplayItem::Text(TextItem::default()),
+            image(std::path::Path::new("")),
+        ],
         ..DisplayItems::default()
     };
     store.save_items(&guid(1), &text).unwrap();
@@ -95,6 +99,7 @@ fn a_file_without_images_to_copy_is_not_rewritten_and_an_unreadable_one_stays() 
 
     assert_eq!(done.unread, std::slice::from_ref(&broken));
     assert_eq!(read(&broken), b"broken");
+    assert!(done.missing_images.is_empty());
     assert!(
         !store
             .dir()

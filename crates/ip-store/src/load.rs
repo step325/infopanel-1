@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use ip_model::ModelError;
 
 use crate::StoreError;
-use crate::aside::{kept_aside, set_aside};
+use crate::aside::{aside_name, kept_aside, set_aside};
 use crate::atomic::{backup_of, read_optional, replace};
 
 /// Why a file cannot be used.
@@ -30,7 +30,8 @@ pub enum Loaded<T> {
     Restored {
         /// What the backup holds.
         value: T,
-        /// Where the damaged file went; `None` if the file was only missing.
+        /// Where the damaged file went; `None` if the file was only missing, which an
+        /// empty damaged copy then records: the backup may lack the last changes.
         damaged: Option<PathBuf>,
     },
     /// A damaged file and no usable backup: the user has to be told.
@@ -52,9 +53,11 @@ impl<T> Loaded<T> {
     }
 }
 
-/// The backup, if it is usable, once copied over the file.
+/// The backup, if it is usable, once copied over the file. A file that was `gone` leaves
+/// no damaged copy of itself, so an empty one is made, which stops the pruning.
 fn restore<T>(
     path: &Path,
+    gone: bool,
     parse: &impl Fn(&[u8]) -> Result<T, Damage>,
 ) -> Result<Option<T>, StoreError> {
     let Some(bytes) = read_optional(&backup_of(path))? else {
@@ -63,6 +66,10 @@ fn restore<T>(
     let Ok(value) = parse(&bytes) else {
         return Ok(None);
     };
+    // Before the file is back, so that a stop between the two leaves no trusted file.
+    if gone {
+        replace(&aside_name(path), b"")?;
+    }
     replace(path, &bytes)?;
     Ok(Some(value))
 }
@@ -83,7 +90,7 @@ pub(crate) fn load<T>(
         Some(_) => Some(set_aside(path)?),
         None => None,
     };
-    if let Some(value) = restore(path, &parse)? {
+    if let Some(value) = restore(path, damage.is_none(), &parse)? {
         return Ok(Loaded::Restored {
             value,
             damaged: aside,

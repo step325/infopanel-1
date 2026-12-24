@@ -91,7 +91,9 @@ fn merge(moved: Vec<LianLiDevice>, list: &mut Vec<Listed<LianLiDevice>>) {
     }
 }
 
-/// What the Linux port also does: the hotkeys and the switches follow the panel.
+/// What the Linux port also does: the hotkeys and the switches follow the panel. The
+/// Lian Li family is switched on only for a panel that was running, so that none lights
+/// up by itself.
 fn follow(settings: &mut Settings, moved: &[LianLiDevice]) {
     for listed in &mut settings.hotkey_bindings {
         let Listed::Known(binding) = listed else {
@@ -102,12 +104,11 @@ fn follow(settings: &mut Settings, moved: &[LianLiDevice]) {
             "LianLi".clone_into(&mut binding.device_type);
         }
     }
+    if settings.multi_device.turing && moved.iter().any(|device| device.base.enabled) {
+        settings.multi_device.lian_li = true;
+    }
     if settings.devices.turing.is_empty() {
         settings.multi_device.turing = false;
-    }
-    let mut known = settings.devices.lian_li.iter().filter_map(Listed::known);
-    if known.any(|device| device.base.enabled) {
-        settings.multi_device.lian_li = true;
     }
 }
 

@@ -25,7 +25,9 @@ pub struct Upgrade {
 
 /// Makes this image a file of `assets`, if it is named by an absolute path.
 fn take_in(image: &mut ImageProperties, assets: &Path, missing: &mut Vec<PathBuf>) -> bool {
-    let path = image.file_path.as_ref().map(PathBuf::from);
+    // An empty path names no image: there is nothing to copy, and nothing is missing.
+    let path = image.file_path.as_ref().filter(|path| !path.is_empty());
+    let path = path.map(PathBuf::from);
     let Some(path) = path.filter(|_| !image.relative_path) else {
         return false;
     };

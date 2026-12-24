@@ -3,9 +3,10 @@
 //! The saved files are searched for the name, not only the properties known to hold one:
 //! a file is kept if any element, of any type, has it as its value or at the end of a
 //! path. Whatever could still be brought back counts: the file, its previous version
-//! and the copy of the editor.
+//! and the copy of the editor. Each is searched as it is and as this program would write
+//! it, where an apostrophe, `&#39;` or a CDATA section all read the same.
 
-use ip_model::{Guid, read_display_items};
+use ip_model::{Guid, read_display_items, write_display_items};
 
 use crate::aside::kept_aside;
 use crate::atomic::{backup_of, read_optional};
@@ -26,10 +27,12 @@ fn saved_texts(dir: &DataDir, profile: &Guid) -> Result<Option<Vec<String>>, Sto
         let Some(bytes) = read_optional(&path)? else {
             continue;
         };
-        if read_display_items(&bytes).is_err() {
+        let Ok(list) = read_display_items(&bytes) else {
             return Ok(None);
+        };
+        for form in [&bytes, &write_display_items(&list)] {
+            texts.push(String::from_utf8_lossy(form).to_lowercase());
         }
-        texts.push(String::from_utf8_lossy(&bytes).to_lowercase());
     }
     Ok(Some(texts))
 }

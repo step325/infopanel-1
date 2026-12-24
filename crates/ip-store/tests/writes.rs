@@ -104,3 +104,32 @@ fn a_write_that_fails_leaves_the_file_as_it_was() {
     assert_eq!(read(folder.join("profiles.xml")), saved);
     assert!(matches!(store.load_profiles(), Ok(Loaded::Read(_))));
 }
+
+/// What a killed process leaves: its names are never used again, so they would pile up.
+#[test]
+fn temporary_files_of_a_killed_process_are_removed() {
+    let (folder, store) = store();
+    let id = guid(1);
+    let left = [
+        format!("import-{id}.tmp/big.mp4"),
+        "settings.xml.999-0.tmp".to_owned(),
+        format!("profiles/{id}.xml.999-1.tmp"),
+        format!("assets/{id}/a.png.999-2.tmp"),
+        format!("autosave/profiles/{id}.xml.999-3.tmp"),
+    ];
+    let kept = [
+        "settings.xml".to_owned(),
+        "notes.tmp".to_owned(),
+        "import-mine.tmp/a".to_owned(),
+        format!("assets/{id}/take.2.tmp"),
+    ];
+    for name in left.iter().chain(&kept) {
+        put(folder.join(name), "content");
+    }
+
+    assert_eq!(store.remove_leftovers().unwrap(), left.len());
+
+    assert!(!folder.join(&format!("import-{id}.tmp")).exists());
+    assert!(left.iter().all(|name| !folder.join(name).exists()));
+    assert!(kept.iter().all(|name| folder.join(name).exists()));
+}

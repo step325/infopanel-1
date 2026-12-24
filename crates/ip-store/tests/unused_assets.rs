@@ -126,3 +126,42 @@ fn assets_stay_when_the_autosave_cannot_be_read() {
     assert_eq!(report.assets_kept, [guid(1)]);
     assert!(has(&store, "logo.png"));
 }
+
+/// The backup lacks what the last version showed, so it proves nothing about it.
+#[test]
+fn assets_stay_after_missing_items_were_taken_from_their_backup() {
+    let (_folder, store) = store();
+    for name in ["old.png", "new.png"] {
+        let list = items(vec![DisplayItem::Image(image(name))]);
+        store.save_items(&guid(1), &list).unwrap();
+    }
+    std::fs::remove_file(store.dir().items(&guid(1))).unwrap();
+    store.load_items(&guid(1)).unwrap();
+    store.save_profiles(&profiles(&[1])).unwrap();
+    put(store.dir().assets(&guid(1)).join("new.png"), "asset");
+    assert_eq!(prune(&store).assets_kept, [guid(1)]);
+    assert!(has(&store, "new.png"));
+}
+
+/// Deduced: the C# program compares decoded values (`FileUtil.cs:150-176`), and an
+/// imported file keeps the spelling of whoever wrote it.
+#[test]
+fn a_name_is_found_however_the_xml_spells_it() {
+    let list = items(vec![DisplayItem::Image(image("NAME"))]);
+    let written = String::from_utf8(write_display_items(&list)).unwrap();
+    for spelled in [
+        "it&apos;s.png",
+        "it&#39;s.png",
+        "it&#x27;s.png",
+        "<![CDATA[it's.png]]>",
+    ] {
+        let (_folder, store) = store();
+        put(
+            store.dir().items(&guid(1)),
+            written.replace("NAME", spelled),
+        );
+        store.save_profiles(&profiles(&[1])).unwrap();
+        put(store.dir().assets(&guid(1)).join("it's.png"), "asset");
+        assert!(prune(&store).moved.is_empty(), "{spelled}");
+    }
+}

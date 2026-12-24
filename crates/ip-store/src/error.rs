@@ -33,7 +33,8 @@ pub enum StoreError {
     /// The system gave no random bytes.
     #[error("no random numbers: {0}")]
     Random(getrandom::Error),
-    /// The items of a profile cannot be read, so they cannot be exported.
+    /// The items of a profile cannot be read, or are gone though they were saved once,
+    /// so they cannot be exported.
     #[error("the items of the profile are damaged, see {}", .0.display())]
     DamagedItems(PathBuf),
     /// The archive cannot be read or written.

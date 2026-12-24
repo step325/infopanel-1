@@ -109,6 +109,43 @@ fn damaged_items_are_not_exported() {
     assert!(names(out.path()).is_empty());
 }
 
+/// Not even from the backup: the last changes would be lost without a word. The next
+/// reading of the items restores it, and says so.
+#[test]
+fn an_export_restores_and_moves_nothing() {
+    let (_folder, store) = store();
+    let out = TempDir::new();
+    let items = store.dir().items(&guid(1));
+    put(&items, "broken");
+    let backup = items.with_extension("xml.bak");
+    put(&backup, model_data("oracle/every_type.xml"));
+    for gone in [false, true] {
+        if gone {
+            std::fs::remove_file(&items).unwrap();
+        }
+        let before = names(store.dir().root());
+        let refused = store.export(&exported(), out.path());
+        assert!(
+            matches!(refused, Err(StoreError::DamagedItems(_))),
+            "{gone}"
+        );
+        assert_eq!(names(store.dir().root()), before);
+    }
+    assert!(names(out.path()).is_empty());
+}
+
+/// The C# program replaces the first archive (`SharedModel.cs:1237-1238`).
+#[test]
+fn a_second_export_does_not_replace_the_first() {
+    let (_folder, store) = store();
+    let out = TempDir::new();
+    let first = store.export(&exported(), out.path()).unwrap();
+    let second = store.export(&exported(), out.path()).unwrap();
+    assert_ne!(first, second);
+    assert!(is_profile_archive(&second));
+    assert_eq!(names(out.path()).len(), 2);
+}
+
 #[test]
 fn a_folder_that_is_not_there_is_an_error() {
     let (folder, store) = store();

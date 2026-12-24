@@ -135,6 +135,19 @@ Scostamenti noti da .NET:
 - Nomi, modelli e anche il calendario di una lingua cambiano con la versione di ICU: ar-SA conta in Um al-Qura con l'ICU 72.1 di Microsoft e in gregoriano con ICU 78. Le tabelle delle date sono fatte con la prima (`tools/oracle/dates`), quelle di maiuscole e minuscole con l'ICU 78 di questo PC (`tools/oracle/casing`), che converte lettere nuove sconosciute alla 72. Sul sistema dell'utente la lingua va letta campo per campo, calendario compreso.
 - La forma `{0x...,{...}}` di un Guid, mai scritta da .NET, è rifiutata.
 
+## Da collegare per `ip-store`
+
+Funzioni pronte nel crate che qualcuno deve chiamare:
+
+| Funzione | Quando | Chi (fase) |
+|---|---|---|
+| `Store::remove_leftovers` | all'avvio, dopo il blocco di istanza singola e prima di ogni scrittura | `ip-app` (3) |
+| `Store::empty_trash` | all'avvio; proposta: 7 giorni | `ip-app` (3) |
+| `rebind_hwinfo`, poi `save_items` | sui profili importati, alla prima lettura di HWiNFO; finché non è fatto, un profilo di un altro PC può avere sensori senza valore | `ip-app` (4) |
+| `Store::dismiss_damaged_list` | quando l'utente ha visto l'avviso di `PruneSkip::DamagedListKept` | `ip-ui` (7) |
+
+Resta da fare: l'equivalente di `dismiss_damaged_list` per gli elementi di un profilo. Finché c'è la loro copia rovinata, le immagini di quel profilo non vengono mai ripulite.
+
 ## Come si verifica senza hardware
 
 - **XML**: ogni file letto e riscritto deve tornare identico; i file scritti dal Rust vanno riaperti dal C# su una copia della cartella, mai sull'originale.

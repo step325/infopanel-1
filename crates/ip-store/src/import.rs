@@ -39,7 +39,9 @@ impl Default for ImportLimits {
 pub struct Imported {
     /// To be added to the list of profiles and saved.
     pub profile: Profile,
-    /// Its display items, as saved.
+    /// Its display items, as saved. Their HWiNFO sensors may be those of another
+    /// computer: [`crate::rebind_hwinfo`] is still to be applied, once the sensors have
+    /// been read, and the items saved again.
     pub items: DisplayItems,
 }
 

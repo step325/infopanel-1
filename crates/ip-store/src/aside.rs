@@ -1,4 +1,6 @@
-//! Damaged files are renamed, never deleted: `name.corrupt-<seconds since 1970>`.
+//! Damaged files are renamed, not deleted: `name.corrupt-<seconds since 1970>`. An
+//! empty one records a loss that left no file behind. They go to the trash only when the
+//! user dismisses them.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -45,20 +47,25 @@ pub(crate) fn set_aside(path: &Path) -> Result<PathBuf, StoreError> {
     Ok(aside)
 }
 
-/// The latest copy of `path` that was set aside, if any is still there.
-pub(crate) fn kept_aside(path: &Path) -> Result<Option<PathBuf>, StoreError> {
+/// The copies of `path` that were set aside and are still there.
+pub(crate) fn all_aside(path: &Path) -> Result<Vec<PathBuf>, StoreError> {
     let folder = path.parent().unwrap_or(Path::new("."));
     if !folder.is_dir() {
-        return Ok(None);
+        return Ok(Vec::new());
     }
     let start = sibling(path, MARK);
     let start = start.file_name().unwrap_or_default().to_string_lossy();
-    let mut latest = None;
+    let mut copies = Vec::new();
     for entry in fs::read_dir(folder).map_err(io_error("list", folder))? {
         let entry = entry.map_err(io_error("list", folder))?;
         if entry.file_name().to_string_lossy().starts_with(&*start) {
-            latest = latest.max(Some(entry.path()));
+            copies.push(entry.path());
         }
     }
-    Ok(latest)
+    Ok(copies)
+}
+
+/// The latest copy of `path` that was set aside, if any is still there.
+pub(crate) fn kept_aside(path: &Path) -> Result<Option<PathBuf>, StoreError> {
+    Ok(all_aside(path)?.into_iter().max())
 }
