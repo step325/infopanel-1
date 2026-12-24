@@ -1,5 +1,5 @@
 //! What the editor draws over the picture (`PanelDraw.cs:50-198`): the grid and the
-//! boxes of the selection while something is selected, the group a drag would enter,
+//! blinking boxes of the selection while something is selected, the group a drag would enter,
 //! and the handles of the item that can be resized.
 
 use eframe::egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
@@ -13,6 +13,10 @@ use crate::pages::Screen;
 const TARGET: Color32 = Color32::from_rgb(255, 165, 0);
 /// The closest lines of the grid, as the settings page allows.
 const FINEST_GRID: f32 = 5.0;
+/// The boxes of the selection are lit for the first part of each cycle, in seconds
+/// (`PanelDraw.cs:76-84`).
+const LIT: f64 = 0.6;
+const CYCLE: f64 = 1.0;
 
 /// Where a point of the profile is on the screen.
 #[derive(Clone, Copy)]
@@ -36,13 +40,29 @@ fn color(text: &str, otherwise: Color32) -> Color32 {
 fn grid(painter: &Painter, rect: Rect, settings: &EditorSettings, zoom: f32) {
     let spacing = settings.grid_lines_spacing.max(FINEST_GRID) * zoom;
     let stroke = Stroke::new(1.0, color(&settings.grid_lines_color, Color32::GRAY));
-    let lines = || (0..).map(move |i| i as f32 * spacing + 0.5 * zoom);
-    for x in lines().take_while(|x| *x < rect.width()) {
+    // The first line is one space in, not on the edge (`PanelDraw.cs:58`).
+    let lines = |length: f32| {
+        let inside = (1..).map(move |i| i as f32 * spacing);
+        inside
+            .take_while(move |at| *at < length)
+            .map(move |at| at + 0.5 * zoom)
+    };
+    for x in lines(rect.width()) {
         painter.vline(rect.left() + x, rect.y_range(), stroke);
     }
-    for y in lines().take_while(|y| *y < rect.height()) {
+    for y in lines(rect.height()) {
         painter.hline(rect.x_range(), rect.top() + y, stroke);
     }
+}
+
+/// Whether the boxes of the selection are lit now; asks to be drawn again when that
+/// changes.
+fn lit(ui: &Ui) -> bool {
+    let phase = ui.input(|input| input.time) % CYCLE;
+    let on = phase < LIT;
+    let until = if on { LIT } else { CYCLE };
+    ui.ctx().request_repaint_after_secs((until - phase) as f32);
+    on
 }
 
 /// The box of an item, turned around its center.
@@ -132,12 +152,16 @@ pub(super) fn paint(ui: &Ui, screen: &mut Screen<'_>, guid: Guid, rect: Rect, zo
         backend: &*screen.backend,
     };
     let settings = &screen.state.settings.editor;
+    let chosen = parse(&settings.selected_item_color);
     let selected = Stroke::new(2.0, color(&settings.selected_item_color, Color32::GREEN));
     if !session.selected_ids().is_empty() {
         if settings.show_grid_lines {
             grid(&drawing.painter, rect, settings, zoom);
         }
-        drawing.boxes(session.nodes(), selected);
+        // As the original, no box for a color that cannot be read.
+        if chosen.is_some() && lit(ui) {
+            drawing.boxes(session.nodes(), selected);
+        }
         drawing.handles(selected);
     }
     let target = screen.view.design.pointer.pointer.drop_target(session);

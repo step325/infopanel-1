@@ -9,6 +9,8 @@ pub(crate) const RESTORE_LATEST: &str = "This profile has changes that were copi
     automatically and never saved. Restore them?";
 pub(crate) const RESTORE_PREVIOUS: &str = "The last automatic copy of this profile cannot \
     be read. The one before it can be restored, without the latest changes.";
+pub(crate) const RESTORE_OVER_CHANGES: &str = "Restoring replaces the changes made \
+    since the profile was opened.";
 pub(crate) const RESTORE: &str = "Restore";
 pub(crate) const DISCARD: &str = "Discard";
 pub(crate) const RESTORE_FAILED: &str = "Automatic copy not restored";

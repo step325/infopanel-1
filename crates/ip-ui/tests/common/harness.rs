@@ -65,8 +65,15 @@ pub fn choose(ui: &mut Ui, list: &str, entry: &str) {
     click(ui, entry);
 }
 
-/// Writes `text` in the place of what a text box holds, and leaves the box.
+/// Writes `text` in the place of what a text box holds, and leaves the box with Tab.
 pub fn write(ui: &mut Ui, label: &str, text: &str) {
+    type_in(ui, label, text);
+    ui.key_press(eframe::egui::Key::Tab);
+    ui.run();
+}
+
+/// Writes `text` in the place of what a text box holds, and stays in it.
+pub fn type_in(ui: &mut Ui, label: &str, text: &str) {
     use eframe::egui::{Key, Modifiers, accesskit::Role};
 
     ui.get_by_role_and_label(Role::TextInput, label).focus();
@@ -75,6 +82,14 @@ pub fn write(ui: &mut Ui, label: &str, text: &str) {
     ui.run();
     ui.get_by_role_and_label(Role::TextInput, label)
         .type_text(text);
+    ui.run();
+}
+
+/// Clicks into a numeric field and leaves it without typing.
+pub fn enter_and_leave(ui: &mut Ui, label: &str) {
+    use eframe::egui::{Key, accesskit::Role};
+
+    ui.get_by_role_and_label(Role::SpinButton, label).click();
     ui.run();
     ui.key_press(Key::Tab);
     ui.run();

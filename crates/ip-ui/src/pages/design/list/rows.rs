@@ -54,13 +54,19 @@ fn apply(ui: &Ui, session: &mut EditSession, action: Action) {
     }
 }
 
-/// Draws the rows of the items in `top` and, under an open group, of its items.
-pub(super) fn show(ui: &mut Ui, session: &mut EditSession, top: &[ItemId]) -> Vec<Drawn> {
+/// Draws the rows of the items in `top` and, under an open group, of its items. The row
+/// of `reveal` is scrolled into view.
+pub(super) fn show(
+    ui: &mut Ui,
+    session: &mut EditSession,
+    top: &[ItemId],
+    reveal: Option<ItemId>,
+) -> Vec<Drawn> {
     let mut actions = Vec::new();
     let drawn = row::collect(session, top)
         .into_iter()
         .map(|row| {
-            let rect = row.show(ui, &mut actions);
+            let rect = row.show(ui, &mut actions, reveal == Some(row.id));
             Drawn { rect, row }
         })
         .collect();

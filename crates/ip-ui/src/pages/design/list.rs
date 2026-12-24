@@ -3,6 +3,7 @@
 
 mod actions;
 mod drop;
+mod follow;
 mod rows;
 
 use eframe::egui::{ScrollArea, TextEdit, Ui};
@@ -12,6 +13,8 @@ use ip_model::Guid;
 use crate::pages::Screen;
 use crate::pages::design::view::Found;
 use crate::text::design as text;
+
+pub(super) use follow::Followed;
 
 /// The top rows to show for what is typed. It is looked again only when the search or
 /// the top rows change, so that a group closed meanwhile stays closed.
@@ -52,9 +55,10 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     let Some(session) = screen.state.sessions.get_mut(&guid) else {
         return;
     };
+    let reveal = follow::follow(session, guid, &mut design.followed);
     let top = shown(session, &design.search, &mut design.found);
     ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-        let drawn = rows::show(ui, session, &top);
+        let drawn = rows::show(ui, session, &top, reveal);
         drop::handle(ui, session, &drawn);
     });
 }

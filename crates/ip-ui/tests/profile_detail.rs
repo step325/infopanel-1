@@ -6,7 +6,7 @@
 mod common;
 
 use common::{Fake, TempDir, choose, click, click_last, detail, first, guid, names, on_page};
-use common::{saved_names, says, shows, state, told, write, write_number};
+use common::{enter_and_leave, saved_names, says, shows, state, told, write, write_number};
 use ip_model::Profile;
 use ip_ui::{Change, Page};
 
@@ -126,6 +126,10 @@ fn looking_at_the_properties_changes_nothing_even_out_of_the_limits() {
     let mut ui = on_page(state, Page::Profiles, Fake::default());
     click(&mut ui, "A name longer than the box allows");
     ui.run_steps(3);
+    // Nor does a click into a number and out of it.
+    for field in ["Width", "Height", "Default Font Size", "Global Font Scale"] {
+        enter_and_leave(&mut ui, field);
+    }
     assert_eq!(first(&ui), &before);
     assert!(told(&ui).is_empty());
 }
@@ -134,10 +138,19 @@ fn looking_at_the_properties_changes_nothing_even_out_of_the_limits() {
 fn the_sizes_and_the_font_scale_keep_the_limits_of_the_original() {
     let dir = TempDir::new();
     let mut ui = detail(state(&dir, &["One"]), Fake::default());
+    let before = first(&ui).clone();
+    // A size or a font of zero or less is not taken (`Models/Profile.cs`, the setters).
+    for typed in ["-5", "0"] {
+        write_number(&mut ui, "Height", typed);
+        write_number(&mut ui, "Default Font Size", typed);
+    }
     write_number(&mut ui, "Width", "20000");
-    write_number(&mut ui, "Height", "-5");
+    write_number(&mut ui, "Width", "0");
+    write_number(&mut ui, "Global Font Scale", "1,5");
+    assert_eq!(first(&ui).font_scale, 1.5, "a comma too");
     write_number(&mut ui, "Global Font Scale", "50");
     let profile = first(&ui);
-    assert_eq!((profile.width, profile.height), (10_000, 0));
+    assert_eq!((profile.width, profile.height), (10_000, before.height));
+    assert_eq!(profile.font_size, before.font_size);
     assert_eq!(profile.font_scale, 10.0);
 }

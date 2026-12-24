@@ -3,7 +3,7 @@
 //! drawn by the same dialogs.
 
 use eframe::egui::Ui;
-use ip_editor::{CopyOffered, EditorError};
+use ip_editor::{CopyOffered, EditSession, EditorError};
 use ip_model::Guid;
 
 use crate::UiError;
@@ -21,26 +21,17 @@ fn open(screen: &mut Screen<'_>, guid: Guid) {
     }
 }
 
-/// Asks for the automatic copy left behind, once for a session. While the question is
-/// open the copy is not written over.
+/// Asks for the automatic copy left behind, once for a session. Until it has an answer
+/// the session does not write over it, whatever other profile is opened meanwhile.
 fn offer_restore(screen: &mut Screen<'_>, guid: Guid) {
     let Some(session) = screen.state.sessions.get_mut(&guid) else {
         return;
     };
     match session.offers_restore(&screen.state.store) {
-        Ok(Some(which)) => {
-            screen.state.autosave.held = Some(guid);
-            screen.view.dialog = Some(Dialog::Restore(guid, which));
-        }
-        // Also after a failure of the disk, once it can be read again.
-        Ok(None) => screen.state.autosave.held = None,
-        Err(error) => {
-            // A failure of the disk can be tried again; the copy stays as it is.
-            if matches!(error, EditorError::Store(_)) {
-                screen.state.autosave.held = Some(guid);
-            }
-            screen.fail(text::RESTORE_FAILED, &error);
-        }
+        Ok(Some(which)) => screen.view.dialog = Some(Dialog::Restore(guid, which)),
+        Ok(None) => {}
+        // A failure of the disk is asked again when the profile is opened anew.
+        Err(error) => screen.fail(text::RESTORE_FAILED, &error),
     }
 }
 
@@ -89,6 +80,11 @@ pub(crate) fn restore_question(
         CopyOffered::Latest => text::RESTORE_LATEST,
         CopyOffered::Previous => text::RESTORE_PREVIOUS,
     });
+    // Asked late, after a failure of the disk, there may be changes to lose.
+    let session = screen.state.sessions.get(&guid);
+    if session.is_some_and(EditSession::is_dirty) {
+        ui.label(text::RESTORE_OVER_CHANGES);
+    }
     let (restore, discard) = ui
         .horizontal(|ui| {
             let restore = ui.button(text::RESTORE).clicked();
@@ -108,7 +104,6 @@ pub(crate) fn restore_question(
     } else {
         session.discard_autosave(store)
     };
-    screen.state.autosave.held = None;
     if let Err(error) = done {
         screen.fail(text::RESTORE_FAILED, &error);
     }

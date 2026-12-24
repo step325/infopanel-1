@@ -1,6 +1,7 @@
 //! The controls the pages share. Each one carries its label, so that it can be found by
 //! it, also by a screen reader.
 
+use std::fmt::Display;
 use std::ops::RangeInclusive;
 
 use eframe::egui::emath::Numeric;
@@ -27,21 +28,58 @@ pub(crate) fn switch(ui: &mut Ui, value: &mut bool, label: &str, explanation: &s
     help(ui, explanation);
 }
 
-/// A number. One outside the limits is left as it is until the user edits it.
-pub(crate) fn number<N: Numeric>(
+/// A number field showing every decimal of its value. Only a text the user changed is
+/// taken, so that a click in and out leaves the value as it is, also one outside the
+/// limits. A typed number below `least` is not taken.
+fn drag<N: Numeric + Display>(
+    value: &mut N,
+    range: RangeInclusive<N>,
+    least: f64,
+) -> DragValue<'_> {
+    let current = value.to_string();
+    DragValue::new(value)
+        .range(range)
+        .custom_formatter(|shown, _| N::from_f64(shown).to_string())
+        .custom_parser(move |text| {
+            let changed = Some(text).filter(|text| *text != current);
+            changed
+                .and_then(typed_number)
+                .filter(|number| *number >= least)
+        })
+        .clamp_existing_to_range(false)
+}
+
+fn labelled(ui: &mut Ui, label: &str, field: DragValue<'_>) {
+    ui.horizontal(|ui| {
+        let name = ui.label(label).id;
+        ui.add(field).labelled_by(name);
+    });
+}
+
+/// A number between the limits.
+pub(crate) fn number<N: Numeric + Display>(
     ui: &mut Ui,
     label: &str,
     value: &mut N,
     range: RangeInclusive<N>,
 ) {
-    ui.horizontal(|ui| {
-        let name = ui.label(label).id;
-        let drag = DragValue::new(value)
-            .range(range)
-            .custom_parser(typed_number)
-            .clamp_existing_to_range(false);
-        ui.add(drag).labelled_by(name);
-    });
+    labelled(ui, label, drag(value, range, f64::MIN));
+}
+
+/// A number that a drag changes by hundredths.
+pub(crate) fn fine_number<N: Numeric + Display>(
+    ui: &mut Ui,
+    label: &str,
+    value: &mut N,
+    range: RangeInclusive<N>,
+) {
+    labelled(ui, label, drag(value, range, f64::MIN).speed(0.01));
+}
+
+/// A size: as the setters of `Models/Profile.cs`, one of zero or less is not taken and
+/// the last one stays.
+pub(crate) fn size(ui: &mut Ui, label: &str, value: &mut i32, largest: i32) {
+    labelled(ui, label, drag(value, 1..=largest, 1.0));
 }
 
 /// A typed number, with a comma or a point before the decimals: the original reads it in
@@ -52,28 +90,6 @@ pub(crate) fn typed_number(text: &str) -> Option<f64> {
         .parse::<f64>()
         .ok()
         .filter(|number| number.is_finite())
-}
-
-/// A text box whose value changes only when it is left.
-pub(crate) fn lazy_text(ui: &mut Ui, label: &str, value: &mut String) {
-    let name = ui.label(label).id;
-    let id = ui.make_persistent_id(label);
-    let draft = ui.data_mut(|data| data.get_temp::<String>(id));
-    let mut text = draft.unwrap_or_else(|| value.clone());
-    let edit = ui.add(TextEdit::singleline(&mut text).desired_width(220.0));
-    let edit = edit.labelled_by(name);
-    if edit.lost_focus() {
-        value.clone_from(&text);
-    }
-    // Asked before the lock of `data_mut`, which `has_focus` takes too.
-    let typing = edit.has_focus();
-    ui.data_mut(|data| {
-        if typing {
-            data.insert_temp(id, text);
-        } else {
-            data.remove::<String>(id);
-        }
-    });
 }
 
 /// A list to choose from. The value changes only when an entry is taken.
@@ -117,26 +133,19 @@ pub(crate) fn color_field(ui: &mut Ui, label: &str, value: &mut String) {
         {
             *value = format(picked);
         }
-        // What is being typed lives apart until the box is left.
+        // A color is taken as soon as it is whole: a click elsewhere may take the box off
+        // the screen before it is seen to be left. Until then what is typed lives apart.
         let id = ui.make_persistent_id(label);
+        let typing = ui.memory(|memory| memory.has_focus(id) || memory.had_focus_last_frame(id));
         let draft = ui.data_mut(|data| data.get_temp::<String>(id));
-        let mut text = draft.unwrap_or_else(|| value.clone());
-        let edit = ui.add(TextEdit::singleline(&mut text).desired_width(90.0));
-        let edit = edit.labelled_by(name);
-        if edit.lost_focus()
-            && text != *value
+        let mut text = draft.filter(|_| typing).unwrap_or_else(|| value.clone());
+        let edit = TextEdit::singleline(&mut text).id(id).desired_width(90.0);
+        let edit = ui.add(edit).labelled_by(name);
+        if edit.changed()
             && let Some(color) = typed(&text)
         {
             *value = color;
         }
-        // Asked before the lock of `data_mut`, which `has_focus` takes too.
-        let typing = edit.has_focus();
-        ui.data_mut(|data| {
-            if typing {
-                data.insert_temp(id, text);
-            } else {
-                data.remove::<String>(id);
-            }
-        });
+        ui.data_mut(|data| data.insert_temp(id, text));
     });
 }

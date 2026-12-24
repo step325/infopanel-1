@@ -36,6 +36,7 @@ fn every_switch_of_a_sensor_changes_its_property() {
     let dir = TempDir::new();
     let mut ui = opened(&dir, sensor_item());
     assert!(says(&ui, "CPU Package"));
+    assert!(shows(&ui, "HWiNFO Sensor"), "where it comes from");
     for label in [
         "Absolute",
         "Show Name",
@@ -122,9 +123,15 @@ fn a_table_has_its_header_rows_and_format() {
     let mut item = ip_model::TableSensorItem::default();
     item.base.name = "table".into();
     item.sensor_name = "Processes".into();
+    item.sensor_type = ip_model::SensorType::Plugin;
     let mut ui = opened(&dir, DisplayItem::TableSensor(item));
     click(&mut ui, "Show headers");
     write_number(&mut ui, "Max Rows", "4");
+    assert!(shows(&ui, "Plugin Sensor"));
+    assert!(
+        says(&ui, "[Column Number]:[Pixel Width]"),
+        "the format is told"
+    );
     write(&mut ui, "Table Format (Press tab to apply)", "0:20|1:5");
     let DisplayItem::TableSensor(item) = first_item(&ui) else {
         panic!("not a table");
@@ -163,7 +170,9 @@ fn showing_a_sensor_does_not_change_its_values() {
     item.addition_modifier = 1.234_567_890_123;
     item.threshold1 = -7.000_000_01;
     item.precision = 9;
+    item.binding.hw_info_remote_index = 2;
     let ui = opened(&dir, DisplayItem::Sensor(item.clone()));
+    assert!(shows(&ui, "HWiNFO Remote Sensor 2"));
     let shown = sensor(&ui);
     assert_eq!(shown.multiplication_modifier, item.multiplication_modifier);
     assert_eq!(shown.addition_modifier, item.addition_modifier);

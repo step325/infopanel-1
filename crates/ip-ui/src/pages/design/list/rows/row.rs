@@ -139,9 +139,13 @@ fn switch(ui: &mut Ui, value: bool, label: &str, name: &str) -> Option<bool> {
 }
 
 impl Row {
-    fn name_button(&self, ui: &mut Ui, actions: &mut Vec<Action>) {
+    fn name_button(&self, ui: &mut Ui, actions: &mut Vec<Action>, reveal: bool) {
         let button = Button::selectable(self.selected, &self.name).sense(Sense::click_and_drag());
         let response = ui.add(button);
+        // The name, not the row: a row wider than the list would move it sideways.
+        if reveal {
+            response.scroll_to_me(None);
+        }
         if response.clicked() {
             actions.push(Action::Click(self.id));
         }
@@ -165,7 +169,7 @@ impl Row {
     }
 
     /// Draws the row and gives where it is.
-    pub(super) fn show(&self, ui: &mut Ui, actions: &mut Vec<Action>) -> Rect {
+    pub(super) fn show(&self, ui: &mut Ui, actions: &mut Vec<Action>, reveal: bool) -> Rect {
         let drawn = ui.horizontal(|ui| {
             ui.add_space(self.depth as f32 * INDENT);
             if let Some((open, _)) = self.group {
@@ -175,7 +179,7 @@ impl Row {
                 }
             }
             ui.label(RichText::new(self.kind).small().weak());
-            self.name_button(ui, actions);
+            self.name_button(ui, actions, reveal);
             if let Some((_, count)) = self.group {
                 ui.label(format!("{count} Items"));
             }

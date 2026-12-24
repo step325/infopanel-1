@@ -7,6 +7,7 @@ use eframe::egui::Pos2;
 use ip_editor::{ItemId, MoveStep, Pointer, SensorKey, Surface};
 use ip_model::{DisplayItem, Guid};
 
+use crate::pages::design::list::Followed;
 use crate::picture::Pictures;
 
 /// The pointer on the canvas.
@@ -53,6 +54,8 @@ pub(crate) struct DesignView {
     pub shown: Option<Guid>,
     pub search: String,
     pub found: Option<Found>,
+    /// The selected item the list last scrolled to.
+    pub followed: Option<Followed>,
     /// Points of the screen for a pixel of the profile; `None` fits the canvas.
     pub zoom: Option<f32>,
     pub pointer: CanvasPointer,

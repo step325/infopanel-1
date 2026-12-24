@@ -5,7 +5,6 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use ip_editor::{AutosaveJob, AutosaveRules, AutosaveState, EditorError};
-use ip_model::Guid;
 
 use crate::text::dialogs;
 use crate::{AppState, Notice};
@@ -19,9 +18,6 @@ type Written = (AutosaveJob, Result<(), EditorError>);
 #[derive(Debug, Default)]
 pub(crate) struct Writer {
     running: Option<JoinHandle<Written>>,
-    /// The profile whose question about an older copy is still open: it must not be
-    /// written over.
-    pub(crate) held: Option<Guid>,
 }
 
 impl AppState {
@@ -49,11 +45,11 @@ impl AppState {
     }
 
     fn start_due_copy(&mut self, rules: AutosaveRules, now: Instant) {
-        let held = self.autosave.held;
-        let sessions = self.sessions.iter_mut();
-        let job = sessions
-            .filter(|(guid, _)| Some(**guid) != held)
-            .find_map(|(_, session)| session.due_autosave(rules, now));
+        // A session whose older copy waits for an answer gives none.
+        let job = self
+            .sessions
+            .values_mut()
+            .find_map(|session| session.due_autosave(rules, now));
         let Some(job) = job else {
             return;
         };

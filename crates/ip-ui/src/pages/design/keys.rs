@@ -1,9 +1,10 @@
 //! What the keyboard does on the page. As in the original the arrows and Delete act when
-//! they are let go, and nothing acts while a box has the keyboard.
+//! they are let go, and nothing acts while a box, an open list or a menu has the
+//! keyboard.
 
 use std::time::Instant;
 
-use eframe::egui::{Context, Event, Key, Modifiers};
+use eframe::egui::{Context, Event, Key, Modifiers, Popup};
 use ip_editor::EditKey;
 use ip_model::Guid;
 
@@ -44,11 +45,23 @@ fn history(key: Key, held: Modifiers) -> Option<EditKey> {
     }
 }
 
+fn is_arrow(key: EditKey) -> bool {
+    matches!(
+        key,
+        EditKey::Up | EditKey::Down | EditKey::Left | EditKey::Right
+    )
+}
+
 pub(super) fn handle(ctx: &Context, screen: &mut Screen<'_>, guid: Guid) {
-    if ctx.text_edit_focused() || screen.view.dialog.is_some() {
+    if ctx.text_edit_focused() || Popup::is_any_open(ctx) || screen.view.dialog.is_some() {
         return;
     }
-    let asked: Vec<EditKey> = ctx.input(|input| input.events.iter().filter_map(meaning).collect());
+    let mut asked: Vec<EditKey> =
+        ctx.input(|input| input.events.iter().filter_map(meaning).collect());
+    // With a control focused the arrows move the focus among the controls.
+    if ctx.memory(|memory| memory.focused().is_some()) {
+        asked.retain(|key| !is_arrow(*key));
+    }
     let step = screen.view.design.step;
     let Some(session) = screen.state.sessions.get_mut(&guid) else {
         return;

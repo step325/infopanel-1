@@ -73,6 +73,9 @@ pub(super) fn show(ui: &mut Ui, item: &mut SensorItem) {
         ui.label(text::SENSOR);
         ui.strong(&item.binding.sensor_name);
     });
+    let binding = &item.binding;
+    let source = text::sensor_source(&binding.sensor_type, binding.hw_info_remote_index);
+    help(ui, &source);
     switches(ui, item);
     readings(ui, &mut item.binding.value_type);
     modifiers(ui, item);

@@ -1,5 +1,7 @@
 //! The property panels.
 
+use ip_model::SensorType;
+
 pub(crate) const CLOSE: &str = "Close Properties";
 pub(crate) const NOTHING: &str = "Select an item in the list or on the canvas to change \
     its properties. The left button selects and drags; Ctrl or Shift add to the \
@@ -11,6 +13,7 @@ pub(crate) const MOVE_LEFT: &str = "Move Left";
 pub(crate) const MOVE_RIGHT: &str = "Move Right";
 pub(crate) const MOVE_UP: &str = "Move Up";
 pub(crate) const MOVE_DOWN: &str = "Move Down";
+pub(crate) const LOCKED_STAY: &str = "Locked items do not move.";
 pub(crate) const POSITION_X: &str = "Position X";
 pub(crate) const POSITION_Y: &str = "Position Y";
 
@@ -72,6 +75,24 @@ pub(crate) const TABLE_SENSOR: &str = "Table Sensor";
 pub(crate) const SHOW_HEADERS: &str = "Show headers";
 pub(crate) const MAX_ROWS: &str = "Max Rows";
 pub(crate) const TABLE_FORMAT: &str = "Table Format (Press tab to apply)";
+pub(crate) const FORMAT_DETAILS: &str = "Format details:\nSeparator => |\n\
+    Column Settings => [Column Number]:[Pixel Width]\n\nExample:\n\
+    0:200|1:60|2:60 => Columns ordered by 0,1,2 with 200px, 60px and 60px width.\n\
+    1:100|0:60|2:60 => Columns ordered by 1,0,2 with 100px, 60px and 60px width.\n\
+    Invalid formats will be ignored on per column basis.";
+
+/// Where a sensor comes from (`SensorSourceConverter.cs`); `remote` is the computer of
+/// a remote HWiNFO, -1 for this one.
+pub(crate) fn sensor_source(kind: &SensorType, remote: i32) -> String {
+    let name = match kind {
+        SensorType::HwInfo if remote >= 0 => return format!("HWiNFO Remote Sensor {remote}"),
+        SensorType::HwInfo => "HWiNFO Sensor",
+        SensorType::Libre => "Libre Sensor",
+        SensorType::Plugin => "Plugin Sensor",
+        SensorType::Hwmon | SensorType::Unknown(_) => "Sensor",
+    };
+    name.to_owned()
+}
 
 pub(crate) const FORMAT: &str = "Custom Format";
 pub(crate) const TEMPLATES: &str = "Quick Templates";

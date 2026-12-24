@@ -1,10 +1,10 @@
 //! What every item has (`CommonProperties.xaml`): the arrows move all the selected ones
-//! by the step, the boxes change the position of the first.
+//! that are not locked by the step, the boxes change the position of the first.
 
 use std::time::Instant;
 
-use eframe::egui::{DragValue, Ui};
-use ip_editor::{Arrow, base_mut};
+use eframe::egui::{Button, DragValue, Ui};
+use ip_editor::{Arrow, EditSession, base_mut};
 use ip_model::{DisplayItem, Guid};
 
 use crate::pages::Screen;
@@ -28,6 +28,8 @@ fn coordinate(ui: &mut Ui, label: &str, value: &mut i32) {
 
 fn arrows(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     let step = screen.view.design.step;
+    let session = screen.state.sessions.get(&guid);
+    let movable = session.is_some_and(EditSession::panel_can_move);
     let mut asked = None;
     ui.horizontal(|ui| {
         for (label, arrow) in [
@@ -36,7 +38,8 @@ fn arrows(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
             (text::MOVE_UP, Arrow::Up),
             (text::MOVE_DOWN, Arrow::Down),
         ] {
-            if ui.button(label).clicked() {
+            let button = ui.add_enabled(movable, Button::new(label));
+            if button.on_disabled_hover_text(text::LOCKED_STAY).clicked() {
                 asked = Some(arrow);
             }
         }
@@ -47,7 +50,7 @@ fn arrows(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     if let Some(arrow) = asked
         && let Some(session) = screen.state.sessions.get_mut(&guid)
     {
-        session.nudge(arrow, step, Instant::now());
+        session.nudge_from_panel(arrow, step, Instant::now());
     }
 }
 

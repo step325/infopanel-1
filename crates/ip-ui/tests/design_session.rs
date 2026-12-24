@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 
 use common::*;
 use eframe::egui::{Key, Modifiers};
+use ip_editor::AutosaveState;
 use ip_model::{DisplayItems, write_display_items};
 use ip_ui::{AppState, Page};
 
@@ -131,4 +132,54 @@ fn a_copy_is_offered_also_to_a_list_started_again() {
     assert!(says(&ui, "copied automatically"));
     click(&mut ui, "Restore");
     assert_eq!(tree(&ui), "kept");
+}
+
+/// Lets the idle time of the automatic copy pass and waits until nothing is left to
+/// write.
+fn copies_written(ui: &mut Ui) {
+    let limit = Instant::now() + Duration::from_secs(60);
+    loop {
+        ui.step();
+        std::thread::sleep(Duration::from_millis(1200));
+        ui.step();
+        let sessions = &ui.state().state().sessions;
+        if sessions
+            .values()
+            .all(|it| it.autosave_state() != AutosaveState::Pending)
+        {
+            return;
+        }
+        assert!(Instant::now() < limit, "a copy never written");
+    }
+}
+
+/// Nearest: `a_copy_left_behind_is_offered_and_taken`, which has one profile and a copy
+/// that can be read.
+#[test]
+fn an_unread_copy_stays_while_other_profiles_are_opened() {
+    let dir = TempDir::new();
+    let mut state = state(&dir, &["One", "Two"]);
+    state.settings.editor.autosave_enabled = true;
+    state.settings.editor.autosave_idle_seconds = 1;
+    let copy = leave_a_copy(&state, "precious");
+    let kept = std::fs::read(&copy).unwrap();
+    // A folder in its place: a failure of the disk.
+    let aside = copy.with_extension("aside");
+    std::fs::rename(&copy, &aside).unwrap();
+    std::fs::create_dir(&copy).unwrap();
+    let mut ui = design_on(state);
+    assert!(says(&ui, "Automatic copy not restored"));
+    std::fs::remove_dir(&copy).unwrap();
+    std::fs::rename(&aside, &copy).unwrap();
+    click(&mut ui, "+ Shape");
+    copies_written(&mut ui);
+    choose(&mut ui, "Profile", "Two");
+    click(&mut ui, "+ Shape");
+    copies_written(&mut ui);
+    choose(&mut ui, "Profile", "One");
+    assert!(std::fs::read(&copy).unwrap() == kept, "written over");
+    assert!(says(&ui, "copied automatically"), "asked, over changes too");
+    assert!(says(&ui, "replaces the changes made since"));
+    click(&mut ui, "Restore");
+    assert_eq!(tree(&ui), "precious");
 }

@@ -90,7 +90,12 @@ fn the_picture_of_the_profile_is_asked_for_and_shown() {
     let frame = Frame::new(600, 400, format, AlphaType::Opaque, data).unwrap();
     ui.state_mut().state_mut().canvas.insert(guid(1), frame);
     ui.run();
-    assert!(shows(&ui, "Canvas"));
+    let canvas = ui.get_by_label("Canvas").rect();
+    assert_eq!(
+        pictures(&ui),
+        [canvas],
+        "drawn over the whole of the canvas"
+    );
     menu(&mut ui, "Home");
     assert_eq!(ui.state().state().wanted_canvas(), None);
 }
@@ -138,4 +143,31 @@ fn leaving_the_page_clears_the_selection() {
     click_row(&mut ui, "a", Modifiers::NONE);
     menu(&mut ui, "Home");
     assert!(selected(&ui).is_empty());
+}
+
+/// Nearest: `what_is_typed_in_a_box_does_not_reach_the_editor`, about text boxes only.
+#[test]
+fn keys_do_nothing_while_a_list_is_open() {
+    let dir = TempDir::new();
+    let mut ui = two(&dir);
+    click_row(&mut ui, "a", Modifiers::NONE);
+    ui.get_by_role_and_label(Role::ComboBox, "Font Family")
+        .click();
+    ui.run();
+    tap(&mut ui, Key::ArrowDown);
+    tap(&mut ui, Key::Delete);
+    assert_eq!(tree(&ui), "a b");
+    assert_eq!(position(&ui, 0), (0, 0));
+}
+
+/// The arrows then move the focus among the controls.
+#[test]
+fn arrows_leave_the_items_while_a_control_has_the_keyboard() {
+    let dir = TempDir::new();
+    let mut ui = two(&dir);
+    click_row(&mut ui, "a", Modifiers::NONE);
+    ui.get_by_label("Underline").focus();
+    ui.run();
+    tap(&mut ui, Key::ArrowDown);
+    assert_eq!(position(&ui, 0), (0, 0));
 }

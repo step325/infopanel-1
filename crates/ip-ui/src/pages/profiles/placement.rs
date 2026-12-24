@@ -11,7 +11,7 @@ use crate::dialog::processes::Picker;
 use crate::library::NAME_LIMIT;
 use crate::pages::Screen;
 use crate::text::profiles as text;
-use crate::widgets::{help, number, section};
+use crate::widgets::{help, number, section, size};
 
 /// What the list shows for the saved monitor.
 fn saved_monitor(monitors: &[Monitor], profile: &Profile) -> String {
@@ -43,7 +43,7 @@ fn display(ui: &mut Ui, monitors: &[Monitor], profile: &mut Profile) {
 }
 
 /// The size of the monitor the window is on, from its corner
-/// (`DisplayWindow.xaml.cs:596-609`); here also for a profile without a window.
+/// (`DisplayWindow.xaml.cs:596-609`).
 fn fill_screen(monitors: &[Monitor], profile: &mut Profile) {
     let target = profile.target_window.as_ref();
     let Some(home) = choose(monitors, target, false) else {
@@ -70,8 +70,8 @@ fn window(ui: &mut Ui, monitors: &[Monitor], profile: &mut Profile) {
     ] {
         ui.checkbox(value, label).on_hover_text(hint);
     }
-    number(ui, text::WIDTH, &mut profile.width, 0..=10_000);
-    number(ui, text::HEIGHT, &mut profile.height, 0..=10_000);
+    size(ui, text::WIDTH, &mut profile.width, 10_000);
+    size(ui, text::HEIGHT, &mut profile.height, 10_000);
     if ui.button(text::FILL_SCREEN).clicked() {
         fill_screen(monitors, profile);
     }
@@ -104,7 +104,11 @@ pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>, profile: &mut Profile) 
     let label = ui.label(text::NAME).id;
     let name = TextEdit::singleline(&mut profile.name).char_limit(NAME_LIMIT);
     ui.add(name).labelled_by(label);
-    display(ui, &screen.view.monitors, profile);
-    window(ui, &screen.view.monitors, profile);
+    // As the original, the window of a profile switched off is not set
+    // (`ProfilesPage.xaml:238,327`).
+    ui.add_enabled_ui(profile.active, |ui| {
+        display(ui, &screen.view.monitors, profile);
+        window(ui, &screen.view.monitors, profile);
+    });
     triggers(ui, screen, profile);
 }

@@ -1,7 +1,7 @@
 //! The Design page over one profile with the items a test chooses.
 
 use eframe::egui::accesskit::Role;
-use eframe::egui::{Event, Modifiers, PointerButton, Pos2, pos2, vec2};
+use eframe::egui::{Event, Modifiers, PointerButton, Pos2, Shape, TextureId, pos2, vec2};
 use egui_kittest::kittest::Queryable;
 use ip_editor::{EditSession, Node};
 use ip_model::{DisplayItem, DisplayItems, GroupItem, ShapeItem, TextItem};
@@ -130,6 +130,35 @@ pub fn drag(ui: &mut Ui, from: Pos2, to: Pos2) {
     ui.run();
     ui.drop_at(to);
     ui.run();
+}
+
+fn flatten(shape: &Shape, out: &mut Vec<Shape>) {
+    match shape {
+        Shape::Vec(shapes) => shapes.iter().for_each(|shape| flatten(shape, out)),
+        shape => out.push(shape.clone()),
+    }
+}
+
+/// Every shape the last frame drew.
+pub fn drawn(ui: &Ui) -> Vec<Shape> {
+    let mut out = Vec::new();
+    for clipped in &ui.output().shapes {
+        flatten(&clipped.shape, &mut out);
+    }
+    out
+}
+
+/// Where the last frame drew pictures of its own, not the letters of the fonts.
+pub fn pictures(ui: &Ui) -> Vec<eframe::egui::Rect> {
+    drawn(ui)
+        .iter()
+        .filter_map(|shape| match shape {
+            Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() => {
+                Some(mesh.calc_bounds())
+            }
+            _ => None,
+        })
+        .collect()
 }
 
 /// Where a point of the profile is on the screen, with the canvas at 100%.

@@ -80,3 +80,35 @@ fn an_empty_trigger_box_stays_absent() {
     assert_eq!(first(&ui).trigger_process_names, None);
     assert!(told(&ui).is_empty());
 }
+
+/// Nearest: `every_checkbox_changes_its_property` (profile_detail.rs), on an active
+/// profile. The groups are those of `ProfilesPage.xaml:238,327,549`.
+#[test]
+fn the_window_of_a_profile_switched_off_is_not_changed() {
+    let dir = TempDir::new();
+    let mut state = state(&dir, &["One"]);
+    if let ip_model::Listed::Known(profile) = &mut state.profiles.profiles[0] {
+        profile.active = false;
+    }
+    let mut ui = detail(state, Fake::default());
+    let before = first(&ui).clone();
+    for control in [
+        "Strict window matching",
+        "Topmost",
+        "Drag",
+        "Resize",
+        "Fill screen",
+        "Reset window position",
+        "Use OpenGL (GPU) rendering",
+    ] {
+        click(&mut ui, control);
+    }
+    write_number(&mut ui, "Width", "123");
+    write_number(&mut ui, "X", "45");
+    assert_eq!(first(&ui), &before);
+    // These stay usable, as there.
+    click(&mut ui, "Show Panel Overlay");
+    write(&mut ui, "Name", "Desk");
+    assert!(first(&ui).show_fps);
+    assert_eq!(first(&ui).name, "Desk");
+}
