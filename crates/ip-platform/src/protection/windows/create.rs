@@ -1,4 +1,4 @@
-//! A folder created with its own permissions, those of `FOLDER_SDDL`.
+//! A folder created with its own permissions, and those of a private one given again.
 
 use std::ffi::c_void;
 use std::io;
@@ -8,13 +8,16 @@ use std::ptr;
 
 use windows_sys::Win32::Foundation::ERROR_ALREADY_EXISTS;
 use windows_sys::Win32::Security::Authorization::{
-    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1, SE_FILE_OBJECT,
+    SetNamedSecurityInfoW,
 };
-use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
+use windows_sys::Win32::Security::{
+    ACL, DACL_SECURITY_INFORMATION, GetSecurityDescriptorDacl, GetSecurityDescriptorOwner,
+    OWNER_SECURITY_INFORMATION, PROTECTED_DACL_SECURITY_INFORMATION, SECURITY_ATTRIBUTES,
+};
 use windows_sys::Win32::Storage::FileSystem::CreateDirectoryW;
 
 use super::Local;
-use crate::protection::folder::FOLDER_SDDL;
 
 #[cfg(test)]
 mod tests;
@@ -48,11 +51,16 @@ fn attributes(held: &Local) -> SECURITY_ATTRIBUTES {
     }
 }
 
-/// Creates `path`, inside a folder that is there. One that exists keeps its permissions.
-pub(in crate::protection) fn create(path: &Path) -> io::Result<()> {
-    let held = descriptor(FOLDER_SDDL)?;
+fn wide(path: &Path) -> Vec<u16> {
+    path.as_os_str().encode_wide().chain([0]).collect()
+}
+
+/// Creates `path`, inside a folder that is there, with the permissions of `sddl`. One
+/// that exists keeps its own.
+pub(in crate::protection) fn create(path: &Path, sddl: &str) -> io::Result<()> {
+    let held = descriptor(sddl)?;
     let attributes = attributes(&held);
-    let name: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    let name = wide(path);
     // SAFETY: a NUL terminated name, and attributes whose descriptor is alive in `held`.
     if unsafe { CreateDirectoryW(name.as_ptr(), &attributes) } != 0 {
         return Ok(());
@@ -62,4 +70,41 @@ pub(in crate::protection) fn create(path: &Path) -> io::Result<()> {
         return Ok(());
     }
     Err(error)
+}
+
+/// Gives the folder `path` the owner and the permission list of `sddl`, with nothing
+/// inherited from above; what is inside inherits the list.
+pub(in crate::protection) fn restrict(path: &Path, sddl: &str) -> io::Result<()> {
+    let held = descriptor(sddl)?;
+    let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
+    let (mut defaulted, mut present) = (0, 0);
+    // SAFETY: the descriptor just made, and places for what is asked of it; `owner` and
+    // `list` point into it.
+    let read = unsafe {
+        GetSecurityDescriptorOwner(held.0, &mut owner, &mut defaulted) != 0
+            && GetSecurityDescriptorDacl(held.0, &mut present, &mut list, &mut defaulted) != 0
+    };
+    if !read || present == 0 || list.is_null() {
+        return Err(io::Error::other("a description with no permission list"));
+    }
+    let name = wide(path);
+    let asked = OWNER_SECURITY_INFORMATION
+        | DACL_SECURITY_INFORMATION
+        | PROTECTED_DACL_SECURITY_INFORMATION;
+    // SAFETY: a NUL terminated name, and an owner and a list alive in `held`.
+    let code = unsafe {
+        SetNamedSecurityInfoW(
+            name.as_ptr(),
+            SE_FILE_OBJECT,
+            asked,
+            owner,
+            ptr::null_mut(),
+            list,
+            ptr::null(),
+        )
+    };
+    if code != 0 {
+        return Err(io::Error::from_raw_os_error(code.cast_signed()));
+    }
+    Ok(())
 }

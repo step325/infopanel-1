@@ -23,6 +23,8 @@ pub struct Fake {
     /// Attributes and security of the elements that are not the usual ones.
     pub elements: BTreeMap<PathBuf, Element>,
     pub unreadable: BTreeSet<PathBuf>,
+    /// Listed in their folder and no longer there when read.
+    pub gone: BTreeSet<PathBuf>,
 }
 
 impl Fake {
@@ -35,6 +37,7 @@ impl Fake {
             folders: BTreeMap::new(),
             elements: BTreeMap::new(),
             unreadable: BTreeSet::new(),
+            gone: BTreeSet::new(),
         };
         fake.folders.insert(FOLDER.into(), Vec::new());
         fake.file(PROGRAM);
@@ -88,13 +91,18 @@ impl Disk for Fake {
         self.program_folders.clone()
     }
 
+    fn vanished(&self, path: &Path) -> bool {
+        self.gone.contains(path)
+    }
+
     fn list(&self, folder: &Path) -> Option<Vec<PathBuf>> {
-        let readable = !self.unreadable.contains(folder);
+        let readable = !self.unreadable.contains(folder) && !self.gone.contains(folder);
         readable.then(|| self.folders.get(folder).cloned().unwrap_or_default())
     }
 
     fn read(&self, path: &Path) -> Option<Element> {
-        if self.unreadable.contains(path) && !self.folders.contains_key(path) {
+        let unreadable = self.unreadable.contains(path) && !self.folders.contains_key(path);
+        if unreadable || self.gone.contains(path) {
             return None;
         }
         let usual_one = || Element {

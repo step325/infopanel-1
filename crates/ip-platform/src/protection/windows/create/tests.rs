@@ -14,8 +14,9 @@ use windows_sys::Win32::Security::{
 };
 
 use super::super::acl::{grants, owner_text};
-use super::{attributes, create, descriptor};
+use super::{attributes, create, descriptor, restrict};
 use crate::protection::folder::FOLDER_SDDL;
+use crate::protection::private::{PRIVATE_SDDL, private};
 use crate::{Grant, Security, first_unprotected};
 
 const ADMINISTRATORS: &str = "S-1-5-32-544";
@@ -33,12 +34,15 @@ fn a_folder_is_created_and_one_that_is_there_is_left_as_it_is() {
     let name = format!("ip-create-{}", std::process::id());
     let base = Removed(std::env::temp_dir().join(name));
     // Not the folders above: one at a time.
-    assert!(create(&base.0.join("inner")).is_err());
-    create(&base.0).unwrap();
+    assert!(create(&base.0.join("inner"), FOLDER_SDDL).is_err());
+    create(&base.0, FOLDER_SDDL).unwrap();
     assert!(base.0.is_dir());
     fs::write(base.0.join("kept"), "x").unwrap();
-    create(&base.0).unwrap();
+    create(&base.0, FOLDER_SDDL).unwrap();
     assert!(base.0.join("kept").is_file());
+    // Wine takes the call and keeps nothing of it: only that it is made well.
+    restrict(&base.0, PRIVATE_SDDL).unwrap();
+    assert!(restrict(&base.0.join("missing"), PRIVATE_SDDL).is_err());
 }
 
 /// Each entry goes to the files and to the folders created inside.
@@ -117,4 +121,35 @@ fn what_a_folder_is_created_with_passes_the_judgement() {
 
 fn base_file() -> PathBuf {
     PathBuf::from(r"C:\ProgramData\infopanel-rs\plugins\a.dll")
+}
+
+/// The descriptor of the folder of the hosts, read back: owned by the administrators,
+/// nothing from above, and nobody but them and the system.
+#[test]
+fn what_a_private_folder_is_given_grants_administrators_and_system_alone() {
+    let held = descriptor(PRIVATE_SDDL).unwrap();
+    let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
+    let (mut defaulted, mut present, mut control, mut revision) = (0, 0, 0, 0);
+    // SAFETY: the descriptor just made, and places for what is asked of it.
+    unsafe {
+        assert_ne!(
+            GetSecurityDescriptorOwner(held.0, &mut owner, &mut defaulted),
+            0
+        );
+        let done = GetSecurityDescriptorDacl(held.0, &mut present, &mut list, &mut defaulted);
+        assert_ne!(done, 0);
+        assert_ne!(
+            GetSecurityDescriptorControl(held.0, &mut control, &mut revision),
+            0
+        );
+    }
+    assert_ne!(control & SE_DACL_PROTECTED, 0);
+    // SAFETY: the owner and the list of the descriptor, which is alive.
+    let (owner, granted) = unsafe { (owner_text(owner).unwrap(), grants(list).unwrap()) };
+    let sids: Vec<&str> = granted.iter().map(|grant| grant.sid.as_str()).collect();
+    assert_eq!(sids, [ADMINISTRATORS, "S-1-5-18"]);
+    assert!(granted.iter().all(|grant| grant.mask == 0x1f_01ff));
+    assert_eq!(owner, ADMINISTRATORS);
+    let grants = Some(granted);
+    assert!(private(&Security { owner, grants }));
 }

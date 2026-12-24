@@ -18,13 +18,13 @@ use crate::error::system;
 pub(super) const FOLDER_SDDL: &str =
     "O:BAG:BAD:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;0x1200a9;;;BU)";
 
-fn unprotected(path: &Path) -> PlatformError {
+pub(super) fn unprotected(path: &Path) -> PlatformError {
     PlatformError::UnprotectedPlugins(path.to_path_buf())
 }
 
 /// Whether the text of `folder` can only mean one folder of this computer: from a root,
 /// no server or device, no `.` or `..`, no name ending with a dot or a space.
-fn plain(folder: &Path) -> bool {
+pub(super) fn plain(folder: &Path) -> bool {
     let text = folder.to_string_lossy();
     let mut names = text.split(['/', '\\']);
     folder.has_root()
@@ -34,7 +34,7 @@ fn plain(folder: &Path) -> bool {
 
 /// `folder` and each folder above, up to the root of the disk: a folder, not a link, that
 /// only administrators can take away or, for `folder` itself, change.
-fn check_way(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
+pub(super) fn check_way(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
     let security = |path: &Path| {
         let element = disk.read(path)?;
         let kind = element.attributes & (DIRECTORY | REPARSE_POINT | DEVICE);
@@ -49,7 +49,7 @@ fn check_way(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
 /// [`check_protected_tree`] over what `disk` tells.
 pub fn judge_tree(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
     judge_folder(folder, disk)?;
-    tree::check_inside(folder, disk).map_err(|fault| match fault {
+    tree::check_inside(folder, disk, &tree::RUN).map_err(|fault| match fault {
         Fault::Unprotected(path) => PlatformError::UnprotectedPlugins(path),
         Fault::Crowded => PlatformError::CrowdedPluginFolder(folder.to_path_buf()),
     })
@@ -133,7 +133,8 @@ pub fn check_protected_folder(folder: &Path) -> Result<(), PlatformError> {
 pub fn ensure_protected_folder(folder: &Path) -> Result<(), PlatformError> {
     #[cfg(windows)]
     {
-        ensure_judged(folder, &super::windows::System, super::windows::create)
+        let create = |path: &Path| super::windows::create(path, FOLDER_SDDL);
+        ensure_judged(folder, &super::windows::System, create)
     }
     #[cfg(not(windows))]
     {

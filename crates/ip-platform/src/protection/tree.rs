@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use ip_paths::is_remote_or_device;
 
-use super::{Disk, ON_FOLDER, ON_PROGRAM, holds};
+use super::{Disk, ON_FOLDER, ON_PROGRAM, Security, holds};
 /// The most files and folders a walked folder may hold: the walk runs at every start of
 /// the program, or of a plugin host.
 pub const MAX_ENTRIES: usize = 20_000;
@@ -22,10 +22,25 @@ pub(super) enum Fault {
     Crowded,
 }
 
+/// What the walk asks of each element.
+pub(super) struct Rule {
+    /// Whether the permissions of an element, a folder or not, pass.
+    pub(super) allows: fn(&Security, bool) -> bool,
+    /// Whether an element listed and then not found is passed over, as a log that is
+    /// rotated while the folder is walked.
+    pub(super) skips_vanished: bool,
+}
+
+/// For what is run or loaded: others than administrators change nothing.
+pub(super) const RUN: Rule = Rule {
+    allows: |security, folder| holds(security, if folder { ON_FOLDER } else { ON_PROGRAM }),
+    skips_vanished: false,
+};
+
 /// Whether `path`, listed in its folder, is a folder; `None` if it is not protected. A
 /// link, a junction or any other reparse point is not, nor what cannot be read, nor a
 /// name that the system would take for another one.
-fn judged(path: &Path, disk: &impl Disk) -> Option<bool> {
+fn judged(path: &Path, disk: &impl Disk, rule: &Rule) -> Option<bool> {
     let name = path.file_name()?.to_string_lossy();
     if name.ends_with(['.', ' ']) || is_remote_or_device(&path.to_string_lossy()) {
         return None;
@@ -35,20 +50,21 @@ fn judged(path: &Path, disk: &impl Disk) -> Option<bool> {
         return None;
     }
     let folder = element.attributes & DIRECTORY != 0;
-    let forbidden = if folder { ON_FOLDER } else { ON_PROGRAM };
-    holds(&element.security, forbidden).then_some(folder)
+    (rule.allows)(&element.security, folder).then_some(folder)
 }
 
 /// Judges every file and folder inside `top`, a folder at a time in the order of the
 /// names, and names the first that others than administrators could change.
-pub(super) fn check_inside(top: &Path, disk: &impl Disk) -> Result<(), Fault> {
+pub(super) fn check_inside(top: &Path, disk: &impl Disk, rule: &Rule) -> Result<(), Fault> {
+    let gone = |path: &Path| rule.skips_vanished && path != top && disk.vanished(path);
     let unprotected = |path: &Path| Fault::Unprotected(path.to_path_buf());
     let mut pending: Vec<PathBuf> = Vec::new();
     let mut seen = 0;
     let mut folder = Some(top.to_path_buf());
     loop {
         if let Some(folder) = folder.take() {
-            let mut inside = disk.list(&folder).ok_or_else(|| unprotected(&folder))?;
+            let listed = disk.list(&folder).or_else(|| gone(&folder).then(Vec::new));
+            let mut inside = listed.ok_or_else(|| unprotected(&folder))?;
             seen += inside.len();
             if seen > MAX_ENTRIES {
                 return Err(Fault::Crowded);
@@ -60,8 +76,11 @@ pub(super) fn check_inside(top: &Path, disk: &impl Disk) -> Result<(), Fault> {
         let Some(path) = pending.pop() else {
             return Ok(());
         };
-        if judged(&path, disk).ok_or_else(|| unprotected(&path))? {
-            folder = Some(path);
+        match judged(&path, disk, rule) {
+            Some(true) => folder = Some(path),
+            Some(false) => {}
+            None if gone(&path) => {}
+            None => return Err(unprotected(&path)),
         }
     }
 }

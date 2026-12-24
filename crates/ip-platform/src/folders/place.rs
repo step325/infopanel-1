@@ -25,6 +25,8 @@ pub struct SystemFolders {
     /// Whether a resolved path is on a drive of the network, as a letter mapped to a
     /// server; asked to the system, so not there where there is none.
     pub on_network: Option<fn(&Path) -> bool>,
+    /// The identifier of the user of the process, `S-1-...`.
+    pub user: Option<String>,
 }
 
 impl SystemFolders {
@@ -50,6 +52,7 @@ impl SystemFolders {
                     .unwrap_or_default(),
                 windows: told(&FOLDERID_Windows),
                 on_network: Some(crate::protection::on_network_drive),
+                user: crate::privilege::user_sid().ok(),
             }
         }
         #[cfg(not(windows))]

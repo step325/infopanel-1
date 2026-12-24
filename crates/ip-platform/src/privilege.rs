@@ -7,6 +7,12 @@ use crate::PlatformError;
 #[allow(unsafe_code)]
 mod windows;
 
+/// The identifier of the user of this process, as `S-1-...`.
+#[cfg(windows)]
+pub(crate) fn user_sid() -> Result<String, PlatformError> {
+    windows::user_sid()
+}
+
 /// True when the process is elevated: on Linux, when it runs as root.
 pub fn is_elevated() -> Result<bool, PlatformError> {
     #[cfg(windows)]

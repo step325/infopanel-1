@@ -28,6 +28,20 @@ pub enum PlatformError {
     /// Windows does not tell where `ProgramData` is, where the added plugins are.
     #[error("the folder shared by all users (ProgramData) is not known")]
     NoProgramData,
+    /// Windows does not tell who the user is, whose folder the plugin hosts write in.
+    #[error(
+        "Windows does not tell who this user is, so the folder of the plugin hosts cannot \
+         be told"
+    )]
+    NoUserIdentifier,
+    /// Others than administrators and the system can read or change what the plugin
+    /// hosts write.
+    #[error(
+        "{} can be read or changed by others than administrators: delete it as an \
+         administrator and start the program again",
+        .0.display()
+    )]
+    NotPrivate(PathBuf),
     /// The data folder is, holds or is inside the folder of the protected plugins.
     #[error(
         "the data folder {} is, holds or is inside <ProgramData>\\infopanel-rs, which is \

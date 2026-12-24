@@ -27,6 +27,10 @@ pub trait Disk {
     fn list(&self, folder: &Path) -> Option<Vec<PathBuf>>;
     /// The attributes and the permissions of `path` itself, not of what it links to.
     fn read(&self, path: &Path) -> Option<Element>;
+    /// Whether there is nothing at `path`: not found, rather than not readable.
+    fn vanished(&self, _path: &Path) -> bool {
+        false
+    }
 }
 
 /// Whether `folder` is below `root`, part by part and whatever the case. Only the ASCII
@@ -62,7 +66,7 @@ pub fn judge_program(program: &Path, disk: &impl Disk) -> Result<PathBuf, Platfo
     if let Some(path) = first_unprotected(&resolved, security) {
         return Err(unprotected(&path));
     }
-    tree::check_inside(folder, disk).map_err(|fault| match fault {
+    tree::check_inside(folder, disk, &tree::RUN).map_err(|fault| match fault {
         tree::Fault::Unprotected(path) => PlatformError::UnprotectedProgram(path),
         tree::Fault::Crowded => PlatformError::CrowdedProgramFolder(folder.to_path_buf()),
     })?;

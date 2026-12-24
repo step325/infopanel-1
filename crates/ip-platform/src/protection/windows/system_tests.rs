@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use super::System;
+use crate::protection::folder::FOLDER_SDDL;
 use crate::{Disk, Element, PlatformError, Security, ensure_judged, judge_program, judge_tree};
 
 /// The real system, but every permission is that of a protected element.
@@ -73,6 +74,9 @@ fn the_system_tells_the_program_folders_the_disk_and_what_is_listed() {
     // The attributes of a folder and of a file, as the walk reads them.
     assert_ne!(System.read(&inner).unwrap().attributes & 0x10, 0);
     assert_eq!(System.read(&program).unwrap().attributes & 0x410, 0);
+    assert!(System.vanished(&installed.0.join("missing")));
+    assert!(System.vanished(&installed.0.join("missing").join("below")));
+    assert!(!System.vanished(&program) && !System.vanished(&inner));
     assert!(System.list(&installed.0.join("missing")).is_none());
     assert!(System.read(&installed.0.join("missing")).is_none());
     let elsewhere = std::env::current_exe().unwrap();
@@ -149,12 +153,13 @@ fn the_folder_of_the_plugins_is_made_and_walked_on_the_real_disk() {
     fs::create_dir_all(&base.0).unwrap();
     let base_path = System.resolve(&base.0).unwrap();
     let plugins = base_path.join("infopanel-rs").join("plugins");
-    ensure_judged(&plugins, &Trusting, super::create).unwrap();
+    let create = |path: &Path| super::create(path, FOLDER_SDDL);
+    ensure_judged(&plugins, &Trusting, create).unwrap();
     assert!(plugins.is_dir());
     fs::write(plugins.join("a.dll"), "x").unwrap();
     judge_tree(&plugins, &Trusting).unwrap();
     // As made again: what is there stays.
-    ensure_judged(&plugins, &Trusting, super::create).unwrap();
+    ensure_judged(&plugins, &Trusting, create).unwrap();
     assert!(plugins.join("a.dll").is_file());
     let elsewhere = base_path.join("elsewhere");
     fs::create_dir_all(elsewhere.join("plugins")).unwrap();

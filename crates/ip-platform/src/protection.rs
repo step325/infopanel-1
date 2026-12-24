@@ -10,18 +10,20 @@ mod folder;
 mod judge;
 #[cfg(any(windows, test))]
 mod listing;
+mod private;
 mod tree;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod windows;
 #[cfg(windows)]
-pub(crate) use windows::on_network_drive;
+pub(crate) use windows::{on_network_drive, sid_text};
 
 pub use folder::{
     check_protected_folder, check_protected_tree, ensure_judged, ensure_protected_folder,
     judge_folder, judge_tree,
 };
 pub use judge::{Disk, Element, judge_program};
+pub use private::{Making, ensure_private_folder, ensure_private_judged, judge_private_tree};
 pub use tree::MAX_ENTRIES;
 
 /// An entry of a permission list that grants.

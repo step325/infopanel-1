@@ -38,8 +38,8 @@ fn refused(window: &mut Window, name: &str) {
     });
 }
 
-/// The hosts of an elevated program write where only administrators do: nothing that
-/// a program without rights leaves in the data folder is on their way.
+/// The hosts of an elevated program write where only administrators read and write:
+/// nothing that a program without rights leaves in the data folder is on their way.
 #[test]
 fn the_hosts_of_an_elevated_program_write_in_a_protected_folder() {
     let _turn = alone();
@@ -55,6 +55,7 @@ fn the_hosts_of_an_elevated_program_write_in_a_protected_folder() {
     let hosts = scratch.path().join("ProgramData/infopanel-rs/hosts");
     assert_eq!(system.host_data(), Some(hosts.clone()));
     assert!(hosts.is_dir(), "not made before the host");
+    assert_eq!(system.made_private(), [hosts]);
 }
 
 #[test]

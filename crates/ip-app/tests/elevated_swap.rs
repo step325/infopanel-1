@@ -51,6 +51,7 @@ fn found(root: &Path, local: &str, asked: Option<&str>) -> AppFolders {
         profile: Some(root.join("user")),
         program_files: vec![root.join("Program Files")],
         windows: Some(root.join("Windows")),
+        user: Some("S-1-5-21-1-2-3-1001".into()),
         ..SystemFolders::default()
     };
     let variables = |name: &str| match name {

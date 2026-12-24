@@ -13,6 +13,9 @@ pub trait Guard: fmt::Debug + Send + Sync {
     /// Creates the folder, if it is not there, with permissions of its own, and judges it
     /// with all it holds.
     fn prepare(&self, folder: &Path) -> Result<(), String>;
+    /// Creates the folder of the plugin hosts, if it is not there, so that only
+    /// administrators and the system read and write it, and judges it with all it holds.
+    fn private(&self, folder: &Path) -> Result<(), String>;
     /// Whether only administrators can change `folder` itself, whatever is inside.
     fn folder(&self, folder: &Path) -> Result<(), String>;
     /// Whether only administrators can change `folder` and all it holds.
@@ -26,6 +29,10 @@ pub struct Protected;
 impl Guard for Protected {
     fn prepare(&self, folder: &Path) -> Result<(), String> {
         ip_platform::ensure_protected_folder(folder).map_err(|error| error.to_string())
+    }
+
+    fn private(&self, folder: &Path) -> Result<(), String> {
+        ip_platform::ensure_private_folder(folder).map_err(|error| error.to_string())
     }
 
     fn folder(&self, folder: &Path) -> Result<(), String> {

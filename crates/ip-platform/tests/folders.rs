@@ -7,15 +7,15 @@ mod fake_folders;
 
 use std::path::Path;
 
-use fake_folders::{WINDOWS, found, found_at, system, variables};
+use fake_folders::{USER_SID, WINDOWS, found, found_at, program, system, variables};
 use ip_platform::{AppFolders, PlatformError};
 use ip_store::Platform;
 
 /// Where the added plugins of an elevated program are: only administrators write there.
 const PROTECTED: &str = "/all/infopanel-rs/plugins";
 
-/// Where its plugin hosts write: beside the plugins, not where a user can.
-const HOSTS: &str = "/all/infopanel-rs/hosts";
+/// Where its plugin hosts write: beside the plugins, a folder for each user.
+const HOSTS: &str = "/all/infopanel-rs/hosts/S-1-5-21-1-2-3-1001";
 
 #[test]
 fn windows_keeps_the_added_plugins_in_program_data_and_not_in_the_data_folder() {
@@ -165,4 +165,31 @@ fn the_folders_of_this_machine_are_found() {
     let folders = AppFolders::from_environment(None).unwrap();
     assert!(folders.program.is_dir());
     assert_eq!(folders.logs, folders.data.join("logs"));
+    // The folder of the hosts of the user that runs this.
+    #[cfg(windows)]
+    {
+        let user = folders.host_data.file_name().unwrap().to_string_lossy();
+        assert!(user.starts_with("S-1-5-"), "{user}");
+    }
+}
+
+/// The identifier of the user is part of a path: without it, or with what is not one,
+/// there are no folders.
+#[test]
+fn windows_without_the_identifier_of_the_user_has_no_folders() {
+    assert!(USER_SID.starts_with("S-1-"));
+    for user in [
+        None,
+        Some(""),
+        Some("S-1-5-21\\.."),
+        Some("S-1-../x"),
+        Some("admin"),
+    ] {
+        let mut told = system();
+        told.user = user.map(str::to_owned);
+        let set = variables(&WINDOWS);
+        let found = AppFolders::find(Platform::Windows, set, program(), None, &told);
+        let unknown = matches!(found, Err(PlatformError::NoUserIdentifier));
+        assert!(unknown, "{user:?}: {found:?}");
+    }
 }

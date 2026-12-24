@@ -3,6 +3,7 @@
 
 use std::ffi::c_void;
 use std::fs;
+use std::io::ErrorKind;
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
@@ -25,7 +26,7 @@ mod system_tests;
 #[cfg(test)]
 mod tests;
 
-pub(super) use create::create;
+pub(super) use create::{create, restrict};
 
 /// Memory that the system allocated with `LocalAlloc`.
 struct Local(*mut c_void);
@@ -78,6 +79,11 @@ impl Disk for System {
         gathered(entries.map(|entry| entry.map(|found| found.path())))
     }
 
+    fn vanished(&self, path: &Path) -> bool {
+        let found = fs::symlink_metadata(path);
+        found.is_err_and(|error| error.kind() == ErrorKind::NotFound)
+    }
+
     fn read(&self, path: &Path) -> Option<Element> {
         let attributes = fs::symlink_metadata(path).ok()?.file_attributes();
         let security = acl::query(path).ok()?;
@@ -86,6 +92,15 @@ impl Disk for System {
             security,
         })
     }
+}
+
+/// An identifier of the system as text, `S-1-...`.
+///
+/// # Safety
+/// `sid` points to a valid identifier.
+pub(crate) unsafe fn sid_text(sid: *mut c_void) -> std::io::Result<String> {
+    // SAFETY: by the contract above.
+    unsafe { acl::owner_text(sid) }
 }
 
 pub(super) fn read(path: &Path) -> Result<Security, PlatformError> {

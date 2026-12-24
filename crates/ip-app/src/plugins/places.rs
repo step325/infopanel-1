@@ -107,11 +107,10 @@ impl Places {
     }
 
     /// The folder the hosts keep settings and logs in. Where the program is elevated it
-    /// is one only administrators change.
+    /// is one only administrators and the system read and change.
     fn vet_host(&self) -> Result<(), String> {
         if self.protected {
-            let prepared = self.guard.prepare(&self.hosts);
-            let judged = prepared.and_then(|()| self.guard.tree(&self.hosts));
+            let judged = self.guard.private(&self.hosts);
             return judged.map_err(|why| format!("the folder of the plugin hosts: {why}"));
         }
         self.vet_data()

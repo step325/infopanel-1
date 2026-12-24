@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use ip_platform::{AppFolders, PlatformError, SystemFolders};
 use ip_store::Platform;
 
+pub const USER_SID: &str = "S-1-5-21-1-2-3-1001";
+
 pub const WINDOWS: [(&str, &str); 2] = [("LOCALAPPDATA", "/local"), ("ProgramData", "/all")];
 
 pub fn variables<'a>(set: &'a [(&str, &str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
@@ -27,6 +29,7 @@ pub fn system() -> SystemFolders {
         program_files: vec!["/disk/Program Files".into(), "/disk/Programs (x86)".into()],
         windows: Some("/disk/Windows".into()),
         on_network: None,
+        user: Some(USER_SID.into()),
     }
 }
 

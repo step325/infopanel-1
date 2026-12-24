@@ -42,6 +42,7 @@ pub fn machine() -> Machine {
         program_files: vec![root.join("Program Files")],
         windows: Some(root.join("Windows")),
         on_network: None,
+        user: Some("S-1-5-21-1-2-3-1001".into()),
     };
     let variables = |name: &str| match name {
         "LOCALAPPDATA" => Some(root.join("local").into()),
