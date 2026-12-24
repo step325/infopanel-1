@@ -1529,6 +1529,7 @@ version = "0.1.0"
 dependencies = [
  "getrandom",
  "ip-model",
+ "ip-paths",
  "thiserror 2.0.24",
  "zip",
 ]

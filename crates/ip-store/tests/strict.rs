@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use common::{TempDir, guid, names, profile, profiles, put, read};
 use ip_model::{DisplayItem, DisplayItems, ImageItem};
-use ip_store::{DataDir, FirstRun, Prune, Store, StoreError, first_run, fresh_settings};
+use ip_store::{DataDir, FirstRun, Prune, Store, StoreError, first_run, fresh_settings, leads_to};
 
 #[test]
 fn everything_works_in_folders_that_are_real() {
@@ -102,4 +102,41 @@ fn a_file_where_a_folder_goes_is_refused() {
     let store = Store::new(data);
     let refused = store.save_items(&guid(1), &Default::default());
     assert!(matches!(refused, Err(StoreError::LinkInTheWay(_))));
+}
+
+/// The destination judged at the start is the one kept: not asked again to the disk.
+#[cfg(unix)]
+#[test]
+fn a_data_folder_is_taken_only_where_it_was_judged_to_lead() {
+    let folder = TempDir::new();
+    let root = folder.join("user/evil/data");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::create_dir_all(folder.join("elsewhere/data")).unwrap();
+    let judged = leads_to(&root);
+    assert!(DataDir::strict_at(&root, &judged).unwrap().is_strict());
+    std::fs::rename(folder.join("user/evil"), folder.join("user/old")).unwrap();
+    std::os::unix::fs::symlink(folder.join("elsewhere"), folder.join("user/evil")).unwrap();
+    match DataDir::strict_at(&root, &judged) {
+        Err(StoreError::LinkInTheWay(found)) => assert_eq!(found, root),
+        other => panic!("{other:?}"),
+    }
+}
+
+/// A disk taken away is not a link to remove, and may come back.
+#[cfg(unix)]
+#[test]
+fn a_data_folder_that_cannot_be_reached_is_an_error_of_the_system() {
+    let folder = TempDir::new();
+    std::fs::create_dir(folder.join("disk")).unwrap();
+    std::os::unix::fs::symlink(folder.join("disk"), folder.join("mount")).unwrap();
+    let data = DataDir::strict(folder.join("mount/data"));
+    let log = data.root().join("today.log");
+    data.prepare_write(&log).unwrap();
+    std::fs::rename(folder.join("disk"), folder.join("unplugged")).unwrap();
+    for refused in [data.prepare_write(&log), data.check_no_link(&log)] {
+        assert!(matches!(refused, Err(StoreError::Io { .. })), "{refused:?}");
+    }
+    assert!(!folder.join("disk").exists(), "made again where it was");
+    std::fs::rename(folder.join("unplugged"), folder.join("disk")).unwrap();
+    data.prepare_write(&log).unwrap();
 }

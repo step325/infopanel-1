@@ -128,3 +128,18 @@ fn the_assets_of_a_profile_are_not_read_through_a_link() {
     let copy = format!("assets/{}/secret.png", guid(4));
     assert!(!scene.data(&copy).exists(), "copied through the link");
 }
+
+/// Nearest: `a_link_on_the_way_of_the_upgrade_stops_the_start` of `ip-app`, where only
+/// the saving refuses. Here nothing needs saving: the listing itself is refused.
+#[test]
+fn the_upgrade_does_not_even_list_profiles_that_are_a_link() {
+    let scene = Scene::new();
+    put(scene.outside.join(format!("{}.xml", guid(1))), "unreadable");
+    scene.lead_out("profiles");
+    match links::upgrade(&scene.store) {
+        Err(ip_store::StoreError::LinkInTheWay(found)) => {
+            assert_eq!(found, scene.data("profiles"));
+        }
+        other => panic!("{other:?}"),
+    }
+}

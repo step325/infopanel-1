@@ -171,6 +171,7 @@ fn what_is_judged_is_also_where_the_data_folder_leads() {
         profile: Some(at("home")),
         program_files: vec![at("programs-link")],
         windows: Some(at("windows")),
+        on_network: None,
     };
     let find = |local: &str, data: Option<PathBuf>| {
         let local = at(local).to_str().unwrap().to_owned();

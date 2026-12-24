@@ -136,7 +136,7 @@ pub fn render_once(
     out: &mut dyn Write,
 ) -> Result<(), AppError> {
     let (store, _) = startup::open_store(&wiring.folders)?;
-    let log = log_of(wiring);
+    let log = log_of(wiring, store.dir());
     let settings = startup::load_settings(&store, Mode::Tool, &log)?;
     let profile =
         found(&store, wanted, &log).inspect_err(|error| log.error(SOURCE, &error.to_string()))?;

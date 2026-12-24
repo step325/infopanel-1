@@ -1,14 +1,15 @@
 //! Where the data folder of an elevated program may be. It writes and removes there with
 //! its rights, so the folder is none of those of the program, of Windows or of the added
-//! plugins, and without `--data-dir` it is in the folder of the user. What cannot be told
-//! refuses. All of it is what is there at the start: a link made later is not seen here.
+//! plugins, and without `--data-dir` it is in the folder of the user. It is on no server
+//! and no drive of the network. What cannot be told refuses. All of it is what is there
+//! at the start: where the folder led is given back, to hold the program to it later.
 
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use ip_paths::is_remote_or_device;
-use ip_store::resolved;
+use ip_store::{leads_to, resolved};
 
 use super::{AppFolders, meet, within};
 use crate::PlatformError;
@@ -23,6 +24,9 @@ pub struct SystemFolders {
     pub program_files: Vec<PathBuf>,
     /// The folder of Windows.
     pub windows: Option<PathBuf>,
+    /// Whether a resolved path is on a drive of the network, as a letter mapped to a
+    /// server; asked to the system, so not there where there is none.
+    pub on_network: Option<fn(&Path) -> bool>,
 }
 
 impl SystemFolders {
@@ -47,6 +51,7 @@ impl SystemFolders {
                     .collect::<Option<_>>()
                     .unwrap_or_default(),
                 windows: told(&FOLDERID_Windows),
+                on_network: Some(crate::protection::on_network_drive),
             }
         }
         #[cfg(not(windows))]
@@ -88,22 +93,34 @@ fn kept<'a>(
     Ok(kept)
 }
 
-/// Judges the data folder of an elevated program; `asked` when it was given with
+/// Whether the text of a resolved path names a server. Windows starts every resolved
+/// path with `\\?\`, a disk too, so the rule about what is written does not serve.
+fn on_server(led: &Path) -> bool {
+    let text = led.to_string_lossy().to_ascii_lowercase();
+    text.starts_with(r"\\?\unc\")
+}
+
+/// Judges the data folder of an elevated program and gives where it leads; `asked` when it was given with
 /// `--data-dir`, which may then be anywhere else.
 pub(super) fn judge(
     folders: &AppFolders,
     system: &SystemFolders,
     asked: bool,
-) -> Result<(), PlatformError> {
+) -> Result<PathBuf, PlatformError> {
     let data = &folders.data;
     if is_remote_or_device(&data.to_string_lossy()) || !followable(data) {
         return Err(PlatformError::UnclearDataFolder(data.clone()));
     }
-    let plugins = folders.plugins.parent();
-    if plugins.is_some_and(|plugins| meet(data, plugins)) {
+    // Asked once: what is judged below is what the program is later held to.
+    let led = leads_to(data);
+    if on_server(&led) || system.on_network.is_some_and(|on_network| on_network(&led)) {
+        return Err(PlatformError::UnclearDataFolder(data.clone()));
+    }
+    let meets = |folder: &Path| meet(data, folder) || meet(&led, folder);
+    if folders.plugins.parent().is_some_and(meets) {
         return Err(PlatformError::DataAmongPlugins(data.clone()));
     }
-    let among = |folder: &&Path| meet(data, folder);
+    let among = |folder: &&Path| meets(folder);
     if let Some(folder) = kept(folders, system)?.into_iter().find(among) {
         return Err(PlatformError::DataAmongSystem {
             data: data.clone(),
@@ -111,16 +128,34 @@ pub(super) fn judge(
         });
     }
     if asked {
-        return Ok(());
+        return Ok(led);
     }
     let profile = system.profile.as_ref().filter(|profile| profile.has_root());
     let unknown = PlatformError::SystemFolderUnknown("of this user");
     let profile = profile.ok_or(unknown)?;
-    if !inside(data, profile) {
+    if !inside(&led, profile) {
         return Err(PlatformError::DataOutsideProfile {
             data: data.clone(),
             profile: profile.clone(),
         });
     }
-    Ok(())
+    Ok(led)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::on_server;
+
+    /// The forms Windows resolves to, which start with `\\?\` for a disk too.
+    #[test]
+    fn a_resolved_path_of_a_server_is_told_from_one_of_a_drive() {
+        for server in [r"\\?\UNC\server\share", r"\\?\unc\server\share\data"] {
+            assert!(on_server(Path::new(server)), "{server}");
+        }
+        for drive in [r"\\?\c:\users\x", r"\\?\C:\unc\data", "/home/x/unc"] {
+            assert!(!on_server(Path::new(drive)), "{drive}");
+        }
+    }
 }

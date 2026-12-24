@@ -7,10 +7,10 @@ mod render_once;
 mod sensors;
 
 use ip_eval::Locale;
+use ip_store::DataDir;
 
 use crate::app::Wiring;
 use crate::logging::{Limits, Log};
-use crate::startup;
 
 pub use devices::list_devices;
 pub use render_once::render_once;
@@ -18,10 +18,9 @@ pub use sensors::dump_sensors;
 
 /// The log of a command: none before there is a data folder, so that a command never
 /// makes one.
-fn log_of(wiring: &Wiring) -> Log {
+fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
     if wiring.folders.data.is_dir() {
-        let data = startup::data_dir(&wiring.folders);
-        Log::in_data(data, &wiring.folders.logs, Limits::default())
+        Log::in_data(data.clone(), &wiring.folders.logs, Limits::default())
     } else {
         Log::silent()
     }

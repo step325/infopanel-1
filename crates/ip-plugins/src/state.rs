@@ -1,12 +1,18 @@
 //! `plugins.bin`, which despite its name is text: the DLL paths of the plugins the user
 //! turned off, one per line (`PluginMonitor.cs:48-80`, `File.WriteAllLines`).
 
-use std::ffi::OsString;
 use std::fs;
 use std::io::{self, ErrorKind};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// The plugins that are off, in the order of the file.
+///
+/// It does not write the file: its bytes ([`DisabledPlugins::to_bytes`]) go through
+/// `ip_store::Store::save_plugin_states`, behind the rule about links.
+///
+/// ```compile_fail
+/// ip_plugins::DisabledPlugins::default().save(std::path::Path::new("plugins.bin"));
+/// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DisabledPlugins {
     keys: Vec<String>,
@@ -43,18 +49,6 @@ impl DisabledPlugins {
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(Self::default()),
             Err(error) => Err(error),
         }
-    }
-
-    /// Writes the file through a temporary one beside it, creating the folder.
-    pub fn save(&self, path: &Path) -> io::Result<()> {
-        if let Some(folder) = path.parent() {
-            fs::create_dir_all(folder)?;
-        }
-        let mut temporary = OsString::from(path);
-        temporary.push(".tmp");
-        let temporary = PathBuf::from(temporary);
-        fs::write(&temporary, self.to_bytes())?;
-        fs::rename(temporary, path)
     }
 
     /// Whether the plugin saved as `key` is on. The comparison is exact, case included.

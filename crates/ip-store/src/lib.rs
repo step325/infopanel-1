@@ -40,7 +40,7 @@ pub use export::is_profile_archive;
 pub use first_run::{FirstRun, first_run, resolved};
 pub use guid::new_guid;
 pub use import::{ImportLimits, Imported};
-pub use layout::DataDir;
+pub use layout::{DataDir, leads_to};
 pub use load::{Damage, Loaded, Peeked};
 pub use locate::{Folders, Platform};
 pub use media::MEDIA_EXTENSIONS;

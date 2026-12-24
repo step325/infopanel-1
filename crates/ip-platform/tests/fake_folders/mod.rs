@@ -26,6 +26,7 @@ pub fn system() -> SystemFolders {
         profile: Some("/local".into()),
         program_files: vec!["/disk/Program Files".into(), "/disk/Programs (x86)".into()],
         windows: Some("/disk/Windows".into()),
+        on_network: None,
     }
 }
 

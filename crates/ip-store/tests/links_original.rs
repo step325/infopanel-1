@@ -92,3 +92,17 @@ fn an_original_that_cannot_be_looked_at_refuses() {
     assert!(done.is_err(), "{done:?}");
     assert!(!data.root().exists());
 }
+
+/// The copy would be made once and without the pictures, with nobody told.
+#[test]
+fn a_linked_folder_of_pictures_refuses_the_copy() {
+    let profile = format!("assets/{}", guid(1));
+    for path in ["Assets", profile.as_str()] {
+        let scene = Scene::new();
+        let original = scene.root.join("InfoPanel");
+        put(original.join("settings.xml"), "settings");
+        let linked = original.join(path);
+        link(&scene.outside, &linked);
+        refused_original(&scene, &original, &linked);
+    }
+}

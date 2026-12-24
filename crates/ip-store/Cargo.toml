@@ -14,5 +14,6 @@ workspace = true
 [dependencies]
 getrandom.workspace = true
 ip-model.workspace = true
+ip-paths.workspace = true
 thiserror.workspace = true
 zip.workspace = true

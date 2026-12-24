@@ -51,13 +51,18 @@ impl DataDir {
 
     /// A folder above the data folder can be swapped for a link while the program runs:
     /// nothing is done once the data folder leads elsewhere than when it was opened.
-    fn still_leads(&self) -> Result<(), StoreError> {
-        match &self.led {
-            Some(led) if leads_to(self.root()) != *led => {
-                Err(StoreError::LinkInTheWay(self.root().to_path_buf()))
-            }
-            _ => Ok(()),
+    pub(crate) fn still_leads(&self) -> Result<(), StoreError> {
+        let Some(led) = &self.led else {
+            return Ok(());
+        };
+        if leads_to(self.root()) == *led {
+            return Ok(());
         }
+        // It leads elsewhere, or where it leads cannot be told now, as with a disk taken
+        // away: only the first is a link to remove, the second may pass.
+        let whole = std::path::absolute(self.root()).map_err(io_error("reach", self.root()))?;
+        reach(&whole).map_err(io_error("reach", self.root()))?;
+        Err(StoreError::LinkInTheWay(self.root().to_path_buf()))
     }
 
     fn make_each(&self, steps: &[PathBuf]) -> Result<(), StoreError> {
@@ -94,6 +99,23 @@ impl DataDir {
     pub(crate) fn remove_tree(&self, folder: &Path) -> Result<(), StoreError> {
         self.check_no_link(folder)?;
         fs::remove_dir_all(folder).map_err(io_error("remove", folder))
+    }
+}
+
+/// Whether where `path` leads can be told: it, or the deepest folder above it when it
+/// is not made yet, resolves.
+fn reach(path: &Path) -> io::Result<()> {
+    let Err(error) = path.canonicalize() else {
+        return Ok(());
+    };
+    // A part that is there and does not resolve, as a link to a missing disk, is not one
+    // yet to be made.
+    let gone = |found: io::Error| found.kind() == io::ErrorKind::NotFound;
+    let absent =
+        error.kind() == io::ErrorKind::NotFound && fs::symlink_metadata(path).is_err_and(gone);
+    match path.parent().filter(|_| absent) {
+        Some(parent) => reach(parent),
+        None => Err(error),
     }
 }
 

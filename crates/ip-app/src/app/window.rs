@@ -8,7 +8,7 @@ use ip_model::{Profiles, Settings};
 use ip_overlay::{Listener, OverlayError, Overlays};
 use ip_render::SharedFrames;
 use ip_sensors::{History, SensorStore};
-use ip_store::Store;
+use ip_store::{DataDir, Store};
 
 use super::Wiring;
 use super::claim::claim_data;
@@ -48,22 +48,21 @@ struct Services {
     frames: SharedFrames,
 }
 
-fn log_of(wiring: &Wiring) -> Log {
+fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
     let logs = &wiring.folders.logs;
-    let data = startup::data_dir(&wiring.folders);
     let log = Log::in_data(data.clone(), logs, Limits::default());
     if !wiring.owns_process {
         return log;
     }
     let log = log.echoing(Level::Info);
-    crate::crash::install(data, logs, log.clone());
+    crate::crash::install(data.clone(), logs, log.clone());
     log
 }
 
 fn read(wiring: &Wiring) -> Result<Start, AppError> {
     let (store, first) = startup::open_store(&wiring.folders)?;
     // Only now: a log written before the first run would stop the copy.
-    let log = log_of(wiring);
+    let log = log_of(wiring, store.dir());
     let version = env!("CARGO_PKG_VERSION");
     let data = wiring.folders.data.display();
     let started = format!("infopanel-rs {version}, data in {data}, {first:?}");

@@ -3,6 +3,8 @@
 use std::fs;
 use std::path::Path;
 
+use ip_model::Guid;
+
 use crate::atomic::copy_new;
 use crate::error::io_error;
 use crate::guard::{Entry, look};
@@ -38,7 +40,10 @@ struct Place {
 fn essential(name: &str, place: Place) -> bool {
     let at_root = |wanted: &str| place.depth == 0 && name.eq_ignore_ascii_case(wanted);
     let items = place.profiles && name.to_ascii_lowercase().ends_with(".xml");
-    at_root("settings.xml") || at_root("profiles.xml") || at_root("profiles") || items
+    // The folder of the pictures, of all profiles or of one.
+    let of_one = place.assets && place.depth == 1 && name.parse::<Guid>().is_ok();
+    let pictures = at_root("assets") || of_one;
+    at_root("settings.xml") || at_root("profiles.xml") || at_root("profiles") || items || pictures
 }
 
 /// The refusal for what stands at `link` in the folder of the C# program.

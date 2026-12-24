@@ -5,13 +5,19 @@ use std::path::{Path, PathBuf};
 use ip_model::Guid;
 
 use crate::atomic::sibling;
-use crate::resolved;
+use crate::{StoreError, resolved};
 
-/// Where `root` leads now ([`resolved`]).
-pub(crate) fn leads_to(root: &Path) -> PathBuf {
+/// Where `root` leads now ([`resolved`]): what [`DataDir::strict_at`] is given, so that
+/// the folder judged and the folder written are one.
+pub fn leads_to(root: &Path) -> PathBuf {
     // Absolute: of a relative path with nothing made yet there is nothing to resolve.
     let whole = std::path::absolute(root);
     resolved(whole.as_deref().unwrap_or(root))
+}
+
+/// Rebuilt from its parts: a separator at the end would have a link followed.
+fn plain(root: PathBuf) -> PathBuf {
+    root.components().collect()
 }
 
 /// A data folder. Nothing is created until something is written.
@@ -37,10 +43,23 @@ impl DataDir {
     /// profiles follows one. Where the folder leads is remembered from here: a folder
     /// above it turned into a link later refuses too.
     pub fn strict(root: impl Into<PathBuf>) -> Self {
-        // Rebuilt from its parts: a separator at the end would have a link followed.
-        let root: PathBuf = root.into().components().collect();
+        let root = plain(root.into());
         let led = Some(leads_to(&root));
         Self { root, led }
+    }
+
+    /// [`DataDir::strict`] with where the folder led when it was judged ([`leads_to`]),
+    /// which is not asked again to the disk: refused if it no longer leads there.
+    pub fn strict_at(
+        root: impl Into<PathBuf>,
+        led: impl Into<PathBuf>,
+    ) -> Result<Self, StoreError> {
+        let data = Self {
+            root: plain(root.into()),
+            led: Some(led.into()),
+        };
+        data.still_leads()?;
+        Ok(data)
     }
 
     /// Whether this is the strict mode of [`DataDir::strict`].

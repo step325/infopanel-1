@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
-use windows_sys::Win32::System::WindowsProgramming::DRIVE_FIXED;
+use windows_sys::Win32::System::WindowsProgramming::{DRIVE_FIXED, DRIVE_REMOTE};
 use windows_sys::Win32::UI::Shell::{FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX64};
 
 use super::listing::gathered;
@@ -37,6 +37,23 @@ impl Drop for Local {
     }
 }
 
+/// The kind of the drive of `path`, of the form `C:\...`.
+fn drive_type(path: &Path) -> u32 {
+    // `C:\`, the root of the drive.
+    let root: Vec<u16> = path.as_os_str().encode_wide().take(3).chain([0]).collect();
+    // SAFETY: a NUL terminated root.
+    unsafe { GetDriveTypeW(root.as_ptr()) }
+}
+
+/// Whether a resolved path, with or without `\\?\`, is on a drive of the network. Disks
+/// that are taken away, as a USB stick, are not.
+pub(crate) fn on_network_drive(resolved: &Path) -> bool {
+    // Only the letter is looked at: what is not UTF-8 further on does not matter.
+    let text = resolved.to_string_lossy();
+    let plain = text.strip_prefix(r"\\?\").unwrap_or(&text);
+    drive_type(Path::new(plain)) == DRIVE_REMOTE
+}
+
 /// The disks of this computer.
 pub(super) struct System;
 
@@ -47,10 +64,7 @@ impl Disk for System {
     }
 
     fn on_fixed_drive(&self, path: &Path) -> bool {
-        // `C:\`, of a path of the form `C:\...`.
-        let root: Vec<u16> = path.as_os_str().encode_wide().take(3).chain([0]).collect();
-        // SAFETY: a NUL terminated root.
-        unsafe { GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED }
+        drive_type(path) == DRIVE_FIXED
     }
 
     fn program_folders(&self) -> Vec<PathBuf> {

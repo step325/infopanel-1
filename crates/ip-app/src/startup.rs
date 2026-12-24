@@ -14,7 +14,7 @@ use crate::AppError;
 use crate::logging::Log;
 pub use crate::scenes::Scene;
 pub use data::open_store;
-pub(crate) use data::{data_dir, tidy};
+pub(crate) use data::tidy;
 
 const SOURCE: &str = "startup";
 
@@ -100,8 +100,8 @@ pub fn load_settings(store: &Store, mode: Mode, log: &Log) -> Result<Settings, A
     }
     if upgrade.skipped > 0 {
         let count = upgrade.skipped;
-        let why = "neither an image nor a video, or reached through a link or by a path \
-                   that is not plain";
+        let why = "neither an image nor a video, on a network path or a device, or \
+                   reached through a link or by a path that is not plain";
         let told = format!("{count} pictures refused by the upgrade, not missing: {why}");
         log.warning(SOURCE, &told);
     }

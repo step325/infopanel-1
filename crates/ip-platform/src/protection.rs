@@ -14,6 +14,8 @@ mod tree;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod windows;
+#[cfg(windows)]
+pub(crate) use windows::on_network_drive;
 
 pub use folder::{check_protected_tree, ensure_judged, ensure_protected_folder, judge_tree};
 pub use judge::{Disk, Element, judge_program};

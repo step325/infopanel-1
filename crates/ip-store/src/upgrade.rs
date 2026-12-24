@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use ip_model::{DisplayItem, Guid, ImageProperties, Settings, read_display_items};
+use ip_paths::is_remote_or_device;
 
 use crate::assets::add_file;
 use crate::atomic::read_optional;
@@ -23,8 +24,8 @@ pub struct Upgrade {
     /// Images that could not be copied; their items still hold the old path.
     pub missing_images: Vec<PathBuf>,
     /// How many of those were refused rather than not found or not read: neither an
-    /// image nor a video, or, in the strict mode, reached through a link or by a path
-    /// that is not plain and absolute.
+    /// image nor a video, on a server or a device, or, in the strict mode, reached
+    /// through a link or by a path that is not plain and absolute.
     pub skipped: usize,
 }
 
@@ -44,8 +45,11 @@ impl Intake<'_> {
         let Some(path) = path.filter(|_| !image.relative_path) else {
             return Ok(false);
         };
-        // The profile may have been written by who cannot read what it names.
-        if self.dir.is_strict() && no_link_anywhere(&path).is_err() {
+        // Opening a server logs in to it by itself: refused before the disk is asked, in
+        // either mode. And the profile may have been written by who cannot read what it
+        // names.
+        let remote = image.file_path.as_deref().is_some_and(is_remote_or_device);
+        if remote || (self.dir.is_strict() && no_link_anywhere(&path).is_err()) {
             self.done.skipped += 1;
             self.done.missing_images.push(path);
             return Ok(false);
@@ -90,7 +94,10 @@ fn profile_of(path: &Path) -> Option<Guid> {
 
 impl Store {
     fn upgrade_items(&self, done: &mut Upgrade) -> Result<(), StoreError> {
-        for path in entries(&self.dir().profiles())? {
+        let profiles = self.dir().profiles();
+        // Not even listed through a link.
+        self.dir().check_no_link(&profiles)?;
+        for path in entries(&profiles)? {
             let Some(profile) = profile_of(&path) else {
                 continue;
             };

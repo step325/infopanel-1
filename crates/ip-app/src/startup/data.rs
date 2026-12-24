@@ -14,20 +14,22 @@ use crate::logging::Log;
 /// How long what was pruned stays in the trash (`PIANO.md`).
 const TRASH_AGE: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
-/// The data folder, strict where the program is elevated.
-pub(crate) fn data_dir(folders: &AppFolders) -> DataDir {
+/// The data folder, strict where the program is elevated, and then held to where it led
+/// when its place was judged.
+fn data_dir(folders: &AppFolders) -> Result<DataDir, StoreError> {
     let root = folders.data.clone();
-    if folders.protected_plugins {
-        DataDir::strict(root)
-    } else {
-        DataDir::new(root)
+    match &folders.data_leads {
+        Some(led) => DataDir::strict_at(root, led),
+        // Folders made by hand, not judged: strict all the same where elevated.
+        None if folders.protected_plugins => Ok(DataDir::strict(root)),
+        None => Ok(DataDir::new(root)),
     }
 }
 
 /// The store of the data folder, first filled with a copy of that of the C# program if
 /// it does not exist. To be called before anything is written there, logs included.
 pub fn open_store(folders: &AppFolders) -> Result<(Store, FirstRun), AppError> {
-    let data = data_dir(folders);
+    let data = data_dir(folders)?;
     let first = first_run(&data, &folders.original)?;
     Ok((Store::new(data), first))
 }

@@ -64,14 +64,12 @@ fn a_missing_file_leaves_every_plugin_on() {
 }
 
 #[test]
-fn saving_creates_the_folder_and_leaves_no_other_file() {
+fn a_file_of_these_bytes_is_read_back() {
     let folder = TempDir::new();
-    let file = folder.path().join("data/plugins.bin");
+    let file = folder.path().join("plugins.bin");
     let mut state = DisabledPlugins::default();
     state.set_enabled(EXTRAS, false);
-    state.save(&file).unwrap();
-    state.save(&file).unwrap();
-    assert_eq!(folder.names("data"), ["plugins.bin"]);
+    std::fs::write(&file, state.to_bytes()).unwrap();
     assert_eq!(DisabledPlugins::load(&file).unwrap(), state);
 }
 

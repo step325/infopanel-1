@@ -58,7 +58,7 @@ fn lines(snapshot: &Snapshot) -> Vec<String> {
 /// Writes to `out` one line per sensor, then how each source is.
 pub fn dump_sensors(wiring: &Wiring, out: &mut dyn Write) -> Result<(), AppError> {
     let (store, _) = startup::open_store(&wiring.folders)?;
-    let log = log_of(wiring);
+    let log = log_of(wiring, store.dir());
     let settings = startup::load_settings(&store, Mode::Tool, &log)?;
     let sensors = Arc::new(SensorStore::new());
     let program = &wiring.folders.program;

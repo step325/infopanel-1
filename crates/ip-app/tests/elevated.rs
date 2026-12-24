@@ -87,6 +87,7 @@ fn what_the_upgrade_refused_to_take_is_counted_in_the_log() {
     let text = common::logged(&folder);
     let wanted = "[startup] 2 pictures refused by the upgrade, not missing";
     assert!(text.contains(wanted), "{text}");
+    assert!(text.contains("on a network path"), "{text}");
     assert!(text.contains("missing.png"), "{text}");
 }
 

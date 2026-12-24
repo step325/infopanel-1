@@ -6,7 +6,7 @@ mod common;
 
 use common::{TempDir, guid, put, read, store};
 use ip_model::{DisplayItem, DisplayItems, GroupItem, ImageItem, TextItem};
-use ip_store::{Store, fresh_settings};
+use ip_store::{DataDir, Store, fresh_settings};
 
 fn image(path: &std::path::Path) -> DisplayItem {
     let mut item = ImageItem::default();
@@ -107,4 +107,40 @@ fn a_file_without_images_to_copy_is_not_rewritten_and_an_unreadable_one_stays() 
             .with_extension("xml.bak")
             .exists()
     );
+}
+
+/// A profile may name another computer or a device: never looked at, in either mode.
+/// The first path names a real file on Linux, so a look at it would copy it.
+#[test]
+fn a_path_of_a_server_or_a_device_is_skipped_before_the_disk() {
+    for strict in [false, true] {
+        let folder = TempDir::new();
+        let pictures = TempDir::new();
+        put(pictures.join("logo.png"), "picture");
+        let doubled = format!("/{}", pictures.join("logo.png").to_str().unwrap());
+        let named = [
+            doubled.as_str(),
+            r"\\server\share\x.png",
+            "//server/x.png",
+            r"\\?\UNC\server\share\x.png",
+            r"\\.\pipe\x.png",
+        ];
+        let data = if strict {
+            DataDir::strict(folder.join("data"))
+        } else {
+            DataDir::new(folder.join("data"))
+        };
+        let store = Store::new(data);
+        let list = DisplayItems {
+            items: named.map(|path| image(path.as_ref())).into(),
+            ..DisplayItems::default()
+        };
+        store.save_items(&guid(1), &list).unwrap();
+
+        let done = upgrade(&store);
+
+        assert_eq!(done.skipped, named.len(), "strict: {strict}");
+        assert_eq!(done.missing_images, named.map(std::path::PathBuf::from));
+        assert!(!store.dir().assets(&guid(1)).exists(), "strict: {strict}");
+    }
 }

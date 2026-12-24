@@ -36,6 +36,9 @@ pub struct AppFolders {
     /// Whether `plugins` is the protected folder of an elevated program, which the data
     /// folder neither takes along nor meets.
     pub protected_plugins: bool,
+    /// Where `data` led when its place was judged ([`ip_store::leads_to`]): what the
+    /// program writes must still lead there. `None` where nothing is judged.
+    pub data_leads: Option<PathBuf>,
 }
 
 /// Whether one of the two paths is the other or holds it, whatever the case of the ASCII
@@ -107,16 +110,17 @@ impl AppFolders {
             .parent()
             .filter(|folder| !folder.as_os_str().is_empty())
             .ok_or_else(|| PlatformError::NoProgramFolder(executable.to_path_buf()))?;
-        let folders = Self {
+        let mut folders = Self {
             logs: data.join("logs"),
             plugins,
             data,
             original,
             program: program.to_path_buf(),
             protected_plugins: platform == Platform::Windows,
+            data_leads: None,
         };
         if folders.protected_plugins {
-            place::judge(&folders, system, asked)?;
+            folders.data_leads = Some(place::judge(&folders, system, asked)?);
         }
         Ok(folders)
     }
