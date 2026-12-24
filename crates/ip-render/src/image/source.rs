@@ -11,6 +11,8 @@ pub(crate) const NOT_LOCAL: &str = "network and device paths are not opened; use
 
 /// Why an element of the web that names something else loads nothing.
 pub(crate) const NOT_WEB: &str = "only http and https addresses are downloaded";
+/// Why an element of a stream that names something else opens nothing.
+pub(crate) const NOT_STREAM: &str = "only rtsp, rtsps, http and https addresses are opened";
 
 /// The download of web images, called from threads of its own.
 pub trait Network: Send + Sync {

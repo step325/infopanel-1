@@ -23,12 +23,18 @@
 //! height at the maximum instead of at the span.
 //!
 //! Images, animations, SVG, gauges and plugin images are drawn as `LockedImage.cs` and
-//! `PanelDraw.cs` do, with three differences kept on purpose: animations are composed by
+//! `PanelDraw.cs` do, with these differences kept on purpose: animations are composed by
 //! the rules of their format, a failed download keeps the previous picture, and no more
 //! than 64 Mi pixels of a picture are held: a larger JPEG is decoded reduced, so it is
 //! less sharp when drawn near its own size, and a larger picture of another format or
-//! an animation is left out. Videos are not drawn yet. Downloads and plugin images come through [`Network`] and
-//! [`PluginImageSource`], which the program provides.
+//! an animation is left out. Videos are not drawn yet. Downloads and plugin images come
+//! through [`Network`] and [`PluginImageSource`], which the program provides.
+//!
+//! SVG files are neither read nor drawn here: the `infopanel-svg` helper (`ip_svg`, which
+//! says where its pictures differ) does it in a process of its own, at the size each
+//! element shows them, and the pixels are a picture like any other. So a turned SVG is a
+//! turned picture, one frame or a few may show another size of it stretched, and no
+//! more than four sizes of one file are held besides its natural one.
 //!
 //! Shapes, gradients, guides, grid and selection marks are those of `PanelDraw.cs`; an
 //! element that fails is left out alone, where the C# loses the whole frame. Guides and

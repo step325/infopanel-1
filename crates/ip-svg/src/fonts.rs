@@ -2,8 +2,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use usvg::Options;
-use usvg::fontdb::{Database, Family};
+use resvg::usvg::fontdb::{Database, Family};
+use resvg::usvg::{FontdbResolver, Options};
 
 use crate::helper::FAMILY;
 
@@ -19,8 +19,10 @@ static FONTS: LazyLock<(Arc<Database>, String)> = LazyLock::new(|| {
     (Arc::new(fonts), fallback)
 });
 
-pub(crate) fn add(options: &mut Options<'_>) {
+/// Makes `options` take the fallback family and returns who finds the fonts.
+pub(crate) fn system(options: &mut Options) -> FontdbResolver {
     let (fonts, fallback) = &*FONTS;
     options.font_family.clone_from(fallback);
-    options.fontdb = fonts.clone();
+    let fonts = fonts.clone();
+    FontdbResolver::new(move || fonts)
 }

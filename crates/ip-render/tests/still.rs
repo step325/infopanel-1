@@ -30,12 +30,24 @@ fn profile() -> Profile {
     }
 }
 
+/// An SVG is measured and then drawn: one round more than a raster picture.
+fn green_svg() -> Vec<u8> {
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><!--{}-->\
+         <rect width=\"10\" height=\"10\" fill=\"#00ff00\"/></svg>",
+        " ".repeat(512),
+    )
+    .into_bytes()
+}
+
 fn save(items: &[DisplayItem], snapshot: &Snapshot, name: &str) -> (PathBuf, usize) {
     let web = Arc::new(Web::default());
     web.serve("http://test/red", solid(RED));
     web.serve("http://test/blue", solid(BLUE));
     web.serve("http://test/green", solid(GREEN));
+    web.serve("http://test/svg", green_svg());
     let mut renderer = Renderer::new();
+    renderer.set_svg_reader(image_common::svg_reader());
     renderer.set_network(web);
     let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
     let locale = Locale::INVARIANT;
@@ -78,7 +90,7 @@ fn a_gauge_shows_the_image_of_its_value_at_once() {
         images: vec![
             image("http://test/red"),
             image("http://test/blue"),
-            image("http://test/green"),
+            image("http://test/svg"),
         ],
         animation_speed: 1.0,
         ..GaugeItem::default()

@@ -2,10 +2,12 @@
 //! `tools/oracle/images` draws with the original `LockedImage`, `DrawImage`, `FillRectangle`,
 //! `CanvasExtensions.DrawPicture` and the image and gauge branches of `PanelDraw`.
 //!
-//! Animations and plugin images are identical. The other scenes differ only on the edges
-//! of curves and of turned shapes, which the two builds of Skia antialias differently
-//! (`engine.rs`), and in `features` on the letters too, which arrive here as outlines.
-//! The budgets are what was measured plus a fifth.
+//! Animations and plugin images are identical. The other scenes differ only on edges. A
+//! raster picture that is turned or resized has those of the two builds of Skia
+//! (`engine.rs`). An SVG is drawn by `resvg` in its helper and not by the Skia of
+//! `Svg.Skia`: the edges of its curves and letters are antialiased differently, and a
+//! turned one is a turned picture, soft on every edge, where the original turns the
+//! shapes. The budgets are what was measured plus a fifth.
 
 #![allow(clippy::unwrap_used, clippy::print_stdout)]
 
@@ -21,8 +23,8 @@ use chart_common::{number, snapshot};
 use common::{Budget, context, data_in, mismatch, rows_in};
 use image_common::{assets, svg_reader};
 use ip_eval::Locale;
-use ip_model::{Profile, read_display_items};
-use ip_render::{Pixels, PluginFrame, PluginImageSource, Renderer};
+use ip_model::{DisplayItem, Profile, read_display_items};
+use ip_render::{FrameContext, Pixels, PluginFrame, PluginImageSource, Rendered, Renderer};
 use ip_sensors::{Snapshot, Value};
 
 /// Scene, pixels allowed over the tolerance and worst channel allowed. Scenes not listed
@@ -30,12 +32,14 @@ use ip_sensors::{Snapshot, Value};
 const BUDGETS: [(&str, usize, u8); 7] = [
     ("stills", 9, 8),
     ("halved", 50, 36),
-    ("svg", 920, 63),
-    ("gauge", 189, 48),
-    ("features", 427, 143),
-    ("natural", 40, 41),
-    ("faithful", 1121, 141),
+    ("svg", 1206, 63),
+    ("gauge", 170, 48),
+    ("features", 254, 138),
+    ("natural", 28, 30),
+    ("faithful", 1048, 141),
 ];
+
+const TIME: Duration = Duration::from_secs(20);
 
 /// The cell of the picture `i` of the scene `faithful`: 40 by 30, five to a row.
 fn lit(pixels: &Pixels, i: usize) -> Option<[usize; 4]> {
@@ -95,6 +99,17 @@ fn sensors() -> Arc<Snapshot> {
     ])
 }
 
+fn render_at(
+    renderer: &mut Renderer,
+    profile: &Profile,
+    items: &[DisplayItem],
+    context: &mut FrameContext<'_>,
+    millis: u64,
+) -> Rendered {
+    context.charts.now = Duration::from_millis(millis);
+    renderer.render(profile, items, context).unwrap()
+}
+
 /// Draws a scene as the oracle does: everything loaded, at the time the row says.
 fn render(row: &[String], snapshot: &Snapshot) -> Pixels {
     let profile = Profile {
@@ -113,14 +128,26 @@ fn render(row: &[String], snapshot: &Snapshot) -> Pixels {
     renderer.set_assets_folder(assets());
     renderer.set_svg_reader(svg_reader());
     renderer.set_plugin_images(Box::new(Camera));
+    // The files and the sizes of the SVG are loaded first, by items of their own: an SVG
+    // shown at another size than its own is drawn at it when first shown, and the
+    // needles of the scene must not have moved by then.
+    let mut others = read_display_items(&bytes).unwrap();
+    others.normalize();
+    for _ in 0..2 {
+        render_at(
+            &mut renderer,
+            &profile,
+            &others.items,
+            &mut frame_context,
+            0,
+        );
+        assert!(renderer.wait_for_images(TIME));
+    }
     let mut draw = |renderer: &mut Renderer, millis: u64| {
-        frame_context.charts.now = Duration::from_millis(millis);
-        renderer
-            .render(&profile, &items.items, &frame_context)
-            .unwrap()
+        render_at(renderer, &profile, &items.items, &mut frame_context, millis)
     };
     draw(&mut renderer, 0);
-    assert!(renderer.wait_for_images(Duration::from_secs(20)));
+    assert!(renderer.wait_for_images(TIME));
     // The animations start when their file arrives; the needle of a gauge has been
     // moving since the first frame.
     if row[1] != "gauge" {

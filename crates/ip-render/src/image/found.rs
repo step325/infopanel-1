@@ -7,10 +7,11 @@ use skia_safe::Image;
 use super::asset::Asset;
 use super::draw::{self, Placement};
 use super::plugin;
-use super::source::{NOT_LOCAL, NOT_PLAIN, NOT_WEB, Origin, is_stream, is_url, is_video};
-use super::store::Wanted;
+use super::source::{
+    NOT_LOCAL, NOT_PLAIN, NOT_STREAM, NOT_WEB, Origin, is_stream, is_url, is_video,
+};
+use super::store::{Drawing, Wanted};
 use crate::RenderError;
-use crate::placement::mirror;
 use crate::scene::Painter;
 
 /// A picture ready to be drawn.
@@ -56,9 +57,12 @@ impl Painter<'_, '_> {
         };
         // An element of the web goes to the web only. The original does not even keep
         // another value in that field (`ImageDisplayItem.HttpUrl`), so no file is read
-        // from it there either.
+        // from it there either. That of a stream goes to the network only, too.
         if image.image_type == ImageType::Url && !is_url(written) {
             return refused(NOT_WEB);
+        }
+        if image.image_type == ImageType::Rtsp && !is_url(written) && !is_stream(written) {
+            return refused(NOT_STREAM);
         }
         if !relative {
             // Addresses of the web and streams are not files.
@@ -115,16 +119,17 @@ impl Painter<'_, '_> {
         }
     }
 
-    /// `DrawImage` of a cached or plugin picture.
+    /// `DrawImage` of a cached or plugin picture. `false` while there is nothing of it
+    /// to draw yet, as for an SVG whose first drawing is on its way.
     pub(crate) fn put(
         &mut self,
         found: Found,
         place: &Placement,
         keep: bool,
-    ) -> Result<(), RenderError> {
+    ) -> Result<bool, RenderError> {
         let size = (place.width, place.height);
         if size.0 <= 0 || size.1 <= 0 {
-            return Ok(());
+            return Ok(true);
         }
         let now = self.context.charts.now;
         match found {
@@ -140,19 +145,17 @@ impl Painter<'_, '_> {
                     let frame = animation.scaled(index, size, keep, now)?;
                     draw::picture(self.canvas, &frame, place);
                 }
-                Some(Asset::Svg(drawing)) => {
-                    self.canvas.save();
-                    if place.flip_x {
-                        let half = (place.width as f32 / 2.0, place.height as f32 / 2.0);
-                        let pivot = (place.x as f32 + half.0, place.y as f32 + half.1);
-                        mirror(self.canvas, pivot.into());
+                Some(Asset::Svg(_)) => {
+                    let fitted = ip_svg::fit(place.width, place.height);
+                    match self.images.store.svg(&key, fitted, now) {
+                        Drawing::Shown(rendition) => draw::svg(self.canvas, rendition, place),
+                        Drawing::Loading => return Ok(false),
+                        Drawing::Nothing => {}
                     }
-                    drawing.draw(self.canvas, place.x, place.y, size, place.rotation);
-                    self.canvas.restore();
                 }
                 Some(Asset::Failed) | None => {}
             },
         }
-        Ok(())
+        Ok(true)
     }
 }

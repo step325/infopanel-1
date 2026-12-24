@@ -1,33 +1,44 @@
-//! Reading files and downloading on threads of their own, so that a frame never waits.
+//! Reading files, downloading and asking the SVG helper on threads of their own, so that
+//! a frame never waits. Each of the three has its line and its threads (`pool`), so that
+//! what stalls one holds up nothing of the others; downloaded SVG files wait for the
+//! helper within bounds, and some threads of the web stay free of it (`room`).
 
-use std::fs::File;
-use std::io::Read;
+mod fetch;
+mod job;
+mod pool;
+mod room;
+
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::thread;
 use std::time::{Duration, Instant};
 
-use ip_paths::is_remote_or_device;
-use ip_svg::Reader;
+use ip_svg::{Picture, Reader};
 
 use super::Network;
 use super::asset::Prepared;
-use super::source::{NOT_LOCAL, is_url};
+use job::{Job, Task};
+use pool::Pool;
 
-/// No picture comes close; a larger file is refused rather than held in memory.
-const LARGEST: u64 = 256 * 1024 * 1024;
+/// What has arrived.
+pub(crate) enum Content {
+    /// A first load or a refresh: a picture ready to be decoded, or why there is none.
+    First(Result<Prepared, String>),
+    /// A drawing of an SVG, or why there is none.
+    Sized(Result<Picture, String>),
+}
 
-/// A picture ready to be decoded, or why there is none.
+/// An answer to a request.
 pub(crate) struct Loaded {
     pub(crate) key: String,
     pub(crate) ticket: u64,
-    pub(crate) content: Result<Prepared, String>,
+    pub(crate) content: Content,
 }
 
 /// The requests in flight.
 pub(crate) struct Loader {
     sender: Sender<Loaded>,
     receiver: Receiver<Loaded>,
+    pool: Pool,
     pub(crate) network: Option<Arc<dyn Network>>,
     pub(crate) svg: Option<Reader>,
     /// Arrived while waiting, not yet taken.
@@ -42,6 +53,7 @@ impl Default for Loader {
         Self {
             sender,
             receiver,
+            pool: Pool::default(),
             network: None,
             svg: None,
             ready: Vec::new(),
@@ -51,62 +63,32 @@ impl Default for Loader {
     }
 }
 
-fn read_file(path: &str) -> Result<Vec<u8>, String> {
-    let file = File::open(path).map_err(|error| error.to_string())?;
-    let mut bytes = Vec::new();
-    let read = file.take(LARGEST + 1).read_to_end(&mut bytes);
-    read.map_err(|error| error.to_string())?;
-    if bytes.len() as u64 > LARGEST {
-        return Err("the file is too large".to_owned());
-    }
-    Ok(bytes)
-}
-
-fn fetch(
-    key: &str,
-    from_assets: bool,
-    network: Option<&Arc<dyn Network>>,
-) -> Result<Vec<u8>, String> {
-    if !is_url(key) {
-        // The last check before the disk for what a profile names. The assets folder
-        // is where the program put it, a share included.
-        if !from_assets && is_remote_or_device(key) {
-            return Err(NOT_LOCAL.to_owned());
-        }
-        return read_file(key);
-    }
-    network.ok_or("no network to download from")?.get(key)
-}
-
 impl Loader {
     /// Starts loading `key`; the answer carries the number returned here. `from_assets`
     /// says that the program made the path, as a plain name in the assets folder.
     pub(crate) fn request(&mut self, key: &str, from_assets: bool) -> u64 {
+        self.submit(key, Task::First { from_assets })
+    }
+
+    /// Starts drawing the SVG `bytes` of `key` at `size`.
+    pub(crate) fn redraw(&mut self, key: &str, bytes: Arc<[u8]>, size: (u32, u32)) -> u64 {
+        self.submit(key, Task::Sized { bytes, size })
+    }
+
+    fn submit(&mut self, key: &str, task: Task) -> u64 {
         self.tickets += 1;
-        let ticket = self.tickets;
-        let (sender, network) = (self.sender.clone(), self.network.clone());
-        let (owned, svg) = (key.to_owned(), self.svg.clone());
-        let spawned = thread::Builder::new()
-            .name("image-loader".to_owned())
-            .spawn(move || {
-                let content = fetch(&owned, from_assets, network.as_ref())
-                    .and_then(|bytes| Prepared::new(bytes, svg.as_ref()));
-                // The renderer may be gone, and then nobody wants the answer.
-                let _ = sender.send(Loaded {
-                    key: owned,
-                    ticket,
-                    content,
-                });
-            });
-        match spawned {
-            Ok(_) => self.in_flight += 1,
-            Err(error) => self.ready.push(Loaded {
-                key: key.to_owned(),
-                ticket,
-                content: Err(error.to_string()),
-            }),
+        let job = Job {
+            key: key.to_owned(),
+            ticket: self.tickets,
+            task,
+            network: self.network.clone(),
+            svg: self.svg.clone(),
+        };
+        match self.pool.submit(job, &self.sender) {
+            Ok(()) => self.in_flight += 1,
+            Err(failed) => self.ready.push(failed),
         }
-        ticket
+        self.tickets
     }
 
     fn keep(&mut self, loaded: Loaded) {
