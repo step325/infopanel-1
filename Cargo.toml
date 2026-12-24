@@ -22,12 +22,15 @@ ip-overlay = { path = "crates/ip-overlay" }
 ip-panels = { path = "crates/ip-panels" }
 ip-paths = { path = "crates/ip-paths" }
 ip-platform = { path = "crates/ip-platform" }
+ip-render = { path = "crates/ip-render" }
 ip-sensors = { path = "crates/ip-sensors" }
 ip-store = { path = "crates/ip-store" }
 ip-svg = { path = "crates/ip-svg" }
 ip-transport = { path = "crates/ip-transport" }
 ip-video = { path = "crates/ip-video" }
 ip-web = { path = "crates/ip-web" }
+# L'ora locale fuori da Windows (su Windows la dà il sistema, come a .NET).
+jiff = { version = "1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
 thiserror = "2.0"
 quick-xml = { version = "0.43", default-features = false }
 zip = { version = "9.10", default-features = false, features = ["deflate-flate2-zlib-rs"] }

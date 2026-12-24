@@ -1,0 +1,37 @@
+//! The commands that show something and end: a picture of a profile, the sensors, the
+//! devices. They do not claim the data folder, so they work while the program runs, and
+//! they write nothing in it but the log, once it is there.
+
+mod devices;
+mod render_once;
+mod sensors;
+
+use ip_eval::Locale;
+
+use crate::app::Wiring;
+use crate::logging::{Limits, Log};
+
+pub use devices::list_devices;
+pub use render_once::render_once;
+pub use sensors::dump_sensors;
+
+/// The log of a command: none before there is a data folder, so that a command never
+/// makes one.
+fn log_of(wiring: &Wiring) -> Log {
+    if wiring.folders.data.is_dir() {
+        Log::to_folder(&wiring.folders.logs, Limits::default())
+    } else {
+        Log::silent()
+    }
+}
+
+/// The language of the user, telling the log when it is not reproduced.
+pub(crate) fn locale(log: &Log) -> Locale {
+    let name = crate::locale::system_name();
+    let (locale, reproduced) = crate::locale::for_name(&name);
+    if !reproduced {
+        let why = "dates and numbers are written as in en-US";
+        log.warning("locale", &format!("language {name:?}: {why}"));
+    }
+    locale
+}

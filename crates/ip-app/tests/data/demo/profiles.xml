@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfProfile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Profile>
+    <Guid>5f0c2b7a-1d34-4a8e-9b61-2c7d9e0a4f15</Guid>
+    <Name>Demo</Name>
+    <Width>640</Width>
+    <Height>360</Height>
+    <BackgroundColor>#FF000000</BackgroundColor>
+    <Active>true</Active>
+    <WindowX>40</WindowX>
+    <WindowY>40</WindowY>
+    <FontScale>1.33</FontScale>
+  </Profile>
+</ArrayOfProfile>

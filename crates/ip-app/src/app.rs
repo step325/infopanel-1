@@ -1,0 +1,107 @@
+//! The program from its command line to its end.
+
+mod window;
+
+use std::ffi::OsString;
+use std::io::Write;
+use std::sync::mpsc::channel;
+use std::time::Duration;
+
+use ip_overlay::Overlays;
+use ip_platform::AppFolders;
+
+use crate::AppError;
+use crate::cli::{Command, Options, USAGE, parse};
+use crate::service::Cancel;
+use crate::session::Event;
+use crate::startup;
+
+pub use window::{Channel, run_window};
+
+/// Windows ends a program five seconds after its console is closed.
+const CLOSING: Duration = Duration::from_millis(4500);
+
+/// Where the program works and how.
+#[derive(Debug, Clone)]
+pub struct Wiring {
+    /// Data, logs and program folders.
+    pub folders: AppFolders,
+    /// Invented sensors instead of HWiNFO.
+    pub demo_sensors: bool,
+    /// This is the process of the program: the log also goes to the console and panics
+    /// are reported.
+    pub owns_process: bool,
+}
+
+fn start_program(wiring: &Wiring) -> Result<(), AppError> {
+    let (events, heard) = channel();
+    let ended = Cancel::default();
+    let (quit, done) = (events.clone(), ended.clone());
+    crate::system::on_console_end(move |dying| {
+        let _ = quit.send(Event::Quit);
+        if dying {
+            done.wait(CLOSING);
+        }
+    });
+    let ran = run_window(wiring, (events, heard), Overlays::start);
+    ended.cancel();
+    ran
+}
+
+fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
+    let wiring = |owns_process| -> Result<Wiring, AppError> {
+        Ok(Wiring {
+            folders: startup::folders(options.data_dir.as_deref())?,
+            demo_sensors: options.demo_sensors,
+            owns_process,
+        })
+    };
+    match &options.command {
+        Command::Version => writeln!(out, "infopanel-rs {}", env!("CARGO_PKG_VERSION"))?,
+        Command::Help => out.write_all(USAGE.as_bytes())?,
+        Command::ListDevices => crate::tools::list_devices(out)?,
+        Command::DumpSensors => crate::tools::dump_sensors(&wiring(false)?, out)?,
+        Command::RenderOnce { profile, output } => {
+            crate::tools::render_once(&wiring(false)?, profile, output, out)?;
+        }
+        Command::Run => start_program(&wiring(true)?)?,
+    }
+    Ok(())
+}
+
+/// Does what the command line asks and gives the exit code: 0 done, 1 failed, 2 a
+/// command line that is not understood.
+pub fn run_cli(
+    arguments: impl IntoIterator<Item = OsString>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> u8 {
+    let options = match parse(arguments) {
+        Ok(options) => options,
+        Err(error) => {
+            // Nothing to do if the console is gone.
+            let _ = writeln!(err, "{error}; try infopanel-rs --help");
+            return 2;
+        }
+    };
+    let running = options.command == Command::Run;
+    let Err(error) = execute(options, out) else {
+        return 0;
+    };
+    let _ = writeln!(err, "{error}");
+    let shown = matches!(
+        &error,
+        AppError::AlreadyRunning {
+            answer: ip_platform::Answer::Shown,
+            ..
+        }
+    );
+    if shown {
+        return 0;
+    }
+    // Started with a double click, the console closes before it can be read.
+    if running {
+        crate::system::notify(&error.to_string());
+    }
+    1
+}

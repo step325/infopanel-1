@@ -169,6 +169,10 @@ controlli_piattaforma() {
   echo "== test $crate, Windows (wine)"
   (
     prefisso_wine
+    # Come sul sistema di sviluppo: le prove di ip-app leggono gli SVG con l'aiutante.
+    if [ "$crate" = ip-app ]; then
+      cargo xwin build --target x86_64-pc-windows-msvc -p ip-svg -j 4
+    fi
     timeout 900 cargo xwin test "${windows[@]}"
     wineserver -k >/dev/null 2>&1 || true
   )
@@ -208,8 +212,8 @@ for crate in "${crates[@]}"; do
   echo "== clippy $crate"
   cargo clippy -p "$crate" --all-targets -j 4 -- -D warnings
   echo "== test $crate"
-  # I test di ip-render leggono gli SVG con l'aiutante di ip-svg.
-  if [ "$crate" = ip-render ]; then
+  # I test di ip-render e di ip-app leggono gli SVG con l'aiutante di ip-svg.
+  if [ "$crate" = ip-render ] || [ "$crate" = ip-app ]; then
     cargo build -p ip-svg -j 4
   fi
   cargo test -p "$crate" -j 4

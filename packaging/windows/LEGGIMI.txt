@@ -1,0 +1,29 @@
+InfoPanel in Rust - pacchetto di prova
+=======================================
+
+Si avvia con un doppio clic su infopanel-rs.exe: chiede i diritti di amministratore,
+come il programma originale. Si apre una finestra nera (la console, con il registro)
+e compaiono i profili attivi sul desktop. Non c'è ancora una finestra principale.
+
+Si chiude: chiudendo la finestra nera, con Ctrl+C dentro di essa, oppure con Alt+F4
+sull'ultimo profilo rimasto.
+
+Dati: %LOCALAPPDATA%\infopanel-rs. Al primo avvio viene copiata la cartella di
+InfoPanel (%LOCALAPPDATA%\InfoPanel), che non viene mai modificata.
+Registro ed eventuali rapporti di errore: %LOCALAPPDATA%\infopanel-rs\logs.
+Non viene inviato niente a nessuno.
+
+Comandi (da un prompt aperto come amministratore, nella cartella del programma):
+
+  infopanel-rs.exe --version
+  infopanel-rs.exe --dump-sensors            sensori letti e loro valori
+  infopanel-rs.exe --list-devices            dispositivi USB, HID, seriali, SCSI
+                                             (l'elenco contiene i numeri di serie)
+  infopanel-rs.exe --render-once "Profile 1" prova.png
+  infopanel-rs.exe --demo-sensors            sensori inventati, per provare senza HWiNFO
+
+Cosa non fa ancora: finestra principale ed editor, plugin, pannelli USB, server web,
+video, avvio con Windows, icona di notifica.
+
+Non avviare insieme il programma originale e questo se pilotano lo stesso pannello o
+la stessa porta.

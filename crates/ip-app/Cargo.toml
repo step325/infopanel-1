@@ -1,0 +1,60 @@
+[package]
+name = "ip-app"
+description = "L'eseguibile infopanel-rs: avvio, servizi di fondo, riga di comando, log, chiusura."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "infopanel-rs"
+path = "src/main.rs"
+
+# The workspace lints, repeated because Cargo cannot override one of them: `unsafe_code`
+# is "deny" instead of "forbid" so that the cfg(windows) module can allow it.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+undocumented_unsafe_blocks = "deny"
+
+[dependencies]
+ip-dotnet.workspace = true
+ip-eval.workspace = true
+ip-model.workspace = true
+ip-overlay.workspace = true
+ip-platform.workspace = true
+ip-render.workspace = true
+ip-sensors.workspace = true
+ip-store.workspace = true
+# Only to list the devices (`--list-devices`).
+ip-transport = { workspace = true, features = ["bulk", "hid", "serial", "scsi"] }
+thiserror.workspace = true
+# Web images, over http and https with the TLS of the system, as ip-plugins.
+ureq = { workspace = true, features = ["native-tls-no-default"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_System_Console",
+    "Win32_System_SystemInformation",
+    "Win32_System_Time",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(not(windows))'.dependencies]
+jiff.workspace = true
+
+[dev-dependencies]
+ip-frame.workspace = true
