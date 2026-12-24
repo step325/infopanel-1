@@ -80,6 +80,8 @@ pub struct FakeSystem {
     pub said: Said,
     told: Arc<Mutex<Option<PathBuf>>>,
     private: Arc<Mutex<Vec<PathBuf>>>,
+    /// How long a host is given to answer that it is leaving.
+    pub shutdown: Duration,
 }
 
 impl std::fmt::Debug for FakeSystem {
@@ -99,6 +101,7 @@ impl FakeSystem {
             said,
             told: Arc::default(),
             private: Arc::default(),
+            shutdown: Duration::from_secs(2),
         }
     }
 
@@ -155,7 +158,7 @@ impl PluginSystem for FakeSystem {
             initialize: second * 10,
             loaded: second * 2,
             call: second * 5,
-            shutdown: second * 2,
+            shutdown: self.shutdown,
             exit: second,
             poll: Duration::from_millis(10),
             restart: RestartPolicy::default(),

@@ -87,6 +87,10 @@ fn serve(mut host: FakeHost, all: &Said) {
             request.method.clone(),
             request.params.clone(),
         ));
+        // A plugin that never ends: asked to leave, its host says nothing and stays.
+        if folder.contains("Deaf") && request.method == "ShutdownAsync" {
+            continue;
+        }
         answer(&mut host, &id, &request);
         if request.method == "ShutdownAsync" {
             host.exit();

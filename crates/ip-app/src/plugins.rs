@@ -166,7 +166,10 @@ impl Plugins {
     /// program. The suspend of the system leaves the plugins alone, as the original does
     /// (`App.xaml.cs:OnPowerChange`).
     pub(crate) fn close(&self) {
-        *lock(&self.shared.closing) = true;
+        // The program stops twice on the way out: a stuck host is waited for once.
+        if std::mem::replace(&mut *lock(&self.shared.closing), true) {
+            return;
+        }
         if let Ok(manager) = &self.shared.manager
             && !manager.stop_all(CLOSING)
         {

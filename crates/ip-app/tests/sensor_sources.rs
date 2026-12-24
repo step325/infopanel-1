@@ -14,6 +14,8 @@ use std::time::{Duration, Instant};
 use common::{Bench, Scratch, logged, wiring};
 use egui_kittest::kittest::Queryable;
 use ip_model::{Settings, write_settings};
+#[cfg(unix)]
+use ip_sensors::libre::HelperCommand;
 use ip_sensors::pawnio::Status;
 use windows_fake::{Window, frame, play, wait};
 
@@ -80,4 +82,65 @@ fn another_hardware_monitor_is_read_in_place_of_the_helper() {
         assert!(!asks_for_the_driver(window));
     });
     assert!(!logged(&logs).contains(NO_HELPER));
+}
+
+/// A helper played by `data/fake_libre.sh`, linked in a program folder of the test; its
+/// log is returned.
+#[cfg(unix)]
+fn fake_helper(wiring: &mut ip_app::app::Wiring, scratch: &Scratch) -> std::path::PathBuf {
+    use std::os::unix::fs::symlink;
+
+    wiring.folders.program = scratch.path().join("program");
+    let helper = HelperCommand::beside(&wiring.folders.program);
+    let helper = helper.program();
+    std::fs::create_dir_all(helper.parent().unwrap()).unwrap();
+    let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    // A link to a committed file: one just written may not be run yet.
+    symlink(here.join("tests/data/fake_libre.sh"), helper).unwrap();
+    let beside = |suffix: &str| {
+        let mut name = helper.as_os_str().to_owned();
+        name.push(suffix);
+        std::path::PathBuf::from(name)
+    };
+    let lines = here.join("../ip-sensors/tests/data/libre_protocol.jsonl");
+    symlink(lines, beside(".lines")).unwrap();
+    beside(".log")
+}
+
+/// The lines of the log of the helper that hold `part`.
+#[cfg(unix)]
+fn count(log: &std::path::Path, part: &str) -> usize {
+    let text = std::fs::read_to_string(log).unwrap_or_default();
+    text.lines().filter(|line| line.contains(part)).count()
+}
+
+/// 04-12, CFG-09: from the page to the helper. The drives are told to the one that runs;
+/// the interval of the drives ends it and starts another.
+#[cfg(unix)]
+#[test]
+fn a_setting_of_the_page_restarts_the_helper_and_the_drives_alone_do_not() {
+    let scratch = Scratch::new();
+    let mut wiring = wiring(&scratch);
+    let log = fake_helper(&mut wiring, &scratch);
+    play(&wiring, |window, _| {
+        let runs = || count(&log, "run");
+        let told = || count(&log, r#""t":"storage""#);
+        until(window, "started", |_| count(&log, r#""t":"start""#) == 1);
+        window.state_mut().state_mut().go_to(ip_ui::Page::Settings);
+        window.run_steps(3);
+        for times in 1..=2 {
+            window.get_by_label("Storage Monitoring").click();
+            until(window, "drives not told", |_| told() == times);
+        }
+        assert_eq!((runs(), count(&log, "exited")), (1, 0));
+        window
+            .get_by_label("Increase Storage Polling Interval")
+            .click();
+        until(window, "not started again", |_| {
+            count(&log, r#""t":"start""#) == 2
+        });
+        // The old one had ended before.
+        assert_eq!((runs(), count(&log, "exited")), (2, 1));
+    });
+    assert_eq!(count(&log, "exited"), 2, "ended with the program");
 }

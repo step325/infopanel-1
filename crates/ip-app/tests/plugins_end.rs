@@ -12,11 +12,11 @@ mod windows_fake;
 use std::fs;
 use std::path::Path;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use common::Scratch;
+use common::{Scratch, logged};
 use ip_ui::{AppState, Backend, PluginRequest};
-use plugin_bench::{FakeSystem, alone, archive, ask, card, program, running, said};
+use plugin_bench::{FakeSystem, alone, archive, ask, card, plugin_folder, program, running, said};
 use windows_fake::{Window, play, until};
 
 fn starts(system: &FakeSystem, folder: &str) -> usize {
@@ -91,4 +91,38 @@ fn the_end_of_the_program_stops_the_hosts_and_none_is_started_after() {
     assert_eq!(starts(&system, "InfoPanel.Extras"), 0, "switched on");
     assert_eq!(starts(&system, "InfoPanel.Clock"), 0, "installed");
     assert_eq!(starts(&system, "InfoPanel.StopWatch"), 1, "reloaded");
+}
+
+/// P08-29: a host that does not leave is waited for two seconds in all, not for its own
+/// limit, while the others are asked at the same time; the log says one is still there.
+#[test]
+fn a_host_that_does_not_leave_holds_the_end_for_two_seconds_only() {
+    let _turn = alone();
+    let scratch = Scratch::new();
+    let mut system = FakeSystem::new();
+    system.shutdown = Duration::from_secs(60);
+    let names = ["InfoPanel.Deaf", "InfoPanel.StopWatch"];
+    let wiring = program(&scratch, &system, &names[1..]);
+    let added = scratch.path().join("data/plugins/InfoPanel.Deaf");
+    plugin_folder(&added, "InfoPanel.Deaf");
+    let mut ending = None;
+    play(&wiring, |window, _| {
+        for name in names {
+            running(window, name);
+        }
+        let started = *ending.insert(Instant::now());
+        end(window, &scratch);
+        let taken = started.elapsed();
+        assert!(taken >= Duration::from_secs(2), "{taken:?}");
+        for name in names {
+            let asked = said(&system.said, name);
+            assert_eq!(asked.last().unwrap(), "ShutdownAsync", "{name}");
+        }
+    });
+    // Waited for once: the program passes twice through its stop on the way out.
+    let whole = ending.unwrap().elapsed();
+    assert!(whole < Duration::from_millis(3800), "{whole:?}");
+    let log = logged(&wiring.folders.logs);
+    let still = log.matches("some plugin hosts are still leaving").count();
+    assert_eq!(still, 1, "{log}");
 }
