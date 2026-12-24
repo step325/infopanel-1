@@ -1,0 +1,17 @@
+[package]
+name = "ip-eval"
+description = "Dal valore del sensore al testo, al colore e al numero da disegnare, con le regole del programma C#."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ip-dotnet.workspace = true
+ip-model.workspace = true
+ip-sensors.workspace = true

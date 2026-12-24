@@ -1,0 +1,193 @@
+kind	culture	format	uppercase	out
+clock	invariant	hh:mm:ss tt	0	03:04:09 PM
+calendar	invariant	hh:mm:ss tt	0	12:00:00 AM
+clock	invariant	hh:mm:ss tt	1	03:04:09 PM
+calendar	invariant	hh:mm:ss tt	1	12:00:00 AM
+clock	invariant	dd/MM/yyyy	0	24/12/2026
+calendar	invariant	dd/MM/yyyy	0	24/12/2026
+clock	invariant	dd/MM/yyyy	1	24/12/2026
+calendar	invariant	dd/MM/yyyy	1	24/12/2026
+clock	invariant	h:mm tt	0	3:04 PM
+calendar	invariant	h:mm tt	0	12:00 AM
+clock	invariant	h:mm tt	1	3:04 PM
+calendar	invariant	h:mm tt	1	12:00 AM
+clock	invariant	HH:mm	0	15:04
+calendar	invariant	HH:mm	0	00:00
+clock	invariant	HH:mm	1	15:04
+calendar	invariant	HH:mm	1	00:00
+clock	invariant	h tt	0	3 PM
+calendar	invariant	h tt	0	12 AM
+clock	invariant	h tt	1	3 PM
+calendar	invariant	h tt	1	12 AM
+clock	invariant	M/d/yy	0	12/24/26
+calendar	invariant	M/d/yy	0	12/24/26
+clock	invariant	M/d/yy	1	12/24/26
+calendar	invariant	M/d/yy	1	12/24/26
+clock	invariant	MMM d, yyyy	0	Dec 24, 2026
+calendar	invariant	MMM d, yyyy	0	Dec 24, 2026
+clock	invariant	MMM d, yyyy	1	DEC 24, 2026
+calendar	invariant	MMM d, yyyy	1	DEC 24, 2026
+clock	invariant	dddd, MMMM d, yyyy	0	Thursday, December 24, 2026
+calendar	invariant	dddd, MMMM d, yyyy	0	Thursday, December 24, 2026
+clock	invariant	dddd, MMMM d, yyyy	1	THURSDAY, DECEMBER 24, 2026
+calendar	invariant	dddd, MMMM d, yyyy	1	THURSDAY, DECEMBER 24, 2026
+clock	invariant	yyyy-MM-dd	0	2026-12-24
+calendar	invariant	yyyy-MM-dd	0	2026-12-24
+clock	invariant	yyyy-MM-dd	1	2026-12-24
+calendar	invariant	yyyy-MM-dd	1	2026-12-24
+clock	invariant	d MMMM HH:mm:ss.fff	0	24 December 15:04:09.123
+calendar	invariant	d MMMM HH:mm:ss.fff	0	24 December 00:00:00.000
+clock	invariant	d MMMM HH:mm:ss.fff	1	24 DECEMBER 15:04:09.123
+calendar	invariant	d MMMM HH:mm:ss.fff	1	24 DECEMBER 00:00:00.000
+clock	invariant	%d	0	24
+calendar	invariant	%d	0	24
+clock	invariant	%d	1	24
+calendar	invariant	%d	1	24
+clock	invariant	'ore' HH	0	ore 15
+calendar	invariant	'ore' HH	0	ore 00
+clock	invariant	'ore' HH	1	ORE 15
+calendar	invariant	'ore' HH	1	ORE 00
+clock	invariant	q	0	03:04:09 PM
+calendar	invariant	q	0	24/12/2026
+clock	invariant	q	1	03:04:09 PM
+calendar	invariant	q	1	24/12/2026
+clock	invariant	'open	0	03:04:09 PM
+calendar	invariant	'open	0	24/12/2026
+clock	invariant	'open	1	03:04:09 PM
+calendar	invariant	'open	1	24/12/2026
+clock	invariant		0	12/24/2026 15:04:09
+calendar	invariant		0	12/24/2026 00:00:00
+clock	invariant		1	12/24/2026 15:04:09
+calendar	invariant		1	12/24/2026 00:00:00
+clock	invariant	\\	0	03:04:09 PM
+calendar	invariant	\\	0	24/12/2026
+clock	invariant	\\	1	03:04:09 PM
+calendar	invariant	\\	1	24/12/2026
+clock	en-US	hh:mm:ss tt	0	03:04:09 PM
+calendar	en-US	hh:mm:ss tt	0	12:00:00 AM
+clock	en-US	hh:mm:ss tt	1	03:04:09 PM
+calendar	en-US	hh:mm:ss tt	1	12:00:00 AM
+clock	en-US	dd/MM/yyyy	0	24/12/2026
+calendar	en-US	dd/MM/yyyy	0	24/12/2026
+clock	en-US	dd/MM/yyyy	1	24/12/2026
+calendar	en-US	dd/MM/yyyy	1	24/12/2026
+clock	en-US	h:mm tt	0	3:04 PM
+calendar	en-US	h:mm tt	0	12:00 AM
+clock	en-US	h:mm tt	1	3:04 PM
+calendar	en-US	h:mm tt	1	12:00 AM
+clock	en-US	HH:mm	0	15:04
+calendar	en-US	HH:mm	0	00:00
+clock	en-US	HH:mm	1	15:04
+calendar	en-US	HH:mm	1	00:00
+clock	en-US	h tt	0	3 PM
+calendar	en-US	h tt	0	12 AM
+clock	en-US	h tt	1	3 PM
+calendar	en-US	h tt	1	12 AM
+clock	en-US	M/d/yy	0	12/24/26
+calendar	en-US	M/d/yy	0	12/24/26
+clock	en-US	M/d/yy	1	12/24/26
+calendar	en-US	M/d/yy	1	12/24/26
+clock	en-US	MMM d, yyyy	0	Dec 24, 2026
+calendar	en-US	MMM d, yyyy	0	Dec 24, 2026
+clock	en-US	MMM d, yyyy	1	DEC 24, 2026
+calendar	en-US	MMM d, yyyy	1	DEC 24, 2026
+clock	en-US	dddd, MMMM d, yyyy	0	Thursday, December 24, 2026
+calendar	en-US	dddd, MMMM d, yyyy	0	Thursday, December 24, 2026
+clock	en-US	dddd, MMMM d, yyyy	1	THURSDAY, DECEMBER 24, 2026
+calendar	en-US	dddd, MMMM d, yyyy	1	THURSDAY, DECEMBER 24, 2026
+clock	en-US	yyyy-MM-dd	0	2026-12-24
+calendar	en-US	yyyy-MM-dd	0	2026-12-24
+clock	en-US	yyyy-MM-dd	1	2026-12-24
+calendar	en-US	yyyy-MM-dd	1	2026-12-24
+clock	en-US	d MMMM HH:mm:ss.fff	0	24 December 15:04:09.123
+calendar	en-US	d MMMM HH:mm:ss.fff	0	24 December 00:00:00.000
+clock	en-US	d MMMM HH:mm:ss.fff	1	24 DECEMBER 15:04:09.123
+calendar	en-US	d MMMM HH:mm:ss.fff	1	24 DECEMBER 00:00:00.000
+clock	en-US	%d	0	24
+calendar	en-US	%d	0	24
+clock	en-US	%d	1	24
+calendar	en-US	%d	1	24
+clock	en-US	'ore' HH	0	ore 15
+calendar	en-US	'ore' HH	0	ore 00
+clock	en-US	'ore' HH	1	ORE 15
+calendar	en-US	'ore' HH	1	ORE 00
+clock	en-US	q	0	03:04:09 PM
+calendar	en-US	q	0	24/12/2026
+clock	en-US	q	1	03:04:09 PM
+calendar	en-US	q	1	24/12/2026
+clock	en-US	'open	0	03:04:09 PM
+calendar	en-US	'open	0	24/12/2026
+clock	en-US	'open	1	03:04:09 PM
+calendar	en-US	'open	1	24/12/2026
+clock	en-US		0	12/24/2026 3:04:09 PM
+calendar	en-US		0	12/24/2026 12:00:00 AM
+clock	en-US		1	12/24/2026 3:04:09 PM
+calendar	en-US		1	12/24/2026 12:00:00 AM
+clock	en-US	\\	0	03:04:09 PM
+calendar	en-US	\\	0	24/12/2026
+clock	en-US	\\	1	03:04:09 PM
+calendar	en-US	\\	1	24/12/2026
+clock	it-IT	hh:mm:ss tt	0	03:04:09 PM
+calendar	it-IT	hh:mm:ss tt	0	12:00:00 AM
+clock	it-IT	hh:mm:ss tt	1	03:04:09 PM
+calendar	it-IT	hh:mm:ss tt	1	12:00:00 AM
+clock	it-IT	dd/MM/yyyy	0	24/12/2026
+calendar	it-IT	dd/MM/yyyy	0	24/12/2026
+clock	it-IT	dd/MM/yyyy	1	24/12/2026
+calendar	it-IT	dd/MM/yyyy	1	24/12/2026
+clock	it-IT	h:mm tt	0	3:04 PM
+calendar	it-IT	h:mm tt	0	12:00 AM
+clock	it-IT	h:mm tt	1	3:04 PM
+calendar	it-IT	h:mm tt	1	12:00 AM
+clock	it-IT	HH:mm	0	15:04
+calendar	it-IT	HH:mm	0	00:00
+clock	it-IT	HH:mm	1	15:04
+calendar	it-IT	HH:mm	1	00:00
+clock	it-IT	h tt	0	3 PM
+calendar	it-IT	h tt	0	12 AM
+clock	it-IT	h tt	1	3 PM
+calendar	it-IT	h tt	1	12 AM
+clock	it-IT	M/d/yy	0	12/24/26
+calendar	it-IT	M/d/yy	0	12/24/26
+clock	it-IT	M/d/yy	1	12/24/26
+calendar	it-IT	M/d/yy	1	12/24/26
+clock	it-IT	MMM d, yyyy	0	dic 24, 2026
+calendar	it-IT	MMM d, yyyy	0	dic 24, 2026
+clock	it-IT	MMM d, yyyy	1	DIC 24, 2026
+calendar	it-IT	MMM d, yyyy	1	DIC 24, 2026
+clock	it-IT	dddd, MMMM d, yyyy	0	giovedì, dicembre 24, 2026
+calendar	it-IT	dddd, MMMM d, yyyy	0	giovedì, dicembre 24, 2026
+clock	it-IT	dddd, MMMM d, yyyy	1	GIOVEDÌ, DICEMBRE 24, 2026
+calendar	it-IT	dddd, MMMM d, yyyy	1	GIOVEDÌ, DICEMBRE 24, 2026
+clock	it-IT	yyyy-MM-dd	0	2026-12-24
+calendar	it-IT	yyyy-MM-dd	0	2026-12-24
+clock	it-IT	yyyy-MM-dd	1	2026-12-24
+calendar	it-IT	yyyy-MM-dd	1	2026-12-24
+clock	it-IT	d MMMM HH:mm:ss.fff	0	24 dicembre 15:04:09.123
+calendar	it-IT	d MMMM HH:mm:ss.fff	0	24 dicembre 00:00:00.000
+clock	it-IT	d MMMM HH:mm:ss.fff	1	24 DICEMBRE 15:04:09.123
+calendar	it-IT	d MMMM HH:mm:ss.fff	1	24 DICEMBRE 00:00:00.000
+clock	it-IT	%d	0	24
+calendar	it-IT	%d	0	24
+clock	it-IT	%d	1	24
+calendar	it-IT	%d	1	24
+clock	it-IT	'ore' HH	0	ore 15
+calendar	it-IT	'ore' HH	0	ore 00
+clock	it-IT	'ore' HH	1	ORE 15
+calendar	it-IT	'ore' HH	1	ORE 00
+clock	it-IT	q	0	03:04:09 PM
+calendar	it-IT	q	0	24/12/2026
+clock	it-IT	q	1	03:04:09 PM
+calendar	it-IT	q	1	24/12/2026
+clock	it-IT	'open	0	03:04:09 PM
+calendar	it-IT	'open	0	24/12/2026
+clock	it-IT	'open	1	03:04:09 PM
+calendar	it-IT	'open	1	24/12/2026
+clock	it-IT		0	24/12/2026 15:04:09
+calendar	it-IT		0	24/12/2026 00:00:00
+clock	it-IT		1	24/12/2026 15:04:09
+calendar	it-IT		1	24/12/2026 00:00:00
+clock	it-IT	\\	0	03:04:09 PM
+calendar	it-IT	\\	0	24/12/2026
+clock	it-IT	\\	1	03:04:09 PM
+calendar	it-IT	\\	1	24/12/2026

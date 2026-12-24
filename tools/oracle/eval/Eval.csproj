@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for crates/ip-eval and the number parsing of crates/ip-dotnet. The original
+       C# files are compiled as they are, by link; Stubs/*.cs stands in for WPF, Skia and
+       the sensor monitors. Argument: the repository root. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <NoWarn>CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS0169;CS0414;CS0649;MVVMTK0045</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel/Models/SensorDisplayItem.cs" Link="Original/SensorDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/TextDisplayItem.cs" Link="Original/TextDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/SensorImageDisplayItem.cs" Link="Original/SensorImageDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/GaugeDisplayItem.cs" Link="Original/GaugeDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/ChartDisplayItem.cs" Link="Original/ChartDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/SensorReader.cs" Link="Original/SensorReader.cs" />
+    <Compile Include="../../../InfoPanel/Models/SensorReading.cs" Link="Original/SensorReading.cs" />
+    <Compile Include="../../../InfoPanel/Models/ISensorItem.cs" Link="Original/ISensorItem.cs" />
+    <Compile Include="../../../InfoPanel/Enums/SensorType.cs" Link="Original/SensorType.cs" />
+    <Compile Include="../../../InfoPanel/Drawing/GraphDraw.cs" Link="Original/GraphDraw.cs" />
+    <Compile Include="../../../InfoPanel/Monitors/PluginProxies/ProxyPluginSensor.cs" Link="Original/ProxyPluginSensor.cs" />
+    <Compile Include="../../../InfoPanel/Monitors/PluginProxies/ProxyPluginTable.cs" Link="Original/ProxyPluginTable.cs" />
+    <Compile Include="../../../InfoPanel/Monitors/PluginProxies/ProxyPluginText.cs" Link="Original/ProxyPluginText.cs" />
+    <Compile Include="../../../InfoPanel/Models/TableSensorDisplayItem.cs" Link="Original/TableSensorDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel.Plugins/IPluginData.cs" Link="Original/IPluginData.cs" />
+    <Compile Include="../../../InfoPanel.Plugins/IPluginSensor.cs" Link="Original/IPluginSensor.cs" />
+    <Compile Include="../../../InfoPanel.Plugins/IPluginText.cs" Link="Original/IPluginText.cs" />
+    <Compile Include="../../../InfoPanel.Plugins/IPluginTable.cs" Link="Original/IPluginTable.cs" />
+  </ItemGroup>
+</Project>

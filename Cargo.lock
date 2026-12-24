@@ -199,6 +199,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ip-eval"
+version = "0.1.0"
+dependencies = [
+ "ip-dotnet",
+ "ip-model",
+ "ip-sensors",
+]
+
+[[package]]
 name = "ip-frame"
 version = "0.1.0"
 dependencies = [
