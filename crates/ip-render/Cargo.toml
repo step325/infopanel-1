@@ -1,6 +1,6 @@
 [package]
 name = "ip-render"
-description = "Disegno di un profilo con Skia: superficie, regole comuni degli elementi, testo, tabelle, grafici e confronto di immagini."
+description = "Disegno di un profilo con Skia: superficie, regole comuni degli elementi, testo, tabelle, grafici, immagini, animazioni, SVG, gauge e confronto di immagini."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

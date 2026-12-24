@@ -13,6 +13,13 @@ pub(crate) fn center(x: i32, y: i32, width: i32, height: i32) -> (i32, i32) {
     (x + width / 2, y + height / 2)
 }
 
+/// Mirrors about a vertical line through `pivot`.
+pub(crate) fn mirror(canvas: &Canvas, pivot: Point) {
+    canvas.translate(pivot);
+    canvas.scale((-1.0, 1.0));
+    canvas.translate(-pivot);
+}
+
 /// Turns the canvas around a point, when there is something to turn.
 pub(crate) fn rotate(canvas: &Canvas, degrees: i32, around: (i32, i32)) {
     if degrees != 0 {
@@ -22,7 +29,6 @@ pub(crate) fn rotate(canvas: &Canvas, degrees: i32, around: (i32, i32)) {
 }
 
 /// Draws through a layer of the given opacity, when it is less than full.
-#[allow(dead_code, reason = "images are drawn through it")]
 pub(crate) fn with_opacity(canvas: &Canvas, opacity: f32, draw: impl FnOnce()) {
     if opacity >= 1.0 {
         return draw();

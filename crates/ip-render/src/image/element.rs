@@ -1,0 +1,97 @@
+//! The image items: what they show, their size, and what is drawn while it is missing.
+
+use ip_eval::{http_image_address, sensor_image_visible};
+use ip_model::{HttpImageItem, ImageProperties, ItemBase, SensorImageItem};
+
+use super::draw::{self, Placement};
+use super::found::Found;
+use super::placeholder::placeholder;
+use super::source::{Origin, is_url};
+use super::store::Wanted;
+use crate::RenderError;
+use crate::color::color;
+use crate::placement::position;
+use crate::scene::Painter;
+
+/// `EvaluateSize` of one side, before the scale of the frame.
+fn extent(set: i32, natural: i32, percent: i32) -> i32 {
+    let size = if set != 0 { set } else { natural };
+    (size as f32 * (percent as f32 / 100.0)) as i32
+}
+
+impl Painter<'_, '_> {
+    pub(crate) fn image(
+        &mut self,
+        base: &ItemBase,
+        image: &ImageProperties,
+    ) -> Result<(), RenderError> {
+        let origin = self.origin(image);
+        self.shown(base, image, origin)
+    }
+
+    pub(crate) fn sensor_image(&mut self, item: &SensorImageItem) -> Result<(), RenderError> {
+        // Out of range it is not even asked for, and expires.
+        if !sensor_image_visible(item, self.context.text.snapshot) {
+            return Ok(());
+        }
+        self.image(&item.base, &item.image)
+    }
+
+    pub(crate) fn http_image(&mut self, item: &HttpImageItem) -> Result<(), RenderError> {
+        let text = &self.context.text;
+        let address = http_image_address(item, text.snapshot, text.locale);
+        let origin = match address {
+            Some(address) => match address.strip_prefix("plugin-image://") {
+                Some(rest) => match rest.split_once('/') {
+                    Some((plugin, image)) => Origin::Plugin {
+                        plugin: plugin.to_owned(),
+                        image: image.to_owned(),
+                    },
+                    None => Origin::Nothing,
+                },
+                None if is_url(&address) => Origin::Path(address),
+                None => Origin::Nothing,
+            },
+            None => Origin::Nothing,
+        };
+        self.shown(&item.base, &item.image, origin)
+    }
+
+    fn shown(
+        &mut self,
+        base: &ItemBase,
+        image: &ImageProperties,
+        origin: Origin,
+    ) -> Result<(), RenderError> {
+        let wanted = Wanted {
+            persistent: false,
+            refresh_interval: image.refresh_interval,
+        };
+        let found = self.find(origin, wanted)?;
+        let natural = found.as_ref().map_or((0, 0), Found::size);
+        let scale = self.context.scale;
+        let place = Placement {
+            x: position(base.x, scale),
+            y: position(base.y, scale),
+            width: position(extent(image.width, natural.0, image.scale), scale),
+            height: position(extent(image.height, natural.1, image.scale), scale),
+            rotation: base.rotation,
+            flip_x: false,
+            opacity: 1.0,
+        };
+        if place.width <= 0 || place.height <= 0 {
+            return Ok(());
+        }
+        let Some(found) = found else {
+            let card = placeholder(place.width, place.height)?;
+            draw::picture(self.canvas, &card, &place);
+            return Ok(());
+        };
+        self.put(found, &place, image.cache)?;
+        // Over a failed load too.
+        if image.layer {
+            draw::layer(self.canvas, color(&image.layer_color)?, &place);
+        }
+        Ok(())
+    }
+}

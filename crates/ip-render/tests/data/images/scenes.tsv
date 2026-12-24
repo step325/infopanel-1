@@ -1,0 +1,15 @@
+# name	layout	width	height	background	scale	millis
+stills	stills	240	170	#FF101418	1	0
+halved	stills	120	85	#FF101418	0.5	0
+svg	svg	240	140	#FF101418	1	0
+gauge	gauge	200	100	#FF101418	1	100
+plugin	plugin	150	60	#FF101418	1	0
+frames0	frames	170	90	#FF101418	1	0
+frames100	frames	170	90	#FF101418	1	100
+frames101	frames	170	90	#FF101418	1	101
+frames200	frames	170	90	#FF101418	1	200
+frames201	frames	170	90	#FF101418	1	201
+frames300	frames	170	90	#FF101418	1	300
+frames450	frames	170	90	#FF101418	1	450
+frames500	frames	170	90	#FF101418	1	500
+frames650	frames	170	90	#FF101418	1	650

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GaugeDisplayItem">
+    <Name>gauge</Name><X>4</X><Y>4</Y><SensorType>Plugin</SensorType><PluginSensorId>full</PluginSensorId><AnimationSpeed>15</AnimationSpeed><Images><ImageDisplayItem><Name>g0.png</Name><FilePath>g0.png</FilePath><RelativePath>true</RelativePath></ImageDisplayItem><ImageDisplayItem><Name>g1.png</Name><FilePath>g1.png</FilePath><RelativePath>true</RelativePath></ImageDisplayItem><ImageDisplayItem><Name>g2.png</Name><FilePath>g2.png</FilePath><RelativePath>true</RelativePath></ImageDisplayItem></Images>
+  </DisplayItem>
+  <DisplayItem xsi:type="GaugeDisplayItem">
+    <Name>gauge</Name><X>60</X><Y>20</Y><SensorType>Plugin</SensorType><PluginSensorId>full</PluginSensorId><Width>30</Width><Height>43</Height><Scale>150</Scale><FlipX>true</FlipX><Rotation>20</Rotation><Images><ImageDisplayItem><Name>g0.png</Name><FilePath>g0.png</FilePath><RelativePath>true</RelativePath></ImageDisplayItem><ImageDisplayItem><Name>g1.png</Name><FilePath>g1.png</FilePath><RelativePath>true</RelativePath></ImageDisplayItem><ImageDisplayItem><Name>g2.png</Name><FilePath>g2.png</FilePath><RelativePath>true</RelativePath></ImageDisplayItem></Images>
+  </DisplayItem>
+  <DisplayItem xsi:type="GaugeDisplayItem">
+    <Name>gauge</Name><X>130</X><Y>20</Y><SensorType>Plugin</SensorType><PluginSensorId>full</PluginSensorId><FlipX>true</FlipX><Scale>90</Scale><Images><ImageDisplayItem><Name>shape.svg</Name><FilePath>shape.svg</FilePath><RelativePath>true</RelativePath></ImageDisplayItem><ImageDisplayItem><Name>shape.svg</Name><FilePath>shape.svg</FilePath><RelativePath>true</RelativePath></ImageDisplayItem></Images>
+  </DisplayItem>
+  <DisplayItem xsi:type="GaugeDisplayItem">
+    <Name>gauge</Name><X>20</X><Y>60</Y><SensorType>Plugin</SensorType><PluginSensorId>full</PluginSensorId><Scale>133</Scale><Images><ImageDisplayItem><Name>g1.png</Name><FilePath>g1.png</FilePath><RelativePath>true</RelativePath></ImageDisplayItem></Images>
+  </DisplayItem>
+</ArrayOfDisplayItem>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">
+  <!-- A picture with a gradient, curves, a stroke and a part that leaves the box: it has
+       to be long enough for the program to take it for an SVG, which asks for 512 bytes
+       in all. -->
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8800"/>
+      <stop offset="1" stop-color="#0044ff" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="56" height="36" rx="6" fill="url(#fade)"/>
+  <circle cx="18" cy="20" r="11" fill="#22aa44" stroke="#ffffff" stroke-width="2"/>
+  <path d="M34 30 C40 4 52 4 56 30 Z" fill="#cc2255" fill-opacity="0.8"/>
+  <rect x="52" y="-6" width="16" height="14" fill="#888888"/>
+</svg>

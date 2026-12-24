@@ -1,0 +1,232 @@
+"""Writes the small pictures the image tests and the oracle share.
+
+The GIF files are written byte by byte, so that the rectangle, the disposal and the delay
+of every frame are exactly those listed. Run from the workspace root:
+python3 tools/oracle/images/make_images.py
+"""
+
+import pathlib
+import struct
+
+from PIL import Image, ImageDraw
+
+OUT = pathlib.Path("crates/ip-render/tests/data/images/assets/00000000-0000-0000-0000-000000000000")
+
+PALETTE = [(0, 0, 0), (220, 30, 30), (30, 180, 60), (40, 60, 220), (240, 220, 40), (255, 255, 255), (128, 128, 128), (255, 0, 255)]
+
+
+def lzw(indices):
+    """LZW data whose codes never grow: a clear code comes before the table does."""
+    clear, end, size = 8, 9, 4
+    codes = [clear]
+    for i, index in enumerate(indices):
+        if i and i % 6 == 0:
+            codes.append(clear)
+        codes.append(index)
+    codes.append(end)
+    bits = count = 0
+    data = bytearray()
+    for code in codes:
+        bits |= code << count
+        count += size
+        while count >= 8:
+            data.append(bits & 255)
+            bits >>= 8
+            count -= 8
+    if count:
+        data.append(bits & 255)
+    blocks = bytearray([3])
+    for start in range(0, len(data), 255):
+        chunk = data[start : start + 255]
+        blocks.append(len(chunk))
+        blocks += chunk
+    return bytes(blocks) + b"\0"
+
+
+def gif(name, size, frames):
+    """frames: (x, y, rows of palette indices, disposal, delay in ms, transparent index)."""
+    out = bytearray(b"GIF89a" + struct.pack("<HHBBB", size[0], size[1], 0xF2, 0, 0))
+    out += bytes(channel for color in PALETTE for channel in color)
+    out += b"!\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"
+    for x, y, rows, disposal, delay, clear in frames:
+        packed = disposal << 2 | (0 if clear is None else 1)
+        out += b"!\xf9\x04" + struct.pack("<BHB", packed, delay // 10, clear or 0) + b"\0"
+        out += b"," + struct.pack("<HHHHB", x, y, len(rows[0]), len(rows), 0)
+        out += lzw([index for row in rows for index in row])
+    (OUT / name).write_bytes(bytes(out) + b";")
+
+
+def block(width, height, index):
+    return [[index] * width for _ in range(height)]
+
+
+def checker(width, height, a, b):
+    return [[a if (x // 4 + y // 4) % 2 else b for x in range(width)] for y in range(height)]
+
+
+def gifs():
+    keep = [
+        (0, 0, checker(24, 16, 1, 6), 1, 100, None),
+        (2, 2, block(8, 6, 2), 1, 0, None),
+        (10, 6, block(9, 8, 3), 1, 250, None),
+    ]
+    gif("keep.gif", (24, 16), keep)
+    dispose = [
+        (0, 0, block(24, 16, 1), 1, 100, None),
+        (2, 2, block(8, 6, 2), 2, 100, None),
+        (12, 2, block(8, 6, 3), 3, 100, None),
+        (2, 9, block(8, 6, 4), 1, 100, None),
+        (14, 9, block(8, 6, 5), 1, 100, None),
+    ]
+    gif("dispose.gif", (24, 16), dispose)
+    sprite = []
+    for step in range(3):
+        rows = block(24, 16, 0)
+        for y in range(4, 12):
+            rows[y][2 + 7 * step : 10 + 7 * step] = [4] * 8
+        sprite.append((0, 0, rows, 2, 100, 0))
+    gif("sprite.gif", (24, 16), sprite)
+    # More frames than are kept resized.
+    long = [(0, 0, block(24, 16, 1), 1, 100, None)]
+    long += [(2 * step, 4, block(2, 8, 4), 1, 100, None) for step in range(9)]
+    gif("long.gif", (24, 16), long)
+
+
+def shape(size, color, kind):
+    image = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    w, h = size
+    if kind == 0:
+        draw.ellipse((1, 1, w - 2, h - 2), fill=color)
+    elif kind == 1:
+        draw.rectangle((w // 4, 2, w - w // 4, h - 3), fill=color)
+    else:
+        draw.polygon([(w // 2, 1), (w - 2, h - 2), (1, h - 2)], fill=color)
+    return image
+
+
+def rasters():
+    alpha = Image.new("RGBA", (32, 24))
+    alpha.putdata([(x * 8, y * 10, 200 - x * 3, (x + y) * 255 // 54) for y in range(24) for x in range(32)])
+    ImageDraw.Draw(alpha).rectangle((4, 4, 12, 12), fill=(255, 255, 255, 255))
+    alpha.save(OUT / "alpha.png")
+    photo = Image.new("RGB", (48, 32))
+    photo.putdata([(x * 5, y * 7, (x * y) % 256) for y in range(32) for x in range(48)])
+    ImageDraw.Draw(photo).ellipse((8, 4, 40, 28), outline=(255, 255, 255), width=3)
+    photo.save(OUT / "photo.jpg", quality=90)
+    shape((30, 20), (20, 200, 230, 180), 0).save(OUT / "still.webp", lossless=True, exact=True)
+    frames = [shape((24, 16), color, kind) for kind, color in enumerate([(230, 40, 40, 255), (40, 230, 40, 128), (40, 40, 230, 255)])]
+    frames[0].save(OUT / "anim.webp", save_all=True, append_images=frames[1:], duration=[120, 0, 80], lossless=True, exact=True)
+    for i, color in enumerate([(230, 40, 40, 255), (40, 200, 40, 200), (40, 40, 230, 160)]):
+        shape((20, 20), color, i).save(OUT / f"g{i}.png")
+    whole = (OUT / "alpha.png").read_bytes()
+    (OUT / "broken.png").write_bytes(whole[: len(whole) // 2])
+
+
+SVG = """<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" {size}viewBox="0 0 60 40">
+  <!-- A picture with a gradient, curves, a stroke and a part that leaves the box: it has
+       to be long enough for the program to take it for an SVG, which asks for 512 bytes
+       in all. -->
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8800"/>
+      <stop offset="1" stop-color="#0044ff" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="56" height="36" rx="6" fill="url(#fade)"/>
+  <circle cx="18" cy="20" r="11" fill="#22aa44" stroke="#ffffff" stroke-width="2"/>
+  <path d="M34 30 C40 4 52 4 56 30 Z" fill="#cc2255" fill-opacity="0.8"/>
+  <rect x="52" y="-6" width="16" height="14" fill="#888888"/>
+</svg>
+"""
+
+
+def svgs():
+    (OUT / "shape.svg").write_text(SVG.format(size='width="60" height="40" '))
+    (OUT / "viewbox.svg").write_text(SVG.format(size=""))
+    (OUT / "short.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+
+
+OUT.mkdir(parents=True, exist_ok=True)
+gifs()
+rasters()
+svgs()
+
+
+SCENES = pathlib.Path("crates/ip-render/tests/data/images")
+
+
+def item(kind, **props):
+    body = "".join(f"<{key}>{value}</{key}>" for key, value in props.items())
+    return f'  <DisplayItem xsi:type="{kind}">\n    {body}\n  </DisplayItem>\n'
+
+
+def picture(name, x, y, **props):
+    path = {"FilePath": name, "RelativePath": "true"} if name else {}
+    return item("ImageDisplayItem", Name=name or "empty", X=x, Y=y, **path, **props)
+
+
+def gauge(x, y, names, **props):
+    images = "".join(
+        f"<ImageDisplayItem><Name>{name}</Name><FilePath>{name}</FilePath><RelativePath>true</RelativePath></ImageDisplayItem>"
+        for name in names
+    )
+    return item("GaugeDisplayItem", Name="gauge", X=x, Y=y, SensorType="Plugin", PluginSensorId="full", **props, Images=images)
+
+
+def layout(name, *items):
+    head = '<?xml version="1.0" encoding="utf-8"?>\n<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n'
+    (SCENES / f"{name}.xml").write_text(head + "".join(items) + "</ArrayOfDisplayItem>\n")
+
+
+def scenes():
+    layout(
+        "stills",
+        picture("alpha.png", 4, 4),
+        picture("alpha.png", 44, 4, Width=48, Height=36),
+        picture("photo.jpg", 100, 4, Scale=150),
+        picture("photo.jpg", 180, 4, Width=20, Height=13),
+        picture("still.webp", 4, 70, Rotation=30),
+        picture("alpha.png", 60, 70, Rotation=15, Layer="true", LayerColor="#77FF0000"),
+        picture("still.webp", 120, 70, Width=61, Height=41, Rotation=90),
+        picture("", 4, 120, Width=60, Height=40),
+        picture("", 80, 120, Width=9, Height=7),
+        picture("", 100, 120, Width=51, Height=33, Rotation=25),
+        picture("absent.png", 170, 120, Width=40, Height=30, Layer="true"),
+    )
+    layout(
+        "svg",
+        picture("shape.svg", 4, 4),
+        picture("viewbox.svg", 80, 4, Width=90, Height=60),
+        picture("shape.svg", 20, 90, Width=81, Height=31, Rotation=30),
+        picture("shape.svg", 140, 90, Layer="true", LayerColor="#4400FF00"),
+        picture("short.svg", 190, 4, Width=20, Height=20),
+    )
+    layout(
+        "gauge",
+        gauge(4, 4, ["g0.png", "g1.png", "g2.png"], AnimationSpeed=15),
+        gauge(60, 20, ["g0.png", "g1.png", "g2.png"], Width=30, Height=43, Scale=150, FlipX="true", Rotation=20),
+        gauge(130, 20, ["shape.svg", "shape.svg"], FlipX="true", Scale=90),
+        gauge(20, 60, ["g1.png"], Scale=133),
+    )
+    layout(
+        "frames",
+        picture("keep.gif", 4, 4, Scale=200),
+        picture("sprite.gif", 60, 4, Scale=200),
+        picture("anim.webp", 4, 44),
+        picture("anim.webp", 40, 44, Width=60, Height=40),
+    )
+    layout(
+        "plugin",
+        item("HttpImageDisplayItem", Name="natural", X=4, Y=4, SensorType="Plugin", PluginSensorId="camera"),
+        item("HttpImageDisplayItem", Name="resized", X=40, Y=6, Rotation=10, Width=61, Height=33, SensorType="Plugin", PluginSensorId="camera"),
+        item("HttpImageDisplayItem", Name="unknown", X=110, Y=4, Width=30, Height=20, SensorType="Plugin", PluginSensorId="ghost"),
+    )
+    rows = ["# name\tlayout\twidth\theight\tbackground\tscale\tmillis", "stills\tstills\t240\t170\t#FF101418\t1\t0", "halved\tstills\t120\t85\t#FF101418\t0.5\t0"]
+    rows += ["svg\tsvg\t240\t140\t#FF101418\t1\t0", "gauge\tgauge\t200\t100\t#FF101418\t1\t100", "plugin\tplugin\t150\t60\t#FF101418\t1\t0"]
+    rows += [f"frames{t}\tframes\t170\t90\t#FF101418\t1\t{t}" for t in (0, 100, 101, 200, 201, 300, 450, 500, 650)]
+    (SCENES / "scenes.tsv").write_text("\n".join(rows) + "\n")
+
+
+scenes()

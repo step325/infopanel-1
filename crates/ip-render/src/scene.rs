@@ -1,5 +1,6 @@
 //! The rules common to every element: visibility, order, groups and failures.
 
+use std::path::PathBuf;
 use std::time::Duration;
 
 use ip_eval::{TextContent, TextContext, text_content};
@@ -8,6 +9,7 @@ use ip_sensors::History;
 use skia_safe::Canvas;
 
 use crate::chart::ChartMemory;
+use crate::image::ImageState;
 use crate::{FontLibrary, RenderError};
 
 /// What a frame reads besides the profile.
@@ -30,7 +32,8 @@ pub struct ChartClock<'a> {
     /// The samples. A frame with a chart adds one to every series when it is due, so
     /// all consumers share one history.
     pub history: &'a History,
-    /// Time from any fixed, monotonic origin.
+    /// Time from any fixed, monotonic origin, also the clock of animated images,
+    /// gauges and the image cache.
     pub now: Duration,
     /// The `TargetFrameRate` setting, which sets the pace of the animations.
     pub frame_rate: i32,
@@ -54,6 +57,9 @@ pub(crate) struct Painter<'a, 'c> {
     pub(crate) context: &'a FrameContext<'c>,
     pub(crate) font_scale: f32,
     pub(crate) charts: &'a mut ChartMemory,
+    pub(crate) images: &'a mut ImageState,
+    /// The folder of the assets of the profile.
+    pub(crate) assets: Option<PathBuf>,
     pub(crate) failures: Vec<ItemFailure>,
 }
 
@@ -90,6 +96,10 @@ impl Painter<'_, '_> {
             DisplayItem::Graph(graph) => self.graph(graph),
             DisplayItem::Bar(bar) => self.bar(bar),
             DisplayItem::Donut(donut) => self.donut(donut),
+            DisplayItem::Image(image) => self.image(&image.base, &image.image),
+            DisplayItem::HttpImage(image) => self.http_image(image),
+            DisplayItem::SensorImage(image) => self.sensor_image(image),
+            DisplayItem::Gauge(gauge) => self.gauge(gauge),
             other => Err(RenderError::NotDrawnYet(kind(other))),
         }
     }
@@ -110,10 +120,6 @@ impl Painter<'_, '_> {
 
 fn kind(item: &DisplayItem) -> &'static str {
     match item {
-        DisplayItem::Image(_) => "image",
-        DisplayItem::HttpImage(_) => "HTTP image",
-        DisplayItem::SensorImage(_) => "sensor image",
-        DisplayItem::Gauge(_) => "gauge",
         DisplayItem::Shape(_) => "shape",
         DisplayItem::Guide(_) => "guide",
         _ => "unknown",

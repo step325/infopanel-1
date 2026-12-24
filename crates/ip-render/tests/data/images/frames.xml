@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>keep.gif</Name><X>4</X><Y>4</Y><FilePath>keep.gif</FilePath><RelativePath>true</RelativePath><Scale>200</Scale>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>sprite.gif</Name><X>60</X><Y>4</Y><FilePath>sprite.gif</FilePath><RelativePath>true</RelativePath><Scale>200</Scale>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>anim.webp</Name><X>4</X><Y>44</Y><FilePath>anim.webp</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>anim.webp</Name><X>40</X><Y>44</Y><FilePath>anim.webp</FilePath><RelativePath>true</RelativePath><Width>60</Width><Height>40</Height>
+  </DisplayItem>
+</ArrayOfDisplayItem>

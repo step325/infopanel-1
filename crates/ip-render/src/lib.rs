@@ -22,14 +22,21 @@
 //! not start at 0 flattens the line or lets it out of its box, because the C# cuts the
 //! height at the maximum instead of at the span.
 //!
+//! Images, animations, SVG, gauges and plugin images are drawn as `LockedImage.cs` and
+//! `PanelDraw.cs` do, with two differences kept on purpose: animations are composed by
+//! the rules of their format, and a failed download keeps the previous picture. Videos
+//! are not drawn yet. Downloads and plugin images come through [`Network`] and
+//! [`PluginImageSource`], which the program provides.
+//!
 //! The expected values of the tests come from `tools/oracle/render`, which runs the
 //! original C# text functions, and from `tools/oracle/charts`, which runs those of the
-//! charts and tables.
+//! charts and tables, and from `tools/oracle/images`, which runs those of the images.
 
 mod chart;
 mod color;
 mod compare;
 mod error;
+mod image;
 mod pixels;
 mod placement;
 mod renderer;
@@ -40,6 +47,7 @@ mod text;
 pub use color::parse_color;
 pub use compare::{Comparison, compare};
 pub use error::RenderError;
+pub use image::{ImageLoadError, Network, PluginFrame, PluginImageSource, USER_AGENT};
 pub use pixels::Pixels;
 pub use placement::position;
 pub use renderer::{Rendered, Renderer};

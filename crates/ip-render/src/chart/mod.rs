@@ -17,7 +17,7 @@ use ip_model::{BarItem, ChartProperties, DonutItem, GraphItem, ItemBase};
 use skia_safe::{Canvas, Color, FilterMode, MipmapMode, Point, Rect, SamplingOptions};
 
 use crate::RenderError;
-use crate::placement::{center, position, rotate};
+use crate::placement::{center, mirror, position, rotate};
 use crate::scene::Painter;
 use crate::surface::Surface;
 
@@ -37,10 +37,7 @@ fn copy(
     let middle = center(x, y, width, height);
     canvas.save();
     if chart.flip_x {
-        let pivot = Point::new(middle.0 as f32, middle.1 as f32);
-        canvas.translate(pivot);
-        canvas.scale((-1.0, 1.0));
-        canvas.translate(-pivot);
+        mirror(canvas, Point::new(middle.0 as f32, middle.1 as f32));
     }
     rotate(canvas, base.rotation, middle);
     let target = Rect::from_xywh(x as f32, y as f32, width as f32, height as f32);

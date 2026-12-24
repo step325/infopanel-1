@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>alpha.png</Name><X>4</X><Y>4</Y><FilePath>alpha.png</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>alpha.png</Name><X>44</X><Y>4</Y><FilePath>alpha.png</FilePath><RelativePath>true</RelativePath><Width>48</Width><Height>36</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>photo.jpg</Name><X>100</X><Y>4</Y><FilePath>photo.jpg</FilePath><RelativePath>true</RelativePath><Scale>150</Scale>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>photo.jpg</Name><X>180</X><Y>4</Y><FilePath>photo.jpg</FilePath><RelativePath>true</RelativePath><Width>20</Width><Height>13</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>still.webp</Name><X>4</X><Y>70</Y><FilePath>still.webp</FilePath><RelativePath>true</RelativePath><Rotation>30</Rotation>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>alpha.png</Name><X>60</X><Y>70</Y><FilePath>alpha.png</FilePath><RelativePath>true</RelativePath><Rotation>15</Rotation><Layer>true</Layer><LayerColor>#77FF0000</LayerColor>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>still.webp</Name><X>120</X><Y>70</Y><FilePath>still.webp</FilePath><RelativePath>true</RelativePath><Width>61</Width><Height>41</Height><Rotation>90</Rotation>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>empty</Name><X>4</X><Y>120</Y><Width>60</Width><Height>40</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>empty</Name><X>80</X><Y>120</Y><Width>9</Width><Height>7</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>empty</Name><X>100</X><Y>120</Y><Width>51</Width><Height>33</Height><Rotation>25</Rotation>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>absent.png</Name><X>170</X><Y>120</Y><FilePath>absent.png</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height><Layer>true</Layer>
+  </DisplayItem>
+</ArrayOfDisplayItem>

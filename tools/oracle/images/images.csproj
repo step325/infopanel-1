@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Drawing oracle for the images, animations, SVG and gauges of crates/ip-render: the
+       loading, frame and drawing members of LockedImage.cs, SkiaGraphics.cs, PanelDraw.cs,
+       ImageDisplayItem.cs, GaugeDisplayItem.cs and SKBitmapExtensions.cs, cut out by
+       extract.sh and run unedited, with CanvasExtensions.cs and TypedMemoryCache.cs as
+       they are. make_images.py writes the pictures and the scenes.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-render/tests/data/images -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>InfoPanel.Drawing</RootNamespace>
+    <NoWarn>CS0649;CS0169;CS0414;CS8618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel/Extensions/CanvasExtensions.cs" Link="CanvasExtensions.cs" />
+    <Compile Include="../../../InfoPanel/Utils/TypedMemoryCache.cs" Link="TypedMemoryCache.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.2" />
+    <PackageReference Include="Svg.Skia" Version="4.3.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.5" />
+  </ItemGroup>
+</Project>

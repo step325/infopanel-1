@@ -6,6 +6,7 @@ use skia_safe::Color;
 
 use crate::chart::ChartMemory;
 use crate::color::parse_color;
+use crate::image::ImageState;
 use crate::scene::{FrameContext, ItemFailure, Painter};
 use crate::surface::Surface;
 use crate::{FontLibrary, RenderError};
@@ -19,12 +20,13 @@ pub struct Rendered {
     pub failures: Vec<ItemFailure>,
 }
 
-/// Owns the surface, the fonts and what the charts remember. It is not `Send`: it lives on the drawing thread.
+/// Owns the surface, the fonts, the images and what the charts remember. It is not `Send`: it lives on the drawing thread.
 #[derive(Default)]
 pub struct Renderer {
     fonts: FontLibrary,
     surface: Option<Surface>,
     charts: ChartMemory,
+    pub(crate) images: ImageState,
 }
 
 impl Renderer {
@@ -56,16 +58,21 @@ impl Renderer {
         if let Some(background) = parse_color(&profile.background_color) {
             canvas.clear(Color::new(background));
         }
+        let now = context.charts.now;
+        self.images.store.receive(now);
         let mut painter = Painter {
             canvas,
             fonts: &mut self.fonts,
             context,
             font_scale: profile.font_scale,
             charts: &mut self.charts,
+            assets: self.images.folder(&profile.guid.to_string()),
+            images: &mut self.images,
             failures: Vec::new(),
         };
         painter.items(items);
-        painter.charts.forget(context.charts.now);
+        painter.charts.forget(now);
+        painter.images.store.sweep(now);
         let failures = painter.failures;
         let frame = surface.frame()?;
         self.surface = Some(surface);

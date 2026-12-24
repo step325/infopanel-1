@@ -1,0 +1,120 @@
+//! Reading files and downloading on threads of their own, so that a frame never waits.
+
+use std::fs::File;
+use std::io::Read;
+use std::sync::Arc;
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use super::Network;
+use super::source::is_url;
+
+/// No picture comes close; a larger file is refused rather than held in memory.
+const LARGEST: u64 = 256 * 1024 * 1024;
+
+/// The bytes of a picture, or why there are none.
+pub(crate) struct Loaded {
+    pub(crate) key: String,
+    pub(crate) ticket: u64,
+    pub(crate) bytes: Result<Vec<u8>, String>,
+}
+
+/// The requests in flight.
+pub(crate) struct Loader {
+    sender: Sender<Loaded>,
+    receiver: Receiver<Loaded>,
+    pub(crate) network: Option<Arc<dyn Network>>,
+    /// Arrived while waiting, not yet taken.
+    ready: Vec<Loaded>,
+    in_flight: usize,
+    tickets: u64,
+}
+
+impl Default for Loader {
+    fn default() -> Self {
+        let (sender, receiver) = channel();
+        Self {
+            sender,
+            receiver,
+            network: None,
+            ready: Vec::new(),
+            in_flight: 0,
+            tickets: 0,
+        }
+    }
+}
+
+fn read_file(path: &str) -> Result<Vec<u8>, String> {
+    let file = File::open(path).map_err(|error| error.to_string())?;
+    let mut bytes = Vec::new();
+    let read = file.take(LARGEST + 1).read_to_end(&mut bytes);
+    read.map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > LARGEST {
+        return Err("the file is too large".to_owned());
+    }
+    Ok(bytes)
+}
+
+fn fetch(key: &str, network: Option<&Arc<dyn Network>>) -> Result<Vec<u8>, String> {
+    if !is_url(key) {
+        return read_file(key);
+    }
+    network.ok_or("no network to download from")?.get(key)
+}
+
+impl Loader {
+    /// Starts loading `key`; the answer carries the number returned here.
+    pub(crate) fn request(&mut self, key: &str) -> u64 {
+        self.tickets += 1;
+        let ticket = self.tickets;
+        let (sender, network) = (self.sender.clone(), self.network.clone());
+        let owned = key.to_owned();
+        let spawned = thread::Builder::new()
+            .name("image-loader".to_owned())
+            .spawn(move || {
+                let bytes = fetch(&owned, network.as_ref());
+                // The renderer may be gone, and then nobody wants the answer.
+                let _ = sender.send(Loaded {
+                    key: owned,
+                    ticket,
+                    bytes,
+                });
+            });
+        match spawned {
+            Ok(_) => self.in_flight += 1,
+            Err(error) => self.ready.push(Loaded {
+                key: key.to_owned(),
+                ticket,
+                bytes: Err(error.to_string()),
+            }),
+        }
+        ticket
+    }
+
+    fn keep(&mut self, loaded: Loaded) {
+        self.in_flight = self.in_flight.saturating_sub(1);
+        self.ready.push(loaded);
+    }
+
+    /// What has arrived.
+    pub(crate) fn take(&mut self) -> Vec<Loaded> {
+        while let Ok(loaded) = self.receiver.try_recv() {
+            self.keep(loaded);
+        }
+        std::mem::take(&mut self.ready)
+    }
+
+    /// Waits until everything asked has arrived; `false` when the time runs out.
+    pub(crate) fn wait(&mut self, timeout: Duration) -> bool {
+        let started = Instant::now();
+        while self.in_flight > 0 {
+            let left = timeout.saturating_sub(started.elapsed());
+            match self.receiver.recv_timeout(left) {
+                Ok(loaded) => self.keep(loaded),
+                Err(_) => return false,
+            }
+        }
+        true
+    }
+}

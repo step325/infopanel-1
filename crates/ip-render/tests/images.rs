@@ -1,0 +1,118 @@
+//! Images, SVG, gauges, animations and plugin images against the PNG
+//! `tools/oracle/images` draws with the original `LockedImage`, `DrawImage`, `FillRectangle`,
+//! `CanvasExtensions.DrawPicture` and the image and gauge branches of `PanelDraw`.
+//!
+//! Animations and plugin images are identical. The other scenes differ only on the edges
+//! of curves and of turned shapes (SVG circles, the turned layer and placeholder), which
+//! the two builds of Skia antialias differently (`engine.rs`). The budgets are what was
+//! measured plus a fifth.
+
+#![allow(clippy::unwrap_used, clippy::print_stdout)]
+
+mod chart_common;
+mod common;
+mod image_common;
+
+use std::fs;
+use std::sync::Arc;
+use std::time::Duration;
+
+use chart_common::{number, snapshot};
+use common::{Budget, context, data_in, mismatch, rows_in};
+use image_common::assets;
+use ip_eval::Locale;
+use ip_model::{Profile, read_display_items};
+use ip_render::{Pixels, PluginFrame, PluginImageSource, Renderer};
+use ip_sensors::{Snapshot, Value};
+
+/// Scene, pixels allowed over the tolerance and worst channel allowed. Scenes not listed
+/// must be identical to the reference.
+const BUDGETS: [(&str, usize, u8); 4] = [
+    ("stills", 9, 8),
+    ("halved", 50, 36),
+    ("svg", 768, 60),
+    ("gauge", 167, 48),
+];
+
+/// The plugin of the oracle: 20 by 10 premultiplied RGBA.
+struct Camera;
+
+impl PluginImageSource for Camera {
+    fn frame(&self, plugin: &str, image: &str, pixels: &mut Vec<u8>) -> PluginFrame {
+        if (plugin, image) != ("lab", "camera") {
+            return PluginFrame::Unknown;
+        }
+        pixels.clear();
+        for y in 0..10_u32 {
+            for x in 0..20_u32 {
+                let a = 55 + x * 10;
+                let premultiplied = [x * 12, y * 25, 128].map(|channel| (channel * a / 255) as u8);
+                pixels.extend_from_slice(&premultiplied);
+                pixels.push(a as u8);
+            }
+        }
+        PluginFrame::Picture {
+            width: 20,
+            height: 10,
+        }
+    }
+}
+
+fn sensors() -> Arc<Snapshot> {
+    let text = |id: &str| Value::Text(format!("plugin-image://lab/{id}").into());
+    snapshot([
+        ("full".to_owned(), number(100.0)),
+        ("camera".to_owned(), text("camera")),
+        ("ghost".to_owned(), text("ghost")),
+    ])
+}
+
+/// Draws a scene as the oracle does: everything loaded, at the time the row says.
+fn render(row: &[String], snapshot: &Snapshot) -> Pixels {
+    let profile = Profile {
+        width: common::number(&row[2]),
+        height: common::number(&row[3]),
+        background_color: row[4].clone(),
+        ..Profile::default()
+    };
+    let bytes = fs::read(data_in("images", &format!("{}.xml", row[1]))).unwrap();
+    let mut items = read_display_items(&bytes).unwrap();
+    items.normalize();
+    let locale = Locale::INVARIANT;
+    let mut frame_context = context(snapshot, &locale);
+    frame_context.scale = common::number(&row[5]);
+    let mut renderer = Renderer::new();
+    renderer.set_assets_folder(assets());
+    renderer.set_plugin_images(Box::new(Camera));
+    let mut draw = |renderer: &mut Renderer, millis: u64| {
+        frame_context.charts.now = Duration::from_millis(millis);
+        renderer
+            .render(&profile, &items.items, &frame_context)
+            .unwrap()
+    };
+    draw(&mut renderer, 0);
+    assert!(renderer.wait_for_images(Duration::from_secs(20)));
+    // The animations start when their file arrives; the needle of a gauge has been
+    // moving since the first frame.
+    if row[1] != "gauge" {
+        draw(&mut renderer, 0);
+    }
+    let rendered = draw(&mut renderer, common::number(&row[6]));
+    assert!(rendered.failures.is_empty(), "{:?}", rendered.failures);
+    Pixels::from_frame(&rendered.frame).unwrap()
+}
+
+#[test]
+fn every_image_scene_looks_like_the_oracle_observed() {
+    let snapshot = sensors();
+    let mut failed = Vec::new();
+    for row in rows_in("images", "scenes.tsv") {
+        let name = &row[0];
+        let actual = render(&row, &snapshot);
+        let found = BUDGETS.iter().find(|(scene, ..)| scene == name);
+        let &(_, pixels, max_delta) = found.unwrap_or(&("", 0, 2));
+        let budget = Budget { pixels, max_delta };
+        failed.extend(mismatch("images", name, &actual, budget));
+    }
+    assert!(failed.is_empty(), "scenes that differ: {failed:?}");
+}
