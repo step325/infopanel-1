@@ -1,0 +1,165 @@
+//! The video source handed to the rest of the program.
+
+use std::path::Path;
+use std::sync::Arc;
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
+
+use crate::shared::Shared;
+use crate::worker::{Job, Worker};
+use crate::{Ffmpeg, Size, VideoError, VideoFrame, VideoInfo};
+
+/// How a video is played.
+#[derive(Debug, Clone)]
+pub struct PlayerOptions {
+    /// Size of the frames; `None` for the size of the video.
+    pub size: Option<Size>,
+    /// Start paused, on the first picture.
+    pub paused: bool,
+    /// Longest wait for the first frame of a process.
+    pub start_timeout: Duration,
+    /// Longest wait for any other frame before the process is taken as hung.
+    pub stall_timeout: Duration,
+    /// Wait before starting again after a failure.
+    pub retry_delay: Duration,
+    /// Processes in a row without a frame after which the video is given up.
+    pub attempts: u32,
+}
+
+impl Default for PlayerOptions {
+    fn default() -> Self {
+        Self {
+            size: None,
+            paused: false,
+            start_timeout: Duration::from_secs(10),
+            stall_timeout: Duration::from_secs(5),
+            retry_delay: Duration::from_secs(2),
+            attempts: 3,
+        }
+    }
+}
+
+/// What a player is doing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PlayerState {
+    /// No frame yet.
+    Starting,
+    /// Frames are coming.
+    Playing,
+    /// Held on a picture.
+    Paused,
+    /// Given up, with what `ffmpeg` said last.
+    Failed(String),
+}
+
+/// A video played in a loop, without sound.
+///
+/// A thread of its own reads `ffmpeg` at the pace of the video and keeps the latest
+/// frame: ask for it whenever the panel is drawn. Dropping the player ends the thread and
+/// the processes.
+///
+/// There is one size at a time: with several consumers, ask for the largest and scale
+/// down where it is drawn.
+#[derive(Debug)]
+pub struct VideoPlayer {
+    info: VideoInfo,
+    shared: Arc<Shared>,
+    worker: Option<JoinHandle<()>>,
+}
+
+impl VideoPlayer {
+    /// Reads the video, then plays it. Blocks while the file is looked at.
+    pub fn open(ffmpeg: &Ffmpeg, file: &Path, options: PlayerOptions) -> Result<Self, VideoError> {
+        if let Some(size) = options.size {
+            size.frame_bytes()?;
+        }
+        let info = ffmpeg.probe(file)?;
+        ffmpeg.check_raw_video()?;
+        let size = options.size.unwrap_or(info.size);
+        size.frame_bytes()?;
+        let shared = Arc::new(Shared::new(size, options.paused));
+        let job = Job {
+            program: ffmpeg.program().to_owned(),
+            file: file.to_owned(),
+            info,
+            options,
+        };
+        let worker = Worker::new(job, Arc::clone(&shared));
+        let thread = thread::Builder::new().name("video".into());
+        let worker = thread
+            .spawn(move || worker.run())
+            .map_err(VideoError::Thread)?;
+        Ok(Self {
+            info,
+            shared,
+            worker: Some(worker),
+        })
+    }
+
+    /// The video as it is in the file.
+    pub fn info(&self) -> VideoInfo {
+        self.info
+    }
+
+    /// Size asked for the frames.
+    pub fn size(&self) -> Size {
+        self.shared.lock().size
+    }
+
+    /// Asks for another size, `None` for the size of the video. `ffmpeg` is started
+    /// again, from the beginning of the video: call it when a size has settled. Until the
+    /// first new frame the latest one keeps the old size.
+    pub fn resize(&self, size: Option<Size>) -> Result<(), VideoError> {
+        let size = size.unwrap_or(self.info.size);
+        size.frame_bytes()?;
+        self.shared.change(|state| {
+            if state.size != size {
+                state.size = size;
+                state.generation += 1;
+            }
+        });
+        Ok(())
+    }
+
+    /// Holds the picture, or goes on from it.
+    pub fn set_paused(&self, paused: bool) {
+        self.shared.change(|state| state.paused = paused);
+    }
+
+    /// Whether a pause was asked.
+    pub fn is_paused(&self) -> bool {
+        self.shared.lock().paused
+    }
+
+    /// The latest frame, if any has come.
+    pub fn latest(&self) -> Option<VideoFrame> {
+        self.shared.lock().latest.clone()
+    }
+
+    /// The latest frame once it is newer than `sequence` (0 for any), waiting at most
+    /// `limit` for it.
+    pub fn wait_newer(&self, sequence: u64, limit: Duration) -> Option<VideoFrame> {
+        self.shared.newer(sequence, limit)
+    }
+
+    /// What the player is doing.
+    pub fn state(&self) -> PlayerState {
+        let state = self.shared.lock();
+        match (&state.failed, state.paused, &state.latest) {
+            (Some(reason), _, _) => PlayerState::Failed(reason.clone()),
+            (None, true, _) => PlayerState::Paused,
+            (None, false, None) => PlayerState::Starting,
+            (None, false, Some(_)) => PlayerState::Playing,
+        }
+    }
+}
+
+impl Drop for VideoPlayer {
+    fn drop(&mut self) {
+        self.shared.change(|state| state.stopped = true);
+        if let Some(worker) = self.worker.take() {
+            // A thread that panicked has already dropped its processes.
+            let _ = worker.join();
+        }
+    }
+}

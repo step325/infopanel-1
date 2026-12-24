@@ -1,0 +1,57 @@
+// Which image paths the original treats as video, and which of those it opens without
+// asking the disk for them. Usage: dotnet run -c Release
+using System;
+
+string[] paths =
+[
+    @"C:\Videos\clip.mp4", @"C:\Videos\clip.MKV", @"C:\Videos\clip.webm",
+    @"C:\Videos\clip.avi", @"C:\Videos\clip.Mov", @"C:\Videos\list.m3u",
+    @"C:\Videos\list.m3u8", @"C:\Videos\clip.wmv", @"C:\Videos\clip.gif",
+    @"C:\Videos\clip.mp4.png", @"C:\Videos\clip.mp4 ", @"C:\Videos\mp4",
+    @"C:\Videos\a#b.mp4", @"C:\Videos\a.mp4#t", @"C:\Videos\a?b.mp4", @"C:\Videos\a.mp4?x=1",
+    @"C:\Videos\a b %41.mp4", @"\\server\share\clip.mp4", "/home/user/clip.mp4",
+    "/home/user/a?b.mp4", "clip.mp4", @"assets\clip.mp4", "",
+    "rtsp://camera/stream", "RTSPS://camera/stream", "rtsp://camera/stream?token=1",
+    "rtmp://camera/stream.flv", "http://host/clip.mp4", "http://host/clip.mp4?sig=a.png",
+    "https://host/photo.png?name=a.mp4", "https://host/live.m3u8", "https://host/clip.mp4#part",
+    "http://host/", "http://host.mp4", "ftp://host/clip.mp4", "http://[bad/clip.mp4",
+];
+
+foreach (var path in paths)
+{
+    string verdict;
+    try { verdict = Classify(path); }
+    catch (Exception e) { verdict = "error " + e.GetType().Name; }
+    Console.WriteLine($"{verdict}\t{path}");
+}
+
+// InfoPanel/Models/LockedImage.cs, constructor: the condition and the two nested ones as
+// they are written there; only what follows them is replaced by a returned word.
+static string Classify(string imagePath)
+{
+    string ImagePath = imagePath;
+    var uri = new UriBuilder(imagePath) { Query = "" };
+    var strippedUrl = uri.Uri.ToString();
+    if (strippedUrl.StartsWith("rtsp://", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.StartsWith("rtsps://", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.EndsWith(".mkv", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.EndsWith(".webm", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.EndsWith(".avi", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.EndsWith(".mov", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)
+            || strippedUrl.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase))
+    {
+        if (!ImagePath.StartsWith("rtsp://", StringComparison.OrdinalIgnoreCase)
+            && !ImagePath.StartsWith("rtsps://", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!ImagePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                && !ImagePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return "file";
+            }
+        }
+        return "network";
+    }
+    return "not-video";
+}

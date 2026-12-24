@@ -305,6 +305,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ip-video"
+version = "0.1.0"
+dependencies = [
+ "ip-frame",
+ "thiserror",
+]
+
+[[package]]
 name = "ip-web"
 version = "0.1.0"
 dependencies = [

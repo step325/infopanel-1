@@ -22,6 +22,7 @@ ip-panels = { path = "crates/ip-panels" }
 ip-sensors = { path = "crates/ip-sensors" }
 ip-store = { path = "crates/ip-store" }
 ip-transport = { path = "crates/ip-transport" }
+ip-video = { path = "crates/ip-video" }
 ip-web = { path = "crates/ip-web" }
 thiserror = "2.0"
 quick-xml = { version = "0.43", default-features = false }
