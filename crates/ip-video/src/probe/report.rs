@@ -1,5 +1,6 @@
 //! The sections `ffprobe -of default` prints.
 
+use crate::info::Header;
 use crate::{Rate, Size, VideoInfo};
 
 #[derive(Default)]
@@ -11,6 +12,7 @@ struct Fields<'a> {
     rotation: Option<&'a str>,
     stream_duration: Option<&'a str>,
     file_duration: Option<&'a str>,
+    matrix: Option<&'a str>,
 }
 
 impl<'a> Fields<'a> {
@@ -37,6 +39,7 @@ impl<'a> Fields<'a> {
             "avg_frame_rate" => &mut self.average,
             "r_frame_rate" => &mut self.base,
             "rotation" => &mut self.rotation,
+            "color_space" => &mut self.matrix,
             "duration" if in_format => &mut self.file_duration,
             "duration" => &mut self.stream_duration,
             _ => return,
@@ -63,8 +66,15 @@ pub(super) fn parse(text: &str) -> Option<VideoInfo> {
         .average
         .and_then(fraction)
         .or_else(|| fields.base.and_then(fraction));
-    let seconds = number(fields.stream_duration).or_else(|| number(fields.file_duration));
-    Some(VideoInfo::new(size, number(fields.rotation), rate, seconds))
+    let unnamed = ["unknown", "unspecified"];
+    Some(VideoInfo::new(Header {
+        size,
+        degrees: number(fields.rotation),
+        frame_rate: rate,
+        video_seconds: number(fields.stream_duration),
+        file_seconds: number(fields.file_duration),
+        declares_matrix: fields.matrix.is_some_and(|m| !unnamed.contains(&m)),
+    }))
 }
 
 #[cfg(test)]

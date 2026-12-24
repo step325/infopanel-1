@@ -25,6 +25,9 @@ pub enum VideoError {
     /// The file holds no video stream.
     #[error("{} has no video in it", .0.display())]
     NoVideo(PathBuf),
+    /// A list whose videos are on the network.
+    #[error("{} lists network streams, which are not supported yet", .0.display())]
+    NetworkList(PathBuf),
     /// FFmpeg cannot make sense of the file.
     #[error("{} cannot be read as a video: {reason}", .file.display())]
     Unreadable {
@@ -49,6 +52,9 @@ pub enum VideoError {
         /// Height asked for, or of the video.
         height: u32,
     },
+    /// The player never got a picture and no longer tries: it has to be opened again.
+    #[error("the video was given up and has to be opened again: {0}")]
+    GivenUp(String),
     /// The thread that plays the video could not be started.
     #[error("cannot start the video thread: {0}")]
     Thread(#[source] io::Error),

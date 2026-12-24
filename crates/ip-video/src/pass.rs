@@ -5,8 +5,8 @@ use std::time::{Duration, Instant};
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 
-use crate::decoder::{Decoder, Next};
-use crate::worker::Worker;
+use crate::decoder::Next;
+use crate::worker::{Pass, Worker};
 use crate::{Size, VideoFrame, schedule};
 
 /// Longest wait without looking whether the player was stopped or resized.
@@ -30,18 +30,25 @@ impl Outcome {
 }
 
 impl Worker {
-    pub(crate) fn play(&mut self, decoder: Decoder, size: Size, generation: u64) -> Outcome {
+    pub(crate) fn play(&mut self, pass: Pass, size: Size, generation: u64) -> Outcome {
+        let Pass {
+            decoder,
+            repetitions,
+        } = pass;
+        let rate = self.job.info.frame_rate;
         let mut frames = 0;
         let mut silent = Duration::ZERO;
         while !self.shared.over(generation) {
             match decoder.next(SLICE) {
                 Next::Frame(pixels) => {
                     silent = Duration::ZERO;
-                    if !self.show(pixels, size, generation, frames) {
+                    let play = self.play_frames();
+                    let position = schedule::position(rate, frames, play, repetitions);
+                    if !self.show(pixels, size, generation, position) {
                         break;
                     }
                     frames += 1;
-                    self.prepare(size, generation, frames);
+                    self.prepare(size, generation, frames, repetitions);
                 }
                 Next::Nothing => {
                     silent += SLICE;
@@ -72,7 +79,7 @@ impl Worker {
     }
 
     /// Waits for the moment of a frame and publishes it; `false` if interrupted.
-    fn show(&mut self, pixels: Vec<u8>, size: Size, generation: u64, index: u64) -> bool {
+    fn show(&mut self, pixels: Vec<u8>, size: Size, generation: u64, position: Duration) -> bool {
         let wait = self.clock.delay(Instant::now());
         if !self.shared.sleep(wait, generation) {
             return false;
@@ -84,19 +91,17 @@ impl Worker {
         }
         let (format, alpha) = (PixelFormat::Bgra8888, AlphaType::Opaque);
         match Frame::new(size.width, size.height, format, alpha, pixels) {
-            Ok(picture) => self.publish(picture, generation, index),
+            Ok(picture) => self.publish(picture, generation, position),
             Err(error) => self.shared.change(|s| s.failed = Some(error.to_string())),
         }
         !self.shared.over(generation)
     }
 
-    fn publish(&mut self, picture: Frame, generation: u64, index: u64) {
-        let info = self.job.info;
-        let repetitions = schedule::repetitions(info.duration);
+    fn publish(&mut self, picture: Frame, generation: u64, position: Duration) {
         self.sequence += 1;
         let frame = VideoFrame {
             picture: Arc::new(picture),
-            position: schedule::position(info.frame_rate, index, info.duration, repetitions),
+            position,
             sequence: self.sequence,
         };
         if let Some(old) = self.shared.publish(frame, generation) {

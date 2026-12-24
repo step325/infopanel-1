@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use common::{PATIENCE, TestResult, ffmpeg, frames, make, moving, scratch};
 use ip_frame::PixelFormat;
-use ip_video::{PlayerOptions, PlayerState, Size, VideoFrame, VideoPlayer};
+use ip_video::{Ffmpeg, PlayerOptions, PlayerState, Size, VideoFrame, VideoPlayer};
 
 const MS: Duration = Duration::from_millis(1);
 
@@ -103,8 +103,17 @@ fn a_video_shorter_than_two_seconds_wraps_inside_one_process() -> TestResult {
         return Ok(());
     };
     let file = moving(&ffmpeg, "play-short", 10, 1)?;
-    let player = VideoPlayer::open(&ffmpeg, &file, PlayerOptions::default())?;
-    repeats_every(&frames(&player, 0, 25)?, 10, 100 * MS);
+    // In MKV the stream has no duration, and the file is as long as its longer sound.
+    let mkv = file.with_file_name("long-sound.mkv");
+    let picture = "testsrc=size=64x48:rate=10:duration=1";
+    let inputs = ["-f", "lavfi", "-i", picture, "-f", "lavfi", "-i"];
+    let codecs = ["sine=duration=1.6", "-c:v", "mpeg4", "-c:a", "aac"];
+    make(&ffmpeg, &mkv, &[inputs.as_slice(), &codecs].concat())?;
+    let alone = Ffmpeg::new(ffmpeg.program().to_owned(), None);
+    for (programs, video) in [(&ffmpeg, &file), (&ffmpeg, &mkv), (&alone, &mkv)] {
+        let player = VideoPlayer::open(programs, video, PlayerOptions::default())?;
+        repeats_every(&frames(&player, 0, 45)?, 10, 100 * MS);
+    }
     Ok(())
 }
 

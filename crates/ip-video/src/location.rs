@@ -5,7 +5,8 @@ const EXTENSIONS: [&str; 7] = [".mp4", ".mkv", ".webm", ".avi", ".mov", ".m3u", 
 /// Where a video is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VideoLocation {
-    /// A file of this computer or of a share: what this crate plays.
+    /// A file of this computer or of a share: what this crate plays. A list (`.m3u`,
+    /// `.m3u8`) that leads to the network is refused when it is opened.
     File,
     /// An `rtsp` or `http` stream. The original plays it; this crate does not yet.
     Network,
@@ -23,6 +24,51 @@ fn has_video_extension(text: &str) -> bool {
     EXTENSIONS.iter().any(|end| lower.ends_with(end))
 }
 
+/// `.NET` reads an address with no port, an empty one or a number up to 65535.
+fn port_reads(port: &str) -> bool {
+    let digits = port.bytes().all(|b| b.is_ascii_digit());
+    port.is_empty() || (digits && port.parse::<u16>().is_ok())
+}
+
+/// Whether `.NET` can read the user, host and port of an address.
+fn server_reads(address: &str) -> bool {
+    let server = address.split(['/', '?', '#']).next().unwrap_or_default();
+    let server = server.split_once('@').map_or(server, |(_, host)| host);
+    if server.contains('@') {
+        return false;
+    }
+    if server.starts_with('[') {
+        let port = server
+            .split_once(']')
+            .map(|(_, after)| after.strip_prefix(':'));
+        return port.is_some_and(|port| port.is_none_or(port_reads));
+    }
+    let (host, port) = server.split_once(':').unwrap_or((server, ""));
+    !host.is_empty() && !host.contains(['%', ' ']) && port_reads(port)
+}
+
+/// The escapes of the characters that never need one, decoded as `.NET` does.
+fn unescaped(text: &str) -> String {
+    let mut parts = text.split('%');
+    let mut plain = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let byte = part
+            .get(..2)
+            .and_then(|hex| u8::from_str_radix(hex, 16).ok());
+        match byte.filter(|&b| b.is_ascii_alphanumeric() || b"-._~".contains(&b)) {
+            Some(byte) => {
+                plain.push(char::from(byte));
+                plain.push_str(&part[2..]);
+            }
+            None => {
+                plain.push('%');
+                plain.push_str(part);
+            }
+        }
+    }
+    plain
+}
+
 /// A web address is judged without its query, and only if it names a path on a server.
 fn web_video(rest: &str) -> bool {
     let (head, fragment) = match rest.find('#') {
@@ -30,18 +76,15 @@ fn web_video(rest: &str) -> bool {
         None => (rest, ""),
     };
     let head = head.split('?').next().unwrap_or_default();
-    let Some((server, _)) = head.split_once('/') else {
-        return false;
-    };
-    let brackets_close = !server.starts_with('[') || server.contains(']');
-    !server.is_empty() && brackets_close && has_video_extension(&format!("{head}{fragment}"))
+    let path = format!("{head}{fragment}");
+    head.contains('/') && server_reads(head) && has_video_extension(&unescaped(&path))
 }
 
 /// Whether the image at `path` is a video, and where it is.
 pub fn classify(path: &str) -> Option<VideoLocation> {
     let path = path.trim();
-    if after(path, "rtsp://").is_some() || after(path, "rtsps://").is_some() {
-        return Some(VideoLocation::Network);
+    if let Some(rest) = after(path, "rtsp://").or_else(|| after(path, "rtsps://")) {
+        return server_reads(rest).then_some(VideoLocation::Network);
     }
     if let Some(rest) = after(path, "http://").or_else(|| after(path, "https://")) {
         return web_video(rest).then_some(VideoLocation::Network);

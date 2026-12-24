@@ -4,6 +4,7 @@
 use std::time::Duration;
 
 use super::parse;
+use crate::info::Matrix;
 use crate::{Rate, Size};
 
 const PLAIN: &str = "[STREAM]\nwidth=64\nheight=48\nr_frame_rate=10/1\navg_frame_rate=10/1\n\
@@ -39,6 +40,27 @@ avg_frame_rate=30000/1001\nduration=N/A\n[/STREAM]\n[FORMAT]\nduration=2.023000\
     assert_eq!(
         info.and_then(|i| i.duration),
         Some(Duration::from_millis(2023))
+    );
+    assert_eq!(info.and_then(|i| i.video_length), None);
+    let plain = parse(PLAIN).and_then(|i| i.video_length);
+    assert_eq!(plain, Some(Duration::from_secs(1)));
+}
+
+#[test]
+fn a_video_that_names_its_matrix_keeps_it() {
+    let tagged = |matrix: &str| {
+        let line = format!("height=48\ncolor_space={matrix}");
+        parse(&PLAIN.replace("height=48", &line)).map(|i| i.assumed_matrix)
+    };
+    for matrix in ["bt709", "bt470bg", "bt2020nc", "gbr"] {
+        assert_eq!(tagged(matrix), Some(None), "{matrix}");
+    }
+    assert_eq!(tagged("unknown"), Some(Some(Matrix::Bt601)));
+    // A video stored upright: the rule reads the height as stored.
+    let tall = PLAIN.replace("height=48", "height=1080\nrotation=90");
+    assert_eq!(
+        parse(&tall).and_then(|i| i.assumed_matrix),
+        Some(Matrix::Bt709)
     );
 }
 

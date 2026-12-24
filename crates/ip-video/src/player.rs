@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
+use crate::playlist;
 use crate::shared::Shared;
 use crate::worker::{Job, Worker};
 use crate::{Ffmpeg, Size, VideoError, VideoFrame, VideoInfo};
@@ -22,7 +23,9 @@ pub struct PlayerOptions {
     pub stall_timeout: Duration,
     /// Wait before starting again after a failure.
     pub retry_delay: Duration,
-    /// Processes in a row without a frame after which the video is given up.
+    /// Processes in a row without a frame after which a video that never played is
+    /// given up. One that did play is reported as retrying, and tried again with the wait
+    /// doubling up to 30 seconds.
     pub attempts: u32,
 }
 
@@ -48,7 +51,10 @@ pub enum PlayerState {
     Playing,
     /// Held on a picture.
     Paused,
-    /// Given up, with what `ffmpeg` said last.
+    /// It was playing and no frame comes any more: it goes on trying, with what
+    /// `ffmpeg` said last. The latest frame stays.
+    Retrying(String),
+    /// It never played and was given up, with what `ffmpeg` said last. Open it again.
     Failed(String),
 }
 
@@ -73,14 +79,15 @@ impl VideoPlayer {
         if let Some(size) = options.size {
             size.frame_bytes()?;
         }
-        let info = ffmpeg.probe(file)?;
+        let file = playlist::target(file)?;
+        let info = ffmpeg.read(&file)?;
         ffmpeg.check_raw_video()?;
         let size = options.size.unwrap_or(info.size);
         size.frame_bytes()?;
         let shared = Arc::new(Shared::new(size, options.paused));
         let job = Job {
             program: ffmpeg.program().to_owned(),
-            file: file.to_owned(),
+            file,
             info,
             options,
         };
@@ -108,10 +115,14 @@ impl VideoPlayer {
 
     /// Asks for another size, `None` for the size of the video. `ffmpeg` is started
     /// again, from the beginning of the video: call it when a size has settled. Until the
-    /// first new frame the latest one keeps the old size.
+    /// first new frame the latest one keeps the old size. A player that has
+    /// [`Failed`](PlayerState::Failed) does not start again: it answers with an error.
     pub fn resize(&self, size: Option<Size>) -> Result<(), VideoError> {
         let size = size.unwrap_or(self.info.size);
         size.frame_bytes()?;
+        if let PlayerState::Failed(reason) = self.state() {
+            return Err(VideoError::GivenUp(reason));
+        }
         self.shared.change(|state| {
             if state.size != size {
                 state.size = size;
@@ -145,8 +156,11 @@ impl VideoPlayer {
     /// What the player is doing.
     pub fn state(&self) -> PlayerState {
         let state = self.shared.lock();
-        match (&state.failed, state.paused, &state.latest) {
-            (Some(reason), _, _) => PlayerState::Failed(reason.clone()),
+        if let Some(reason) = &state.failed {
+            return PlayerState::Failed(reason.clone());
+        }
+        match (&state.trouble, state.paused, &state.latest) {
+            (Some(reason), _, _) => PlayerState::Retrying(reason.clone()),
             (None, true, _) => PlayerState::Paused,
             (None, false, None) => PlayerState::Starting,
             (None, false, Some(_)) => PlayerState::Playing,

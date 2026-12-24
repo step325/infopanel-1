@@ -61,6 +61,57 @@ fn network_paths_observed_by_the_oracle() {
     }
 }
 
+/// .NET decodes the escapes of letters before it looks at the extension, and refuses
+/// an address whose server or port it cannot read.
+#[test]
+fn escapes_and_servers_observed_by_the_oracle() {
+    for path in [
+        "http://host/clip%2Emp4",
+        "http://host/clip%2emp4",
+        "http://host/clip.%6D%70%34",
+        "http://host/clip.%4Dp4",
+        "http://host/a%20b.mp4",
+        "http://host/a%2Fclip.mp4",
+        "http://host/clip%2Qmp4.mp4",
+        "http://host/clip%C3%A9.mp4",
+        "http://host:/clip.mp4",
+        "http://host:0/clip.mp4",
+        "http://host:65535/clip.mp4",
+        "http://host:00080/clip.mp4",
+        "http://user:abc@host/clip.mp4",
+        "http://[::1]:80/clip.mp4",
+        "http://[::1]/clip.mp4",
+        "http://[::1]x/clip.mp4",
+    ] {
+        assert_eq!(classify(path), Some(Network), "{path:?}");
+    }
+    for path in [
+        "http://host/clip.mp4%3Fx",
+        "http://host/clip.mp4%23a",
+        "http://host/clip.mp4%2F",
+        "http://host/clip%252Emp4",
+        "http://host/clip.mp4%",
+        "http://host/clip.mp4%20",
+        "http://ho%73t/clip.mp4",
+        "http://ho st/clip.mp4",
+        "http://host:65536/clip.mp4",
+        "http://host:99999/clip.mp4",
+        "http://host:abc/clip.mp4",
+        "http://host:-1/clip.mp4",
+        "http://host:+80/clip.mp4",
+        "http://a@b@host/clip.mp4",
+        "http://:80/clip.mp4",
+        "http://a:b:80/clip.mp4",
+        "rtsp://host:99999/stream",
+        "rtsp://host:abc/stream",
+        "rtsp://[bad/stream",
+        "rtsp://user:p@ss@camera:554/stream",
+        "rtsp:///stream",
+    ] {
+        assert_eq!(classify(path), None, "{path:?}");
+    }
+}
+
 /// Where this port differs: the oracle refused these on Linux, because .NET asks for a
 /// drive or a scheme, and the original only runs on Windows.
 #[test]

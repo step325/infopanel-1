@@ -7,8 +7,21 @@
 //!
 //! Limits of this first version:
 //! - **No sound.** The volume of the elements is ignored.
-//! - **Files only.** `rtsp` and `http` videos are recognised and not played.
+//! - **Files only.** `rtsp` and `http` videos are recognised and not played, and neither
+//!   is a list that leads to them: an `.m3u` whose first entry is an address, or an
+//!   `.m3u8` with segments on the network, is refused.
+//! - **No video bar.** The progress line and the times that the original draws over a
+//!   video (`Drawing/PanelDraw.cs`) are deferred.
+//! - **No HDR.** PQ and HLG videos are not tone mapped (the original applies Hable):
+//!   they look washed out.
 //! - Software decoding only.
+//!
+//! Differences from the original, on purpose: the size of a video turned by a quarter is
+//! the one it is shown with (see [`VideoInfo`]), and a relative entry of an `.m3u` is
+//! taken from the folder of the list.
+//!
+//! As in the original, a video that declares no color matrix is read as BT.601 up to 576
+//! lines and as BT.709 above.
 //!
 //! FFmpeg is not built in: a full build, beside the program or in `PATH`, is run, with the path of
 //! the video as an argument of its own, never through a shell. If this program dies, however
@@ -24,6 +37,7 @@ mod info;
 mod location;
 mod pass;
 mod player;
+mod playlist;
 mod probe;
 mod process;
 mod schedule;

@@ -84,7 +84,50 @@ impl fmt::Display for Rate {
     }
 }
 
+/// The matrix that turns the colors of a video into RGB, when the file declares none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Matrix {
+    Bt601,
+    Bt709,
+}
+
+impl Matrix {
+    /// The rule of the player of the original (`VideoStream.Refresh` of FlyleafLib).
+    fn of_height(height: u32) -> Self {
+        match height <= 576 {
+            true => Self::Bt601,
+            false => Self::Bt709,
+        }
+    }
+
+    /// Its name for the `scale` filter.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Bt601 => "bt601",
+            Self::Bt709 => "bt709",
+        }
+    }
+}
+
+/// What the header of a file says, as stored in it.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Header {
+    pub(crate) size: Size,
+    /// Rotation to apply.
+    pub(crate) degrees: Option<f64>,
+    pub(crate) frame_rate: Option<Rate>,
+    /// Length of the video stream.
+    pub(crate) video_seconds: Option<f64>,
+    /// Length of the whole file, with its sound.
+    pub(crate) file_seconds: Option<f64>,
+    pub(crate) declares_matrix: bool,
+}
+
 /// A video as it is shown: a quarter turn written in the file is already applied.
+///
+/// This differs from the original on purpose: it reports the size as stored, so a video
+/// filmed upright by a phone has its sides swapped there and an image element with an
+/// automatic size changes its proportions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VideoInfo {
     /// Size of the picture.
@@ -93,29 +136,34 @@ pub struct VideoInfo {
     pub frame_rate: Rate,
     /// Length, if the file says it.
     pub duration: Option<Duration>,
+    /// Length of the video alone, when the file tells it apart from the sound.
+    pub(crate) video_length: Option<Duration>,
+    /// What to convert the colors with, if the file does not say.
+    pub(crate) assumed_matrix: Option<Matrix>,
+}
+
+fn length(seconds: Option<f64>) -> Option<Duration> {
+    seconds
+        .and_then(|s| Duration::try_from_secs_f64(s).ok())
+        .filter(|d| !d.is_zero())
 }
 
 impl VideoInfo {
-    /// From the values as stored: `degrees` of rotation and `seconds` of length.
-    pub(crate) fn new(
-        stored: Size,
-        degrees: Option<f64>,
-        frame_rate: Option<Rate>,
-        seconds: Option<f64>,
-    ) -> Self {
-        let turned = degrees.is_some_and(|d| (d.abs().round() as u64) % 180 == 90);
-        let size = match turned {
+    pub(crate) fn new(header: Header) -> Self {
+        let stored = header.size;
+        let quarter = |d: f64| (d.abs().round() as u64) % 180 == 90;
+        let size = match header.degrees.is_some_and(quarter) {
             true => Size::new(stored.height, stored.width),
             false => stored,
         };
-        let duration = seconds
-            .and_then(|s| Duration::try_from_secs_f64(s).ok())
-            .filter(|d| !d.is_zero());
-        let frame_rate = frame_rate.unwrap_or(Rate::DEFAULT);
+        let video_length = length(header.video_seconds);
+        let matrix = Matrix::of_height(stored.height);
         Self {
             size,
-            frame_rate,
-            duration,
+            frame_rate: header.frame_rate.unwrap_or(Rate::DEFAULT),
+            duration: video_length.or_else(|| length(header.file_seconds)),
+            video_length,
+            assumed_matrix: (!header.declares_matrix).then_some(matrix),
         }
     }
 }

@@ -10,7 +10,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{TestResult, frames, scratch};
-use ip_video::{Ffmpeg, PlayerOptions, PlayerState, VideoPlayer};
+use ip_video::{Ffmpeg, PlayerOptions, PlayerState, VideoError, VideoPlayer};
 
 const MS: Duration = Duration::from_millis(1);
 
@@ -57,7 +57,30 @@ fn after_three_runs_without_a_frame_it_gives_up_and_says_why() -> TestResult {
         assert!(reason.contains(said), "{name}: {reason}");
         assert_eq!(runs(&log), 3, "{name}");
         assert!(player.latest().is_none());
+        // Nothing starts it again: whoever asks is told.
+        let answer = player.resize(None);
+        assert!(matches!(answer, Err(VideoError::GivenUp(_))), "{answer:?}");
     }
+    Ok(())
+}
+
+#[test]
+fn a_video_that_was_playing_is_tried_again_until_it_is_back() -> TestResult {
+    let (player, log) = open("gap")?;
+    let first = frames(&player, 0, 1)?;
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let reason = loop {
+        if let PlayerState::Retrying(reason) = player.state() {
+            break reason;
+        }
+        assert!(Instant::now() < deadline, "{:?}", player.state());
+        thread::sleep(20 * MS);
+    };
+    assert!(reason.contains("share gone"), "{reason}");
+    player.resize(None)?;
+    frames(&player, first[0].sequence, 1)?;
+    assert!(runs(&log) >= 6);
+    assert_ne!(player.state(), PlayerState::Retrying(reason));
     Ok(())
 }
 

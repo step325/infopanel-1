@@ -1,6 +1,27 @@
 //! The description `ffmpeg -i` writes on its error output.
 
+use crate::info::Header;
 use crate::{Rate, Size, VideoInfo};
+
+/// The names FFmpeg gives the color matrices.
+const MATRICES: [&str; 16] = [
+    "gbr",
+    "bt709",
+    "fcc",
+    "bt470bg",
+    "smpte170m",
+    "smpte240m",
+    "ycgco",
+    "bt2020nc",
+    "bt2020c",
+    "smpte2085",
+    "chroma-derived-nc",
+    "chroma-derived-c",
+    "ictcp",
+    "ipt-c2",
+    "ycgco-re",
+    "ycgco-ro",
+];
 
 /// What the description says.
 #[derive(Debug, PartialEq, Eq)]
@@ -67,20 +88,40 @@ fn rotation(line: &str) -> Option<f64> {
     rest.split_whitespace().next()?.parse().ok()
 }
 
-fn stream(line: &str) -> Option<(Size, Option<Rate>)> {
+/// `yuv420p(tv, bt709/unknown/unknown, progressive)`: the matrix is the first of the
+/// three names, or the only one when they agree.
+fn declares_matrix(format: &str) -> bool {
+    let inside = format.split_once('(').map(|(_, inside)| inside);
+    inside.is_some_and(|inside| {
+        inside.trim_end_matches(')').split(',').any(|item| {
+            let name = item.split('/').next().unwrap_or_default().trim();
+            MATRICES.contains(&name)
+        })
+    })
+}
+
+/// The header as far as the line of a video stream tells it.
+fn stream(line: &str) -> Option<Header> {
     let line = line.trim();
     let shown = line.starts_with("Stream #") && !line.contains("(attached pic)");
     let (_, description) = line.split_once(": Video: ").filter(|_| shown)?;
     let parts = parts(description);
     let size = parts.iter().copied().find_map(size_of)?;
     let find = |unit| parts.iter().find_map(|part| rate_of(part, unit));
-    Some((size, find(" fps").or_else(|| find(" tbr"))))
+    Some(Header {
+        size,
+        degrees: None,
+        frame_rate: find(" fps").or_else(|| find(" tbr")),
+        video_seconds: None,
+        file_seconds: None,
+        declares_matrix: parts.get(1).is_some_and(|format| declares_matrix(format)),
+    })
 }
 
 /// Reads the description of one input.
 pub(super) fn parse(text: &str) -> Banner {
     let mut lines = text.lines();
-    let Some((size, rate)) = lines.by_ref().find_map(stream) else {
+    let Some(header) = lines.by_ref().find_map(stream) else {
         let described = text.lines().any(|line| line.starts_with("Input #"));
         return match described {
             true => Banner::NoVideo,
@@ -95,7 +136,12 @@ pub(super) fn parse(text: &str) -> Banner {
         let rest = line.trim().strip_prefix("Duration: ")?;
         seconds(rest.split(',').next()?)
     });
-    Banner::Video(VideoInfo::new(size, turned, rate, duration))
+    // The one duration printed is the file's: it says nothing of the video alone.
+    Banner::Video(VideoInfo::new(Header {
+        degrees: turned,
+        file_seconds: duration,
+        ..header
+    }))
 }
 
 #[cfg(test)]

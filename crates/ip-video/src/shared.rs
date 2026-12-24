@@ -16,7 +16,10 @@ pub(crate) struct State {
     /// Generation of the latest frame.
     shown: Option<u64>,
     pub(crate) latest: Option<VideoFrame>,
+    /// Why the video was given up.
     pub(crate) failed: Option<String>,
+    /// Why the last attempts gave no picture, while it goes on trying.
+    pub(crate) trouble: Option<String>,
 }
 
 impl State {
@@ -42,6 +45,7 @@ impl Shared {
             shown: None,
             latest: None,
             failed: None,
+            trouble: None,
         };
         Self {
             state: Mutex::new(state),
@@ -110,6 +114,7 @@ impl Shared {
         self.change(|state| {
             if !state.over(generation) {
                 state.shown = Some(generation);
+                state.trouble = None;
                 old = state.latest.replace(frame);
             }
         });

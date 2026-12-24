@@ -15,7 +15,7 @@ saltato=""
 aiutante_libre() {
   echo "== aiutante LibreHardwareMonitor (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltato=" (SALTATO: aiutante C#, dotnet non trovato)"
+    saltato+=" (SALTATO: aiutante C#, dotnet non trovato)"
     echo "SALTATO: dotnet non trovato, aiutante C# non compilato né provato"
     return
   fi
@@ -35,7 +35,7 @@ aiutante_libre() {
 host_plugin() {
   echo "== host dei plugin (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltato=" (SALTATO: host dei plugin C#, dotnet non trovato)"
+    saltato+=" (SALTATO: host dei plugin C#, dotnet non trovato)"
     echo "SALTATO: dotnet non trovato, host C# non compilato né provato"
     return
   fi
@@ -47,6 +47,17 @@ host_plugin() {
   IP_PLUGIN_HOST="$PWD/tools/oracle/plugin-host/$uscita/InfoPanel.Plugins.Host.dll" \
     IP_PLUGIN_DLL="$PWD/tools/oracle/plugin-wire/plugin/$uscita/WirePlugin.dll" \
     cargo test -p ip-plugins -j 4 --test host_live -- --ignored
+}
+
+# Le prove di ip-video con file veri escono subito, e passano, se ffmpeg non c'è.
+prove_video() {
+  if ! command -v ffmpeg >/dev/null; then
+    saltato+=" (SALTATO: prove video, ffmpeg non trovato)"
+    echo "SALTATO: ffmpeg non trovato, nessun video provato"
+  elif ! command -v ffprobe >/dev/null; then
+    saltato+=" (SALTATO: lettura con ffprobe, non trovato)"
+    echo "SALTATO: ffprobe non trovato, lettura dei video provata solo con ffmpeg"
+  fi
 }
 
 echo "== fmt"
@@ -62,6 +73,9 @@ for crate in "${crates[@]}"; do
   fi
   if [ "$crate" = ip-plugins ]; then
     host_plugin
+  fi
+  if [ "$crate" = ip-video ]; then
+    prove_video
   fi
 done
 

@@ -8,14 +8,20 @@ use std::path::Path;
 use std::time::Duration;
 
 use self::banner::Banner;
-use crate::{Ffmpeg, VideoError, VideoInfo, args, process};
+use crate::{Ffmpeg, VideoError, VideoInfo, args, playlist, process};
 
 /// Longest a program may take to describe a file, on a slow disk too.
 const LIMIT: Duration = Duration::from_secs(20);
 
 impl Ffmpeg {
     /// Reads the video without playing it. Blocks while a program looks at the file.
+    /// For an `.m3u` list, reads its first entry.
     pub fn probe(&self, file: &Path) -> Result<VideoInfo, VideoError> {
+        self.read(&playlist::target(file)?)
+    }
+
+    /// Reads a video that is not a list to be opened here.
+    pub(crate) fn read(&self, file: &Path) -> Result<VideoInfo, VideoError> {
         if !file.is_file() {
             return Err(VideoError::FileNotFound(file.to_owned()));
         }
@@ -43,6 +49,10 @@ impl Ffmpeg {
         match banner::parse(&output.stderr) {
             Banner::Video(info) => Ok(info),
             Banner::NoVideo => Err(VideoError::NoVideo(file.to_owned())),
+            // What FFmpeg says when a list asks for more than `file`.
+            Banner::Unreadable if output.stderr.contains("not on whitelist") => {
+                Err(VideoError::NetworkList(file.to_owned()))
+            }
             Banner::Unreadable => {
                 let said = output.stderr.lines().rev().find(|l| !l.trim().is_empty());
                 let reason = said.unwrap_or("ffmpeg said nothing").trim().to_owned();

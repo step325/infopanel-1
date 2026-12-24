@@ -21,4 +21,12 @@ case "$video" in
     *silent*) exec sleep 60 ;;
     # One frame of 4 by 2, then nothing.
     *stalls*) head -c 32 /dev/zero; exec sleep 60 ;;
+    # One frame, then gone for the next four runs, as a share that drops and comes back.
+    *gap*)
+        run=$(wc -l < "$video.runs")
+        if [ "$run" -ge 2 ] && [ "$run" -le 5 ]; then
+            echo "share gone" >&2
+            exit 1
+        fi
+        head -c 32 /dev/zero ;;
 esac

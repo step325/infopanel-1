@@ -5,6 +5,7 @@
 use std::time::Duration;
 
 use super::{Banner, parse};
+use crate::info::Matrix;
 use crate::{Rate, Size, VideoInfo};
 
 const PLAIN: &str = "Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'plain.mp4':\n\
@@ -70,6 +71,28 @@ fn sound_alone_is_not_a_video() {
 fn an_error_is_not_a_banner() {
     let error = "x.mp4: Invalid data found when processing input\n";
     assert_eq!(parse(error), Banner::Unreadable);
+}
+
+/// The formats of the first three lines were observed, the others are made up.
+#[test]
+fn a_video_that_names_its_matrix_keeps_it() {
+    let assumed = |format: &str| {
+        let text = PLAIN.replace("yuv420p,", &format!("{format},"));
+        video(&text).map(|i| i.assumed_matrix)
+    };
+    for format in [
+        "yuv420p(tv, bt709/unknown/unknown, progressive)",
+        "rgb24(pc, gbr/unknown/unknown, progressive)",
+        "yuv420p(tv, progressive)",
+        "yuv420p(tv, bt709)",
+        "yuv420p10le(tv, bt2020nc/bt2020/smpte2084)",
+    ] {
+        let named = format.contains("bt") || format.contains("gbr");
+        let expected = (!named).then_some(Matrix::Bt601);
+        assert_eq!(assumed(format), Some(expected), "{format}");
+    }
+    let primaries_alone = "yuv420p(tv, unknown/bt709/unknown)";
+    assert_eq!(assumed(primaries_alone), Some(Some(Matrix::Bt601)));
 }
 
 /// Made up: a cover picture beside the video, a tag with digits around an `x`, and a

@@ -15,6 +15,20 @@ string[] paths =
     "rtmp://camera/stream.flv", "http://host/clip.mp4", "http://host/clip.mp4?sig=a.png",
     "https://host/photo.png?name=a.mp4", "https://host/live.m3u8", "https://host/clip.mp4#part",
     "http://host/", "http://host.mp4", "ftp://host/clip.mp4", "http://[bad/clip.mp4",
+    // Percent escapes and ports, which .NET reads before it looks at the extension.
+    "http://host/clip%2Emp4", "http://host/clip%2emp4", "http://host/clip.%6D%70%34",
+    "http://host/a%20b.mp4", "http://host/clip.mp4%3Fx", "http://host/clip.mp4%23a",
+    "http://host/clip.mp4%2F", "http://host/a%2Fclip.mp4", "http://host/clip%252Emp4",
+    "http://host/clip%2Qmp4.mp4", "http://host/clip.mp4%", "http://host/clip%C3%A9.mp4",
+    "http://host/clip.mp4%20", "http://host/clip.%4Dp4", "http://ho%73t/clip.mp4",
+    "http://host:/clip.mp4", "http://host:0/clip.mp4", "http://host:8080/clip.mp4",
+    "http://host:65535/clip.mp4", "http://host:65536/clip.mp4", "http://host:99999/clip.mp4",
+    "http://host:abc/clip.mp4", "http://host:-1/clip.mp4", "http://host:+80/clip.mp4",
+    "http://host:00080/clip.mp4", "http://user:abc@host/clip.mp4", "http://a@b@host/clip.mp4",
+    "http://[::1]:80/clip.mp4", "http://[::1]/clip.mp4", "http://[::1]x/clip.mp4",
+    "http://ho st/clip.mp4", "http://:80/clip.mp4", "http://a:b:80/clip.mp4",
+    "rtsp://host:99999/stream", "rtsp://host:abc/stream", "rtsp://[bad/stream",
+    "rtsp://user:p@ss@camera:554/stream", "rtsp:///stream",
 ];
 
 foreach (var path in paths)

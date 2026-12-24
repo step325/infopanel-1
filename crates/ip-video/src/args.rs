@@ -3,7 +3,7 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use crate::{Rate, Size};
+use crate::{Size, VideoInfo};
 
 /// A video, or a playlist inside one, may only open what is on this computer.
 const PROTOCOLS: &str = "file,crypto,data";
@@ -20,9 +20,14 @@ fn words(words: &[&str]) -> impl Iterator<Item = OsString> {
     words.iter().map(OsString::from)
 }
 
-/// Raw BGRA frames of `size` at `rate` on the standard output, the video played
-/// `repetitions` times.
-pub(crate) fn playback(file: &Path, size: Size, rate: Rate, repetitions: u32) -> Vec<OsString> {
+/// Raw BGRA frames of `size` at the rate of the video on the standard output, the video
+/// played `repetitions` times.
+pub(crate) fn playback(
+    file: &Path,
+    size: Size,
+    info: &VideoInfo,
+    repetitions: u32,
+) -> Vec<OsString> {
     let mut args: Vec<OsString> = words(&["-hide_banner", "-loglevel", "error", "-nostdin"])
         .chain(words(&["-protocol_whitelist", PROTOCOLS]))
         .collect();
@@ -37,7 +42,13 @@ pub(crate) fn playback(file: &Path, size: Size, rate: Rate, repetitions: u32) ->
     args.extend(words(&["-filter_threads", "1", "-vf"]));
     // The scale is always there: it fixes the bytes of a frame, whatever the file holds.
     let Size { width, height } = size;
-    args.push(format!("fps={rate},scale={width}:{height}:flags=bilinear").into());
+    let rate = info.frame_rate;
+    let mut filter = format!("fps={rate},scale={width}:{height}:flags=bilinear");
+    if let Some(matrix) = info.assumed_matrix {
+        filter.push_str(":in_color_matrix=");
+        filter.push_str(matrix.name());
+    }
+    args.push(filter.into());
     args.extend(words(&["-f", "rawvideo", "-pix_fmt", "bgra", "pipe:1"]));
     args
 }
@@ -49,7 +60,7 @@ pub(crate) fn encoders() -> Vec<OsString> {
 
 /// What `ffprobe` is asked.
 pub(crate) fn report(file: &Path) -> Vec<OsString> {
-    let entries = "stream=width,height,avg_frame_rate,r_frame_rate,duration\
+    let entries = "stream=width,height,color_space,avg_frame_rate,r_frame_rate,duration\
                    :stream_side_data=rotation:format=duration";
     words(&["-v", "error", "-protocol_whitelist", PROTOCOLS])
         .chain(words(&["-select_streams", "V:0", "-show_entries", entries]))

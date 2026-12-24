@@ -11,6 +11,8 @@ const SHORTEST_PASS: Duration = Duration::from_secs(2);
 const MOST_REPETITIONS: u32 = 1000;
 /// How long before the end of a pass the process of the next one is started.
 const LEAD: Duration = Duration::from_secs(1);
+/// Longest wait between two attempts on a video that was playing.
+const LONGEST_WAIT: Duration = Duration::from_secs(30);
 
 /// The beat of the frames.
 #[derive(Debug)]
@@ -54,23 +56,43 @@ pub(crate) fn repetitions(duration: Option<Duration>) -> u32 {
     u32::try_from(times).map_or(MOST_REPETITIONS, |t| t.clamp(1, MOST_REPETITIONS))
 }
 
-/// Instant of the video shown by the given frame of a process.
-pub(crate) fn position(
-    rate: Rate,
-    frame: u64,
-    duration: Option<Duration>,
-    repetitions: u32,
-) -> Duration {
-    let per_play = duration
-        .filter(|_| repetitions > 1)
-        .map(|d| rate.frames_in(d).max(1));
-    rate.time_of(per_play.map_or(frame, |frames| frame % frames))
+/// Frames of one play of the video: from the length of its stream, or from a whole
+/// pass that played it once. The length of the file also counts a longer sound.
+pub(crate) fn frames_of_a_play(info: &VideoInfo, measured: Option<u64>) -> Option<u64> {
+    let stated = info
+        .video_length
+        .map(|d| info.frame_rate.frames_in(d).max(1));
+    stated.or(measured)
 }
 
-/// Frames a process is expected to send, if the video says how long it is.
-pub(crate) fn expected_frames(info: &VideoInfo) -> Option<u64> {
-    let once = info.frame_rate.frames_in(info.duration?);
-    Some(once * u64::from(repetitions(info.duration)))
+/// How many times one process plays a video of so many frames; once if nobody knows.
+pub(crate) fn repetitions_of(rate: Rate, play: Option<u64>) -> u32 {
+    repetitions(play.map(|frames| rate.time_of(frames)))
+}
+
+/// Instant of the video shown by the given frame of a process.
+pub(crate) fn position(rate: Rate, frame: u64, play: Option<u64>, repetitions: u32) -> Duration {
+    let per_play = play.filter(|_| repetitions > 1);
+    rate.time_of(per_play.map_or(frame, |frames| frame % frames.max(1)))
+}
+
+/// Frames a process is expected to send: what a whole play sent, or what the header
+/// says, and failing both the length of the file.
+pub(crate) fn expected_frames(
+    info: &VideoInfo,
+    measured: Option<u64>,
+    repetitions: u32,
+) -> Option<u64> {
+    let of_file = || Some(info.frame_rate.frames_in(info.duration?));
+    let play = measured.or_else(|| frames_of_a_play(info, None));
+    Some(play.or_else(of_file)? * u64::from(repetitions))
+}
+
+/// Wait before the next attempt, after so many passes in a row without a frame: past
+/// `attempts` it doubles every time, up to 30 seconds.
+pub(crate) fn backoff(delay: Duration, failures: u32, attempts: u32) -> Duration {
+    let doubled = 2u32.saturating_pow(failures.saturating_sub(attempts));
+    delay.saturating_mul(doubled).min(LONGEST_WAIT).max(delay)
 }
 
 /// Whether the process of the next pass should be running by now.
