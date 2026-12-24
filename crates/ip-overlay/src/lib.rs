@@ -23,8 +23,9 @@
 //!   on, where the original answers to nothing there;
 //! - a new place or size, or a change of the monitors, that arrives during a drag waits
 //!   for the release, where the original moves the window under the pointer;
-//! - a window whose monitor is missing at the release, hidden as in the original, keeps
-//!   that monitor in its profile, where the original saves the nearest one;
+//! - a window left where its monitor was, missing at the release and hidden as in the
+//!   original, keeps that monitor in its profile, where the original saves the nearest
+//!   one;
 //! - there is no OpenGL mode: a profile that asks for it is transparent like the others.
 //!
 //! "Fill screen" is not a command of these windows: `ip_platform::fill` changes the

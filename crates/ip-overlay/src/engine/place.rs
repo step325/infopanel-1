@@ -22,7 +22,10 @@ impl<D: Desktop> Engine<D> {
         let all: Vec<Guid> = self.windows.keys().copied().collect();
         for id in all {
             match self.windows.get_mut(&id).and_then(|w| w.drag.as_mut()) {
-                Some(drag) => (drag.deferred, drag.rearranged) = (true, true),
+                Some(drag) => {
+                    (drag.deferred, drag.rearranged) = (true, true);
+                    drag.seen.extend(layout(&self.monitors));
+                }
                 None if placing != Some(id) => self.relocate(id),
                 None => {}
             }
@@ -85,8 +88,8 @@ impl<D: Desktop> Engine<D> {
     /// The system announced a change of the displays: the monitors are listed again and
     /// every window that is not being dragged is put where its profile says, as the
     /// system may have moved it (`SystemEvents_DisplaySettingsChanged`). A dragged one
-    /// waits for the release, unless the monitors were rearranged and its profile has
-    /// none left to be on, and then it is hidden at once.
+    /// waits for the release, unless its profile has no monitor left to be on, and then
+    /// it is hidden at once, also when the list was already up to date.
     pub fn monitors_changed(&mut self) {
         let listed = self.refresh_monitors(None);
         self.tell_all_if_unlisted(&listed);
@@ -96,7 +99,7 @@ impl<D: Desktop> Engine<D> {
             let dragged = self.windows.get(&id).is_some_and(|w| w.drag.is_some());
             // A rearrangement has placed the resting windows already.
             let due = match dragged {
-                true => rearranged && self.has_no_monitor(id),
+                true => self.has_no_monitor(id),
                 false => !rearranged,
             };
             if due {

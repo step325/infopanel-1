@@ -126,9 +126,10 @@ fn new_size(profile: &mut Profile, drag: &Drag, rect: Rect) -> Option<OverlayEve
 
 /// Gives the profile the place the drag left, and says it. Nothing is saved of a click
 /// that moves nothing, where the original would give the profile the monitor it had only
-/// fallen back to; nor when the monitor of the profile is gone; nor when the monitors
-/// were rearranged and the pointer has not moved the window since (`unmoved`); nor of a
-/// position that was on a monitor which has gone and is on none now.
+/// fallen back to; nor when the monitors were rearranged and the pointer has not moved
+/// the window since (`unmoved`); nor of a position that was on a monitor which has
+/// changed and is on none now; nor when the monitor of the profile is gone and the window
+/// was left where one has disappeared.
 fn new_place(
     profile: &mut Profile,
     monitors: &[Monitor],
@@ -141,7 +142,8 @@ fn new_place(
         y: rect.y,
     };
     let still = (rect.x, rect.y) == (drag.start.x, drag.start.y);
-    let gone = place(monitors, profile) == Placement::Hidden;
+    let gone = place(monitors, profile) == Placement::Hidden
+        && on_a_vanished_monitor(&drag.seen, monitors, corner);
     let lost = unmoved || left_behind(&drag.seen, monitors, corner);
     if still || gone || lost || !remember(profile, monitors, rect.x, rect.y) {
         return None;
@@ -153,12 +155,23 @@ fn new_place(
     }))
 }
 
-/// Whether `at` was on a monitor that is not there any more, and no other holds it now.
-/// A point past the edges of monitors that are still there is not lost.
+/// Whether `at` was on a monitor, as seen during the drag, that is not the same now
+/// (name and bounds), and no monitor holds it now. A point past the edges of monitors
+/// that have not changed is not lost.
 fn left_behind(seen: &[(String, Rect)], now: &[Monitor], at: Point) -> bool {
-    let there = |name: &String| now.iter().any(|monitor| &monitor.device_name == name);
-    let was_on_one_gone = seen
+    let same = |name: &String, bounds: Rect| {
+        now.iter()
+            .any(|monitor| &monitor.device_name == name && monitor.bounds == bounds)
+    };
+    let was_on_one_changed = seen
         .iter()
-        .any(|(name, bounds)| holds(*bounds, at) && !there(name));
-    was_on_one_gone && !now.iter().any(|monitor| holds(monitor.bounds, at))
+        .any(|(name, bounds)| holds(*bounds, at) && !same(name, *bounds));
+    was_on_one_changed && !now.iter().any(|monitor| holds(monitor.bounds, at))
+}
+
+/// Whether `at` was on a monitor, as seen during the drag, whose name is not there now.
+fn on_a_vanished_monitor(seen: &[(String, Rect)], now: &[Monitor], at: Point) -> bool {
+    seen.iter().any(|(name, bounds)| {
+        holds(*bounds, at) && !now.iter().any(|monitor| &monitor.device_name == name)
+    })
 }

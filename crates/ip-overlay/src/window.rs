@@ -33,7 +33,7 @@ pub(crate) struct Drag {
     pub deferred: bool,
     /// The monitors were rearranged and the pointer has not moved the window since.
     pub rearranged: bool,
-    /// The monitors there were when it began.
+    /// The monitors there were when it began, then each list that came during it.
     pub seen: Layout,
 }
 
