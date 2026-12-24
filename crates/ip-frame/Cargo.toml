@@ -1,0 +1,19 @@
+[package]
+name = "ip-frame"
+description = "Fotogramma in memoria, conversioni di pixel dei pannelli e codifica JPEG con limite di dimensione."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror.workspace = true
+jpeg-encoder.workspace = true
+
+[dev-dependencies]
+zune-jpeg.workspace = true

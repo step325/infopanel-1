@@ -1,0 +1,376 @@
+turing normal F 81
+turing normal W 01 1500 cmd 0a001a6d00000000 00000000
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 0a001a6d00000000 00000000
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 6f001a6d00000000 00000000
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 0e001a6d0000000032 00000000
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 0a001a6d00000000 00000000
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 65001a6d0000000000001638 00000000
+turing normal W 01 1500 data 5688 jpeg
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 0e001a6d0000000050 00000000
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 0a001a6d00000000 00000000
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 65001a6d0000000000001638 00000000
+turing normal W 01 1500 data 5688 jpeg
+turing normal R 81 1500 512
+turing normal F 81
+turing normal W 01 1500 cmd 0e001a6d00000000 00000000
+turing normal R 81 1500 512
+turing sync-fails F 81
+turing sync-fails W 01 1500 cmd 0a001a6d00000000 00000000
+turing sync-fails R 81 1500 512
+turing sync-fails F 81
+turing sync-fails W 01 1500 cmd 0e001a6d00000000 00000000
+turing sync-fails R 81 1500 512
+turing sync-fails E Device not ready (sync failed)
+turing short-reply F 81
+turing short-reply W 01 1500 cmd 0a001a6d00000000 00000000
+turing short-reply R 81 1500 512
+turing short-reply F 81
+turing short-reply W 01 1500 cmd 0e001a6d00000000 00000000
+turing short-reply R 81 1500 512
+turing short-reply E Device not ready (sync failed)
+turing no-sync-after-light F 81
+turing no-sync-after-light W 01 1500 cmd 0a001a6d00000000 00000000
+turing no-sync-after-light R 81 1500 512
+turing no-sync-after-light F 81
+turing no-sync-after-light W 01 1500 cmd 0a001a6d00000000 00000000
+turing no-sync-after-light R 81 1500 512
+turing no-sync-after-light F 81
+turing no-sync-after-light W 01 1500 cmd 6f001a6d00000000 00000000
+turing no-sync-after-light R 81 1500 512
+turing no-sync-after-light F 81
+turing no-sync-after-light W 01 1500 cmd 0e001a6d0000000032 00000000
+turing no-sync-after-light R 81 1500 512
+turing no-sync-after-light F 81
+turing no-sync-after-light W 01 1500 cmd 0a001a6d00000000 00000000
+turing no-sync-after-light R 81 1500 512
+turing no-sync-after-light F 81
+turing no-sync-after-light W 01 1500 cmd 0e001a6d00000000 00000000
+turing no-sync-after-light R 81 1500 512
+turing no-sync-after-light E Device not ready (sync failed)
+turing silent-image F 81
+turing silent-image W 01 1500 cmd 0a001a6d00000000 00000000
+turing silent-image R 81 1500 512
+turing silent-image F 81
+turing silent-image W 01 1500 cmd 0a001a6d00000000 00000000
+turing silent-image R 81 1500 512
+turing silent-image F 81
+turing silent-image W 01 1500 cmd 6f001a6d00000000 00000000
+turing silent-image R 81 1500 512
+turing silent-image F 81
+turing silent-image W 01 1500 cmd 0e001a6d0000000032 00000000
+turing silent-image R 81 1500 512
+turing silent-image F 81
+turing silent-image W 01 1500 cmd 0a001a6d00000000 00000000
+turing silent-image R 81 1500 512
+turing silent-image F 81
+turing silent-image W 01 1500 cmd 65001a6d0000000000001638 00000000
+turing silent-image W 01 1500 data 5688 jpeg
+turing silent-image R 81 1500 512
+turing silent-image F 81
+turing silent-image W 01 1500 cmd 0e001a6d00000000 00000000
+turing silent-image R 81 1500 512
+turing silent-image E Draw failed
+lianli normal F 81
+lianli normal W 01 2000 cmd 0a001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 0a001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 7b001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 33001a6d000000000000000000000002 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 34001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 66001a6d0000000000000e55 04040404 +3669 png
+lianli normal R 81 200 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 65001a6d0000000000001634 04040404 +5684 jpeg
+lianli normal R 81 200 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 0f001a6d000000001e 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 0e001a6d0000000032 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 0a001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 65001a6d0000000000001638 04040404 +5688 jpeg
+lianli normal R 81 200 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 0e001a6d0000000050 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 0a001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 65001a6d0000000000001638 04040404 +5688 jpeg
+lianli normal R 81 200 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 7b001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli normal F 81
+lianli normal W 01 2000 cmd 0e001a6d00000000 04040404
+lianli normal R 81 2000 512
+lianli sync-fails F 81
+lianli sync-fails W 01 2000 cmd 0a001a6d00000000 04040404
+lianli sync-fails R 81 2000 512
+lianli sync-fails F 81
+lianli sync-fails W 01 2000 cmd 7b001a6d00000000 04040404
+lianli sync-fails R 81 2000 512
+lianli sync-fails F 81
+lianli sync-fails W 01 2000 cmd 0e001a6d00000000 04040404
+lianli sync-fails R 81 2000 512
+lianli sync-fails E Device not ready (sync failed)
+lianli short-reply F 81
+lianli short-reply W 01 2000 cmd 0a001a6d00000000 04040404
+lianli short-reply R 81 2000 512
+lianli short-reply F 81
+lianli short-reply W 01 2000 cmd 7b001a6d00000000 04040404
+lianli short-reply R 81 2000 512
+lianli short-reply F 81
+lianli short-reply W 01 2000 cmd 0e001a6d00000000 04040404
+lianli short-reply R 81 2000 512
+lianli short-reply E Device not ready (sync failed)
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 0a001a6d00000000 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 0a001a6d00000000 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 7b001a6d00000000 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 33001a6d000000000000000000000002 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 34001a6d00000000 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 66001a6d0000000000000e55 04040404 +3669 png
+lianli no-sync-after-light R 81 200 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 65001a6d0000000000001634 04040404 +5684 jpeg
+lianli no-sync-after-light R 81 200 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 0f001a6d000000001e 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 0e001a6d0000000032 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 0a001a6d00000000 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 7b001a6d00000000 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light F 81
+lianli no-sync-after-light W 01 2000 cmd 0e001a6d00000000 04040404
+lianli no-sync-after-light R 81 2000 512
+lianli no-sync-after-light E Device not ready (sync failed)
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0a001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0a001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 7b001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 33001a6d000000000000000000000002 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 34001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 66001a6d0000000000000e55 04040404 +3669 png
+lianli silent-image R 81 200 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 65001a6d0000000000001634 04040404 +5684 jpeg
+lianli silent-image R 81 200 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0f001a6d000000001e 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0e001a6d0000000032 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0a001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 65001a6d0000000000001638 04040404 +5688 jpeg
+lianli silent-image R 81 200 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0e001a6d0000000050 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0a001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 65001a6d0000000000001638 04040404 +5688 jpeg
+lianli silent-image R 81 200 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 7b001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli silent-image F 81
+lianli silent-image W 01 2000 cmd 0e001a6d00000000 04040404
+lianli silent-image R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 0a001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 0a001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 7b001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 33001a6d000000000000000000000002 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 34001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 66001a6d0000000000000e55 04040404 +3669 png
+lianli busy R 81 200 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 65001a6d0000000000001634 04040404 +5684 jpeg
+lianli busy R 81 200 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 7a001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 7a001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 7a001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 0f001a6d000000001e 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 0e001a6d0000000032 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 0a001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 65001a6d0000000000001638 04040404 +5688 jpeg
+lianli busy R 81 200 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 7a001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 7b001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy F 81
+lianli busy W 01 2000 cmd 0e001a6d00000000 04040404
+lianli busy R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 0a001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 0a001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 7b001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 33001a6d000000000000000000000002 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 34001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 66001a6d0000000000000e55 04040404 +3669 png
+lianli busy-silent-query R 81 200 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 65001a6d0000000000001634 04040404 +5684 jpeg
+lianli busy-silent-query R 81 200 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 7a001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 0f001a6d000000001e 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 0e001a6d0000000032 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 0a001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 65001a6d0000000000001638 04040404 +5688 jpeg
+lianli busy-silent-query R 81 200 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 7a001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 7b001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli busy-silent-query F 81
+lianli busy-silent-query W 01 2000 cmd 0e001a6d00000000 04040404
+lianli busy-silent-query R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 0a001a6d00000000 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 0a001a6d00000000 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 7b001a6d00000000 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 33001a6d000000000000000000000002 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 34001a6d00000000 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 66001a6d0000000000000e55 04040404 +3669 png
+lianli level-three R 81 200 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 65001a6d0000000000001634 04040404 +5684 jpeg
+lianli level-three R 81 200 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 0f001a6d000000001e 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 0e001a6d0000000032 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 0a001a6d00000000 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 65001a6d0000000000001638 04040404 +5688 jpeg
+lianli level-three R 81 200 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 7b001a6d00000000 04040404
+lianli level-three R 81 2000 512
+lianli level-three F 81
+lianli level-three W 01 2000 cmd 0e001a6d00000000 04040404
+lianli level-three R 81 2000 512

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <RootNamespace>OracleFrame</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same SkiaSharp version as InfoPanel/InfoPanel.csproj, plus the Linux native library. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Original C# sources, compiled as they are (read only, linked, not copied). -->
+    <Compile Include="../../../InfoPanel/Extensions/SKBitmapComparison.cs" Link="SKBitmapComparison.cs" />
+    <Compile Include="../../../InfoPanel/Extensions/SKBitmapExtensions.cs" Link="SKBitmapExtensions.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The display masks, under the resource names the C# program gives them. -->
+    <EmbeddedResource Include="../../../InfoPanel/Resources/Overlays/*.png"
+                      LogicalName="InfoPanel.Resources.Overlays.%(Filename).png" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The very DLLs the C# program uses for the serial Turing panels. -->
+    <Reference Include="TuringSmartScreenLib">
+      <HintPath>../../../InfoPanel/Lib/TuringSmartScreenLib.dll</HintPath>
+    </Reference>
+    <Reference Include="TuringSmartScreenLib.Helpers.SkiaSharp">
+      <HintPath>../../../InfoPanel/Lib/TuringSmartScreenLib.Helpers.SkiaSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

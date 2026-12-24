@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Stands in for System.IO.Ports under its own identity, so that the vendor
+       DLL TuringSmartScreenLib.dll binds to it. The key file holds only the
+       public key of the real assembly. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>System.IO.Ports</AssemblyName>
+    <AssemblyVersion>10.0.0.12</AssemblyVersion>
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+    <AssemblyOriginatorKeyFile>system-io-ports-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+</Project>

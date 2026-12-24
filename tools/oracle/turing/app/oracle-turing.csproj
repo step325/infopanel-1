@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>OracleTuring</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same versions as InfoPanel/InfoPanel.csproj, plus the Linux native Skia. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.2" />
+    <PackageReference Include="BouncyCastle.NetCore" Version="2.2.1" />
+    <ProjectReference Include="../fake-usb/LibUsbDotNet.csproj" />
+    <Reference Include="LcdDriver.TuringSmartScreen">
+      <HintPath>../../../../InfoPanel/Lib/LcdDriver.TuringSmartScreen.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Original C# sources, compiled as they are (read only, linked, not copied). -->
+    <Compile Include="../../../../InfoPanel/Services/TuringPanelUsbDeviceTask.cs" Link="TuringPanelUsbDeviceTask.cs" />
+    <Compile Include="../../../../InfoPanel/Services/LianLiPanelDeviceTask.cs" Link="LianLiPanelDeviceTask.cs" />
+    <Compile Include="../../../../InfoPanel/Services/BackgroundTask.cs" Link="BackgroundTask.cs" />
+    <Compile Include="../../../../InfoPanel/LianLiPanel/LianLiUsbScreenDevice.cs" Link="LianLiUsbScreenDevice.cs" />
+    <Compile Include="../../../../InfoPanel/LianLiPanel/LianLiPanelModel*.cs" LinkBase="LianLiPanel" />
+    <Compile Include="../../../../InfoPanel/TuringPanel/TuringDevice.cs" Link="TuringDevice.cs" />
+    <Compile Include="../../../../InfoPanel/TuringPanel/TuringPanelModel*.cs" LinkBase="TuringPanel" />
+    <Compile Include="../../../../InfoPanel/Utils/FpsCounter.cs" Link="FpsCounter.cs" />
+    <Compile Include="../../../../InfoPanel/Extensions/SKBitmapExtensions.cs" Link="SKBitmapExtensions.cs" />
+  </ItemGroup>
+</Project>

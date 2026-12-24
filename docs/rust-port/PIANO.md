@@ -64,6 +64,21 @@ packaging/windows/           zip, poi installatore
 spikes/                      prove usa e getta, fuori dal workspace
 ```
 
+Confine tra disegno e pannelli:
+
+- `ip-render` disegna il profilo e poi lo adatta alla misura di resa del pannello, rotazione compresa (`EnsureBitmapSize`; `analisi/05` §3.12 e `analisi/06` §3.12 passo 2: scala uniforme, centratura, filtro lineare, fasce nere), con Skia come l'originale. Consegna un fotogramma di quella misura, con il tipo di alfa che il C# chiede a `RenderSK`: opaco per Thermalright, Thermaltake, Jonsbo, JL, VMAX e Beada; `Bgra8888` premoltiplicato per Turing seriale, Turing USB e Lian Li (i valori predefiniti, `PanelDrawTask.cs:12`). Con uno sfondo semitrasparente la differenza arriva al pannello seriale, che riceve i colori divisi per l'alfa (`AlphaType::Premultiplied`, `Frame::convert`); sui due percorsi JPEG il file è lo stesso.
+- I driver di `ip-panels` applicano con `ip-frame` luminosità, maschera, ritaglio e codifica. Non scalano: un fotogramma della misura sbagliata è un errore (`Frame::require_size`).
+
+Decisione dell'orchestratore (24/12/2026) sul JPEG dei pannelli:
+
+- Nel programma i pannelli che ricevono JPEG usano il **codificatore di Skia**, lo stesso del C#, realizzato in `ip-render` dietro il trait `JpegEncoder` di `ip-frame`. Così intestazione (componenti numerati 1, 2, 3, tabelle prima di SOF0), tabelle di Huffman ottimizzate e dimensione dei file sono quelle dell'originale.
+- `RustJpegEncoder` resta per i test e come ripiego. Le sue differenze note (componenti numerati 0, 1, 2, SOF0 prima delle tabelle, file più grandi) sono accettate perché non arrivano all'hardware.
+- I driver di `ip-panels` non creano il codificatore: lo ricevono da chi li avvia, come `&dyn JpegEncoder`.
+
+Deviazioni dal C#:
+
+- **JPEG più grandi.** `RustJpegEncoder` usa le tabelle di Huffman standard, Skia quelle ottimizzate sull'immagine: a parità di qualità il nostro file è più grande (85.020 byte contro 70.175, il 21% in più, sull'immagine 1920×462 di prova a qualità 95). Vicino al limite di byte di un pannello `encode_within` abbassa quindi la qualità dove il C# la terrebbe: di 5 punti per volta sui Thermalright, di 15 su Jonsbo e JL. In `jpeg-encoder` 0.7.1 le tabelle ottimizzate spezzano l'immagine in tre scansioni, per questo restano spente. Se serve la stessa soglia del C#, si passa ai driver, tramite il trait `JpegEncoder`, un codificatore che le ottimizzi in una sola scansione (Skia da `ip-render`, o libjpeg-turbo).
+
 Regole per la RAM:
 
 1. Skia sta in un crate solo (`ip-render`), `egui` in un altro (`ip-ui`). I driver dei pannelli ricevono un fotogramma, non tipi di Skia.

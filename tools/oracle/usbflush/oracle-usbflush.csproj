@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>OracleUsbFlush</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same LibUsbDotNet version as InfoPanel/InfoPanel.csproj. -->
+    <PackageReference Include="LibUsbDotNet" Version="2.2.75" />
+  </ItemGroup>
+</Project>

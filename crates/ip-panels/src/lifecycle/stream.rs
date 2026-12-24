@@ -1,0 +1,110 @@
+//! The frames of one open panel.
+
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::Arc;
+use std::time::Duration;
+
+use ip_frame::{Frame, JpegError};
+
+use super::PanelJob;
+use super::backoff::Backoff;
+use super::shown::Shown;
+use crate::{
+    FpsCounter, FramePlan, PanelError, PanelEvent, PanelFeed, PanelObserver, PanelSession,
+    RepeatPolicy, RunContext,
+};
+
+/// Sends frames until the stop is raised or something fails.
+pub(super) fn stream(
+    job: &mut PanelJob<'_>,
+    session: &mut dyn PanelSession,
+    brightness: u8,
+    context: RunContext<'_>,
+    backoff: &mut Backoff<'_>,
+) -> Result<(), PanelError> {
+    let max_fps = session.description().max_fps;
+    let mut counter = FpsCounter::new(max_fps, context.clock.now());
+    let mut shown = Shown::new(brightness);
+    // The serial loop of the C# counts every turn, whether it writes or not, so
+    // that a still picture does not freeze the figures.
+    let by_turns = session.description().repeat == RepeatPolicy::Skip;
+    while !context.stop.is_stopped() {
+        let started = context.clock.now();
+        let settings = job.feed.settings();
+        shown.apply(session, settings, context)?;
+        let plan = session.frame_plan(settings.rotation);
+        if let Some(frame) = draw(job.feed, &plan)?
+            && shown.is_due(session, &frame)
+        {
+            let took = offer(job.observer, session, &frame, context)?;
+            shown.offered(&frame, took.is_none());
+            if let Some(took) = took {
+                backoff.reset();
+                if !by_turns {
+                    report(job.observer, &mut counter, context.clock.now(), took);
+                }
+            }
+        }
+        if by_turns {
+            let now = context.clock.now();
+            report(job.observer, &mut counter, now, now.saturating_sub(started));
+        }
+        let fps = settings.target_fps.min(max_fps);
+        let period = session
+            .description()
+            .cadence
+            .period(fps, counter.frame_time());
+        let spent = context.clock.now().saturating_sub(started);
+        let rest = period.saturating_sub(spent);
+        if rest > Duration::ZERO && !context.wait(rest) {
+            break;
+        }
+    }
+    Ok(())
+}
+
+/// Counts a frame and tells the figures.
+fn report(
+    observer: &mut dyn PanelObserver,
+    counter: &mut FpsCounter,
+    now: Duration,
+    took: Duration,
+) {
+    counter.record(now, took);
+    observer.event(PanelEvent::Sent {
+        fps: counter.frames_per_second(),
+        frame_time: counter.frame_time(),
+    });
+}
+
+/// Prepares and transfers a frame; returns the time of the transfer alone, which
+/// is what the C# measures. None if the picture was given up: one that does not
+/// fit its limit or cannot be encoded, for which a restart would do nothing.
+fn offer(
+    observer: &mut dyn PanelObserver,
+    session: &mut dyn PanelSession,
+    frame: &Frame,
+    context: RunContext<'_>,
+) -> Result<Option<Duration>, PanelError> {
+    let sent = session.prepare(frame).and_then(|()| {
+        let leaving = context.clock.now();
+        session.send(frame, context)?;
+        Ok(context.clock.now().saturating_sub(leaving))
+    });
+    match sent {
+        Ok(took) => Ok(Some(took)),
+        Err(error @ PanelError::Jpeg(JpegError::TooLarge { .. } | JpegError::Encoder(_))) => {
+            observer.event(PanelEvent::Dropped(&error));
+            Ok(None)
+        }
+        Err(error) => Err(error),
+    }
+}
+
+/// Asks for the picture. A renderer that panics is a renderer that failed: the
+/// panel must still get its exit sequence and be restarted.
+fn draw(feed: &mut dyn PanelFeed, plan: &FramePlan) -> Result<Option<Arc<Frame>>, PanelError> {
+    catch_unwind(AssertUnwindSafe(|| feed.frame(plan)))
+        .map_err(|_| PanelError::Draw("the renderer panicked".to_owned()))?
+        .map_err(PanelError::Draw)
+}

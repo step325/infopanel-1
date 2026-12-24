@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Stands in for LibUsbDotNet 2.2.75 under its own identity, so that the vendor
+       DLL LcdDriver.TuringSmartScreen.dll binds to it. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>LibUsbDotNet.LibUsbDotNet</AssemblyName>
+    <AssemblyVersion>2.2.0.0</AssemblyVersion>
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+    <AssemblyOriginatorKeyFile>libusbdotnet-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+</Project>

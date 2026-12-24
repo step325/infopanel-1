@@ -1,0 +1,15 @@
+[package]
+name = "ip-transport"
+description = "Trasporti astratti dei pannelli USB (bulk, HID, seriale, SCSI) e versioni finte per i test."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror.workspace = true
