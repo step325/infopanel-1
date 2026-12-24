@@ -116,3 +116,66 @@ fn a_first_that_cannot_be_asked_is_told_apart() {
     let unreachable = (Answer::Unreachable, Some(std::process::id()));
     assert_eq!(second(&data, SOON), unreachable);
 }
+
+/// A wait that does not fit the clock is a long one, not a panic.
+#[test]
+fn an_endless_wait_is_taken_for_a_long_one() {
+    let data = Data::new("endless");
+    let found = claim_within(&data.folder(), Duration::MAX).unwrap();
+    assert!(matches!(found, Claim::First(_)), "{found:?}");
+}
+
+/// The program that was asked ends and another takes its place while a start waits: the
+/// new one has not seen the request, so it is made again. Here the change is only the
+/// recorded process number, which is how the waiting start learns of it.
+#[test]
+fn a_start_asks_again_when_another_program_takes_the_place() {
+    let data = Data::new("replaced");
+    let mut running = first(&data);
+    let (asked, requests) = channel();
+    let mut calls = 0;
+    running
+        .on_show(move || {
+            calls += 1;
+            let _ = asked.send(());
+            // The first request is lost, as with a program that ends before showing.
+            calls > 1
+        })
+        .unwrap();
+    thread::scope(|scope| {
+        let waiting = scope.spawn(|| second(&data, SOON));
+        requests.recv_timeout(SOON).unwrap();
+        assert!(requests.recv_timeout(QUIET).is_err(), "one request so far");
+        std::fs::write(data.0.join("data.pid"), "4000000").unwrap();
+        assert_eq!(waiting.join().unwrap(), (Answer::Shown, Some(4_000_000)));
+    });
+}
+
+/// A program that is closing does not answer that it showed its window, even when `show`
+/// says it did while the claim is being given up. Without Windows the answer is a file,
+/// so it can be looked for.
+#[cfg(not(windows))]
+#[test]
+fn a_program_that_is_closing_does_not_answer_shown() {
+    let data = Data::new("closing");
+    let mut running = first(&data);
+    let (entered, inside) = channel();
+    let (release, released) = channel::<()>();
+    running
+        .on_show(move || {
+            let _ = entered.send(());
+            let _ = released.recv();
+            true
+        })
+        .unwrap();
+    assert_eq!(second(&data, QUIET).0, Answer::Silent);
+    inside.recv_timeout(SOON).unwrap();
+    thread::scope(|scope| {
+        scope.spawn(move || {
+            thread::sleep(QUIET);
+            drop(release);
+        });
+        drop(running);
+    });
+    assert!(!data.0.join("data.shown").exists(), "answered while ending");
+}

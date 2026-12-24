@@ -44,3 +44,17 @@ regex = '^name = "(ip-[a-z-]+)"'
 nome = "Piano: struttura dei crate"
 file = "docs/rust-port/PIANO.md"
 cerca = "  {valore}/ "
+
+[[concetto]]
+id = "indirizzi_apribili"
+descrizione = "Indirizzi https che il programma può aprire (elenco fisso di ip-platform)"
+quando = "Cambi l'indirizzo del sito di PawnIO"
+
+[concetto.fonte]
+file = "crates/ip-sensors/src/pawnio.rs"
+regex = 'DOWNLOAD_PAGE: &str = "([^"]+)"'
+
+[[concetto.consumatore]]
+nome = "Apertura con il programma associato"
+file = "crates/ip-platform/src/open.rs"
+cerca = '"{valore}"'

@@ -9,7 +9,7 @@ use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use super::{Answer, STEP, beside, serve, wait_for};
+use super::{Answer, Ask, Asking, STEP, beside, recorded_process, serve, wait_for};
 use crate::PlatformError;
 use crate::error::system;
 
@@ -49,13 +49,14 @@ fn open_lock(data: &Path) -> Result<File, PlatformError> {
 }
 
 /// Takes the lock, or asks its holder for the window and waits up to `wait` for the
-/// answer, trying the lock again all along.
+/// answer, trying the lock again all along. Another holder, which removes the request
+/// of this start, is asked again.
 pub(super) fn claim(data: &Path, wait: Duration) -> Result<Found, PlatformError> {
     let lock = open_lock(data)?;
     let request = beside(data, ".show");
     let answer = beside(data, ".shown");
     let until = Instant::now() + wait;
-    let mut asked = false;
+    let mut asking = Asking::default();
     loop {
         match lock.try_lock() {
             Ok(()) => break,
@@ -64,15 +65,15 @@ pub(super) fn claim(data: &Path, wait: Duration) -> Result<Found, PlatformError>
                 return Err(system("lock the data folder")(error));
             }
         }
-        if !asked {
+        let next = asking.of(recorded_process(data));
+        if next == Ask::First {
             // The answer to an earlier start is not one to this.
             drop(fs::remove_file(&answer));
-            if fs::write(&request, b"").is_err() {
-                return Ok(Found::Taken(Answer::Unreachable));
-            }
-            asked = true;
         } else if answer.exists() {
             return Ok(Found::Taken(Answer::Shown));
+        }
+        if next != Ask::Wait && fs::write(&request, b"").is_err() {
+            return Ok(Found::Taken(Answer::Unreachable));
         }
         if Instant::now() >= until {
             return Ok(Found::Taken(Answer::Silent));

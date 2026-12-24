@@ -7,16 +7,15 @@
 //! of the user is read: on Windows the name is that of session local objects made from
 //! the folder.
 
-use std::ffi::OsString;
-use std::fs;
 use std::panic::{self, AssertUnwindSafe};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use crate::PlatformError;
 
+mod files;
 #[cfg(not(windows))]
 mod lock_file;
 #[cfg(windows)]
@@ -28,9 +27,17 @@ use lock_file as system;
 #[cfg(windows)]
 use windows as system;
 
+#[cfg(not(windows))]
+use files::beside;
+pub use files::instance_name;
+use files::{Ask, Asking, record_process, recorded_process};
+
 /// How long [`claim`] waits for the program that runs to answer: the time the C# gives a
 /// process it ends (`App.xaml.cs:295`).
 pub const ANSWER_WAIT: Duration = Duration::from_secs(5);
+
+/// The longest wait of a start: a longer one would not fit the clock.
+const LONGEST_WAIT: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// How often a start that waits looks for the answer.
 const STEP: Duration = Duration::from_millis(50);
@@ -109,10 +116,11 @@ pub fn claim(data: &Path) -> Result<Claim, PlatformError> {
     claim_within(data, ANSWER_WAIT)
 }
 
-/// [`claim`] with another wait for the answer. If the program that runs ends during the
-/// wait, this start takes its place.
+/// [`claim`] with another wait for the answer, of a day at most. If the program that
+/// runs ends during the wait, this start takes its place; if another one does, it is
+/// asked too.
 pub fn claim_within(data: &Path, wait: Duration) -> Result<Claim, PlatformError> {
-    Ok(match system::claim(data, wait)? {
+    Ok(match system::claim(data, wait.min(LONGEST_WAIT))? {
         system::Found::Free(held) => {
             record_process(data);
             Claim::First(Instance {
@@ -125,46 +133,6 @@ pub fn claim_within(data: &Path, wait: Duration) -> Result<Claim, PlatformError>
             process: recorded_process(data),
         },
     })
-}
-
-/// The name under which `data` is claimed: the same for every spelling of the path with
-/// trailing separators and, on Windows, any case.
-pub fn instance_name(data: &Path) -> String {
-    let plain: PathBuf = data.components().collect();
-    let mut text = plain.to_string_lossy().into_owned();
-    if cfg!(windows) {
-        text = text.to_lowercase();
-    }
-    // FNV-1a, 64 bits: stable between versions, unlike the hasher of the library.
-    let hash = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
-        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
-    });
-    format!("infopanel-rs-{hash:016x}")
-}
-
-/// `data` with `suffix` added to its name.
-fn beside(data: &Path, suffix: &str) -> PathBuf {
-    // Without the trailing separator that would put the files inside.
-    let mut name: OsString = data.components().collect::<PathBuf>().into_os_string();
-    name.push(suffix);
-    PathBuf::from(name)
-}
-
-/// Writes the number of this process beside the claim, for a later start to read. Best
-/// effort: without it a program that does not answer is reported with no number.
-fn record_process(data: &Path) {
-    let file = beside(data, ".pid");
-    if let Some(parent) = file.parent() {
-        drop(fs::create_dir_all(parent));
-    }
-    // Removed first, so that a failed write does not leave the number of an older run.
-    drop(fs::remove_file(&file));
-    drop(fs::write(file, std::process::id().to_string()));
-}
-
-fn recorded_process(data: &Path) -> Option<u32> {
-    let text = fs::read_to_string(beside(data, ".pid")).ok()?;
-    text.trim().parse().ok()
 }
 
 /// Calls `show` for a request and says whether to answer it: not when it said it could

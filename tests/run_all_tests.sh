@@ -92,6 +92,18 @@ prefisso_wine() {
   unset WINEDLLOVERRIDES
 }
 
+# Un prefisso in cui Wine usa il driver grafico nullo: senza, senza schermo non crea
+# nemmeno una finestra nascosta, e con lo schermo metterebbe l'icona di prova nella barra
+# dell'utente. Lo usa ip-platform, gli altri crate restano sul loro. In una sotto-shell.
+prefisso_wine_senza_schermo() {
+  export WINEPREFIX="$PWD/target/wine-null" WINEDEBUG=-all
+  mkdir -p target
+  [ ! -d "$WINEPREFIX" ] || return 0
+  WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+  wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d null /f >/dev/null 2>&1
+  wineserver -k >/dev/null 2>&1 || true
+}
+
 host_sotto_wine() {
   local lavoro="$PWD/target/dotnet-work" plugin
   dotnet build -c Release tools/oracle/plugin-frameworks --artifacts-path "$lavoro" \
@@ -168,7 +180,11 @@ controlli_piattaforma() {
   fi
   echo "== test $crate, Windows (wine)"
   (
-    prefisso_wine
+    if [ "$crate" = ip-platform ]; then
+      prefisso_wine_senza_schermo
+    else
+      prefisso_wine
+    fi
     # Come sul sistema di sviluppo: le prove di ip-app leggono gli SVG con l'aiutante.
     if [ "$crate" = ip-app ]; then
       cargo xwin build --target x86_64-pc-windows-msvc -p ip-svg -j 4

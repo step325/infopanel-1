@@ -45,6 +45,8 @@ serde = { version = "1.0", default-features = false, features = ["derive", "rc",
 serde_json = { version = "1.0.157", default-features = false, features = ["float_roundtrip", "std"] }
 encoding_rs = { version = "0.8", default-features = false, features = ["alloc"] }
 windows-sys = "0.61.2"
+# Solo per COM (l'Utilità di pianificazione in ip-platform): windows-sys non ha interfacce.
+windows = { version = "0.101", default-features = false, features = ["std"] }
 ureq = { version = "3.6", default-features = false }
 base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 # Skia solo in ip-render. "no-compile": senza binario pronto la compilazione si ferma.

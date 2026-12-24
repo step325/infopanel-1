@@ -17,7 +17,7 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
 
-use super::{Answer, STEP, instance_name, serve, wait_for};
+use super::{Answer, Ask, Asking, STEP, instance_name, recorded_process, serve, wait_for};
 use crate::PlatformError;
 use crate::error::system;
 
@@ -77,13 +77,13 @@ fn wide(name: &str) -> Vec<u16> {
 }
 
 /// Takes the claim, or asks its holder for the window and waits up to `wait` for the
-/// answer, looking all along whether the holder has ended.
+/// answer, looking all along whether the holder has ended. Another holder is asked too.
 pub(super) fn claim(data: &Path, wait: Duration) -> Result<Found, PlatformError> {
     let name = format!("Local\\{}", instance_name(data));
     let (claimed, answered) = (wide(&name), wide(&format!("{name}-shown")));
     let failed = || system("claim the data folder");
     let until = Instant::now() + wait;
-    let mut asked = false;
+    let mut asking = Asking::default();
     loop {
         let (show, existed) = match event(Some(&claimed), false) {
             // It runs with more rights than this start: it cannot be asked.
@@ -99,11 +99,9 @@ pub(super) fn claim(data: &Path, wait: Duration) -> Result<Found, PlatformError>
             let show = Arc::new(show);
             return Ok(Found::Free(Held { show, shown }));
         }
-        if !asked {
-            if !ask(&show, &shown) {
-                return Ok(Found::Taken(Answer::Unreachable));
-            }
-            asked = true;
+        let next = asking.of(recorded_process(data));
+        if next != Ask::Wait && !ask(&show, &shown, next == Ask::First) {
+            return Ok(Found::Taken(Answer::Unreachable));
         }
         // Not held while waiting, so that the end of the holder is seen.
         drop(show);
@@ -117,13 +115,15 @@ pub(super) fn claim(data: &Path, wait: Duration) -> Result<Found, PlatformError>
     }
 }
 
-fn ask(show: &OwnedHandle, shown: &OwnedHandle) -> bool {
+fn ask(show: &OwnedHandle, shown: &OwnedHandle, first: bool) -> bool {
     // This process was just started by the user, so it may hand the right to come to the
     // front to the one that runs. Refused: the window only flashes.
     // SAFETY: takes a process id and touches no memory.
     unsafe { AllowSetForegroundWindow(ASFW_ANY) };
-    // The answer to an earlier start is not one to this.
-    reset(shown);
+    // The answer to an earlier start is not one to this; that of a new holder is.
+    if first {
+        reset(shown);
+    }
     set(show)
 }
 
