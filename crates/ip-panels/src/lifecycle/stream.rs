@@ -101,7 +101,9 @@ impl Shown {
 
     fn is_due(&self, session: &dyn PanelSession, frame: &Frame) -> bool {
         let repeat = session.description().repeat;
-        repeat == RepeatPolicy::Resend || self.version != Some(frame.version())
+        repeat == RepeatPolicy::Resend
+            || session.wants_frame()
+            || self.version != Some(frame.version())
     }
 }
 

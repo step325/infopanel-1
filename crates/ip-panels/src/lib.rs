@@ -19,6 +19,8 @@ pub mod beada;
 mod des_usb;
 #[cfg(feature = "lianli")]
 pub mod lianli;
+#[cfg(feature = "turing-serial")]
+pub mod turing_serial;
 #[cfg(feature = "turing-usb")]
 pub mod turing_usb;
 

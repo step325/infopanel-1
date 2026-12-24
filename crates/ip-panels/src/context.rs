@@ -58,7 +58,7 @@ impl<'a> ExitBudget<'a> {
     }
 
     /// The clock the budget runs on.
-    #[cfg(any(feature = "lianli", feature = "turing-usb"))]
+    #[cfg(any(feature = "lianli", feature = "turing-serial", feature = "turing-usb"))]
     pub(crate) fn clock(&self) -> &'a dyn Clock {
         self.clock
     }

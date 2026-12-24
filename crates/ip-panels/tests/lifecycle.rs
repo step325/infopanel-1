@@ -130,6 +130,26 @@ fn a_new_quality_reaches_the_driver_and_makes_the_picture_due() {
     assert_eq!(lines[2..4], ["432 quality 70", "432 send 1"]);
 }
 
+// A panel whose tile failed wants the whole picture again, changed or not.
+#[test]
+fn a_session_that_asks_again_gets_the_unchanged_picture() {
+    let journal = Journal::default();
+    let plan = Plan {
+        repeat: RepeatPolicy::Skip,
+        unsettled: 1,
+        ..Plan::default()
+    };
+    let frame = picture(1);
+    let steps = vec![
+        Step::Show(frame.clone()),
+        Step::Show(frame.clone()),
+        Step::Show(frame),
+    ];
+    let lines = run(&journal, plan, steps);
+    let expected = ["300 open 100", "300 send 1", "366 send 1", "498 close"];
+    assert_eq!(lines, expected);
+}
+
 // The C# drops the picture and ends the panel, which is then opened again for
 // ever. Here the panel stays open and the next picture is tried.
 #[test]

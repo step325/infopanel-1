@@ -1,0 +1,155 @@
+//! The driver of one saved serial panel: port, settings and opening.
+
+use ip_frame::{AlphaType, PixelFormat};
+use ip_transport::{DeviceInfo, SerialSettings, Timeout};
+
+use super::rev_a::RevisionA;
+use super::rev_ce::BlockScreen;
+use super::screen::Screen;
+use super::session::SerialSession;
+use super::talk::{Port, Talk};
+use super::{Revision, SerialLinks, SerialVariant, TuringSerialModel};
+use crate::{
+    Cadence, PanelDescription, PanelDriver, PanelError, PanelSession, RepeatPolicy, RunContext,
+};
+
+const BAUD_RATE: u32 = 115_200;
+const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
+const IO_TIMEOUT: Timeout = Timeout::from_millis(1000);
+const SLOW_TIMEOUT: Timeout = Timeout::from_millis(5000);
+
+/// Drives the panel saved with one model, device identifier and port.
+pub struct TuringSerialDriver {
+    model: TuringSerialModel,
+    saved_id: String,
+    saved_port: String,
+    links: SerialLinks,
+    variant: SerialVariant,
+}
+
+impl TuringSerialDriver {
+    /// `saved_id` and `saved_port` are the `DeviceId` and `DeviceLocation` of
+    /// the settings. The Windows behaviour is followed.
+    #[must_use]
+    pub fn new(
+        model: TuringSerialModel,
+        saved_id: &str,
+        saved_port: &str,
+        links: SerialLinks,
+    ) -> Self {
+        Self {
+            model,
+            saved_id: saved_id.to_owned(),
+            saved_port: saved_port.to_owned(),
+            links,
+            variant: SerialVariant::WINDOWS,
+        }
+    }
+
+    /// The same driver following another variant.
+    #[must_use]
+    pub fn with_variant(mut self, variant: SerialVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    fn settings(&self) -> SerialSettings {
+        let settings = SerialSettings::new(BAUD_RATE);
+        match self.model.revision() {
+            Revision::A if !self.variant.rev_a_control_lines => settings,
+            _ => settings.with_dtr_rts(),
+        }
+    }
+
+    fn screen(&self) -> Box<dyn Screen> {
+        let revision = self.model.revision();
+        if revision == Revision::A {
+            return Box::new(RevisionA);
+        }
+        // Without the true size the library keeps that of the 8.8" for any E.
+        let (width, height) = match self.model {
+            TuringSerialModel::Rev2Inch if !self.variant.true_round_size => (480, 1920),
+            model => model.size(),
+        };
+        Box::new(BlockScreen {
+            revision,
+            variant: self.variant,
+            width,
+            height,
+            count: 0,
+        })
+    }
+
+    fn port(&mut self) -> Result<Port, PanelError> {
+        let settings = self.settings();
+        let device = self
+            .links
+            .choose(self.model, &self.saved_id, &self.saved_port)?;
+        let mut transport = self
+            .links
+            .opener
+            .open_serial(&device, &settings, OPEN_TIMEOUT)?;
+        transport.discard_input(IO_TIMEOUT)?;
+        transport.discard_output(IO_TIMEOUT)?;
+        let slow = self.model.revision() == Revision::E && self.variant.rev_e_five_seconds;
+        let timeout = if slow { SLOW_TIMEOUT } else { IO_TIMEOUT };
+        Ok(Port { transport, timeout })
+    }
+
+    fn description(&self) -> PanelDescription {
+        let (width, height) = self.model.size();
+        PanelDescription {
+            model: self.model.name(),
+            width,
+            height,
+            format: PixelFormat::Bgra8888,
+            alpha: AlphaType::Premultiplied,
+            // The C# writes nothing when nothing changed.
+            repeat: RepeatPolicy::Skip,
+            // Only the target rate paces the loop.
+            cadence: Cadence {
+                send_time_percent: 0,
+            },
+            max_frame_bytes: None,
+            max_fps: 60,
+        }
+    }
+}
+
+fn going(context: RunContext<'_>) -> Result<(), PanelError> {
+    match context.stop.is_stopped() {
+        true => Err(PanelError::Stopped),
+        false => Ok(()),
+    }
+}
+
+impl PanelDriver for TuringSerialDriver {
+    fn recognizes(&self, info: &DeviceInfo) -> bool {
+        super::discovery::is_port_of(info, self.model)
+    }
+
+    fn open(
+        &mut self,
+        brightness: u8,
+        context: RunContext<'_>,
+    ) -> Result<Box<dyn PanelSession>, PanelError> {
+        going(context)?;
+        let mut port = self.port()?;
+        let mut screen = self.screen();
+        let mut talk = Talk::running(&mut port, context);
+        screen.greet(&mut talk)?;
+        going(context)?;
+        screen.on(&mut talk)?;
+        screen.light(brightness.min(100), &mut talk)?;
+        let discards = self.model.revision() == Revision::E && self.variant.rev_e_discards_on_close;
+        Ok(Box::new(SerialSession {
+            port,
+            screen,
+            description: self.description(),
+            partials: self.model.partials(),
+            discards,
+            shown: None,
+            settled: false,
+        }))
+    }
+}

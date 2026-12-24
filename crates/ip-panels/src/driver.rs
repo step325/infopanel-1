@@ -91,6 +91,12 @@ pub trait PanelSession: Send {
     /// [`ip_frame::JpegError::TooLarge`] and leaves the panel as it was.
     fn send(&mut self, frame: &Frame, context: RunContext<'_>) -> Result<(), PanelError>;
 
+    /// Whether the panel wants the picture sent again even if it has not
+    /// changed, after failing to take it whole.
+    fn wants_frame(&self) -> bool {
+        false
+    }
+
     /// Changes the brightness, in percent.
     fn set_brightness(&mut self, percent: u8, context: RunContext<'_>) -> Result<(), PanelError>;
 

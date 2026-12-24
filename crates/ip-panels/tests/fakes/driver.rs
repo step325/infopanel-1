@@ -23,6 +23,8 @@ pub struct Plan {
     pub sends: VecDeque<Result<(), PanelError>>,
     /// Time one send takes.
     pub send_takes: Duration,
+    /// How many of the first sends leave the panel wanting the picture again.
+    pub unsettled: usize,
 }
 
 impl Default for Plan {
@@ -32,6 +34,7 @@ impl Default for Plan {
             openings: VecDeque::new(),
             sends: VecDeque::new(),
             send_takes: Duration::ZERO,
+            unsettled: 0,
         }
     }
 }
@@ -54,6 +57,8 @@ struct FakeSession {
     sends: Arc<Mutex<VecDeque<Result<(), PanelError>>>>,
     send_takes: Duration,
     jpeg_quality: u8,
+    unsettled: usize,
+    wants: bool,
 }
 
 impl FakeDriver {
@@ -78,6 +83,8 @@ impl FakeDriver {
             sends: Arc::new(Mutex::new(plan.sends)),
             send_takes: plan.send_takes,
             jpeg_quality: 90,
+            unsettled: plan.unsettled,
+            wants: false,
         };
         Self {
             journal,
@@ -111,7 +118,13 @@ impl PanelSession for FakeSession {
     fn send(&mut self, frame: &Frame, _context: RunContext<'_>) -> Result<(), PanelError> {
         self.journal.note(format_args!("send {}", frame.data()[0]));
         self.clock.advance(self.send_takes);
+        self.wants = self.unsettled > 0;
+        self.unsettled = self.unsettled.saturating_sub(1);
         self.sends.lock().unwrap().pop_front().unwrap_or(Ok(()))
+    }
+
+    fn wants_frame(&self) -> bool {
+        self.wants
     }
 
     fn set_brightness(&mut self, percent: u8, _: RunContext<'_>) -> Result<(), PanelError> {
