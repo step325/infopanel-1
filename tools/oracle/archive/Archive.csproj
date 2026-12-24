@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for crates/ip-store (.infopanel archives): compiles Profile.cs of the Windows
+       program, linked and unchanged, and repeats the calls of SharedModel.ExportProfile
+       and SharedModel.ImportProfile.
+         write <directory> <items.xml>   the sample archives of crates/ip-store/tests/data
+         read <archive>                  what the program would import from an archive -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS8632</NoWarn>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <Compile Include="../../../InfoPanel/Models/Profile.cs" Link="Models/Profile.cs" />
+  </ItemGroup>
+</Project>

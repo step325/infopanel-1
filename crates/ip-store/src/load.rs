@@ -1,0 +1,99 @@
+//! Reading a file and, when it cannot be used, its backup.
+
+use std::path::{Path, PathBuf};
+
+use ip_model::ModelError;
+
+use crate::StoreError;
+use crate::aside::{kept_aside, set_aside};
+use crate::atomic::{backup_of, read_optional, replace};
+
+/// Why a file cannot be used.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Damage {
+    /// Not a document of its kind.
+    Unreadable(ModelError),
+    /// A list of profiles with none.
+    NoProfiles,
+    /// It was set aside earlier, and nothing has been saved in its place.
+    Earlier,
+}
+
+/// What reading a file gave. Only [`Loaded::Missing`] means there is nothing yet.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Loaded<T> {
+    /// No file, no backup, no damaged copy.
+    Missing,
+    /// The file.
+    Read(T),
+    /// The backup, put back in the place of the file.
+    Restored {
+        /// What the backup holds.
+        value: T,
+        /// Where the damaged file went; `None` if the file was only missing.
+        damaged: Option<PathBuf>,
+    },
+    /// A damaged file and no usable backup: the user has to be told.
+    Damaged {
+        /// Where the damaged file is kept.
+        aside: PathBuf,
+        /// What is wrong with it.
+        damage: Damage,
+    },
+}
+
+impl<T> Loaded<T> {
+    /// What was read, from the file or from its backup.
+    pub fn value(self) -> Option<T> {
+        match self {
+            Self::Read(value) | Self::Restored { value, .. } => Some(value),
+            Self::Missing | Self::Damaged { .. } => None,
+        }
+    }
+}
+
+/// The backup, if it is usable, once copied over the file.
+fn restore<T>(
+    path: &Path,
+    parse: &impl Fn(&[u8]) -> Result<T, Damage>,
+) -> Result<Option<T>, StoreError> {
+    let Some(bytes) = read_optional(&backup_of(path))? else {
+        return Ok(None);
+    };
+    let Ok(value) = parse(&bytes) else {
+        return Ok(None);
+    };
+    replace(path, &bytes)?;
+    Ok(Some(value))
+}
+
+/// Reads `path`. An error means the system failed, and nothing has been moved.
+pub(crate) fn load<T>(
+    path: &Path,
+    parse: impl Fn(&[u8]) -> Result<T, Damage>,
+) -> Result<Loaded<T>, StoreError> {
+    let damage = match read_optional(path)? {
+        Some(bytes) => match parse(&bytes) {
+            Ok(value) => return Ok(Loaded::Read(value)),
+            Err(damage) => Some(damage),
+        },
+        None => None,
+    };
+    let aside = match &damage {
+        Some(_) => Some(set_aside(path)?),
+        None => None,
+    };
+    if let Some(value) = restore(path, &parse)? {
+        return Ok(Loaded::Restored {
+            value,
+            damaged: aside,
+        });
+    }
+    Ok(match (aside, damage) {
+        (Some(aside), Some(damage)) => Loaded::Damaged { aside, damage },
+        _ => kept_aside(path)?.map_or(Loaded::Missing, |aside| Loaded::Damaged {
+            aside,
+            damage: Damage::Earlier,
+        }),
+    })
+}

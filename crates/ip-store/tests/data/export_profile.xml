@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Profile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Guid>b1480583-5510-4f08-9ecb-acc427ab1afe</Guid>
+  <Name>My screen: 1/2</Name>
+  <Width>1920</Width>
+  <Height>480</Height>
+  <Drag>true</Drag>
+  <BackgroundColor>#80000000</BackgroundColor>
+  <Active>true</Active>
+  <Topmost>false</Topmost>
+  <Font>Segoe UI</Font>
+  <FontSize>48</FontSize>
+  <Color>#FF00FF00</Color>
+  <WindowX>0</WindowX>
+  <WindowY>0</WindowY>
+  <Resize>true</Resize>
+  <StrictWindowMatching>false</StrictWindowMatching>
+  <IsSelected>false</IsSelected>
+  <ShowFps>true</ShowFps>
+  <OpenGL>true</OpenGL>
+  <FontScale>1.5</FontScale>
+</Profile>

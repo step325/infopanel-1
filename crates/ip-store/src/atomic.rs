@@ -1,0 +1,88 @@
+//! Writes that leave either the old content or the new one, never half of either.
+
+use std::fs::{self, File};
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use crate::StoreError;
+use crate::error::io_error;
+
+/// The content of a file; `None` when there is no file.
+pub(crate) fn read_optional(path: &Path) -> Result<Option<Vec<u8>>, StoreError> {
+    match fs::read(path) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(io_error("read", path)(error)),
+    }
+}
+
+/// `path` with `.suffix` added to its name.
+pub(crate) fn sibling(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(".");
+    name.push(suffix);
+    path.with_file_name(name)
+}
+
+/// Where the previous version of a file is kept.
+pub(crate) fn backup_of(path: &Path) -> PathBuf {
+    sibling(path, "bak")
+}
+
+/// A name for a temporary file beside `path`, which nobody else is using.
+pub(crate) fn temporary_of(path: &Path) -> PathBuf {
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+    let next = NEXT.fetch_add(1, Ordering::Relaxed);
+    sibling(path, &format!("{}-{next}.tmp", std::process::id()))
+}
+
+/// Replaces the content of `path`, keeping the previous one in [`backup_of`]. Content
+/// that does not change is not written, so that the backup stays an older version.
+pub(crate) fn save(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
+    let previous = read_optional(path)?;
+    if previous.as_deref() == Some(bytes) {
+        return Ok(());
+    }
+    if let Some(previous) = previous {
+        replace(&backup_of(path), &previous)?;
+    }
+    replace(path, bytes)
+}
+
+/// Replaces the content of `path` through a temporary file in the same folder.
+pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
+    write_through(path, |file| {
+        file.write_all(bytes).map_err(io_error("write", path))
+    })
+}
+
+/// Lets `fill` write a temporary file, then puts it in the place of `path`.
+pub(crate) fn write_through(
+    path: &Path,
+    fill: impl FnOnce(&mut File) -> Result<(), StoreError>,
+) -> Result<(), StoreError> {
+    let folder = path.parent().unwrap_or(Path::new("."));
+    fs::create_dir_all(folder).map_err(io_error("create", folder))?;
+    let temporary = temporary_of(path);
+    let mut file = File::create_new(&temporary).map_err(io_error("create", &temporary))?;
+    let written = fill(&mut file)
+        .and_then(|()| file.sync_all().map_err(io_error("write", &temporary)))
+        .and_then(|()| {
+            drop(file);
+            fs::rename(&temporary, path).map_err(io_error("replace", path))
+        });
+    match written {
+        Ok(()) => sync_folder(folder),
+        // The error of the write matters more than that of the tidying up.
+        Err(_) => drop(fs::remove_file(&temporary)),
+    }
+    written
+}
+
+/// Makes the new name last through a power cut, where the system allows asking.
+fn sync_folder(folder: &Path) {
+    if let Ok(folder) = File::open(folder) {
+        drop(folder.sync_all());
+    }
+}

@@ -1,0 +1,103 @@
+//! Reading: absent, read, recovered and damaged are different things.
+mod common;
+
+use common::{guid, model_data, profiles, put, read, starting, store};
+use ip_store::{Damage, Loaded};
+
+const BROKEN: &[u8] = b"<Settings><UiWidth>12";
+
+#[test]
+fn an_absent_file_is_missing() {
+    let (_folder, store) = store();
+    assert!(matches!(store.load_settings(), Ok(Loaded::Missing)));
+    assert!(matches!(store.load_profiles(), Ok(Loaded::Missing)));
+    assert!(matches!(store.load_items(&guid(1)), Ok(Loaded::Missing)));
+}
+
+#[test]
+fn a_damaged_file_is_replaced_by_its_backup() {
+    let (folder, store) = store();
+    put(folder.join("settings.xml"), BROKEN);
+    put(folder.join("settings.xml.bak"), model_data("settings.xml"));
+    let loaded = store.load_settings().unwrap();
+    let Loaded::Restored { value, damaged } = loaded else {
+        panic!("not restored: {loaded:?}");
+    };
+    assert_eq!(value.version, 131);
+    assert_eq!(read(damaged.unwrap()), BROKEN);
+    assert_eq!(
+        read(folder.join("settings.xml")),
+        model_data("settings.xml")
+    );
+}
+
+#[test]
+fn a_missing_file_is_taken_from_its_backup() {
+    let (folder, store) = store();
+    put(folder.join("profiles.xml.bak"), model_data("profiles.xml"));
+    let loaded = store.load_profiles().unwrap();
+    assert!(matches!(loaded, Loaded::Restored { damaged: None, .. }));
+    assert_eq!(
+        read(folder.join("profiles.xml")),
+        model_data("profiles.xml")
+    );
+}
+
+#[test]
+fn without_a_backup_a_damaged_file_is_kept_under_a_name_that_says_it() {
+    let (folder, store) = store();
+    let items = store.dir().items(&guid(1));
+    put(&items, BROKEN);
+    let loaded = store.load_items(&guid(1)).unwrap();
+    let Loaded::Damaged { aside, damage } = loaded else {
+        panic!("not damaged: {loaded:?}");
+    };
+    assert!(matches!(damage, Damage::Unreadable(_)));
+    assert!(aside.to_str().unwrap().contains(".xml.corrupt-"));
+    assert_eq!(read(&aside), BROKEN);
+    assert!(!items.exists());
+    // It does not become a mere absence at the next start.
+    let again = store.load_items(&guid(1)).unwrap();
+    assert!(matches!(
+        again,
+        Loaded::Damaged {
+            damage: Damage::Earlier,
+            ..
+        }
+    ));
+    assert_eq!(starting(&folder.join("profiles"), "").len(), 1);
+}
+
+#[test]
+fn two_damaged_files_are_both_kept() {
+    let (folder, store) = store();
+    for content in [BROKEN, b"".as_slice()] {
+        put(folder.join("settings.xml"), content);
+        let loaded = store.load_settings().unwrap();
+        assert!(matches!(loaded, Loaded::Damaged { .. }));
+    }
+    assert_eq!(starting(folder.path(), "settings.xml.corrupt-").len(), 2);
+}
+
+/// The C# program crashes on such a list (`ConfigModel.cs:994`).
+#[test]
+fn a_list_without_profiles_is_damaged() {
+    let (folder, store) = store();
+    store.save_profiles(&profiles(&[1])).unwrap();
+    store.save_profiles(&profiles(&[1, 2])).unwrap();
+    let empty = br#"<?xml version="1.0" encoding="utf-8"?><ArrayOfProfile />"#;
+    put(folder.join("profiles.xml"), empty);
+    let loaded = store.load_profiles().unwrap();
+    let Loaded::Restored { value, .. } = loaded else {
+        panic!("not restored: {loaded:?}");
+    };
+    assert_eq!(value.profiles.len(), 1);
+}
+
+#[test]
+fn a_file_that_cannot_be_opened_is_an_error_and_is_not_moved() {
+    let (folder, store) = store();
+    put(folder.join("settings.xml/inside"), b"not a file");
+    assert!(store.load_settings().is_err());
+    assert!(folder.join("settings.xml/inside").exists());
+}

@@ -1,0 +1,106 @@
+//! Writing: atomic, faithful, with the previous version kept.
+mod common;
+
+use common::{guid, model_data, profiles, put, read, starting, store};
+use ip_model::Profiles;
+use ip_store::{Loaded, StoreError};
+
+/// Observed: files written by .NET come back the same byte for byte.
+#[test]
+fn what_dotnet_wrote_is_saved_as_it_was() {
+    let (folder, store) = store();
+    let items = store.dir().items(&guid(1));
+    put(folder.join("settings.xml"), model_data("settings.xml"));
+    put(folder.join("profiles.xml"), model_data("profiles.xml"));
+    put(&items, model_data("displayitems.xml"));
+
+    let settings = store.load_settings().unwrap().value().unwrap();
+    store.save_settings(&settings).unwrap();
+    let list = store.load_profiles().unwrap().value().unwrap();
+    store.save_profiles(&list).unwrap();
+    let loaded = store.load_items(&guid(1)).unwrap().value().unwrap();
+    store.save_items(&guid(1), &loaded).unwrap();
+
+    assert_eq!(
+        read(folder.join("settings.xml")),
+        model_data("settings.xml")
+    );
+    assert_eq!(
+        read(folder.join("profiles.xml")),
+        model_data("profiles.xml")
+    );
+    assert_eq!(read(&items), model_data("displayitems.xml"));
+    // Nothing changed, so there is no previous version to keep.
+    assert!(starting(folder.path(), "settings.xml.").is_empty());
+}
+
+#[test]
+fn a_save_keeps_the_previous_version_and_no_temporary_file() {
+    let (folder, store) = store();
+    store.save_profiles(&profiles(&[1])).unwrap();
+    let first = read(folder.join("profiles.xml"));
+    store.save_profiles(&profiles(&[1, 2])).unwrap();
+    assert_eq!(read(folder.join("profiles.xml.bak")), first);
+    let second = read(folder.join("profiles.xml"));
+    // Saving the same again must not replace the previous version with the current one.
+    store.save_profiles(&profiles(&[1, 2])).unwrap();
+    assert_eq!(read(folder.join("profiles.xml.bak")), first);
+    assert_ne!(first, second);
+    assert_eq!(starting(folder.path(), "profiles.xml").len(), 2);
+}
+
+#[test]
+fn a_damaged_file_is_set_aside_and_never_becomes_the_backup() {
+    let (folder, store) = store();
+    store.save_profiles(&profiles(&[1])).unwrap();
+    store.save_profiles(&profiles(&[1, 2])).unwrap();
+    let backup = read(folder.join("profiles.xml.bak"));
+    put(folder.join("profiles.xml"), b"<ArrayOfProfile><Prof");
+
+    store.save_profiles(&profiles(&[3])).unwrap();
+
+    assert_eq!(read(folder.join("profiles.xml.bak")), backup);
+    let aside = starting(folder.path(), "profiles.xml.corrupt-");
+    assert_eq!(read(&aside[0]), b"<ArrayOfProfile><Prof");
+}
+
+#[test]
+fn a_list_without_profiles_is_refused() {
+    let (folder, store) = store();
+    store.save_profiles(&profiles(&[1])).unwrap();
+    let saved = read(folder.join("profiles.xml"));
+    let refused = store.save_profiles(&Profiles::default());
+    assert!(matches!(refused, Err(StoreError::NoProfiles)));
+    assert_eq!(read(folder.join("profiles.xml")), saved);
+}
+
+#[test]
+fn a_target_that_cannot_be_replaced_leaves_no_temporary_file() {
+    let (folder, store) = store();
+    put(
+        folder.join("profiles.xml/inside"),
+        b"a folder where the file goes",
+    );
+    assert!(store.save_profiles(&profiles(&[1])).is_err());
+    assert_eq!(starting(folder.path(), "profiles.xml").len(), 1);
+}
+
+/// Stands for a full disk: the temporary file cannot be written.
+#[cfg(unix)]
+#[test]
+fn a_write_that_fails_leaves_the_file_as_it_was() {
+    use std::os::unix::fs::PermissionsExt;
+    let (folder, store) = store();
+    store.save_profiles(&profiles(&[1])).unwrap();
+    let saved = read(folder.join("profiles.xml"));
+    let lock = |mode| {
+        let permissions = std::fs::Permissions::from_mode(mode);
+        std::fs::set_permissions(folder.path(), permissions).unwrap();
+    };
+    lock(0o555);
+    let written = store.save_profiles(&profiles(&[1, 2]));
+    lock(0o755);
+    assert!(written.is_err());
+    assert_eq!(read(folder.join("profiles.xml")), saved);
+    assert!(matches!(store.load_profiles(), Ok(Loaded::Read(_))));
+}
