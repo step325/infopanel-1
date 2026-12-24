@@ -6,6 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use ip_app::app::Wiring;
 use ip_platform::AppFolders;
 
 /// The profile of the demo data folder.
@@ -97,4 +98,28 @@ pub fn logged(folder: &Path) -> String {
     let logs = files(folder).into_iter();
     logs.map(|(_, bytes)| String::from_utf8_lossy(&bytes).into_owned())
         .collect()
+}
+
+/// The program over a copy of the demo data in `scratch/data`.
+pub fn wiring(scratch: &Scratch) -> Wiring {
+    copy_tree(&demo_folder(), &scratch.path().join("data"));
+    Wiring {
+        folders: folders(scratch),
+        demo_sensors: true,
+        owns_process: false,
+    }
+}
+
+/// The identifier of the profile [`add_profile`] adds.
+pub const OTHER: &str = "11111111-1111-1111-1111-111111111111";
+
+/// A second profile after "Demo", active, with `extra` XML in it and no elements.
+pub fn add_profile(data: &Path, name: &str, extra: &str) {
+    let list = data.join("profiles.xml");
+    let text = fs::read_to_string(&list).unwrap();
+    let added = format!(
+        "<Profile><Guid>{OTHER}</Guid><Name>{name}</Name><Width>200</Width>\
+         <Height>100</Height><Active>true</Active>{extra}</Profile></ArrayOfProfile>"
+    );
+    fs::write(list, text.replace("</ArrayOfProfile>", &added)).unwrap();
 }

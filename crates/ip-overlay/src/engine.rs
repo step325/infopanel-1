@@ -60,6 +60,8 @@ impl<D: Desktop> Engine<D> {
             Command::Open(profile, source) => self.open(*profile, source),
             Command::Update(profile) => self.update(*profile),
             Command::Close(profile) => self.close(profile),
+            // Nobody listens any more when the wait was given up.
+            Command::Ping(reply) => drop(reply.send(())),
             Command::Quit => {
                 self.close_all();
                 return false;

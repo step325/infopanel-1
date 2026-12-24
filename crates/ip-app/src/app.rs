@@ -1,5 +1,6 @@
 //! The program from its command line to its end.
 
+mod claim;
 mod window;
 
 use std::ffi::OsString;
@@ -89,14 +90,16 @@ pub fn run_cli(
         return 0;
     };
     let _ = writeln!(err, "{error}");
-    let shown = matches!(
+    // The program that runs showed its windows, or the user chose to keep it.
+    let done = matches!(
         &error,
-        AppError::AlreadyRunning {
-            answer: ip_platform::Answer::Shown,
-            ..
-        }
+        AppError::LeftRunning
+            | AppError::AlreadyRunning {
+                answer: ip_platform::Answer::Shown,
+                ..
+            }
     );
-    if shown {
+    if done {
         return 0;
     }
     // Started with a double click, the console closes before it can be read.

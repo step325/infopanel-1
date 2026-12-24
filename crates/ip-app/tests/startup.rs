@@ -29,7 +29,7 @@ fn without_data_to_copy_the_program_starts_with_profile_1() {
     assert_eq!(profile.name, "Profile 1");
     assert!(profile.active);
     assert!(!profile.font.is_empty(), "the first family of the PC");
-    let scene = load_scene(&store, profile, &log(&scratch)).unwrap();
+    let scene = load_scene(&store, profile, Mode::Run, &log(&scratch)).unwrap();
     let texts: Vec<_> = scene.items.iter().map(described).collect();
     let expected = [
         ("Go to Design tab to start your journey.", 50, 100),
@@ -117,7 +117,12 @@ fn damaged_elements_give_an_empty_profile_and_are_not_written_over() {
     let log = log(&scratch);
     let profiles = load_profiles(&store, Mode::Run, &log).unwrap();
     let demo = initial_profile(&profiles).unwrap();
-    assert!(load_scene(&store, demo, &log).unwrap().items.is_empty());
+    assert!(
+        load_scene(&store, demo, Mode::Run, &log)
+            .unwrap()
+            .items
+            .is_empty()
+    );
     let kept = files(&folders.data.join("profiles"));
     assert!(
         kept.iter().all(|(_, bytes)| bytes == b"<broken"),

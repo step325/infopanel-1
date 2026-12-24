@@ -9,9 +9,9 @@ use ip_model::{
 
 use crate::aside::set_aside;
 use crate::atomic::{read_optional, save};
-use crate::load::load;
+use crate::load::{load, peek};
 use crate::prune::mark_lost_list;
-use crate::{Damage, DataDir, Loaded, StoreError};
+use crate::{Damage, DataDir, Loaded, Peeked, StoreError};
 
 fn settings(bytes: &[u8]) -> Result<Settings, Damage> {
     read_settings(bytes).map_err(Damage::Unreadable)
@@ -65,6 +65,11 @@ impl Store {
         load(&self.dir.settings(), settings)
     }
 
+    /// Reads `settings.xml`, moving nothing.
+    pub fn peek_settings(&self) -> Result<Peeked<Settings>, StoreError> {
+        peek(&self.dir.settings(), settings)
+    }
+
     /// Writes `settings.xml`.
     pub fn save_settings(&self, value: &Settings) -> Result<(), StoreError> {
         save_over(&self.dir.settings(), &write_settings(value), settings)
@@ -73,6 +78,11 @@ impl Store {
     /// Reads `profiles.xml`.
     pub fn load_profiles(&self) -> Result<Loaded<Profiles>, StoreError> {
         load(&self.dir.profile_list(), profile_list)
+    }
+
+    /// Reads `profiles.xml`, moving nothing.
+    pub fn peek_profiles(&self) -> Result<Peeked<Profiles>, StoreError> {
+        peek(&self.dir.profile_list(), profile_list)
     }
 
     /// Writes `profiles.xml`. No other file is touched: see [`Store::prune`].
@@ -88,6 +98,11 @@ impl Store {
     /// Reads the display items of a profile.
     pub fn load_items(&self, profile: &Guid) -> Result<Loaded<DisplayItems>, StoreError> {
         load(&self.dir.items(profile), items)
+    }
+
+    /// Reads the display items of a profile, moving nothing.
+    pub fn peek_items(&self, profile: &Guid) -> Result<Peeked<DisplayItems>, StoreError> {
+        peek(&self.dir.items(profile), items)
     }
 
     /// Writes the display items of a profile.

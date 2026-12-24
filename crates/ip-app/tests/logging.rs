@@ -5,10 +5,14 @@
 mod common;
 
 use std::fs;
+use std::io::{self, Write};
+use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
 
 use common::Scratch;
-use ip_app::logging::{Limits, Log};
+use ip_app::logging::{Level, Limits, Log};
 use ip_dotnet::{DateTimeValue, DayOfWeek};
 
 fn time(day: u8) -> DateTimeValue {
@@ -102,4 +106,40 @@ fn a_folder_that_cannot_be_made_does_not_stop_the_program() {
     fs::write(&file, b"").unwrap();
     Log::to_folder(&file, Limits::default()).info("test", "nowhere");
     Log::silent().info("test", "nowhere");
+}
+
+/// Takes nothing until its sender is dropped, as the console of Windows while some of
+/// its text is selected (deduced, not observed).
+struct Frozen(Receiver<()>);
+
+impl Write for Frozen {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        let _ = self.0.recv();
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn a_console_that_takes_nothing_does_not_stop_who_writes() {
+    let scratch = Scratch::new();
+    let (release, frozen) = channel();
+    let log =
+        Log::to_folder(scratch.path(), Limits::default()).echoing_into(Level::Info, Frozen(frozen));
+    let (done, finished) = channel();
+    thread::spawn(move || {
+        // More lines than are kept waiting for the console.
+        for number in 0..3000 {
+            log.info("test", &format!("line {number}"));
+        }
+        log.settle(Duration::from_millis(100));
+        done.send(()).unwrap();
+    });
+    let finished = finished.recv_timeout(Duration::from_secs(20));
+    finished.expect("the writer waits for the console");
+    drop(release);
+    assert_eq!(common::logged(scratch.path()).lines().count(), 3000);
 }

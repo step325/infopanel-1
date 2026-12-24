@@ -81,6 +81,32 @@ fn a_profile_that_is_not_there_is_named_with_those_that_are() {
     assert!(logged(&wiring.folders.logs).contains("Nope"));
 }
 
+/// Without the claim of the data folder a command moves and restores nothing, so it
+/// cannot disturb the program that runs.
+#[test]
+fn a_command_leaves_damaged_files_where_they_are() {
+    let scratch = Scratch::new();
+    let data = scratch.path().join("data");
+    copy_tree(&demo_folder(), &data);
+    fs::copy(data.join("profiles.xml"), data.join("profiles.xml.bak")).unwrap();
+    for name in ["settings.xml", "profiles.xml"] {
+        fs::write(data.join(name), b"<broken").unwrap();
+    }
+    let items = data.join("profiles").join(format!("{}.xml", common::DEMO));
+    fs::write(items, b"<broken").unwrap();
+    let logs = data.join("logs");
+    let but_log = || {
+        let mut found = files(&data);
+        found.retain(|(path, _)| !path.starts_with(&logs));
+        found
+    };
+    let before = but_log();
+    dump_sensors(&wiring(&scratch, true), &mut Vec::new()).unwrap();
+    let (_, said) = demo(&scratch, true);
+    assert!(said.contains("Demo"), "from the backup: {said}");
+    assert_eq!(but_log(), before);
+}
+
 /// The demo memory of `ip-sensors`, an invented PC.
 #[test]
 fn the_sensors_are_listed_with_their_values() {

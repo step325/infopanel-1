@@ -1,12 +1,14 @@
 //! The program while it runs: its windows, what happens to them and the saving of what
 //! the user moves. It lives on the main thread.
 
+mod events;
+
 use std::collections::HashSet;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 use ip_model::{Guid, Listed, Profile, Profiles};
-use ip_overlay::{Listener, OverlayEvent, Overlays, Placed, Response};
+use ip_overlay::{OverlayEvent, Overlays, Placed};
 use ip_render::SharedFrames;
 use ip_store::Store;
 
@@ -14,41 +16,16 @@ use crate::AppError;
 use crate::drawing::ProfileSource;
 use crate::logging::Log;
 use crate::scenes::Scenes;
+pub use events::Event;
+pub(crate) use events::Forward;
 
 const SOURCE: &str = "session";
 /// From the last change to the save (`ConfigModel`, `PIANO.md`).
 const SAVE_DELAY: Duration = Duration::from_millis(500);
-
-/// What the program hears while it runs.
-#[derive(Debug)]
-pub enum Event {
-    /// Time to end: the console is being closed, or Ctrl+C.
-    Quit,
-    /// Another start asks for the windows.
-    Show,
-    /// Something happened on the window of a profile.
-    Overlay {
-        /// Whose window.
-        profile: Guid,
-        /// What happened.
-        event: OverlayEvent,
-    },
-}
-
-/// Hands what the windows say to the main thread, which the window thread does not wait
-/// for. The mouse and the keyboard are for the editor, which is not there yet.
-pub(crate) struct Forward(pub(crate) Sender<Event>);
-
-impl Listener for Forward {
-    fn event(&mut self, profile: Guid, event: &OverlayEvent) -> Response {
-        if !matches!(event, OverlayEvent::Pointer(_) | OverlayEvent::Key(_)) {
-            let event = event.clone();
-            // The main thread is gone only when the program ends.
-            let _ = self.0.send(Event::Overlay { profile, event });
-        }
-        Response::Pass
-    }
-}
+/// The longest wait between two tries of a save that fails.
+const RETRY_LIMIT: Duration = Duration::from_secs(60);
+/// For the window thread to answer before a second start is told of the windows.
+const WINDOWS_WAIT: Duration = Duration::from_secs(3);
 
 /// The windows and the profiles.
 pub(crate) struct Session {
@@ -63,13 +40,16 @@ pub(crate) struct Session {
     pub(crate) open: HashSet<Guid>,
     /// When the profiles are to be saved.
     pub(crate) save_at: Option<Instant>,
+    /// The wait before the latest try of a save that failed; zero after one that did
+    /// not.
+    pub(crate) retry_in: Duration,
 }
 
 impl Session {
-    /// Opens the window of every active profile, or brings it forward.
+    /// Opens the window of every profile that has a scene, or brings it forward.
     pub(crate) fn show_active(&mut self) -> Result<(), AppError> {
         let known = self.profiles.profiles.iter().filter_map(Listed::known);
-        for profile in known.filter(|profile| profile.active) {
+        for profile in known.filter(|profile| self.scenes.get(profile.guid).is_some()) {
             let subscription = self.frames.subscribe(profile.guid, self.frame_rate);
             let source = Box::new(ProfileSource(subscription));
             self.overlays.open(profile.clone(), source)?;
@@ -133,14 +113,20 @@ impl Session {
         true
     }
 
-    /// Writes the profiles if something changed.
+    /// Writes the profiles if something changed. A save that fails is tried again,
+    /// later each time, and once more at the end.
     fn save(&mut self) {
-        if self.save_at.take().is_none() {
+        if self.save_at.is_none() {
             return;
         }
-        if let Err(error) = self.store.save_profiles(&self.profiles) {
-            self.log
-                .error(SOURCE, &format!("profiles not saved: {error}"));
+        match self.store.save_profiles(&self.profiles) {
+            Ok(()) => (self.save_at, self.retry_in) = (None, Duration::ZERO),
+            Err(error) => {
+                self.retry_in = (self.retry_in * 2).clamp(SAVE_DELAY * 2, RETRY_LIMIT);
+                self.save_at = Some(Instant::now() + self.retry_in);
+                self.log
+                    .error(SOURCE, &format!("profiles not saved: {error}"));
+            }
         }
     }
 
@@ -162,7 +148,14 @@ impl Session {
         while let Some(event) = self.next(events) {
             match event {
                 Event::Quit => break,
-                Event::Show => self.show_active()?,
+                Event::Show(shown) => {
+                    self.show_active()?;
+                    // Only windows that can come are said to have been shown.
+                    if self.overlays.answers(WINDOWS_WAIT) {
+                        // The request may have been given up meanwhile.
+                        let _ = shown.send(());
+                    }
+                }
                 Event::Overlay { profile, event } => {
                     if !self.window(profile, event) {
                         break;

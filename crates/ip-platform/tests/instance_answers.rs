@@ -58,6 +58,7 @@ fn the_answer_to_an_earlier_start_is_not_taken_for_the_next() {
             if calls > 1 {
                 thread::sleep(QUIET * 3);
             }
+            true
         })
         .unwrap();
     assert_eq!(second(&data, SOON).0, Answer::Shown);
@@ -65,7 +66,7 @@ fn the_answer_to_an_earlier_start_is_not_taken_for_the_next() {
 }
 
 #[test]
-fn a_show_that_panics_is_not_an_answer_and_leaves_the_listener_at_work() {
+fn a_show_that_panics_or_could_not_is_not_an_answer_and_leaves_the_listener_at_work() {
     let data = Data::new("panics");
     let mut running = first(&data);
     let mut calls = 0;
@@ -73,8 +74,10 @@ fn a_show_that_panics_is_not_an_answer_and_leaves_the_listener_at_work() {
         .on_show(move || {
             calls += 1;
             assert!(calls > 1, "a failing show");
+            calls > 2
         })
         .unwrap();
+    assert_eq!(second(&data, QUIET).0, Answer::Silent);
     assert_eq!(second(&data, QUIET).0, Answer::Silent);
     assert_eq!(second(&data, SOON).0, Answer::Shown);
     assert!(running.listening());
@@ -90,6 +93,7 @@ fn dropping_the_claim_gives_it_up_even_while_show_does_not_return() {
         .on_show(move || {
             let _ = entered.send(());
             let _ = released.recv();
+            true
         })
         .unwrap();
     assert_eq!(second(&data, QUIET).0, Answer::Silent);

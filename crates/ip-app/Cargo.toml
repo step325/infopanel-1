@@ -30,6 +30,8 @@ undocumented_unsafe_blocks = "deny"
 
 [dependencies]
 ip-dotnet.workspace = true
+# Only for the rules of which profiles have a window.
+ip-editor.workspace = true
 ip-eval.workspace = true
 ip-model.workspace = true
 ip-overlay.workspace = true
@@ -49,6 +51,7 @@ windows-sys = { workspace = true, features = [
     "Win32_Globalization",
     "Win32_System_Console",
     "Win32_System_SystemInformation",
+    "Win32_System_Threading",
     "Win32_System_Time",
     "Win32_UI_WindowsAndMessaging",
 ] }

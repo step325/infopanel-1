@@ -1,5 +1,8 @@
 //! The calls of Windows.
 
+pub(super) mod locale;
+pub(super) mod process;
+
 use std::ptr;
 use std::sync::OnceLock;
 
@@ -84,7 +87,7 @@ pub(super) fn on_console_end(asked: Asked) {
     }
 }
 
-fn wide(text: &str) -> Vec<u16> {
+pub(super) fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }
 

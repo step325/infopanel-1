@@ -1,6 +1,7 @@
 //! The drawing: one thread owns the surfaces and fonts of Skia and draws each profile
 //! somebody looks at once, at the pace of its fastest consumer. Only bytes leave it.
 
+mod guard;
 mod report;
 
 use std::path::{Path, PathBuf};
@@ -17,6 +18,7 @@ use crate::logging::Log;
 use crate::network::HttpImages;
 use crate::scenes::Scenes;
 use crate::service::Cancel;
+use guard::Panics;
 use report::Reports;
 
 /// The longest sleep of the thread, so that it notices a request to end.
@@ -106,13 +108,23 @@ impl Painting {
 
     /// Draws until asked to end. The renderer is made here: it cannot change thread.
     pub(crate) fn run(self, cancel: Cancel) {
-        let mut renderer = renderer(self.assets.clone(), &self.program);
+        let fresh = || renderer(self.assets.clone(), &self.program);
+        let mut renderer = fresh();
         let mut said = Reports::default();
+        let mut panics = Panics::default();
         let started = Instant::now();
         while !cancel.is_cancelled() {
             let now = started.elapsed();
             for profile in self.frames.due(now) {
-                self.draw(&mut renderer, profile, now, &mut said);
+                let draw = || self.draw(&mut renderer, profile, now, &mut said);
+                if let Some(why) = panics.guard(profile, draw) {
+                    let scene = self.scenes.get(profile);
+                    let name = scene.map(|scene| scene.profile.name.clone());
+                    let name = name.unwrap_or_default();
+                    self.log.error("drawing", &format!("{name:?}: {why}"));
+                    // The panic may have left it half changed.
+                    renderer = fresh();
+                }
             }
             said.images(&self.log, renderer.take_image_errors());
             if !self.frames.wait_due(started.elapsed(), IDLE) {

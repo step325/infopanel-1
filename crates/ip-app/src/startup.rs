@@ -8,7 +8,9 @@ use std::time::Duration;
 
 use ip_model::{Listed, Profile, Profiles, Settings};
 use ip_platform::AppFolders;
-use ip_store::{DataDir, FirstRun, Loaded, Store, first_run, fresh_settings, migrate_settings};
+use ip_store::{
+    DataDir, FirstRun, Loaded, Peeked, Store, first_run, fresh_settings, migrate_settings,
+};
 
 use crate::AppError;
 use crate::logging::Log;
@@ -23,7 +25,8 @@ const TRASH_AGE: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 pub enum Mode {
     /// The program: what is missing is created and what is old is migrated.
     Run,
-    /// A command: nothing is written in the data folder once it is there.
+    /// A command: nothing is written, moved or restored in the data folder once it is
+    /// there, since the program that holds it may be running.
     Tool,
 }
 
@@ -80,23 +83,44 @@ fn told<T>(loaded: Loaded<T>, what: &str, log: &Log) -> Option<T> {
     loaded.value()
 }
 
+/// The same for a command, which leaves every file where it is.
+fn looked<T>(peeked: Peeked<T>, what: &str, log: &Log) -> Option<T> {
+    match peeked {
+        Peeked::Read(value) => Some(value),
+        Peeked::Backup(value) => {
+            log.warning(SOURCE, &format!("{what} read from its backup"));
+            Some(value)
+        }
+        Peeked::Damaged(damage) => {
+            log.warning(SOURCE, &format!("{what} is damaged ({damage:?})"));
+            None
+        }
+        Peeked::Missing => None,
+    }
+}
+
 /// `settings.xml`; without a usable one, the settings of a new installation.
 pub fn load_settings(store: &Store, mode: Mode, log: &Log) -> Result<Settings, AppError> {
+    if mode == Mode::Tool {
+        let found = looked(store.peek_settings()?, "settings.xml", log);
+        let Some(mut settings) = found else {
+            return Ok(fresh_settings());
+        };
+        settings.normalize();
+        migrate_settings(&mut settings);
+        return Ok(settings);
+    }
     let loaded = store.load_settings()?;
     let missing = matches!(loaded, Loaded::Missing);
     let Some(mut settings) = told(loaded, "settings.xml", log) else {
         let settings = fresh_settings();
         // A damaged file is left as it is until the user changes something.
-        if missing && mode == Mode::Run {
+        if missing {
             store.save_settings(&settings)?;
         }
         return Ok(settings);
     };
     settings.normalize();
-    if mode == Mode::Tool {
-        migrate_settings(&mut settings);
-        return Ok(settings);
-    }
     let upgrade = store.upgrade(&mut settings)?;
     for path in upgrade.unread.iter().chain(&upgrade.missing_images) {
         let path = path.display();
@@ -108,8 +132,11 @@ pub fn load_settings(store: &Store, mode: Mode, log: &Log) -> Result<Settings, A
 /// `profiles.xml`. Without a usable one the program creates "Profile 1" and a command
 /// fails.
 pub fn load_profiles(store: &Store, mode: Mode, log: &Log) -> Result<Profiles, AppError> {
-    let loaded = store.load_profiles()?;
-    let mut profiles = match told(loaded, "profiles.xml", log) {
+    let found = match mode {
+        Mode::Run => told(store.load_profiles()?, "profiles.xml", log),
+        Mode::Tool => looked(store.peek_profiles()?, "profiles.xml", log),
+    };
+    let mut profiles = match found {
         Some(profiles) => profiles,
         None if mode == Mode::Tool => return Err(AppError::NoProfiles),
         None => {
@@ -139,12 +166,20 @@ pub fn find_profile<'a>(profiles: &'a Profiles, wanted: &str) -> Option<&'a Prof
     by_id.or_else(by_name).or_else(by_any_case)
 }
 
-/// The profile with its elements, ready to be drawn. Damaged elements leave it empty
-/// and are kept aside, never written over.
-pub fn load_scene(store: &Store, profile: &Profile, log: &Log) -> Result<Scene, AppError> {
-    let loaded = store.load_items(&profile.guid)?;
+/// The profile with its elements, ready to be drawn. Damaged elements leave it empty;
+/// the program keeps them aside and never writes over them.
+pub fn load_scene(
+    store: &Store,
+    profile: &Profile,
+    mode: Mode,
+    log: &Log,
+) -> Result<Scene, AppError> {
     let what = format!("the elements of {:?}", profile.name);
-    let mut list = told(loaded, &what, log).unwrap_or_default();
+    let found = match mode {
+        Mode::Run => told(store.load_items(&profile.guid)?, &what, log),
+        Mode::Tool => looked(store.peek_items(&profile.guid)?, &what, log),
+    };
+    let mut list = found.unwrap_or_default();
     list.normalize();
     Ok(Scene {
         profile: profile.clone(),

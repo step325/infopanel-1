@@ -1,10 +1,57 @@
 //! What only this crate asks of the system: the language and the local time of the user,
-//! the end of the console and a message box for who started the program with a double
-//! click.
+//! the end of the console, a message box for who started the program with a double
+//! click and the process of a program that does not answer.
 
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod windows;
+
+use crate::takeover::OtherProgram;
+
+/// This program, as a second start that finds it not answering looks for it. There is
+/// no box to ask the user with but on Windows: elsewhere nothing is ever found.
+pub(crate) struct ThisProgram;
+
+#[cfg(windows)]
+impl OtherProgram for ThisProgram {
+    type Process = std::os::windows::io::OwnedHandle;
+
+    fn find(&self, number: u32) -> Option<Self::Process> {
+        windows::process::find(number)
+    }
+
+    fn ask(&self, number: u32) -> bool {
+        windows::process::ask(number)
+    }
+
+    fn end(&self, process: Self::Process) -> bool {
+        windows::process::end(&process)
+    }
+}
+
+#[cfg(not(windows))]
+impl OtherProgram for ThisProgram {
+    type Process = ();
+
+    fn find(&self, _number: u32) -> Option<()> {
+        None
+    }
+
+    fn ask(&self, _number: u32) -> bool {
+        false
+    }
+
+    fn end(&self, (): ()) -> bool {
+        false
+    }
+}
+
+/// The locale of the user with the choices made in the settings of Windows; `None` if
+/// the system does not tell it.
+#[cfg(windows)]
+pub(crate) fn user_locale(name: &str) -> Option<ip_eval::Locale> {
+    windows::locale::of_user(name)
+}
 
 /// The name of the language of the user, `it-IT` or `it_IT.UTF-8`.
 pub(crate) fn language() -> String {

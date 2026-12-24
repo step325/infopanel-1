@@ -565,6 +565,7 @@ name = "ip-app"
 version = "0.1.0"
 dependencies = [
  "ip-dotnet",
+ "ip-editor",
  "ip-eval",
  "ip-frame",
  "ip-model",

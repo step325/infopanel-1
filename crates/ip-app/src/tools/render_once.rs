@@ -139,7 +139,7 @@ pub fn render_once(
     let settings = startup::load_settings(&store, Mode::Tool, &log)?;
     let profile =
         found(&store, wanted, &log).inspect_err(|error| log.error(SOURCE, &error.to_string()))?;
-    let scene = startup::load_scene(&store, &profile, &log)?;
+    let scene = startup::load_scene(&store, &profile, Mode::Tool, &log)?;
     let (mut renderer, failures) = draw(wiring, &scene, &settings, output, &log)?;
     let pictures = renderer.take_image_errors().into_iter();
     let pictures = pictures.map(|e| format!("picture not loaded: {}: {}", e.source, e.reason));

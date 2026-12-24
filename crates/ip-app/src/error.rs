@@ -35,6 +35,16 @@ pub enum AppError {
         /// Its process number, when known.
         process: Option<u32>,
     },
+    /// The other one does not answer and the user chose to leave it.
+    #[error("InfoPanel is already running and was left running")]
+    LeftRunning,
+    /// Every active profile waits for a program, which nothing watches yet.
+    #[error(
+        "every active profile is bound to a program, which is not watched yet, so there \
+         is nothing to show; with the original program, before its data is copied, turn \
+         program-specific panels off or clear the program names of a profile"
+    )]
+    OnlyProgramProfiles,
     /// There is nothing to show and no window to change that from.
     #[error(
         "no profile is active, so there is nothing to show; activate one with the \

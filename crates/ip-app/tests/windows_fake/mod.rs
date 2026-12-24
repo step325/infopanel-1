@@ -1,8 +1,10 @@
 //! A window thread that takes the pictures of the profiles and lets a test play the
 //! user.
 
-#![allow(clippy::unwrap_used)]
+#![allow(dead_code, clippy::unwrap_used)]
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -12,6 +14,16 @@ use ip_overlay::{Command, FrameSource, Listener, OverlayError, OverlayEvent, Ove
 
 pub const LIMIT: Duration = Duration::from_secs(20);
 
+thread_local! {
+    static END_DELAY: std::cell::Cell<Duration> = const { std::cell::Cell::new(Duration::ZERO) };
+}
+
+/// The window threads this thread starts from now on take `delay` to end. To be called
+/// before [`fake_windows`] runs.
+pub fn slow_to_end(delay: Duration) {
+    END_DELAY.set(delay);
+}
+
 type Opened = (Guid, Box<dyn FrameSource>);
 
 /// What the script of a test sees of the windows.
@@ -20,6 +32,7 @@ pub struct Seen {
     events: Sender<(Guid, OverlayEvent)>,
     last: std::cell::RefCell<Option<Opened>>,
     started: Instant,
+    deaf: Arc<AtomicBool>,
 }
 
 impl Seen {
@@ -60,6 +73,17 @@ impl Seen {
         }
     }
 
+    /// No other window is opened within `wait`.
+    pub fn nothing_else_opens(&self, wait: Duration) {
+        let found = self.opened.recv_timeout(wait).map(|(id, _)| id);
+        assert!(found.is_err(), "a window of {found:?}");
+    }
+
+    /// The window thread stops answering, as a stuck one.
+    pub fn go_deaf(&self) {
+        self.deaf.store(true, Ordering::SeqCst);
+    }
+
     /// Something happens on the last window.
     pub fn tell(&self, event: OverlayEvent) {
         let id = self.last.borrow().as_ref().unwrap().0;
@@ -84,13 +108,20 @@ pub fn fake_windows(
             events,
             last: Default::default(),
             started: Instant::now(),
+            deaf: Default::default(),
         };
+        let deaf = seen.deaf.clone();
         thread::spawn(move || script(seen));
-        Overlays::spawn(move |commands, ready| body(commands, ready, open))
+        let delay = END_DELAY.get();
+        Overlays::spawn(move |commands, ready| {
+            body(commands, ready, open, deaf);
+            thread::sleep(delay);
+        })
     }
 }
 
-fn body(commands: Receiver<Command>, ready: Ready, open: Sender<Opened>) {
+fn body(commands: Receiver<Command>, ready: Ready, open: Sender<Opened>, deaf: Arc<AtomicBool>) {
+    let mut held = Vec::new();
     let (wake, woken) = channel::<()>();
     ready.up(Box::new(move || {
         let _ = wake.send(());
@@ -99,6 +130,9 @@ fn body(commands: Receiver<Command>, ready: Ready, open: Sender<Opened>) {
         for command in commands.try_iter() {
             match command {
                 Command::Open(profile, source) => drop(open.send((profile.guid, source))),
+                Command::Ping(reply) if !deaf.load(Ordering::SeqCst) => drop(reply.send(())),
+                // Held: a thread that is stuck neither answers nor refuses.
+                Command::Ping(reply) => held.push(reply),
                 Command::Quit => return,
                 _ => {}
             }

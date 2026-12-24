@@ -9,23 +9,14 @@ use std::fs;
 use std::sync::mpsc::channel;
 use std::time::Duration;
 
-use common::{DEMO, Scratch, copy_tree, demo_folder, folders, logged};
+use common::{DEMO, Scratch, logged, wiring};
 use ip_app::AppError;
-use ip_app::app::{Wiring, run_window};
+use ip_app::app::run_window;
 use ip_app::session::Event;
 use ip_model::{Listed, Profile, TargetWindow, read_profiles};
 use ip_overlay::{OverlayEvent, Placed};
 use ip_platform::Answer;
 use windows_fake::{LIMIT, Seen, fake_windows};
-
-fn wiring(scratch: &Scratch) -> Wiring {
-    copy_tree(&demo_folder(), &scratch.path().join("data"));
-    Wiring {
-        folders: folders(scratch),
-        demo_sensors: true,
-        owns_process: false,
-    }
-}
 
 fn saved(scratch: &Scratch) -> Profile {
     let bytes = fs::read(scratch.path().join("data/profiles.xml")).unwrap();

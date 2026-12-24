@@ -2,14 +2,17 @@
 //! shape of the lines of the original (`App.xaml.cs:102-109`). A log that cannot be
 //! written never stops the program.
 
+mod echo;
 mod files;
 
 use std::io::Write;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use ip_dotnet::DateTimeValue;
 
+use echo::Echo;
 use files::Files;
 
 /// How grave a line is.
@@ -61,7 +64,7 @@ type Clock = Box<dyn Fn() -> DateTimeValue + Send>;
 struct Sink {
     files: Option<Files>,
     /// The lines of this level and above also go to the console.
-    echo: Option<Level>,
+    echo: Option<(Level, Echo)>,
     clock: Clock,
 }
 
@@ -91,7 +94,14 @@ impl Log {
     /// The same, writing the lines of `level` and above to the console too.
     #[must_use]
     pub fn echoing(self, level: Level) -> Self {
-        self.sink(|sink| sink.echo = Some(level));
+        self.echoing_into(level, std::io::stderr())
+    }
+
+    /// [`Log::echoing`] with another console.
+    #[must_use]
+    pub fn echoing_into(self, level: Level, console: impl Write + Send + 'static) -> Self {
+        let echo = Echo::to(console).map(|echo| (level, echo));
+        self.sink(|sink| sink.echo = echo);
         self
     }
 
@@ -106,6 +116,16 @@ impl Log {
         change(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner));
     }
 
+    /// Waits for the console to have the lines written so far, `limit` at most.
+    pub fn settle(&self, limit: Duration) {
+        let mut echo = None;
+        self.sink(|sink| echo = sink.echo.as_ref().map(|(_, echo)| echo.clone()));
+        // Waited for with the log free for who writes meanwhile.
+        if let Some(echo) = echo {
+            echo.settle(limit);
+        }
+    }
+
     /// Writes one line. `source` says which part of the program speaks.
     pub fn write(&self, level: Level, source: &str, message: &str) {
         self.sink(|sink| {
@@ -114,9 +134,10 @@ impl Log {
             if let Some(files) = &mut sink.files {
                 files.append(time, &line);
             }
-            if sink.echo.is_some_and(|echo| level >= echo) {
-                // A program without a console loses nothing.
-                let _ = std::io::stderr().write_all(line.as_bytes());
+            if let Some((echo, console)) = &sink.echo
+                && level >= *echo
+            {
+                console.line(&line);
             }
         });
     }

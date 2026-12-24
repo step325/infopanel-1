@@ -22,6 +22,8 @@ pub enum Command {
     Update(Box<Profile>),
     /// Close the window of a profile.
     Close(Guid),
+    /// Answer on this channel: the thread is taking its commands.
+    Ping(Sender<()>),
     /// Close all windows and end the thread.
     Quit,
 }
@@ -121,6 +123,12 @@ impl Overlays {
     /// Closes the window of a profile, if it has one.
     pub fn close(&self, profile: Guid) -> Result<(), OverlayError> {
         self.send(Command::Close(profile))
+    }
+
+    /// Whether the window thread takes the commands: it is waited for `limit` at most.
+    pub fn answers(&self, limit: Duration) -> bool {
+        let (reply, answered) = channel();
+        self.send(Command::Ping(reply)).is_ok() && answered.recv_timeout(limit).is_ok()
     }
 
     /// Closes all windows and waits for the thread, five seconds at most.

@@ -4,18 +4,18 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::Duration;
 
-use ip_model::{Listed, Profiles, Settings};
+use ip_model::{Profiles, Settings};
 use ip_overlay::{Listener, OverlayError, Overlays};
-use ip_platform::{Claim, Instance, claim};
 use ip_render::SharedFrames;
 use ip_sensors::{History, SensorStore};
 use ip_store::Store;
 
 use super::Wiring;
+use super::claim::claim_data;
 use crate::AppError;
 use crate::drawing::Painting;
 use crate::logging::{Level, Limits, Log};
-use crate::scenes::Scenes;
+use crate::scenes::{Scenes, load_shown};
 use crate::service::Service;
 use crate::session::{Event, Forward, Session};
 use crate::sources::Sources;
@@ -24,6 +24,8 @@ use crate::startup::{self, Mode};
 const SOURCE: &str = "program";
 /// For the drawing thread to end.
 const STOP_LIMIT: Duration = Duration::from_secs(5);
+/// For the console to have the last lines.
+const CONSOLE_WAIT: Duration = Duration::from_millis(500);
 
 /// The events of the program: who tells them and who hears them.
 pub type Channel = (Sender<Event>, Receiver<Event>);
@@ -32,6 +34,8 @@ pub type Channel = (Sender<Event>, Receiver<Event>);
 struct Start {
     store: Store,
     settings: Settings,
+    /// Made up in the place of a damaged file, which they are not to be written over.
+    settings_made_up: bool,
     profiles: Profiles,
     log: Log,
 }
@@ -42,19 +46,6 @@ struct Services {
     sources: Sources,
     scenes: Scenes,
     frames: SharedFrames,
-}
-
-fn claim_data(wiring: &Wiring, events: Sender<Event>) -> Result<Instance, AppError> {
-    match claim(&wiring.folders.data)? {
-        Claim::First(mut instance) => {
-            instance.on_show(move || {
-                // Nobody listens any more only while the program ends.
-                let _ = events.send(Event::Show);
-            })?;
-            Ok(instance)
-        }
-        Claim::Running { answer, process } => Err(AppError::AlreadyRunning { answer, process }),
-    }
 }
 
 fn log_of(wiring: &Wiring) -> Log {
@@ -77,6 +68,8 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     log.info(SOURCE, &started);
     startup::tidy(&store, &log);
     let settings = startup::load_settings(&store, Mode::Run, &log)?;
+    // A missing file has just been written; a damaged one was moved away.
+    let settings_made_up = !store.dir().settings().is_file();
     let profiles = startup::load_profiles(&store, Mode::Run, &log)?;
     if let Some(selected) = startup::initial_profile(&profiles) {
         log.info(SOURCE, &format!("selected profile: {:?}", selected.name));
@@ -84,28 +77,15 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     Ok(Start {
         store,
         settings,
+        settings_made_up,
         profiles,
         log,
     })
 }
 
-/// The scenes of the active profiles, of which there has to be one.
-fn scenes_of(start: &Start) -> Result<Scenes, AppError> {
-    let scenes = Scenes::default();
-    let known = start.profiles.profiles.iter().filter_map(Listed::known);
-    let mut active = known.filter(|profile| profile.active).peekable();
-    if active.peek().is_none() {
-        return Err(AppError::NoActiveProfile);
-    }
-    for profile in active {
-        scenes.publish(startup::load_scene(&start.store, profile, &start.log)?);
-    }
-    Ok(scenes)
-}
-
 /// The sensor sources and the drawing thread.
 fn services(wiring: &Wiring, start: &Start) -> Result<Services, AppError> {
-    let scenes = scenes_of(start)?;
+    let scenes = load_shown(&start.store, &start.profiles, &start.settings, &start.log)?;
     let Start {
         store,
         settings,
@@ -142,9 +122,10 @@ fn serve<W>(wiring: &Wiring, start: Start, events: Channel, windows: W) -> Resul
 where
     W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
 {
+    let (sender, heard) = events;
     let mut running = services(wiring, &start)?;
     let mut session = Session {
-        overlays: windows(Box::new(Forward(events.0)))?,
+        overlays: windows(Box::new(Forward(sender)))?,
         store: start.store.clone(),
         profiles: start.profiles,
         scenes: running.scenes,
@@ -153,16 +134,21 @@ where
         log: start.log.clone(),
         open: Default::default(),
         save_at: None,
+        retry_in: Default::default(),
     };
-    session.show_active()?;
-    session.serve(&events.1)?;
+    let served = session.show_active().and_then(|()| session.serve(&heard));
+    // From here on another start gets no answer: it waits, and takes this one's place.
+    drop(heard);
     start.log.info(SOURCE, "ending");
     session.finish();
     if let Err(error) = running.drawing.stop(STOP_LIMIT) {
         start.log.warning(SOURCE, &error.to_string());
     }
     running.sources.stop(&start.log);
-    start.store.save_settings(&start.settings)?;
+    served?;
+    if !start.settings_made_up {
+        start.store.save_settings(&start.settings)?;
+    }
     Ok(())
 }
 
@@ -174,11 +160,14 @@ where
 {
     // Held until the end.
     let _instance = claim_data(wiring, events.0.clone())?;
+    // Dropped before the claim on every way out, so that a request meets nobody.
+    let events = events;
     let start = read(wiring)?;
     let log = start.log.clone();
     let ran = serve(wiring, start, events, windows);
     if let Err(error) = &ran {
         log.write(Level::Fatal, SOURCE, &error.to_string());
     }
+    log.settle(CONSOLE_WAIT);
     ran
 }

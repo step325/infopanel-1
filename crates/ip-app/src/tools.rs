@@ -28,9 +28,14 @@ fn log_of(wiring: &Wiring) -> Log {
 /// The language of the user, telling the log when it is not reproduced.
 pub(crate) fn locale(log: &Log) -> Locale {
     let name = crate::locale::system_name();
+    #[cfg(windows)]
+    if let Some(locale) = crate::system::user_locale(&name) {
+        return locale;
+    }
     let (locale, reproduced) = crate::locale::for_name(&name);
     if !reproduced {
-        let why = "dates and numbers are written as in en-US";
+        let near = crate::locale::stand_in(&name);
+        let why = format!("dates and numbers are written as in {near}");
         log.warning("locale", &format!("language {name:?}: {why}"));
     }
     locale

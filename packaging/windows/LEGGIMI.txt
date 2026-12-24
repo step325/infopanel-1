@@ -22,6 +22,17 @@ Comandi (da un prompt aperto come amministratore, nella cartella del programma):
   infopanel-rs.exe --render-once "Profile 1" prova.png
   infopanel-rs.exe --demo-sensors            sensori inventati, per provare senza HWiNFO
 
+Se è già aperto, un secondo avvio mostra le sue finestre e termina. Se quello aperto
+non risponde, propone di chiuderlo e di ripartire.
+
+I profili legati a un programma: il programma in primo piano non è ancora controllato.
+Con i «pannelli per programma» accesi nelle impostazioni, i profili legati a un
+programma non compaiono mai; gli altri profili attivi sì.
+
+Numeri e date: la lingua e le scelte regionali sono quelle di Windows. Con lingue
+diverse da italiano, inglese, tedesco e francese i nomi di giorni e mesi possono
+differire di poco da quelli del programma originale: da confrontare.
+
 Cosa non fa ancora: finestra principale ed editor, plugin, pannelli USB, server web,
 video, avvio con Windows, icona di notifica.
 

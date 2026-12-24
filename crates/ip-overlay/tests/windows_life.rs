@@ -140,6 +140,9 @@ fn closing_removes_the_window_and_quit_removes_them_all() {
     rig.open(&profile());
     rig.open(&second);
     rig.calls();
+    let (reply, answered) = std::sync::mpsc::channel();
+    assert!(rig.engine.apply(Command::Ping(reply)));
+    assert_eq!(answered.try_recv(), Ok(()), "the engine answers a ping");
     assert!(rig.engine.apply(Command::Close(id(1))));
     assert_eq!(rig.calls(), [Call::Destroy(id(1))]);
     assert!(!rig.engine.apply(Command::Quit));
