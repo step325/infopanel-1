@@ -37,20 +37,29 @@ pub(super) const RUN: Rule = Rule {
     skips_vanished: false,
 };
 
-/// Whether `path`, listed in its folder, is a folder; `None` if it is not protected. A
-/// link, a junction or any other reparse point is not, nor what cannot be read, nor a
-/// name that the system would take for another one.
-fn judged(path: &Path, disk: &impl Disk, rule: &Rule) -> Option<bool> {
-    let name = path.file_name()?.to_string_lossy();
+/// Why an element does not pass.
+enum Unjudged {
+    /// For its name, its attributes or its permissions.
+    Refused,
+    /// The reading did not find it or could not read it.
+    Unread,
+}
+
+/// Whether `path`, listed in its folder, is a folder, if it is protected. A link, a
+/// junction or any other reparse point is not, nor what cannot be read, nor a name that
+/// the system would take for another one.
+fn judged(path: &Path, disk: &impl Disk, rule: &Rule) -> Result<bool, Unjudged> {
+    let name = path.file_name().ok_or(Unjudged::Refused)?.to_string_lossy();
     if name.ends_with(['.', ' ']) || is_remote_or_device(&path.to_string_lossy()) {
-        return None;
+        return Err(Unjudged::Refused);
     }
-    let element = disk.read(path)?;
+    let element = disk.read(path).ok_or(Unjudged::Unread)?;
     if element.attributes & (REPARSE_POINT | DEVICE) != 0 {
-        return None;
+        return Err(Unjudged::Refused);
     }
     let folder = element.attributes & DIRECTORY != 0;
-    (rule.allows)(&element.security, folder).then_some(folder)
+    let passes = (rule.allows)(&element.security, folder);
+    passes.then_some(folder).ok_or(Unjudged::Refused)
 }
 
 /// Judges every file and folder inside `top`, a folder at a time in the order of the
@@ -77,10 +86,10 @@ pub(super) fn check_inside(top: &Path, disk: &impl Disk, rule: &Rule) -> Result<
             return Ok(());
         };
         match judged(&path, disk, rule) {
-            Some(true) => folder = Some(path),
-            Some(false) => {}
-            None if gone(&path) => {}
-            None => return Err(unprotected(&path)),
+            Ok(true) => folder = Some(path),
+            Ok(false) => {}
+            Err(Unjudged::Unread) if gone(&path) => {}
+            Err(_) => return Err(unprotected(&path)),
         }
     }
 }

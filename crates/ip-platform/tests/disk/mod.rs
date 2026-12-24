@@ -25,6 +25,8 @@ pub struct Fake {
     pub unreadable: BTreeSet<PathBuf>,
     /// Listed in their folder and no longer there when read.
     pub gone: BTreeSet<PathBuf>,
+    /// Read, and gone by the time it is asked whether they are there.
+    pub leaving: BTreeSet<PathBuf>,
 }
 
 impl Fake {
@@ -38,6 +40,7 @@ impl Fake {
             elements: BTreeMap::new(),
             unreadable: BTreeSet::new(),
             gone: BTreeSet::new(),
+            leaving: BTreeSet::new(),
         };
         fake.folders.insert(FOLDER.into(), Vec::new());
         fake.file(PROGRAM);
@@ -92,7 +95,7 @@ impl Disk for Fake {
     }
 
     fn vanished(&self, path: &Path) -> bool {
-        self.gone.contains(path)
+        self.gone.contains(path) || self.leaving.contains(path)
     }
 
     fn list(&self, folder: &Path) -> Option<Vec<PathBuf>> {
