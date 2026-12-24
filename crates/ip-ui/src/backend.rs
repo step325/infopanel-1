@@ -7,7 +7,7 @@ use eframe::egui;
 use ip_dotnet::DateTimeValue;
 use ip_editor::Bounds;
 use ip_model::{DisplayItem, Guid, Profile};
-use ip_platform::Monitor;
+use ip_platform::{Monitor, PressedKey};
 use ip_sensors::pawnio;
 
 use crate::{AppState, PanelFamily, PanelModelInfo, Request};
@@ -87,16 +87,20 @@ pub trait Backend {
     /// The IPv4 addresses of the Ethernet and Wi-Fi adapters.
     fn listen_addresses(&mut self) -> Vec<Ipv4Addr>;
 
-    /// Whether a Windows key is held, which `egui` never says (`GetAsyncKeyState` of
-    /// `VK_LWIN` and `VK_RWIN`); asked while a hotkey is being captured.
-    fn windows_key_down(&mut self) -> bool;
-
-    /// The virtual-key code (`wParam` of `WM_KEYDOWN` and `WM_SYSKEYDOWN`) of the last
-    /// press, the modifiers excluded, since the previous call, then forgotten; asked
-    /// once per round while a hotkey is being captured. `egui` does not tell the keypad
-    /// from the main keyboard, the signs of the layout or Ctrl+Insert from Ctrl+C: where
-    /// this answers `None`, the name is guessed from what `egui` says.
-    fn take_pressed_key(&mut self) -> Option<u8>;
+    /// The oldest press not given yet, then forgotten; `None` when there are no more.
+    /// While a box captures a hotkey it is asked every round until it answers `None`.
+    ///
+    /// `egui` does not tell the keypad from the main keyboard, the signs of the layout,
+    /// Ctrl+Insert from Ctrl+C, the Windows key, or what AltGr holds. Where this answers,
+    /// what `egui` says of the keyboard is ignored from then on; where it never does, the
+    /// combination is guessed from `egui`.
+    ///
+    /// The program hands [`crate::run`] a [`crate::EventLoopBuilderHook`] that calls
+    /// `with_msg_hook` of `winit`; that hook reads the `MSG` it is given, passes
+    /// `message`, `wParam` and `lParam` to `ip_platform::pressed_from_message`, puts a
+    /// press at the back of a queue (dropping the oldest beyond a few) and returns
+    /// `false`. This method takes from the front of that queue.
+    fn take_pressed_key(&mut self) -> Option<PressedKey>;
 
     /// The PawnIO driver of this computer.
     fn pawnio_status(&mut self) -> pawnio::Status;

@@ -4,6 +4,7 @@
 mod capture;
 mod events;
 mod names;
+mod taken;
 mod virtual_codes;
 
 use ip_model::{Key, Modifiers, Shortcut};
@@ -49,7 +50,7 @@ pub(crate) fn chord_text(shortcut: &Shortcut) -> Option<String> {
     ];
     let held = held.iter().filter(|(held, _)| *held);
     let mut names: Vec<&str> = held.map(|(_, name)| *name).collect();
-    names.push(key.name());
+    names.push(virtual_codes::shown_name(key));
     Some(names.join("+"))
 }
 

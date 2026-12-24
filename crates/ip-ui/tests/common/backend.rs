@@ -1,5 +1,6 @@
 //! A backend that answers what a test prepares and records what it is asked.
 
+use std::collections::VecDeque;
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 
@@ -7,7 +8,7 @@ use ip_dotnet::{DateTimeValue, DayOfWeek};
 use ip_model::{DisplayItem, Guid, Profile};
 use ip_platform::{Monitor, Rect};
 use ip_sensors::pawnio;
-use ip_ui::{AppState, Backend, Bounds, Change, PanelFamily, PanelModelInfo, Request};
+use ip_ui::{AppState, Backend, Bounds, Change, PanelFamily, PanelModelInfo, PressedKey, Request};
 
 /// A monitor without scaling.
 pub fn monitor(number: u8, x: i32, width: i32, height: i32, primary: bool) -> Monitor {
@@ -34,9 +35,8 @@ pub struct Fake {
     pub processes: Vec<String>,
     pub addresses: Vec<Ipv4Addr>,
     pub pawnio: pawnio::Status,
-    pub windows_down: bool,
-    /// What the next `take_pressed_key` answers.
-    pub pressed: Option<u8>,
+    /// What `take_pressed_key` answers, oldest first.
+    pub pressed: VecDeque<PressedKey>,
     pub file: Option<PathBuf>,
     pub files: Vec<PathBuf>,
     pub folder: Option<PathBuf>,
@@ -60,8 +60,7 @@ impl Default for Fake {
             processes: vec!["steam".into(), "chrome".into(), "Code".into()],
             addresses: Vec::new(),
             pawnio: pawnio::Status::NotInstalled,
-            windows_down: false,
-            pressed: None,
+            pressed: VecDeque::new(),
             file: None,
             files: Vec::new(),
             folder: None,
@@ -113,16 +112,12 @@ impl Backend for Fake {
         self.addresses.clone()
     }
 
-    fn take_pressed_key(&mut self) -> Option<u8> {
-        self.pressed.take()
+    fn take_pressed_key(&mut self) -> Option<PressedKey> {
+        self.pressed.pop_front()
     }
 
     fn pawnio_status(&mut self) -> pawnio::Status {
         self.pawnio
-    }
-
-    fn windows_key_down(&mut self) -> bool {
-        self.windows_down
     }
 
     /// Every item but a group covers 100 by 20 from its position; a shape its size.

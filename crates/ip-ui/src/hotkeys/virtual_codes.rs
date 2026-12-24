@@ -1,8 +1,9 @@
 //! What a virtual-key code is under `System.Windows.Input.Key`
-//! (`KeyInterop.KeyFromVirtualKey`).
+//! (`KeyInterop.KeyFromVirtualKey`), and what `Key.ToString()` calls it.
 
 /// One word for each code from zero to 255, as `tools/oracle/virtual-codes` printed them
-/// from `WindowsBase.dll` (8.0.34). Several are not the first name of their value.
+/// from `WindowsBase.dll` (8.0.34): the words of `ToString()`. For several values it is
+/// not the name `XmlSerializer` writes.
 const NAMES: &str = "\
     None None None Cancel None None None None Back Tab None None Clear Return None \
     None LeftShift LeftCtrl LeftAlt Pause Capital KanaMode None JunjaMode FinalMode \
@@ -29,6 +30,14 @@ const NAMES: &str = "\
 
 /// `HotkeyCapture_PreviewKeyDown` ignores these: they are held, not pressed.
 const MODIFIERS: &str = "None LeftShift RightShift LeftCtrl RightCtrl LeftAlt RightAlt LWin RWin";
+
+/// The name the interface shows (`HotkeyDisplayText`); of a value no code gives, the
+/// one of the file.
+pub(super) fn shown_name(key: ip_model::Key) -> &'static str {
+    let of_the_value = |word: &&str| ip_model::Key::from_xml(word) == Some(key);
+    let shown = NAMES.split_whitespace().find(of_the_value);
+    shown.unwrap_or_else(|| key.name())
+}
 
 /// The name a binding saves for a code; none for a modifier and for what has no `Key`.
 pub(super) fn name_of_code(code: u8) -> Option<&'static str> {

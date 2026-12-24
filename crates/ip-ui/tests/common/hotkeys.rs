@@ -3,6 +3,7 @@
 use eframe::egui::{Event, Key, Modifiers, accesskit::Role};
 use egui_kittest::kittest::{NodeT, Queryable};
 use ip_model::{Listed, ThermalrightPanelModel, TuringPanelModel};
+use ip_ui::PressedKey;
 
 use super::{TempDir, Ui, click, device, panels_page};
 
@@ -20,6 +21,22 @@ pub fn hotkeys_page(dir: &TempDir) -> Ui {
     });
     click(&mut ui, "Global Hotkeys");
     ui
+}
+
+/// What the system tells of a press with these modifiers held.
+pub fn pressed(code: u8, held: Modifiers) -> PressedKey {
+    let modifiers = ip_model::Modifiers {
+        alt: held.alt,
+        control: held.ctrl,
+        shift: held.shift,
+        windows: false,
+    };
+    PressedKey { code, modifiers }
+}
+
+/// Queues a press the system will tell at the next round.
+pub fn tell(ui: &mut Ui, press: PressedKey) {
+    ui.state_mut().backend_mut().pressed.push_back(press);
 }
 
 /// Clicks a capture box and presses a chord.

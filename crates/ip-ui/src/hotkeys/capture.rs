@@ -1,14 +1,10 @@
 //! The box a combination is pressed in (`HotkeyCapture`): it takes what is typed while
 //! it has the focus.
 
-use eframe::egui::{
-    Align2, Event, EventFilter, Id, Key, Modifiers, Response, Sense, TextStyle, Ui, WidgetInfo,
-    vec2,
-};
+use eframe::egui::{Align2, EventFilter, Id, Response, Sense, TextStyle, Ui, WidgetInfo, vec2};
 use ip_model::Shortcut;
 
-use super::events::chord;
-use super::virtual_codes::name_of_code;
+use super::taken::taken;
 use crate::Backend;
 use crate::text::hotkeys as text;
 use crate::widgets::help;
@@ -21,48 +17,8 @@ pub(crate) struct Capture {
     pub pressed: Option<Shortcut>,
 }
 
-/// What the box took, and whether its name may be that of another one.
-struct Taken {
-    shortcut: Shortcut,
-    guessed: bool,
-}
-
-fn shortcut(held: Modifiers, windows: bool, name: &str) -> Shortcut {
-    let modifiers = ip_model::Modifiers {
-        alt: held.alt,
-        control: held.ctrl || held.command,
-        shift: held.shift,
-        windows,
-    };
-    Shortcut {
-        modifiers: modifiers.to_xml(),
-        key: name.to_owned(),
-    }
-}
-
-/// Whether `egui-winit` gives this name both on the keypad and on the main keyboard.
-fn on_the_keypad_too(name: &str) -> bool {
-    let digit = name
-        .strip_prefix('D')
-        .is_some_and(|d| d.parse::<u8>().is_ok());
-    let signs = ["OemPlus", "OemMinus", "OemPeriod", "OemComma", "Oem2"];
-    digit || signs.contains(&name)
-}
-
-/// Tab and Escape alone leave the box.
-fn leaves(events: &[Event]) -> bool {
-    events.iter().any(|event| {
-        matches!(
-            event,
-            Event::Key { key: Key::Tab | Key::Escape, pressed: true, modifiers, .. }
-                if modifiers.is_none()
-        )
-    })
-}
-
-/// The combination of this round. `entered` drops the code of what was pressed before
-/// the box had the focus.
-fn taken(ui: &Ui, response: &Response, backend: &mut dyn Backend, entered: bool) -> Option<Taken> {
+/// Tab, the arrows and Escape are for the box, not to move the focus.
+fn lock_focus(ui: &Ui, response: &Response) {
     let filter = EventFilter {
         tab: true,
         horizontal_arrows: true,
@@ -70,20 +26,6 @@ fn taken(ui: &Ui, response: &Response, backend: &mut dyn Backend, entered: bool)
         escape: true,
     };
     ui.memory_mut(|memory| memory.set_focus_lock_filter(response.id, filter));
-    let (events, held) = ui.input(|input| (input.events.clone(), input.modifiers));
-    if leaves(&events) {
-        response.surrender_focus();
-        return None;
-    }
-    let code = backend.take_pressed_key().filter(|_| !entered);
-    let told = code.and_then(name_of_code);
-    let seen = events.iter().filter_map(|e| chord(e, held)).next_back();
-    let held = seen.map_or(held, |(modifiers, _)| modifiers);
-    let name = told.or(seen.map(|(_, name)| name))?;
-    Some(Taken {
-        shortcut: shortcut(held, backend.windows_key_down(), name),
-        guessed: told.is_none() && on_the_keypad_too(name),
-    })
 }
 
 fn paint(ui: &Ui, response: &Response, shown: &str) {
@@ -101,7 +43,7 @@ fn paint(ui: &Ui, response: &Response, shown: &str) {
 }
 
 /// A labelled box that shows `shown`, and while it waits for a combination says so.
-/// `backend` tells what `egui` does not: the virtual-key code and the Windows key.
+/// `backend` tells what `egui` does not: see [`Backend::take_pressed_key`].
 pub(crate) fn capture_box(
     ui: &mut Ui,
     label: &str,
@@ -125,6 +67,9 @@ pub(crate) fn capture_box(
         let mut waiting = entered || kept(waiting_id);
         let mut guessed = !entered && kept(guessed_id);
         let has_focus = response.has_focus();
+        if has_focus {
+            lock_focus(ui, &response);
+        }
         let taken = has_focus
             .then(|| taken(ui, &response, backend, entered))
             .flatten();

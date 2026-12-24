@@ -94,7 +94,7 @@ const KEYPAD_NOTE: &str = "numeric keypad";
 /// Focuses the box, then gives one frame in which the program tells `code`.
 fn told_code(ui: &mut Ui, held: Modifiers, code: u8, events: Vec<Event>) {
     focus(ui, "Hotkey");
-    ui.state_mut().backend_mut().pressed = Some(code);
+    tell(ui, pressed(code, held));
     strike(ui, held, events);
 }
 
@@ -129,11 +129,11 @@ fn a_modifier_or_an_older_code_captures_nothing() {
     let dir = TempDir::new();
     let mut ui = hotkeys_page(&dir);
     // Pressed before the box had the focus.
-    ui.state_mut().backend_mut().pressed = Some(0x41);
+    tell(&mut ui, pressed(0x41, CTRL));
     focus(&mut ui, "Hotkey");
     assert_eq!(captured(&ui, "Hotkey"), "Press a key combo...");
     // `VK_CONTROL` alone, as the original ignores the modifier keys.
-    ui.state_mut().backend_mut().pressed = Some(0x11);
+    tell(&mut ui, pressed(0x11, CTRL));
     strike(&mut ui, CTRL, Vec::new());
     assert_eq!(captured(&ui, "Hotkey"), "Press a key combo...");
 }

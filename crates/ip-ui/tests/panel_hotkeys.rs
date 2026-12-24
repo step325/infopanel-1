@@ -106,10 +106,12 @@ fn the_clipboard_chords_and_the_windows_key_are_captured() {
     ui.event(Event::Copy);
     ui.run();
     assert_eq!(captured(&ui, "Hotkey"), "Ctrl+C");
-    ui.state_mut().backend_mut().windows_down = true;
-    capture(&mut ui, "Hotkey", Modifiers::NONE, Key::PageUp);
-    // .NET names this key `Prior`.
-    assert_eq!(captured(&ui, "Hotkey"), "Win+Prior");
+    let mut win = pressed(0x21, Modifiers::NONE);
+    win.modifiers.windows = true;
+    tell(&mut ui, win);
+    ui.run();
+    // Shown as `Key.ToString()` says it (observed); the file writes `Prior`.
+    assert_eq!(captured(&ui, "Hotkey"), "Win+PageUp");
 }
 
 #[test]
