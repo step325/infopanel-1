@@ -69,6 +69,17 @@ Confine tra disegno e pannelli:
 - `ip-render` disegna il profilo e poi lo adatta alla misura di resa del pannello, rotazione compresa (`EnsureBitmapSize`; `analisi/05` §3.12 e `analisi/06` §3.12 passo 2: scala uniforme, centratura, filtro lineare, fasce nere), con Skia come l'originale. Consegna un fotogramma di quella misura, con il tipo di alfa che il C# chiede a `RenderSK`: opaco per Thermalright, Thermaltake, Jonsbo, JL, VMAX e Beada; `Bgra8888` premoltiplicato per Turing seriale, Turing USB e Lian Li (i valori predefiniti, `PanelDrawTask.cs:12`). Con uno sfondo semitrasparente la differenza arriva al pannello seriale, che riceve i colori divisi per l'alfa (`AlphaType::Premultiplied`, `Frame::convert`); sui due percorsi JPEG il file è lo stesso.
 - I driver di `ip-panels` applicano con `ip-frame` luminosità, maschera, ritaglio e codifica. Non scalano: un fotogramma della misura sbagliata è un errore (`Frame::require_size`).
 
+Decisione dell'orchestratore (24/12/2026) su quale ponte MS9132 apre un driver (Jonsbo DS339 e VMAX, stesso VID:PID 345F:9132). Regola unica, niente ripieghi per tentativi:
+
+1. **Nomi di un ponte.** Un ponte porta tutti i nomi con cui può essere stato salvato: quello dal seriale di ogni sua interfaccia HID (il nome del C#), quello dal seriale video, gli identificativi di ogni interfaccia e, se nessuna interfaccia ha un seriale, anche `USB\VID_345F&PID_9132\` (il nome che il C# salva in quel caso). Un campo vuoto vale come assente.
+2. **Si apre solo un ponte che porta il nome salvato.** Tra i ponti con quel nome che non sono già tenuti da un'altra sessione e che si lasciano aprire, vale quello con l'EDID della famiglia del driver: se è uno solo si usa, se sono più di uno la risposta è `Ambiguous`, se nessuno si riporta l'errore di apertura o `NotFound`. Un omonimo che non si apre non blocca quello giusto.
+3. **Un ponte incerto non si apre mai**: se le interfacce del ponte con il nome salvato non si possono abbinare con certezza (HID senza seriale né posizione accanto ad altri), la risposta è `Ambiguous`.
+4. **Un solo ripiego, e solo senza scelta**: se nessun ponte porta il nome salvato e al computer è collegato UN SOLO ponte MS9132 in tutto, libero, lo si apre purché l'EDID sia della famiglia del driver. Serve per le impostazioni copiate dal programma originale quando i nomi non coincidono. Con due o più ponti collegati non si ripiega mai: `NotFound`.
+5. **Mai il ponte di un altro**: un driver non prende un ponte con l'EDID di un'altra famiglia, né uno riservato dal nome salvato di un altro driver, né un altro ponte quando il suo è occupato.
+6. L'elenco per l'utente propone l'identificativo dell'interfaccia quando un nome è ripetuto, così due pannelli uguali si possono scegliere; la presa di un ponte aperto copre tutte le sue interfacce.
+
+Motivo: quattro giri di correzioni sull'abbinamento hanno lasciato ogni volta un caso in cui il driver apriva il pannello sbagliato; l'origine era sempre il ripiego su «un altro ponte non riservato». Rischio accettato: con due pannelli e nomi salvati che non coincidono l'utente deve sceglierli di nuovo dall'elenco, come nel programma originale.
+
 Decisione dell'orchestratore (24/12/2026) sui trasferimenti interrotti, valida per TUTTI i driver di `ip-panels`:
 
 - **Allo stop si finisce il messaggio in corso**, come fa il C#, e solo dopo si manda la sequenza di uscita e si chiude. Si continua a scrivere finché ogni scrittura avanza entro la propria scadenza; non si stimano velocità e non si calcolano limiti sulla velocità di linea.
