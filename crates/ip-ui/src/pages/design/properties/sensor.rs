@@ -1,10 +1,12 @@
 //! The properties of a sensor shown as text (`SensorProperties.xaml`).
 
 use eframe::egui::{TextEdit, Ui};
-use ip_model::{SensorItem, SensorValueType};
+use ip_editor::ItemId;
+use ip_model::{DisplayItem, Guid, SensorItem, SensorValueType};
 
+use crate::number::{Rule, Target, field};
 use crate::text::properties as text;
-use crate::widgets::{choice, color_field, help, number};
+use crate::widgets::{choice, color_field, help};
 
 fn readings(ui: &mut Ui, value: &mut SensorValueType) {
     let names = [
@@ -32,23 +34,46 @@ fn switches(ui: &mut Ui, item: &mut SensorItem) {
     });
 }
 
-fn modifiers(ui: &mut Ui, item: &mut SensorItem) {
+/// Where a number of the sensor of `at` goes.
+fn of(at: (Guid, ItemId), set: fn(&mut DisplayItem, f64)) -> Target {
+    Target::Item(at.0, at.1, set)
+}
+
+fn modifiers(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
     let label = if item.division_toggle {
         text::DIVISOR
     } else {
         text::MULTIPLIER
     };
-    number(ui, label, &mut item.multiplication_modifier, 1.0..=f64::MAX);
+    let target = of(at, |item, v| {
+        if let DisplayItem::Sensor(sensor) = item {
+            sensor.multiplication_modifier = v;
+        }
+    });
+    // Six decimals, the default of `NumberBox`.
+    let rule = Rule::new(1.0, f64::MAX).decimals(6);
+    field(ui, label, rule, item.multiplication_modifier, target);
     ui.checkbox(&mut item.division_toggle, text::DIVIDE);
-    let any = f64::MIN..=f64::MAX;
-    number(ui, text::MODIFIER, &mut item.addition_modifier, any);
+    let target = of(at, |item, v| {
+        if let DisplayItem::Sensor(sensor) = item {
+            sensor.addition_modifier = v;
+        }
+    });
+    let rule = Rule::new(f64::MIN, f64::MAX).decimals(6);
+    field(ui, text::MODIFIER, rule, item.addition_modifier, target);
     help(ui, text::MODIFIER_HINT);
 }
 
-fn overrides(ui: &mut Ui, item: &mut SensorItem) {
+fn overrides(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
     ui.checkbox(&mut item.override_precision, text::OVERRIDE_PRECISION);
     ui.add_enabled_ui(item.override_precision, |ui| {
-        number(ui, text::PRECISION, &mut item.precision, 0..=3);
+        let target = of(at, |item, v| {
+            if let DisplayItem::Sensor(sensor) = item {
+                sensor.precision = v as i32;
+            }
+        });
+        let value = item.precision.into();
+        field(ui, text::PRECISION, Rule::whole(0, 3), value, target);
     });
     ui.checkbox(&mut item.override_unit, text::OVERRIDE_UNIT);
     ui.add_enabled_ui(item.override_unit, |ui| {
@@ -60,15 +85,25 @@ fn overrides(ui: &mut Ui, item: &mut SensorItem) {
     });
 }
 
-fn thresholds(ui: &mut Ui, item: &mut SensorItem) {
-    let range = 0.0..=f64::MAX;
-    number(ui, text::THRESHOLD_1, &mut item.threshold1, range.clone());
+fn thresholds(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
+    let rule = Rule::new(0.0, f64::MAX).decimals(3);
+    let first = of(at, |item, v| {
+        if let DisplayItem::Sensor(sensor) = item {
+            sensor.threshold1 = v;
+        }
+    });
+    field(ui, text::THRESHOLD_1, rule, item.threshold1, first);
     color_field(ui, text::THRESHOLD_1_COLOR, &mut item.threshold1_color);
-    number(ui, text::THRESHOLD_2, &mut item.threshold2, range);
+    let second = of(at, |item, v| {
+        if let DisplayItem::Sensor(sensor) = item {
+            sensor.threshold2 = v;
+        }
+    });
+    field(ui, text::THRESHOLD_2, rule, item.threshold2, second);
     color_field(ui, text::THRESHOLD_2_COLOR, &mut item.threshold2_color);
 }
 
-pub(super) fn show(ui: &mut Ui, item: &mut SensorItem) {
+pub(super) fn show(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
     ui.horizontal(|ui| {
         ui.label(text::SENSOR);
         ui.strong(&item.binding.sensor_name);
@@ -78,7 +113,7 @@ pub(super) fn show(ui: &mut Ui, item: &mut SensorItem) {
     help(ui, &source);
     switches(ui, item);
     readings(ui, &mut item.binding.value_type);
-    modifiers(ui, item);
-    overrides(ui, item);
-    thresholds(ui, item);
+    modifiers(ui, at, item);
+    overrides(ui, at, item);
+    thresholds(ui, at, item);
 }

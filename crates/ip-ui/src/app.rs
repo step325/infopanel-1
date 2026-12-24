@@ -7,6 +7,7 @@ mod view;
 use std::time::Instant;
 
 use eframe::egui::{CentralPanel, Context, Theme, Ui};
+use ip_model::Guid;
 
 pub(crate) use view::View;
 
@@ -14,7 +15,7 @@ use crate::pages::{self, Screen};
 use crate::state::AppState;
 use crate::text::menu::APP_NAME;
 use crate::window::{Facts, Window, viewport};
-use crate::{Backend, Page, UiError, Waker, dialog};
+use crate::{Backend, Page, UiError, Waker, dialog, number};
 
 /// The interface over a state and a backend.
 pub struct UiApp<B> {
@@ -22,7 +23,10 @@ pub struct UiApp<B> {
     backend: B,
     view: View,
     window: Window,
-    started: bool,
+    /// Set by the first round.
+    context: Option<Context>,
+    /// The page and the profile of the last frame drawn.
+    drawn: (Page, Option<Guid>),
 }
 
 /// A scale the window stays usable at, whatever the file says.
@@ -34,21 +38,6 @@ fn zoom(scale: f32) -> f32 {
     }
 }
 
-fn facts(ctx: &Context) -> Facts {
-    let zoom = ctx.zoom_factor();
-    ctx.input(|input| {
-        let viewport = input.viewport();
-        Facts {
-            close_requested: viewport.close_requested(),
-            minimized: viewport.minimized == Some(true),
-            maximized: viewport.maximized == Some(true),
-            size: viewport
-                .inner_rect
-                .map(|rect| [rect.width() * zoom, rect.height() * zoom]),
-        }
-    })
-}
-
 impl<B: Backend> UiApp<B> {
     /// The interface, not yet on a window.
     pub fn new(state: AppState, backend: B) -> Self {
@@ -57,7 +46,8 @@ impl<B: Backend> UiApp<B> {
             backend,
             view: View::default(),
             window: Window::default(),
-            started: false,
+            context: None,
+            drawn: Default::default(),
         }
     }
 
@@ -85,7 +75,7 @@ impl<B: Backend> UiApp<B> {
     }
 
     fn window_round(&mut self, ctx: &Context) {
-        let facts = facts(ctx);
+        let facts = Facts::read(ctx);
         let request = self.state.window_request.take();
         let tray = self.state.tray_available;
         let settings = &mut self.state.settings;
@@ -102,6 +92,7 @@ impl<B: Backend> UiApp<B> {
         }
         // The original drops the selection when the window is minimized.
         if facts.minimized {
+            number::commit_all(ctx, &mut self.state);
             pages::leave(&mut self.screen());
         }
     }
@@ -109,7 +100,7 @@ impl<B: Backend> UiApp<B> {
     /// Everything of a round that does not draw; it also runs while the window is
     /// hidden.
     pub fn logic(&mut self, ctx: &Context) {
-        if !std::mem::replace(&mut self.started, true) {
+        if self.context.replace(ctx.clone()).is_none() {
             // The scale is the one of the settings, not of Ctrl +.
             ctx.options_mut(|options| options.zoom_with_keyboard = false);
             self.backend.started(Waker(ctx.clone()));
@@ -138,6 +129,8 @@ impl<B: Backend> UiApp<B> {
     pub fn show(&mut self, ui: &mut Ui) {
         self.state.wanted_previews.clear();
         self.state.wanted_canvas = None;
+        let ctx = ui.ctx().clone();
+        number::before_drawing(&ctx, &mut self.state, self.drawn);
         menu::show(ui, &mut self.state);
         let mut screen = self.screen();
         if screen.state.page() != Page::Design && screen.view.design.shown.is_some() {
@@ -148,6 +141,8 @@ impl<B: Backend> UiApp<B> {
         dialog::show(ui.ctx(), &mut screen);
         let fresh = std::mem::take(&mut screen.state.notices);
         screen.view.toasts.show(ui.ctx(), fresh);
+        number::after_drawing(&ctx, &mut self.state);
+        self.drawn = (self.state.page(), self.state.selected());
         // A change made while drawing shows from the next frame.
         if !self.state.changes.is_empty() {
             ui.ctx().request_repaint();
@@ -166,6 +161,10 @@ impl<B: Backend> eframe::App for UiApp<B> {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        if let Some(ctx) = self.context.take() {
+            number::commit_all(&ctx, &mut self.state);
+            self.tell();
+        }
         self.state.settle_autosave();
         self.backend.closing(&self.state);
     }

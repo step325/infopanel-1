@@ -12,8 +12,8 @@ pub use backend::{Fake, monitor};
 pub use design::*;
 pub use folder::TempDir;
 pub use harness::{
-    Ui, choose, click, click_last, enter_and_leave, harness, menu, on_page, says, shows, told,
-    type_in, write, write_number,
+    Ui, choose, click, click_last, enter, enter_and_leave, harness, menu, on_page, says, shows,
+    told, type_in, type_number, write, write_number,
 };
 pub use pages::{detail, first, settings, settings_page};
 

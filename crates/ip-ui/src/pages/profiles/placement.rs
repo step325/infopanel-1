@@ -9,9 +9,10 @@ use ip_platform::{
 use crate::dialog::Dialog;
 use crate::dialog::processes::Picker;
 use crate::library::NAME_LIMIT;
+use crate::number::{Rule, Target, field};
 use crate::pages::Screen;
 use crate::text::profiles as text;
-use crate::widgets::{help, number, section, size_on_leaving};
+use crate::widgets::{help, section};
 
 /// What the list shows for the saved monitor.
 fn saved_monitor(monitors: &[Monitor], profile: &Profile) -> String {
@@ -57,6 +58,22 @@ fn fill_screen(monitors: &[Monitor], profile: &mut Profile) {
     }
 }
 
+fn sizes(ui: &mut Ui, profile: &Profile) {
+    let rule = Rule::size(10_000);
+    let width = Target::Profile(profile.guid, |p, v| p.width = v as i32);
+    field(ui, text::WIDTH, rule, profile.width.into(), width);
+    let height = Target::Profile(profile.guid, |p, v| p.height = v as i32);
+    field(ui, text::HEIGHT, rule, profile.height.into(), height);
+}
+
+fn position(ui: &mut Ui, profile: &Profile) {
+    let rule = Rule::whole(i32::MIN, i32::MAX);
+    let x = Target::Profile(profile.guid, |p, v| p.window_x = v as i32);
+    field(ui, text::X, rule, profile.window_x.into(), x);
+    let y = Target::Profile(profile.guid, |p, v| p.window_y = v as i32);
+    field(ui, text::Y, rule, profile.window_y.into(), y);
+}
+
 fn window(ui: &mut Ui, monitors: &[Monitor], profile: &mut Profile) {
     for (value, label, hint) in [
         (
@@ -70,13 +87,11 @@ fn window(ui: &mut Ui, monitors: &[Monitor], profile: &mut Profile) {
     ] {
         ui.checkbox(value, label).on_hover_text(hint);
     }
-    size_on_leaving(ui, text::WIDTH, &mut profile.width, 10_000);
-    size_on_leaving(ui, text::HEIGHT, &mut profile.height, 10_000);
+    sizes(ui, profile);
     if ui.button(text::FILL_SCREEN).clicked() {
         fill_screen(monitors, profile);
     }
-    number(ui, text::X, &mut profile.window_x, i32::MIN..=i32::MAX);
-    number(ui, text::Y, &mut profile.window_y, i32::MIN..=i32::MAX);
+    position(ui, profile);
     if ui.button(text::RESET_POSITION).clicked()
         && let Some(main) = primary(monitors)
     {

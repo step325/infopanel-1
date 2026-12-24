@@ -3,8 +3,9 @@
 use eframe::egui::Ui;
 use ip_model::Settings;
 
+use crate::number::{Rule, Target, field};
 use crate::text::settings as text;
-use crate::widgets::{choice, help, number, section, switch};
+use crate::widgets::{choice, help, section, switch};
 
 /// `SettingsViewModel.cs:25-31`.
 const SCALES: [f32; 5] = [0.8, 0.9, 1.0, 1.1, 1.2];
@@ -31,11 +32,14 @@ fn startup(ui: &mut Ui, settings: &mut Settings) {
         text::AUTO_START_HELP,
     );
     if window.auto_start {
-        number(
+        let delay = Target::Settings(|settings, v| settings.ui.auto_start_delay = v as i32);
+        let rule = Rule::whole(0, i32::MAX);
+        field(
             ui,
             text::START_DELAY,
-            &mut window.auto_start_delay,
-            0..=i32::MAX,
+            rule,
+            window.auto_start_delay.into(),
+            delay,
         );
     }
     let editor = &mut settings.editor;
@@ -46,8 +50,12 @@ fn startup(ui: &mut Ui, settings: &mut Settings) {
         text::AUTOSAVE_HELP,
     );
     if editor.autosave_enabled {
-        let seconds = &mut editor.autosave_idle_seconds;
-        number(ui, text::AUTOSAVE_AFTER, seconds, 1..=60);
+        let seconds = editor.autosave_idle_seconds;
+        let after = Target::Settings(|settings, v| {
+            settings.editor.autosave_idle_seconds = v as i32;
+        });
+        let rule = Rule::whole(1, 60);
+        field(ui, text::AUTOSAVE_AFTER, rule, seconds.into(), after);
     }
 }
 

@@ -140,7 +140,7 @@ fn the_sizes_and_the_font_scale_keep_the_limits_of_the_original() {
     let mut ui = detail(state(&dir, &["One"]), Fake::default());
     let before = first(&ui).clone();
     // A size or a font of zero or less is not taken (`Models/Profile.cs`, the setters).
-    for typed in ["-5", "0"] {
+    for typed in ["-3", "0"] {
         write_number(&mut ui, "Height", typed);
         write_number(&mut ui, "Default Font Size", typed);
     }

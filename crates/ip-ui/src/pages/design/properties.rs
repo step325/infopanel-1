@@ -19,6 +19,9 @@ use ip_model::{DisplayItem, Guid};
 use crate::pages::Screen;
 use crate::text::properties as words;
 
+/// The item of the panels, for the fields that write to it.
+type At = (Guid, ItemId);
+
 fn find(rows: &[Node], id: ItemId) -> Option<&Node> {
     rows.iter().find_map(|node| {
         (node.id() == id)
@@ -28,13 +31,13 @@ fn find(rows: &[Node], id: ItemId) -> Option<&Node> {
 }
 
 /// The text panel and, beside it, that of the kind of the item.
-fn text_family(ui: &mut Ui, screen: &mut Screen<'_>, item: &mut DisplayItem) {
+fn text_family(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut DisplayItem) {
     ui.columns(2, |columns| {
-        text::show(&mut columns[0], screen, item);
+        text::show(&mut columns[0], screen, at, item);
         let second = &mut columns[1];
         match item {
-            DisplayItem::Sensor(it) => sensor::show(second, it),
-            DisplayItem::TableSensor(it) => table::show(second, it),
+            DisplayItem::Sensor(it) => sensor::show(second, at, it),
+            DisplayItem::TableSensor(it) => table::show(second, at, it),
             DisplayItem::Clock(it) => date::show(second, screen, &mut it.format, true),
             DisplayItem::Calendar(it) => date::show(second, screen, &mut it.format, false),
             _ => {}
@@ -44,13 +47,13 @@ fn text_family(ui: &mut Ui, screen: &mut Screen<'_>, item: &mut DisplayItem) {
 
 /// The panels of the kind of the item; only the text family has its own for now. Every
 /// kind is named, so that a new one is not forgotten.
-fn panels(ui: &mut Ui, screen: &mut Screen<'_>, item: &mut DisplayItem) {
+fn panels(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut DisplayItem) {
     match item {
         DisplayItem::Text(_)
         | DisplayItem::Sensor(_)
         | DisplayItem::TableSensor(_)
         | DisplayItem::Clock(_)
-        | DisplayItem::Calendar(_) => text_family(ui, screen, item),
+        | DisplayItem::Calendar(_) => text_family(ui, screen, at, item),
         DisplayItem::Image(_)
         | DisplayItem::HttpImage(_)
         | DisplayItem::SensorImage(_)
@@ -99,11 +102,13 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     header(ui, screen, guid, &item);
     Panel::right("design common properties")
         .resizable(false)
-        .show(ui, |ui| common::show(ui, screen, guid, &mut item));
+        .show(ui, |ui| {
+            ui.push_id(id, |ui| common::show(ui, screen, (guid, id), &item));
+        });
     CentralPanel::default().show(ui, |ui| {
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             // Another item starts with fresh controls.
-            ui.push_id(id, |ui| panels(ui, screen, &mut item));
+            ui.push_id(id, |ui| panels(ui, screen, (guid, id), &mut item));
         });
     });
     if item != before

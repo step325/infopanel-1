@@ -15,6 +15,7 @@ mod backend;
 mod color;
 mod dialog;
 mod library;
+mod number;
 mod pages;
 mod picture;
 mod state;

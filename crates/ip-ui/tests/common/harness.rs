@@ -87,25 +87,35 @@ pub fn type_in(ui: &mut Ui, label: &str, text: &str) {
 
 /// Clicks into a numeric field and leaves it without typing.
 pub fn enter_and_leave(ui: &mut Ui, label: &str) {
-    use eframe::egui::{Key, accesskit::Role};
-
-    ui.get_by_role_and_label(Role::SpinButton, label).click();
-    ui.run();
-    ui.key_press(Key::Tab);
+    enter(ui, label);
+    ui.key_press(eframe::egui::Key::Tab);
     ui.run();
 }
 
-/// Types a number into a numeric field, as a user does after a click on it.
+/// Types a number into a numeric field, as a user does after a click on it, and leaves
+/// it with Tab.
 pub fn write_number(ui: &mut Ui, label: &str, text: &str) {
-    use eframe::egui::{Event, Key, Modifiers, accesskit::Role};
-
-    ui.get_by_role_and_label(Role::SpinButton, label).click();
+    type_number(ui, label, text);
+    ui.key_press(eframe::egui::Key::Tab);
     ui.run();
+}
+
+/// Writes `text` in the place of what a numeric field holds, and stays in it.
+pub fn type_number(ui: &mut Ui, label: &str, text: &str) {
+    use eframe::egui::{Event, Key, Modifiers};
+
+    enter(ui, label);
     ui.key_press_modifiers(Modifiers::COMMAND, Key::A);
     ui.run();
     ui.event(Event::Text(text.to_owned()));
     ui.run();
-    ui.key_press(Key::Tab);
+}
+
+/// Clicks into a numeric field.
+pub fn enter(ui: &mut Ui, label: &str) {
+    use eframe::egui::accesskit::Role;
+
+    ui.get_by_role_and_label(Role::SpinButton, label).click();
     ui.run();
 }
 

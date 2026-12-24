@@ -4,7 +4,7 @@
 #[cfg(test)]
 mod tests;
 
-use eframe::egui::{ViewportBuilder, ViewportCommand};
+use eframe::egui::{Context, ViewportBuilder, ViewportCommand};
 use ip_model::InterfaceSettings;
 
 use crate::AppState;
@@ -22,6 +22,24 @@ pub(crate) struct Facts {
     pub maximized: bool,
     /// Inner size at scale 1, the unit of `UiWidth` and `UiHeight`.
     pub size: Option<[f32; 2]>,
+}
+
+impl Facts {
+    /// What the last frame said.
+    pub(crate) fn read(ctx: &Context) -> Self {
+        let zoom = ctx.zoom_factor();
+        ctx.input(|input| {
+            let viewport = input.viewport();
+            Self {
+                close_requested: viewport.close_requested(),
+                minimized: viewport.minimized == Some(true),
+                maximized: viewport.maximized == Some(true),
+                size: viewport
+                    .inner_rect
+                    .map(|rect| [rect.width() * zoom, rect.height() * zoom]),
+            }
+        })
+    }
 }
 
 /// What has been asked of the window so far.

@@ -3,27 +3,19 @@
 
 use std::time::Instant;
 
-use eframe::egui::{Button, DragValue, Ui};
-use ip_editor::{Arrow, EditSession, base_mut};
+use eframe::egui::{Button, Ui};
+use ip_editor::{Arrow, EditSession, ItemId, base_mut};
 use ip_model::{DisplayItem, Guid};
 
+use crate::number::{Rule, Target, field};
 use crate::pages::Screen;
 use crate::text::properties as text;
-use crate::widgets::typed_number;
 
-/// A coordinate, truncated as `(int)` does (`CommonProperties.xaml.cs:107-129`).
-fn coordinate(ui: &mut Ui, label: &str, value: &mut i32) {
-    ui.horizontal(|ui| {
-        let name = ui.label(label).id;
-        let mut typed = f64::from(*value);
-        let drag = DragValue::new(&mut typed)
-            .max_decimals(1)
-            .custom_parser(typed_number);
-        if ui.add(drag).labelled_by(name).changed() {
-            // Saturates at the limits of the number.
-            *value = typed.trunc() as i32;
-        }
-    });
+/// A coordinate, truncated as `(int)` does (`CommonProperties.xaml.cs:107-129`). The
+/// arrows step it by the step of the move buttons.
+fn coordinate(ui: &mut Ui, label: &str, step: i32, value: i32, target: Target) {
+    let rule = Rule::whole(i32::MIN, i32::MAX).step(step.into());
+    field(ui, label, rule, value.into(), target);
 }
 
 fn arrows(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
@@ -54,12 +46,24 @@ fn arrows(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     }
 }
 
-pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid, item: &mut DisplayItem) {
-    let Some(base) = base_mut(item) else {
+pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, at: (Guid, ItemId), item: &DisplayItem) {
+    let Some(base) = item.base() else {
         return;
     };
-    coordinate(ui, text::POSITION_X, &mut base.x);
-    coordinate(ui, text::POSITION_Y, &mut base.y);
+    let (guid, id) = at;
+    let step = screen.view.design.step.pixels();
+    let x = Target::Item(guid, id, |item, v| {
+        base_mut(item)
+            .into_iter()
+            .for_each(|base| base.x = v as i32);
+    });
+    coordinate(ui, text::POSITION_X, step, base.x, x);
+    let y = Target::Item(guid, id, |item, v| {
+        base_mut(item)
+            .into_iter()
+            .for_each(|base| base.y = v as i32);
+    });
+    coordinate(ui, text::POSITION_Y, step, base.y, y);
     // The arrows change the session, not the copy the panels work on.
     arrows(ui, screen, guid);
 }

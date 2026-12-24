@@ -4,9 +4,10 @@ use eframe::egui::{Slider, SliderClamping, Ui};
 
 use crate::Notice;
 use crate::dialog::Dialog;
+use crate::number::{Rule, Target, field};
 use crate::pages::Screen;
 use crate::text::{dialogs, settings as text};
-use crate::widgets::{help, number, section, switch};
+use crate::widgets::{help, section, switch};
 
 /// Reads the driver again; a missing or old one opens the question about its site.
 fn check_pawnio(screen: &mut Screen<'_>) {
@@ -54,8 +55,12 @@ fn libre(ui: &mut Ui, screen: &mut Screen<'_>) {
         text::STORAGE_HELP,
     );
     if sensors.libre_hardware_monitor_storage {
-        let interval = &mut sensors.libre_hardware_monitor_storage_interval;
-        number(ui, text::STORAGE_INTERVAL, interval, 1..=300);
+        let interval = sensors.libre_hardware_monitor_storage_interval;
+        let target = Target::Settings(|settings, v| {
+            settings.sensors.libre_hardware_monitor_storage_interval = v as i32;
+        });
+        let rule = Rule::whole(1, 300).step(5.0);
+        field(ui, text::STORAGE_INTERVAL, rule, interval.into(), target);
         help(ui, text::STORAGE_INTERVAL_HELP);
     }
 }

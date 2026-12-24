@@ -3,9 +3,19 @@
 use eframe::egui::Ui;
 use ip_model::Profile;
 
+use crate::number::{Rule, Target, field};
 use crate::pages::Screen;
 use crate::text::profiles as text;
-use crate::widgets::{choice, color_field, fine_number, section, size_on_leaving};
+use crate::widgets::{choice, color_field, section};
+
+fn fonts_sizes(ui: &mut Ui, profile: &Profile) {
+    let size = Target::Profile(profile.guid, |p, v| p.font_size = v as i32);
+    let rule = Rule::size(i32::MAX);
+    field(ui, text::FONT_SIZE, rule, profile.font_size.into(), size);
+    let scale = Target::Profile(profile.guid, |p, v| p.font_scale = v as f32);
+    let rule = Rule::new(0.1, 10.0).step(0.01).decimals(2);
+    field(ui, text::FONT_SCALE, rule, profile.font_scale.into(), scale);
+}
 
 pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>, profile: &mut Profile) {
     section(ui, text::APPEARANCE);
@@ -15,8 +25,7 @@ pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>, profile: &mut Profile) 
     let fonts = screen.view.fonts.iter().map(|f| (f.clone(), f.clone()));
     let shown = profile.font.clone();
     choice(ui, text::FONT, &mut profile.font, shown, fonts);
-    size_on_leaving(ui, text::FONT_SIZE, &mut profile.font_size, i32::MAX);
-    fine_number(ui, text::FONT_SCALE, &mut profile.font_scale, 0.1..=10.0);
+    fonts_sizes(ui, profile);
     section(ui, text::RENDERING);
     // Only this one is off with the profile (`ProfilesPage.xaml:549`).
     ui.add_enabled_ui(profile.active, |ui| {
