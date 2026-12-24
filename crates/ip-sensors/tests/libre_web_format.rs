@@ -6,29 +6,18 @@
 mod samples;
 
 use ip_sensors::libre::web::{WebError, WebPage, WebSource};
-use samples::{BASIC, CURRENT, readings};
-use serde_json::Value;
+use samples::{BASIC, CURRENT, OLDEST, readings};
 
-fn without_raw(node: &mut Value) {
-    let Some(fields) = node.as_object_mut() else {
-        return;
-    };
-    fields.retain(|key, _| !key.starts_with("Raw") && key != "HardwareId");
-    if let Some(children) = fields.get_mut("Children").and_then(Value::as_array_mut) {
-        children.iter_mut().for_each(without_raw);
-    }
-}
-
-/// Up to 0.9.4 the numbers are only the ones of the window, converted to its units.
+/// Up to 0.9.4 the numbers are only the ones of the window, converted to its units. The
+/// sample is the real shape, which does not say which version it is.
 #[test]
 fn a_version_without_raw_values_is_refused_as_too_old() {
-    let mut tree: Value = serde_json::from_str(CURRENT).unwrap();
-    without_raw(&mut tree);
-    tree["Version"] = "0.9.4".into();
+    let got = WebPage::parse(OLDEST);
 
-    let got = WebPage::parse(&tree.to_string());
-
-    assert_eq!(got.unwrap_err(), WebError::TooOld("0.9.4".to_owned()));
+    assert_eq!(
+        got.unwrap_err(),
+        WebError::TooOld("0.9.4 or earlier".to_owned())
+    );
 }
 
 #[test]
@@ -42,6 +31,7 @@ fn an_answer_that_is_not_the_tree_of_sensors_is_refused() {
         "{}",
         r#"{"Children":[]}"#,
         r#"{"Version":"0.9.7"}"#,
+        r#"{"Children":[{"Text":"a tree of something else","Children":[]}]}"#,
         nameless,
         cut,
     ] {

@@ -18,7 +18,7 @@ pub(super) fn number(raw: &RawValue) -> Option<f32> {
 
 /// The number before the unit, as in `"-12,5 °C"`. A missing one leaves only the unit, and
 /// the names .NET gives to NaN and infinity in any culture are not numbers.
-fn formatted(text: &str) -> Option<f32> {
+pub(super) fn formatted(text: &str) -> Option<f32> {
     let token = text.split(' ').next()?;
     let plain: String = token
         .chars()

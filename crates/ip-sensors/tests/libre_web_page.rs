@@ -99,6 +99,15 @@ fn the_formatted_raw_texts_of_older_versions_are_read_in_any_culture() {
     }
 }
 
+/// Observed: only the builds from 0.9.7 declare their version.
+#[test]
+fn the_releases_that_declare_no_version_are_read() {
+    let page = WebPage::parse(samples::ITALIAN).unwrap();
+
+    assert_eq!(page.version, None);
+    assert_eq!(readings(samples::ITALIAN).len(), IDS.len());
+}
+
 #[test]
 fn the_hardware_keeps_its_type_and_its_owner() {
     let page = WebPage::parse(CURRENT).unwrap();
@@ -131,7 +140,7 @@ fn the_hardware_keeps_its_type_and_its_owner() {
 fn the_name_of_the_computer_is_not_kept() {
     let page = WebPage::parse(CURRENT).unwrap();
 
-    assert_eq!(page.version, "0.9.7");
+    assert_eq!(page.version.as_deref(), Some("0.9.7"));
     assert!(CURRENT.contains("ORACLE-PC"));
     assert!(!format!("{page:?}").contains("ORACLE-PC"));
 }

@@ -18,13 +18,14 @@ namespace LibreHardwareMonitor.Hardware
 
     public sealed record FakeHardware(HardwareType HardwareType, Identifier Identifier, string Name);
 
-    public sealed class ISensor(FakeHardware hardware, SensorType type, int index, string name, float? value)
+    public sealed class ISensor(FakeHardware hardware, SensorType type, int index, string name, float? value,
+        float step = 1)
     {
         public SensorType SensorType => type;
         public string Name => name;
         public float? Value => value;
-        public float? Min => value - 1;
-        public float? Max => value + 1;
+        public float? Min => value - step;
+        public float? Max => value + step;
 
         // As Sensor.Identifier of the library (Sensor.cs:82).
         public Identifier Identifier => new(hardware.Identifier, SensorType.ToString().ToLowerInvariant(),
@@ -36,9 +37,12 @@ namespace LibreWebOracle
 {
     internal enum TemperatureUnit { Celsius, Fahrenheit }
 
-    internal sealed class UnitManager
+    internal sealed partial class UnitManager
     {
         public TemperatureUnit TemperatureUnit { get; set; }
+
+        // Whether this stands for a build after 677a3a56, which counts Data in bytes.
+        public bool ByteData { get; set; }
     }
 
     internal class Node(string text)
@@ -70,8 +74,13 @@ namespace LibreWebOracle
 
         public ISensor Sensor { get; }
         public string Format { get; private set; } = "";
-        public string Value => ValueToString(Sensor.Value);
-        public string Min => ValueToString(Sensor.Min);
-        public string Max => ValueToString(Sensor.Max);
+        public string Value => Shown(Sensor.Value);
+        public string Min => Shown(Sensor.Min);
+        public string Max => Shown(Sensor.Max);
+
+        // The case 677a3a56 adds to ValueToString, before the copied ones.
+        private string Shown(float? value) => _unitManager.ByteData && Sensor.SensorType == SensorType.Data
+            ? UnitManager.BytesToString(value)
+            : ValueToString(value);
     }
 }

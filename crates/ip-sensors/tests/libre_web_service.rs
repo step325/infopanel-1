@@ -31,7 +31,7 @@ fn the_sensors_reach_the_store_from_the_data_json_of_the_server() {
     until(&service, connected);
 
     assert_eq!(count(&store), 10);
-    let version = "0.9.7".to_owned();
+    let version = Some("0.9.7".to_owned());
     assert_eq!(service.status().state, WebState::Connected { version });
     assert_eq!(service.status().last_error, None);
     assert_eq!(service.catalog().unwrap().generation, 1);

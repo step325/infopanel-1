@@ -1,6 +1,6 @@
 //! `data.json` samples written by `tools/oracle/libre-web`, which runs the serialization
-//! code of LibreHardwareMonitor on a made up computer. Observed: the JSON shape, the
-//! identifiers and the formatted numbers. Made up: the hardware and its values.
+//! code of each LibreHardwareMonitor version on a made up computer. Observed: the JSON
+//! shape, the identifiers and the formatted numbers. Made up: the hardware and its values.
 // Each test binary uses only part of this module.
 #![allow(dead_code)]
 
@@ -9,10 +9,16 @@ use ip_sensors::{Reading, SensorId};
 
 /// The shape of 0.9.7-pre742 and later: `Raw*` are numbers.
 pub const CURRENT: &str = include_str!("../data/libre_web_097.json");
-/// The shape of 0.9.5 and 0.9.6: `Raw*` are texts in the culture of that PC.
+/// The shape of 0.9.5 and 0.9.6: no `Version`, `Raw*` are texts in the culture of that PC.
 pub const ITALIAN: &str = include_str!("../data/libre_web_096_it-IT.json");
 pub const SWEDISH: &str = include_str!("../data/libre_web_096_sv-SE.json");
 pub const RUSSIAN: &str = include_str!("../data/libre_web_096_ru-RU.json");
+/// The shape of 0.9.4: no `Version`, no `Raw*` and no `HardwareId`.
+pub const OLDEST: &str = include_str!("../data/libre_web_094.json");
+/// Memory, disk and network counters of 0.9.7-pre742: `Data` in GB, `SmallData` in MB.
+pub const COUNTERS: &str = include_str!("../data/libre_web_097_counters.json");
+/// The same computer after commit 677a3a56: everything is `Data`, in bytes.
+pub const COUNTERS_BYTES: &str = include_str!("../data/libre_web_bytes_counters.json");
 /// User, password and `Authorization` value, computed by .NET.
 pub const BASIC: &str = include_str!("../data/libre_web_basic.tsv");
 

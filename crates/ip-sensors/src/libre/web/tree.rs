@@ -10,7 +10,7 @@ pub(super) struct Node {
     /// PC, which is never kept.
     #[serde(rename = "Text", default)]
     pub(super) text: String,
-    /// Version of the program, only on the root.
+    /// Version of the program, only on the root and only from 0.9.7.
     #[serde(rename = "Version")]
     pub(super) version: Option<String>,
     #[serde(rename = "HardwareId")]
@@ -21,6 +21,11 @@ pub(super) struct Node {
     pub(super) sensor_id: Option<String>,
     #[serde(rename = "Type")]
     pub(super) kind: Option<String>,
+    /// The value and the maximum as the window shows them, with their unit.
+    #[serde(rename = "Value", default)]
+    pub(super) shown: String,
+    #[serde(rename = "Max", default)]
+    pub(super) shown_max: String,
     /// The `Raw*` fields are `None` only when the key is missing, not when it is null.
     #[serde(rename = "RawValue", default, deserialize_with = "present")]
     pub(super) value: Option<Box<RawValue>>,

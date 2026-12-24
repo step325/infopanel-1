@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use super::WebError;
+use super::data;
 use super::kind::{hardware_kind, rank};
 use super::number::number;
 use super::tree::Node;
@@ -13,16 +14,20 @@ use crate::{Reading, SensorId};
 
 /// Characters kept of the version the server declares.
 const VERSION_WIDTH: usize = 32;
+/// The releases that declare no version and have no raw values either.
+const UNDECLARED_OLD: &str = "0.9.4 or earlier";
 
 /// What one `data.json` holds. The name of the computer is not part of it.
 #[derive(Debug, Default)]
 pub struct WebPage {
-    /// Version of the external program.
-    pub version: String,
+    /// Version of the external program; `None` before 0.9.7, which does not declare it.
+    pub version: Option<String>,
     hardware: Vec<LibreHardware>,
     /// Each sensor with its value, minimum and maximum.
     sensors: Vec<(LibreSensor, [Option<f32>; 3])>,
     places: HashMap<Arc<str>, usize>,
+    /// Whether the `Data` sensors are in bytes.
+    in_bytes: bool,
 }
 
 impl WebPage {
@@ -32,15 +37,19 @@ impl WebPage {
         let mut root: Node =
             serde_json::from_str(body).map_err(|_| WebError::Format("it is not its JSON"))?;
         let version = root.version.take();
-        let Some(version) = version.filter(|_| !root.children.is_empty()) else {
-            return Err(WebError::Format("there is no version or no tree"));
-        };
         let mut page = Self {
-            version: version.chars().take(VERSION_WIDTH).collect(),
+            version: version.map(|v| v.chars().take(VERSION_WIDTH).collect()),
             ..Self::default()
         };
         for child in root.children {
             page.take(child, None)?;
+        }
+        // Not every release declares a version: the sensors are what tells the tree.
+        if page.sensors.is_empty() {
+            return Err(WebError::Format("there is no tree of sensors"));
+        }
+        if page.in_bytes {
+            data::restore(&mut page.sensors, &page.hardware);
         }
         page.sort();
         Ok(page)
@@ -94,14 +103,18 @@ impl WebPage {
 
     fn sensor(&mut self, id: Arc<str>, node: Node, owner: Option<usize>) -> Result<(), WebError> {
         // Asked first: the versions without raw values have no hardware identifiers either.
-        let Some(value) = node.value else {
-            return Err(WebError::TooOld(self.version.clone()));
+        let Some(value) = node.value.as_deref() else {
+            let version = self.version.as_deref().unwrap_or(UNDECLARED_OLD);
+            return Err(WebError::TooOld(version.to_owned()));
         };
-        let (Some(kind), Some(hardware)) = (node.kind, owner) else {
+        let (Some(kind), Some(hardware)) = (node.kind.as_deref(), owner) else {
             return Err(WebError::Format("a sensor has no type or no hardware"));
         };
+        let owner_kind = self.hardware.get(hardware).map(|h| &*h.kind);
+        self.in_bytes |=
+            kind == "Data" && data::counts_bytes(&node, owner_kind.unwrap_or_default());
         let numbers = [
-            number(&value),
+            number(value),
             node.min.as_deref().and_then(number),
             node.max.as_deref().and_then(number),
         ];

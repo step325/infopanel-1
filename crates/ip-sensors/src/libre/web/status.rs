@@ -13,8 +13,8 @@ pub enum WebState {
     Connecting,
     /// Its sensors are in the store.
     Connected {
-        /// Version of the external program.
-        version: String,
+        /// Version of the external program; `None` before 0.9.7, which does not declare it.
+        version: Option<String>,
     },
     /// The last attempt failed; it will be tried again.
     Unavailable,
@@ -54,7 +54,7 @@ impl Shared {
         self.lock().catalog.clone()
     }
 
-    pub(super) fn connected(&self, version: String, catalog: Arc<Catalog>) {
+    pub(super) fn connected(&self, version: Option<String>, catalog: Arc<Catalog>) {
         let mut inner = self.lock();
         inner.status.state = WebState::Connected { version };
         inner.status.last_error = None;
