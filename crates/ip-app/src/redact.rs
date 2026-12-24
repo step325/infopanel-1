@@ -1,106 +1,96 @@
 //! What of an address may be written: the log, and what `--render-once` prints, are what
-//! a user sends to get help. Paths of files stay whole.
+//! a user sends to get help. Better too much hidden than too little. Paths of files stay
+//! whole.
+
+mod address;
+#[cfg(test)]
+mod tests;
 
 use ip_render::ImageLoadError;
+
+use address::{is_address, one, words_of};
 
 const HIDDEN: &str = "***";
 
 /// What ends an address in running text; a password may hold any of them too.
 const SEPARATORS: [char; 10] = [',', ';', '"', '\'', '(', ')', '[', ']', '{', '}'];
 
+/// What comes between a scheme and the address, also as written in JSON.
+const MARKS: [&str; 2] = ["://", r":\/\/"];
+
 /// `message` with no user, password, query or fragment in the addresses it holds.
 pub(crate) fn words(message: &str) -> String {
-    let words = message.split_inclusive(char::is_whitespace);
-    words.map(addresses).collect()
+    redacted(message, false)
 }
 
 /// The line that tells a picture that was not loaded, with no user, password, query or
 /// fragment of an address, in the address itself or in what went wrong with it.
 pub(crate) fn picture_not_loaded(error: &ImageLoadError) -> String {
-    let source = address(&error.source);
+    let source = source_of(&error.source);
     let reason = error.reason.replace(&error.source, &source);
     format!("picture not loaded: {source}: {}", words(&reason))
 }
 
-/// `text` with every `scheme://` address in it redacted. Where there is no telling where
-/// one ends, nothing is written from it on.
-fn addresses(text: &str) -> String {
+/// The source of a picture, which is one address or the path of a file, spaces and all.
+fn source_of(source: &str) -> String {
+    if mark(source).is_some() {
+        return redacted(source, true);
+    }
+    if !is_address(source) {
+        return source.to_owned();
+    }
+    let slashes = if source.starts_with("//") { "//" } else { "" };
+    format!("{slashes}{}", one(&source[slashes.len()..], true))
+}
+
+/// The first mark of `text`, and where it is.
+fn mark(text: &str) -> Option<(usize, &'static str)> {
+    let found = MARKS
+        .iter()
+        .filter_map(|mark| Some((text.find(mark)?, *mark)));
+    found.min_by_key(|&(at, _)| at)
+}
+
+/// Where the address `after` a mark ends, `next` being where the next mark is: after the
+/// separator or the space before its scheme. `None` if there is no telling.
+fn end_of(after: &str, next: usize) -> Option<usize> {
+    let scheme = |c: char| c.is_ascii_alphanumeric() || "+.-".contains(c);
+    let before = after[..next].trim_end_matches(scheme);
+    let apart = |c: char| c.is_whitespace() || SEPARATORS.contains(&c);
+    before.ends_with(apart).then_some(before.len())
+}
+
+/// `text` with every address in it redacted; with `whole`, what follows a mark is all
+/// one address, else it ends at the first space.
+fn redacted(text: &str, whole: bool) -> String {
     let mut written = String::new();
     let mut rest = text;
-    while let Some((before, after)) = rest.split_once("://") {
-        written.push_str(before);
-        written.push_str("://");
-        let Some(end) = end_of(after) else {
+    while let Some((at, found)) = mark(rest) {
+        let (before, after) = (&rest[..at], &rest[at + found.len()..]);
+        written.push_str(&words_of(before));
+        written.push_str(found);
+        let end = match mark(after) {
+            None => Some(after.len()),
+            Some((next, _)) => end_of(after, next),
+        };
+        let Some(end) = end else {
             written.push_str(HIDDEN);
             return written;
         };
-        let (body, next) = after.split_at(end);
-        written.push_str(&bare(body));
-        rest = next;
+        let (body, following) = after.split_at(end);
+        written.push_str(&marked(before, body, whole));
+        rest = following;
     }
-    written.push_str(rest);
+    written.push_str(&words_of(rest));
     written
 }
 
-/// Where the address `after` starts with ends: at the end, or after the separator that
-/// stands before the next scheme.
-fn end_of(after: &str) -> Option<usize> {
-    let Some(at) = after.find("://") else {
-        return Some(after.len());
-    };
-    let scheme = |c: char| c.is_ascii_alphanumeric() || "+.-".contains(c);
-    let before = after[..at].trim_end_matches(scheme);
-    before.ends_with(SEPARATORS).then_some(before.len())
-}
-
-/// What follows `://`, redacted; the punctuation around it stays.
-fn bare(body: &str) -> String {
-    let around = |c: char| c.is_whitespace() || SEPARATORS.contains(&c) || c == ':' || c == '.';
-    let (address, punctuation) = body.split_at(body.trim_end_matches(around).len());
-    format!("{}{punctuation}", after_scheme(address))
-}
-
-/// Whether what has no `scheme://` is the path of a file rather than an address written
-/// without its scheme: no path of Windows holds a `?`.
-fn is_file(source: &str) -> bool {
-    let drive = source.get(1..3).is_some_and(|s| s == ":\\" || s == ":/");
-    let user = source.split_once('@').is_some_and(|(u, _)| u.contains(':'));
-    drive || source.starts_with(['/', '\\']) || !(user || source.contains('?'))
-}
-
-fn address(source: &str) -> String {
-    match source.contains("://") {
-        true => addresses(source),
-        false if is_file(source) => source.to_owned(),
-        false => after_scheme(source),
+/// What follows the mark after `before`; the path of a `file:` address stays.
+fn marked(before: &str, body: &str, whole: bool) -> String {
+    let scheme = before.len().checked_sub(4).and_then(|at| before.get(at..));
+    if !scheme.is_some_and(|scheme| scheme.eq_ignore_ascii_case("file")) {
+        return one(body, whole);
     }
+    let end = body.find(char::is_whitespace).unwrap_or(body.len());
+    format!("{}{}", &body[..end], words_of(&body[end..]))
 }
-
-/// Whether what reads as a port is none: a password cut by a space or a line.
-fn cut(authority: &str) -> bool {
-    let named = !authority.contains('@') && !authority.starts_with('[');
-    let port = authority.split_once(':').map(|(_, port)| port);
-    named && port.is_some_and(|port| !port.bytes().all(|b| b.is_ascii_digit()))
-}
-
-/// `user:password@host/path?query#fragment` as `host/path?***`.
-fn after_scheme(rest: &str) -> String {
-    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
-    let (authority, tail) = rest.split_at(end);
-    // A password with `/`, `?` or `#` that was not escaped runs past what reads as the
-    // host: with an `@` further on there is no telling where it ends.
-    let user = authority.contains('@') || authority.contains(':') && !authority.ends_with(']');
-    if user && tail.contains('@') || cut(authority) {
-        return HIDDEN.to_owned();
-    }
-    let host = authority
-        .rsplit_once('@')
-        .map_or(authority, |(_, host)| host);
-    match tail.find(['?', '#']) {
-        Some(at) => format!("{host}{}{HIDDEN}", &tail[..=at]),
-        None => format!("{host}{tail}"),
-    }
-}
-
-#[cfg(test)]
-mod tests;

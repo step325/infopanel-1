@@ -24,11 +24,13 @@ fn an_address_loses_its_user_its_query_and_its_fragment() {
     for (source, expected) in [
         ("http://u:pw@cam/a.png?token=abc", "http://cam/a.png?***"),
         ("HTTPS://u@cam:81/a.png#key", "HTTPS://cam:81/a.png#***"),
-        ("http://cam?token=a@b", "http://cam?***"),
+        // No telling a password with `?` or `/` from an `@` further on.
+        ("http://cam?token=a@b", "http://***"),
         ("rtsp://u:p@ss@10.0.0.2/live", "rtsp://10.0.0.2/live"),
         ("http://[::1]:80/a@2x.png", "http://***"),
-        ("http://[::1]/a@2x.png", "http://[::1]/a@2x.png"),
-        ("http://cam/a@2x.png", "http://cam/a@2x.png"),
+        ("http://[::1]/a@2x.png", "http://***"),
+        ("http://cam/a@2x.png", "http://***"),
+        ("http://[::1]/a.png", "http://[::1]/a.png"),
         // Written without a scheme, as only a file edited by hand can have it.
         ("u:pw@cam/a.png", "cam/a.png"),
         ("cam/a.png?token=abc", "cam/a.png?***"),
@@ -76,8 +78,26 @@ fn every_address_of_a_message_loses_its_secrets() {
         // No telling where the first ends: nothing of the word is written.
         ("see http://h/http://u:pw@b", "see http://***"),
         ("http://h?next=http://u:pw@b", "http://***"),
-        // Cut by a space in the password.
-        ("http://admin:pa ss@cam", "http://*** ss@cam"),
+        // A password with spaces, of any kind, or over two lines.
+        ("http://admin:pa ss@cam", "http://***@cam"),
+        ("http://admin:pa ss@cam/x", "http://***@cam/x"),
+        ("http://admin:pa\u{a0}ss@cam/x", "http://***@cam/x"),
+        (
+            "http://admin:12 34@cam/x?t=1 lost",
+            "http://***@cam/x?*** lost",
+        ),
+        ("http://user:1234\nsegreto@cam/x", "http://***@cam/x"),
+        ("http://admin:(); secret@cam", "http://***@cam"),
+        ("http://tok/en@cam/x", "http://***"),
+        // Cut before the `@`: what reads as a port is none.
+        ("http://admin:pa ss", "http://*** ss"),
+        (r"http:\/\/u:pw@cam\/a", r"http:\/\/cam\/a"),
+        // With no scheme.
+        ("no u:pw@cam/a.png here", "no cam/a.png here"),
+        ("(user@cam) refused", "(cam) refused"),
+        ("user@cam/a.png#tok", "cam/a.png#***"),
+        ("at cam/a.png?token=abc.", "at cam/a.png?***."),
+        ("//u:pw@cam/a?t=1", "//cam/a?***"),
     ] {
         assert_eq!(words(message), expected, "{message:?}");
     }
@@ -107,4 +127,20 @@ fn what_went_wrong_does_not_repeat_the_secrets() {
     // Another address, as of a redirection.
     let line = told("http://cam/a.png", "to https://k:s3@cdn/b?sig=xyz failed");
     assert!(line.ends_with("to https://cdn/b?*** failed"), "{line}");
+}
+
+#[test]
+fn what_is_no_address_stays_whole_in_a_message() {
+    for message in [
+        "file:///C:/pics/a#1.png",
+        "cannot open file:///C:/pics/me@2x.png now",
+        r"C:\pics\me@home.png is missing",
+        "/home/me@x/cover#2.png",
+        "pics/me@2x.png and photo@2x.png",
+        r"\\server\share\a.png",
+        "why? because",
+        "no //comment here",
+    ] {
+        assert_eq!(words(message), message);
+    }
 }
