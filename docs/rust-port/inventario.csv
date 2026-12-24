@@ -504,120 +504,120 @@ zona;id;funzione;stato;nota
 08;P08-55;Catalogo: voto;rimandata;Il voto richiede l'account di infopanel.net, escluso dal piano (docs/rust-port/PIANO.md:33)
 08;P08-56;Esclusione degli host dal controllo «già in esecuzione»;rimandata;Non serve: l'host è un eseguibile separato (crates/ip-plugins/src/host/spec.rs:13) e non si confonde con il programma. Motivo scritto in docs/rust-port/analisi/08-plugin.md:564. Da ricordare solo se il controllo di istanza singola guardasse i nomi dei processi
 08;P08-57;Apertura della cartella dei plugin;da-fare;Non c'è nulla che apra la cartella. Mancano l'apertura in Esplora file in ip-platform e il pulsante in ip-ui, dopo aver deciso il percorso (P08-02)
-09;UI-01;Istanza singola con richiesta di chiudere l'altra;da-fare;
-09;UI-02;Privilegi di amministratore all'avvio;da-fare;
-09;UI-03;Nitidezza su schermi con scala diversa;da-fare;
-09;UI-04;Registro su file con rotazione;da-fare;
-09;UI-05;Cattura degli errori non gestiti;da-fare;
-09;UI-06;Invio errori a Sentry;da-fare;
-09;UI-07;Sequenza di avvio dei servizi;da-fare;
-09;UI-08;Profilo di benvenuto al primo avvio;da-fare;
-09;UI-09;Controllo di PawnIO all'avvio;da-fare;
-09;UI-10;Arresto e ripresa pannelli con la sospensione;da-fare;
-09;UI-11;Arresto pannelli a fine sessione;da-fare;
-09;UI-12;Chiusura ordinata;da-fare;
-09;UI-13;Schermata «Cleaning up..»;da-fare;
-09;UI-14;Pulizia immagini orfane alla chiusura;da-fare;
-09;UI-15;Avvio con Windows;da-fare;
-09;UI-16;Ritardo di avvio;da-fare;
-09;UI-17;Finestra con menu laterale;da-fare;
-09;UI-18;Menu richiudibile, stato salvato;da-fare;
-09;UI-19;Memoria delle dimensioni della finestra;da-fare;
-09;UI-20;Sfondo Mica;da-fare;
-09;UI-21;Riduzione a icona o nell'area di notifica;da-fare;
-09;UI-22;Restituzione della memoria a finestra ridotta;da-fare;
-09;UI-23;Avvio ridotto;da-fare;
-09;UI-24;Chiudi = riduci;da-fare;
-09;UI-25;Icona di notifica con clic sinistro;da-fare;
-09;UI-26;Menu dell'icona con Open ed Exit;da-fare;
-09;UI-27;Voci del menu per le singole pagine;da-fare;
-09;UI-28;Icona ripristinata dopo il riavvio di Esplora risorse;da-fare;
-09;UI-29;Annulla, ripeti, Canc da tastiera;da-fare;
-09;UI-30;Messaggi temporanei nella finestra;da-fare;
-09;UI-31;Dialoghi di conferma nella finestra;da-fare;
-09;UI-32;Tema chiaro e scuro;da-fare;
-09;UI-33;Seguire il tema di Windows;da-fare;
-09;UI-34;Scala dell'interfaccia;da-fare;
-09;UI-35;Pagina Home con schede;da-fare;
-09;UI-36;Collegamenti a guida, Discord, Reddit, Store, donazione;da-fare;
-09;UI-37;Elenco profili con schede;da-fare;
-09;UI-38;Anteprima del profilo nella scheda;da-fare;
-09;UI-39;Nuovo profilo;da-fare;
-09;UI-40;Importa `.infopanel`;da-fare;
-09;UI-41;Importa `.sensorpanel` e `.rslcd`;da-fare;
-09;UI-42;Esporta profilo;da-fare;
-09;UI-43;Elimina profilo con conferma;da-fare;
-09;UI-44;Accendi e spegni il profilo;da-fare;
-09;UI-45;Nome del profilo;da-fare;
-09;UI-46;Scelta dello schermo;da-fare;
-09;UI-47;Nomi commerciali degli schermi;da-fare;
-09;UI-48;Abbinamento stretto dello schermo;da-fare;
-09;UI-49;Sempre in primo piano;da-fare;
-09;UI-50;Trascinabile, ridimensionabile;da-fare;
-09;UI-51;Programmi che fanno comparire il profilo;da-fare;
-09;UI-52;Scelta da elenco dei processi;da-fare;
-09;UI-53;Larghezza e altezza;da-fare;
-09;UI-54;Riempi lo schermo;da-fare;
-09;UI-55;Posizione X, Y e ripristino;da-fare;
-09;UI-56;Sfondo e colore del testo;da-fare;
-09;UI-57;Carattere, dimensione, scala;da-fare;
-09;UI-58;Disegno con OpenGL;da-fare;
-09;UI-59;Mostra FPS sul pannello;da-fare;
-09;UI-60;Salva e annulla modifiche del profilo;da-fare;
-09;UI-61;Guida nella pagina profili;da-fare;
-09;UI-62;Comparsa in base al programma in primo piano;da-fare;
-09;UI-63;Interruttore per famiglia di pannelli;da-fare;
-09;UI-64;Ricerca dei dispositivi;da-fare;
-09;UI-65;Elenco con stato, FPS ed errore;da-fare;
-09;UI-66;Profilo per dispositivo;da-fare;
-09;UI-67;Rotazione per dispositivo;da-fare;
-09;UI-68;Abilita dispositivo;da-fare;
-09;UI-69;Elimina dispositivo;da-fare;
-09;UI-70;Luminosità;da-fare;
-09;UI-71;FPS per dispositivo;da-fare;
-09;UI-72;Qualità JPEG;da-fare;
-09;UI-73;Flicker Fix Thermalright;da-fare;
-09;UI-74;Maschera Thermalright;da-fare;
-09;UI-75;Accensione schermo VMAX;da-fare;
-09;UI-76;Avviso driver sbagliato (Zadig);da-fare;
-09;UI-77;Collegamento a BeadaTools;da-fare;
-09;UI-78;Tasti globali per cambiare profilo;da-fare;
-09;UI-79;Cattura della combinazione di tasti;da-fare;
-09;UI-80;Gestione video del pannello Turing;da-fare;
-09;UI-81;Elenco plugin inclusi ed esterni;da-fare;
-09;UI-82;Accendi e spegni un plugin;da-fare;
-09;UI-83;CPU e memoria di ogni plugin;da-fare;
-09;UI-84;Pulsanti delle azioni del plugin;da-fare;
-09;UI-85;Impostazioni del plugin;da-fare;
-09;UI-86;Apri file di configurazione, Reload;da-fare;
-09;UI-87;Installa plugin da ZIP;da-fare;
-09;UI-88;Installazione degli ZIP lasciati nella cartella;da-fare;
-09;UI-89;Disinstalla plugin;da-fare;
-09;UI-90;Apri la cartella dei plugin;da-fare;
-09;UI-91;Tasti globali del cronometro;da-fare;
-09;UI-92;Catalogo online: elenco, ricerca, filtri;da-fare;
-09;UI-93;Catalogo: dettaglio, installa, aggiorna;da-fare;
-09;UI-94;Catalogo: voto a stelle;da-fare;
-09;UI-95;Accesso con Discord;da-fare;
-09;UI-96;Token cifrato su disco;da-fare;
-09;UI-97;Uscita da questo PC o da tutti;da-fare;
-09;UI-98;Elenco e revoca delle sessioni;da-fare;
-09;UI-99;Controllo nuova versione;da-fare;
-09;UI-100;Notifica di nuova versione;da-fare;
-09;UI-101;Scarica e avvia l'installatore;da-fare;
-09;UI-102;Novità delle versioni;da-fare;
-09;UI-103;Autosalvataggio;da-fare;
-09;UI-104;Colore selezione e griglia dell'editor;da-fare;
-09;UI-105;Accendi LibreHardwareMonitor;da-fare;
-09;UI-106;Stato e installazione di PawnIO;da-fare;
-09;UI-107;Sensori dei dischi e intervallo;da-fare;
-09;UI-108;Frequenza dei fotogrammi;da-fare;
-09;UI-109;Frequenza dei grafici;da-fare;
-09;UI-110;Server web: accensione, IP, porta, frequenza;da-fare;
-09;UI-111;Apri la cartella dei dati;da-fare;
-09;UI-112;Registro della sessione, copia;da-fare;
-09;UI-113;Informazioni, versione, crediti, licenze;da-fare;
-09;UI-114;Lingua: solo inglese;da-fare;
+09;UI-01;Istanza singola con richiesta di chiudere l'altra;fatta;Un secondo avvio chiede al primo di mostrare le finestre e termina (crates/ip-app/src/app/claim.rs:29). Solo se il primo non risponde propone di chiuderlo a forza (crates/ip-app/src/takeover.rs:23), mentre l'originale lo chiede sempre. Test a_second_start_asks_the_first_and_leaves e a_hung_program_is_ended_when_the_user_agrees_and_its_place_is_taken
+09;UI-02;Privilegi di amministratore all'avvio;solo-windows;Il manifesto dell'eseguibile chiede l'amministratore (crates/ip-app/build.rs:12). Sul PC Windows va provato che al doppio clic compaia la richiesta di conferma e che il programma parta elevato
+09;UI-03;Nitidezza su schermi con scala diversa;solo-windows;La scala per schermo si imposta all'avvio (crates/ip-platform/src/startup.rs:16, chiamata da crates/ip-app/src/main.rs:7). Sul PC Windows vanno guardate nitidezza e misure delle finestre su schermi con scale diverse, per esempio 100% e 150%
+09;UI-04;Registro su file con rotazione;fatta;crates/ip-app/src/logging.rs:85, un file al giorno, 7 conservati, 100 MB al massimo. Test a_line_has_the_shape_of_the_original_deduced e a_full_file_and_a_new_day_start_new_files_and_old_ones_go
+09;UI-05;Cattura degli errori non gestiti;fatta;Rapporto in un file locale e riga nel log (crates/ip-app/src/crash.rs:140), un errore di disegno non ferma gli altri profili (crates/ip-app/src/drawing/guard.rs). Test a_panic_leaves_a_report_and_a_line_in_the_log_and_old_reports_go e after_a_few_panics_in_a_row_the_profile_is_no_longer_drawn_but_the_others_are
+09;UI-06;Invio errori a Sentry;rimandata;Nessuna telemetria, il rapporto degli errori resta in un file locale perché il Sentry del codice è dell'autore originale. Decisione in docs/rust-port/PIANO.md:31, riga Telemetria
+09;UI-07;Sequenza di avvio dei servizi;da-fare;All'avvio ip-app legge i dati, avvia le fonti dei sensori, il disegno e le finestre dei profili attivi (crates/ip-app/src/app/window.rs:87). Manca il collegamento in ip-app di finestra principale, plugin, pannelli USB, server web, tasti globali e controllo aggiornamenti
+09;UI-08;Profilo di benvenuto al primo avvio;fatta;«Profile 1» con le due scritte in crates/ip-app/src/startup/first_profile.rs:34. Test without_data_to_copy_the_program_starts_with_profile_1
+09;UI-09;Controllo di PawnIO all'avvio;da-fare;All'avvio lo stato di PawnIO finisce solo nel log (crates/ip-app/src/sources.rs:67). La domanda che apre il sito ufficiale esiste ma parte solo dalle impostazioni (crates/ip-ui/src/dialog.rs:81). Manca il collegamento in ip-app, con la domanda all'avvio
+09;UI-10;Arresto e ripresa pannelli con la sospensione;da-fare;Gli eventi di sospensione e ripresa con attesa di un secondo ci sono (crates/ip-platform/src/router.rs:74, test a_resume_is_told_a_second_later_and_once) e così la fermata dei pannelli (crates/ip-panels/src/threads.rs:120). Manca il collegamento in ip-app
+09;UI-11;Arresto pannelli a fine sessione;da-fare;L'evento di fine sessione, che trattiene Windows, c'è (crates/ip-platform/src/router.rs:88, test the_end_of_the_session_is_told_only_when_certain) e così la fermata dei pannelli (crates/ip-panels/src/threads.rs:120). Manca il collegamento in ip-app
+09;UI-12;Chiusura ordinata;da-fare;ip-app chiude con ordine finestre dei profili, disegno e sensori (crates/ip-app/src/app/window.rs:139) e ip-ui avvisa della chiusura (crates/ip-ui/src/app.rs:183). Manca il collegamento in ip-app: chiusura dalla finestra principale, fermata di pannelli, plugin, server web e tasti globali
+09;UI-13;Schermata «Cleaning up..»;da-fare;Manca in ip-ui: durante la chiusura non compare nessun avviso «Cleaning up..»
+09;UI-14;Pulizia immagini orfane alla chiusura;da-fare;La pulizia sposta nel cestino e si ferma se i dati non sono affidabili (crates/ip-store/src/prune.rs:107, test what_images_gauges_and_groups_show_is_kept e nothing_is_moved_while_a_profile_cannot_be_read). Manca il collegamento in ip-app: alla chiusura nessuno la chiama
+09;UI-15;Avvio con Windows;da-fare;Interruttore nella pagina (crates/ip-ui/src/pages/settings/application.rs:28) e attività pianificata propria (crates/ip-platform/src/autostart.rs:89, test the_task_has_what_the_original_sets). Manca il collegamento in ip-app, compreso il messaggio quando la cartella non è protetta
+09;UI-16;Ritardo di avvio;da-fare;Campo con minimo 0 nella pagina (crates/ip-ui/src/pages/settings/application.rs:35, test the_numbers_keep_the_limits_of_the_original) e ritardo scritto nell'attività (crates/ip-platform/src/autostart.rs:37, test no_delay_is_written_for_none_or_a_negative_one). Manca il collegamento in ip-app
+09;UI-17;Finestra con menu laterale;fatta;Menu laterale con tutte le pagine tranne Account (crates/ip-ui/src/app/menu.rs:23), test the_menu_changes_page e there_is_no_account_page. Nessun programma apre ancora la finestra
+09;UI-18;Menu richiudibile, stato salvato;da-fare;Il menu si chiude e si riapre e segnala la modifica (crates/ip-ui/src/app/menu.rs:35, test closing_the_menu_is_remembered). Manca il collegamento in ip-app che salva le impostazioni: al riavvio lo stato si perderebbe
+09;UI-19;Memoria delle dimensioni della finestra;da-fare;La finestra ricorda le misure in stato normale e si apre con quelle salvate (crates/ip-ui/src/window.rs:105 e :121, test only_the_size_of_a_normal_window_is_remembered). Manca il collegamento in ip-app che salva le impostazioni: al riavvio le misure si perderebbero
+09;UI-20;Sfondo Mica;rimandata;egui non ha l'effetto Mica. Decisione in docs/rust-port/PIANO.md:39, riga «Interfaccia: ciò che non si porta», punto 4
+09;UI-21;Riduzione a icona o nell'area di notifica;da-fare;La regola c'è (crates/ip-ui/src/window.rs:95, test minimizing_hides_only_with_a_notification_icon) ma senza icona la finestra non si nasconde mai. Manca il collegamento in ip-app dell'icona di crates/ip-platform/src/service.rs:45
+09;UI-22;Restituzione della memoria a finestra ridotta;rimandata;Non si porta per decisione scritta in docs/rust-port/PIANO.md (riga Memoria a finestra ridotta): la chiamata dell'originale serve a un programma .NET con memoria gestita
+09;UI-23;Avvio ridotto;da-fare;La finestra parte ridotta (crates/ip-ui/src/window.rs:88, test it_starts_minimized_once). Manca il collegamento in ip-app dell'icona per partire nascosta. L'icona arriva dopo l'avvio e la finestra già ridotta non si nasconde più (crates/ip-ui/src/window.rs:95): va gestito
+09;UI-24;Chiudi = riduci;fatta;crates/ip-ui/src/window.rs:91, con Exit che chiude davvero. Test closing_minimizes_when_asked_to e exit_closes_for_good
+09;UI-25;Icona di notifica con clic sinistro;da-fare;Icona e clic sinistro ci sono (crates/ip-platform/src/router.rs:74, test the_icon_opens_the_window_shows_the_menu_and_comes_back) e la finestra sa tornare davanti (crates/ip-ui/src/state/access.rs:98, test open_brings_a_hidden_window_back_and_it_stays). Manca il collegamento in ip-app
+09;UI-26;Menu dell'icona con Open ed Exit;da-fare;Menu con Open ed Exit (crates/ip-platform/src/tray.rs:46, test the_menu_is_that_of_the_original) e richieste alla finestra (crates/ip-ui/src/state/access.rs:98 e :103, test exit_closes_for_good). Manca il collegamento in ip-app
+09;UI-27;Voci del menu per le singole pagine;da-fare;Le voci delle pagine sono nel menu (crates/ip-platform/src/tray.rs:46, test the_menu_is_that_of_the_original) e il cambio di pagina è pronto (crates/ip-ui/src/state/access.rs:17). Manca il collegamento in ip-app tra voce e pagina
+09;UI-28;Icona ripristinata dopo il riavvio di Esplora risorse;da-fare;L'icona torna dopo il riavvio di Esplora risorse (crates/ip-platform/src/service/windows/procedure.rs, test a_slow_or_restarting_taskbar_is_survived sotto Wine). Manca il collegamento in ip-app: nessun programma mostra l'icona
+09;UI-29;Annulla, ripeti, Canc da tastiera;fatta;crates/ip-ui/src/pages/design/keys.rs:55, test arrows_move_on_release_and_delete_removes e what_is_typed_in_a_box_does_not_reach_the_editor. Valgono solo nella pagina Design, mentre l'originale li accetta da ogni pagina
+09;UI-30;Messaggi temporanei nella finestra;fatta;crates/ip-ui/src/toast.rs:38, durata di 3, 5 o 10 secondi. Test a_notice_leaves_after_its_time
+09;UI-31;Dialoghi di conferma nella finestra;fatta;crates/ip-ui/src/dialog.rs:117, test deleting_asks_first e warnings_are_shown_one_after_the_other
+09;UI-32;Tema chiaro e scuro;fatta;Scelta in crates/ip-ui/src/pages/settings/application.rs:13, applicata in crates/ip-ui/src/app.rs:121. Test the_theme_is_applied_at_once
+09;UI-33;Seguire il tema di Windows;rimandata;Vale il tema salvato, non quello di Windows. Decisione in docs/rust-port/PIANO.md:39, riga «Interfaccia: ciò che non si porta», punto 4
+09;UI-34;Scala dell'interfaccia;fatta;Cinque valori da 80% a 120% in crates/ip-ui/src/pages/settings/application.rs:65, applicati in crates/ip-ui/src/app.rs:126. Test the_scale_zooms_the_interface
+09;UI-35;Pagina Home con schede;fatta;crates/ip-ui/src/pages/home.rs:38, sei schede di pagine più la guida. Test the_home_cards_lead_to_their_pages
+09;UI-36;Collegamenti a guida, Discord, Reddit, Store, donazione;rimandata;Negozio, donazioni, Discord e Reddit sono dell'autore originale e non si riportano. Decisione in docs/rust-port/PIANO.md:39, riga «Interfaccia: ciò che non si porta», punto 3. Resta la guida (crates/ip-ui/src/pages/home.rs:51, test the_user_guide_opens_in_the_browser), che si aprirà con il collegamento in ip-app
+09;UI-37;Elenco profili con schede;fatta;crates/ip-ui/src/pages/profiles/card.rs:130, con nome, programmi, interruttore e pulsanti. Test the_properties_open_with_a_card_and_close e a_profile_is_switched_off_from_its_card
+09;UI-38;Anteprima del profilo nella scheda;da-fare;La scheda chiede e mostra l'anteprima (crates/ip-ui/src/pages/profiles/card.rs:31, test the_cards_ask_for_their_previews_only_on_this_page e previews_of_every_format_are_shown). Manca il collegamento in ip-app che disegna le anteprime
+09;UI-39;Nuovo profilo;fatta;crates/ip-ui/src/library.rs:39 e pulsante in crates/ip-ui/src/pages/profiles.rs:37. Test a_new_profile_is_added_and_saved e a_new_profile_is_numbered_saved_and_selected
+09;UI-40;Importa `.infopanel`;fatta;crates/ip-ui/src/library/transfer.rs:11 e pulsante in crates/ip-ui/src/pages/profiles.rs:16. Test an_export_is_imported_back_as_a_new_profile e a_failed_import_is_not_reported_as_done. La finestra di Windows per scegliere il file arriva con ip-app
+09;UI-41;Importa `.sensorpanel` e `.rslcd`;rimandata;L'importazione AIDA64 è tra i rimandati in docs/rust-port/PIANO.md:35. La scelta del file propone solo .infopanel (crates/ip-ui/src/pages/profiles.rs:17)
+09;UI-42;Esporta profilo;fatta;crates/ip-ui/src/library/transfer.rs:22 e pulsante in crates/ip-ui/src/pages/profiles/card.rs:88. Test an_export_goes_to_the_chosen_folder. La finestra di Windows per scegliere la cartella arriva con ip-app
+09;UI-43;Elimina profilo con conferma;fatta;Domanda in crates/ip-ui/src/dialog.rs:52 ed eliminazione in crates/ip-ui/src/library.rs:89. Test deleting_asks_first e the_last_profile_is_kept_and_the_user_told
+09;UI-44;Accendi e spegni il profilo;da-fare;L'interruttore salva subito (crates/ip-ui/src/library.rs:104, test a_profile_is_switched_off_from_its_card) e all'avvio si aprono i profili attivi (crates/ip-app/src/session.rs:50). Manca il collegamento in ip-app che apre o chiude la finestra del profilo quando lo si accende o spegne
+09;UI-45;Nome del profilo;fatta;crates/ip-ui/src/pages/profiles/placement.rs:120, al massimo 25 caratteri. Test a_name_stops_at_25_characters
+09;UI-46;Scelta dello schermo;fatta;crates/ip-ui/src/pages/profiles/placement.rs:29, test choosing_a_monitor_puts_the_window_in_its_corner e choosing_an_entry_of_the_picker_writes_what_the_original_writes. L'elenco vero degli schermi arriva alla pagina con ip-app
+09;UI-47;Nomi commerciali degli schermi;da-fare;I nomi si leggono da Windows (crates/ip-platform/src/displays.rs:12 e crates/ip-platform/src/displays/windows/names.rs, test friendly_names_are_matched_as_the_original_maps_them) e la pagina li mostra. Manca il collegamento in ip-app che passa l'elenco alla pagina, poi va guardato su un PC Windows
+09;UI-48;Abbinamento stretto dello schermo;fatta;Casella in crates/ip-ui/src/pages/profiles/placement.rs:80, effetto sulla finestra in crates/ip-overlay/src/engine/place.rs. Test every_checkbox_changes_its_property e a_strict_profile_without_its_monitor_waits_hidden_and_comes_back_with_it
+09;UI-49;Sempre in primo piano;fatta;Casella in crates/ip-ui/src/pages/profiles/placement.rs:84, applicata in crates/ip-overlay/src/windows/desktop.rs:134. Test every_checkbox_changes_its_property e an_update_moves_the_window_only_when_its_placement_changed. L'effetto immediato dalla pagina arriva con ip-app
+09;UI-50;Trascinabile, ridimensionabile;fatta;Caselle in crates/ip-ui/src/pages/profiles/placement.rs:85 e :86. Test every_checkbox_changes_its_property, a_profile_that_cannot_be_dragged_stays_where_it_is e without_resize_the_border_is_part_of_the_window. L'effetto immediato dalla pagina arriva con ip-app
+09;UI-51;Programmi che fanno comparire il profilo;fatta;Campo in crates/ip-ui/src/pages/profiles/placement.rs:102, test a_process_is_added_to_the_triggers_from_the_list e an_empty_trigger_box_stays_absent. La comparsa vera del profilo è UI-62
+09;UI-52;Scelta da elenco dei processi;fatta;Elenco filtrabile in crates/ip-ui/src/dialog/processes.rs:84, test a_process_is_added_to_the_triggers_from_the_list e names_are_listed_and_filtered_as_the_original_does. I processi veri si leggono in crates/ip-platform/src/foreground.rs:108 e arrivano alla pagina con ip-app
+09;UI-53;Larghezza e altezza;fatta;crates/ip-ui/src/pages/profiles/placement.rs:61, al massimo 10000, zero e negativi rifiutati. Test the_sizes_and_the_font_scale_keep_the_limits_of_the_original
+09;UI-54;Riempi lo schermo;fatta;crates/ip-ui/src/pages/profiles/placement.rs:48, test fill_screen_takes_the_size_of_the_monitor_of_the_window
+09;UI-55;Posizione X, Y e ripristino;fatta;crates/ip-ui/src/pages/profiles/placement.rs:69 e :95, test resetting_the_position_goes_to_the_primary_monitor e choosing_a_monitor_puts_the_window_in_its_corner (scrive X e la rilegge)
+09;UI-56;Sfondo e colore del testo;fatta;crates/ip-ui/src/pages/profiles/appearance.rs:22, testo e selettore del colore. Test colors_are_typed_as_text_and_a_wrong_one_is_left_out
+09;UI-57;Carattere, dimensione, scala;fatta;crates/ip-ui/src/pages/profiles/appearance.rs:11 e :27, test the_font_is_chosen_from_those_installed e the_sizes_and_the_font_scale_keep_the_limits_of_the_original. L'elenco vero dei caratteri arriva alla pagina con ip-app
+09;UI-58;Disegno con OpenGL;rimandata;La modalità OpenGL è tra i rimandati in docs/rust-port/PIANO.md:35. La casella c'è e salva il valore (crates/ip-ui/src/pages/profiles/appearance.rs:32), ma il disegno resta su CPU
+09;UI-59;Mostra FPS sul pannello;da-fare;Casella in crates/ip-ui/src/pages/profiles/appearance.rs:34 (test every_checkbox_changes_its_property) e disegno della fascia in crates/ip-render/src/text/band.rs:45. Manca il collegamento in ip-app che conta i fotogrammi e passa il valore al disegno
+09;UI-60;Salva e annulla modifiche del profilo;fatta;crates/ip-ui/src/pages/profiles/detail.rs:13 e :24, test an_edit_is_live_and_saved_only_on_save e revert_takes_the_saved_values_back
+09;UI-61;Guida nella pagina profili;fatta;Testo riscritto senza Direct 2D (crates/ip-ui/src/pages/profiles.rs:59 e crates/ip-ui/src/text/profiles.rs). Test the_properties_open_with_a_card_and_close
+09;UI-62;Comparsa in base al programma in primo piano;da-fare;Regola e lettura del programma in primo piano ci sono (crates/ip-platform/src/foreground.rs:46 e :95, test the_profiles_shown_are_those_of_the_original) e così gli interruttori (crates/ip-ui/src/pages/settings/panel.rs:30). Manca il collegamento in ip-app: oggi un profilo legato a un programma non compare mai
+09;UI-63;Interruttore per famiglia di pannelli;da-fare;L'interruttore si salva e mostra la ricerca per tutte le otto famiglie (crates/ip-ui/src/pages/panels.rs:36, test the_switch_of_a_family_is_saved_and_shows_the_search). Manca il collegamento in ip-app che avvia e ferma i pannelli della famiglia
+09;UI-64;Ricerca dei dispositivi;da-fare;Pulsante e unione dei trovati con i salvati (crates/ip-ui/src/state/discovery.rs:14, test a_new_panel_takes_the_first_profile_and_the_defaults_of_its_family e a_known_panel_is_recognised_as_the_original_does). Manca il collegamento in ip-app che cerca davvero i dispositivi
+09;UI-65;Elenco con stato, FPS ed errore;da-fare;La scheda mostra nome, posizione, misure, stato, FPS ed errore (crates/ip-ui/src/pages/panels/card.rs:51, test a_panel_shows_name_place_size_and_state e every_problem_of_a_panel_has_a_sentence). Manca il collegamento in ip-app che raccoglie lo stato dai driver
+09;UI-66;Profilo per dispositivo;fatta;crates/ip-ui/src/pages/panels/card.rs:28, test profile_rotation_enable_and_removal_write_the_device. L'effetto sul pannello arriva con ip-app
+09;UI-67;Rotazione per dispositivo;fatta;crates/ip-ui/src/pages/panels/card.rs:41, quattro rotazioni. Test profile_rotation_enable_and_removal_write_the_device. L'effetto sul pannello arriva con ip-app
+09;UI-68;Abilita dispositivo;da-fare;La casella salva il valore (crates/ip-ui/src/pages/panels/card.rs:89, test profile_rotation_enable_and_removal_write_the_device). Manca il collegamento in ip-app che avvia o ferma il pannello
+09;UI-69;Elimina dispositivo;fatta;crates/ip-ui/src/pages/panels/card.rs:90 e crates/ip-ui/src/pages/panels.rs:88, senza conferma come l'originale. Test profile_rotation_enable_and_removal_write_the_device. La fermata del pannello in corso arriva con ip-app
+09;UI-70;Luminosità;fatta;Cursore 0-100 per tutte le famiglie, 99 per VMAX (crates/ip-ui/src/pages/panels/advanced.rs:27). Test the_sliders_keep_the_limits_of_their_family e a_jonsbo_and_a_vmax_show_what_their_family_saves. L'effetto sul pannello arriva con ip-app
+09;UI-71;FPS per dispositivo;fatta;crates/ip-ui/src/pages/panels/advanced.rs:39, massimo 30 o 60 secondo la famiglia. Test the_sliders_keep_the_limits_of_their_family e the_advanced_controls_depend_on_the_model. L'effetto sul pannello arriva con ip-app
+09;UI-72;Qualità JPEG;fatta;crates/ip-ui/src/pages/panels/advanced.rs:42, da 50 a 100 a passi di 5. Test the_sliders_keep_the_limits_of_their_family e a_thermalright_offers_mask_and_flicker_fix_to_its_models. L'effetto sul pannello arriva con ip-app
+09;UI-73;Flicker Fix Thermalright;fatta;crates/ip-ui/src/pages/panels/advanced.rs:45, solo per i modelli che lo prevedono. Test a_thermalright_offers_mask_and_flicker_fix_to_its_models. L'effetto sul pannello arriva con ip-app
+09;UI-74;Maschera Thermalright;fatta;crates/ip-ui/src/pages/panels/advanced.rs:12, tre scelte. Test a_thermalright_offers_mask_and_flicker_fix_to_its_models. L'effetto sul pannello arriva con ip-app
+09;UI-75;Accensione schermo VMAX;fatta;Casella ScreenSwitch in crates/ip-ui/src/pages/panels/advanced.rs:32, test a_jonsbo_and_a_vmax_show_what_their_family_saves. L'effetto sul pannello arriva con ip-app
+09;UI-76;Avviso driver sbagliato (Zadig);da-fare;L'avviso che consiglia Zadig c'è (crates/ip-ui/src/state/discovery.rs:17, test a_thermalright_with_the_wrong_driver_is_told_about) e il driver di ogni dispositivo si legge (crates/ip-transport/src/system/entry.rs:17). Manca il collegamento in ip-app: nessuno riconosce il driver sbagliato durante la ricerca
+09;UI-77;Collegamento a BeadaTools;da-fare;Il collegamento è nella pagina (crates/ip-ui/src/pages/panels.rs:41) e l'indirizzo è tra quelli ammessi (crates/ip-platform/src/open.rs:24). Manca il collegamento in ip-app che apre il browser
+09;UI-78;Tasti globali per cambiare profilo;da-fare;Elenco e modulo per tutte le famiglie (crates/ip-ui/src/pages/panels/hotkeys.rs:105, test a_hotkey_is_added_once_everything_is_said), registrazione e cambio di profilo (crates/ip-platform/src/hotkeys.rs:134 e crates/ip-platform/src/hotkeys/switch.rs:31, test bindings_come_first_then_the_stopwatch_in_the_order_of_the_original). Manca il collegamento in ip-app
+09;UI-79;Cattura della combinazione di tasti;da-fare;La casella cattura la combinazione (crates/ip-ui/src/hotkeys/taken.rs:104, test the_code_the_program_tells_wins_over_what_egui_says) e il messaggio di Windows si interpreta (crates/ip-platform/src/pressed/windows.rs:15). Manca il collegamento in ip-app: il gancio dei messaggi che passa il tasto vero
+09;UI-80;Gestione video del pannello Turing;rimandata;Finestra irraggiungibile anche nell'originale, riguarda la memoria dei Turing. Decisione in docs/rust-port/PIANO.md:35 (Rimandati) e docs/rust-port/PIANO.md:39, punto 5
+09;UI-81;Elenco plugin inclusi ed esterni;da-fare;Schede divise tra inclusi e aggiunti (crates/ip-ui/src/pages/plugins.rs:66, test a_card_shows_what_the_plugin_says_and_what_it_consumes) e ricerca delle cartelle (crates/ip-plugins/src/discovery.rs:57). Manca il collegamento in ip-app che riempie l'elenco
+09;UI-82;Accendi e spegni un plugin;da-fare;Interruttore in crates/ip-ui/src/pages/plugins/card.rs:66 (test switching_a_plugin_off_asks_the_program_and_offers_the_removal) e avvio degli host in crates/ip-plugins/src/host/manager.rs:119. Manca il collegamento in ip-app che avvia, ferma e salva lo stato
+09;UI-83;CPU e memoria di ogni plugin;da-fare;La scheda mostra CPU e memoria (crates/ip-ui/src/pages/plugins/card.rs:39, test a_card_shows_what_the_plugin_says_and_what_it_consumes) e la misura c'è (crates/ip-plugins/src/host/calls.rs:104). Manca il collegamento in ip-app che la passa ogni secondo
+09;UI-84;Pulsanti delle azioni del plugin;da-fare;Pulsanti in crates/ip-ui/src/pages/plugins/module.rs:13 (test actions_reload_and_the_config_file_are_reached) e chiamata all'host in crates/ip-plugins/src/host/calls.rs:35. Manca il collegamento in ip-app
+09;UI-85;Impostazioni del plugin;da-fare;Campi per i cinque tipi con i loro limiti (crates/ip-ui/src/pages/plugins/setting.rs:20, test a_whole_number_is_rounded_to_even_and_kept_inside_its_limits e a_switch_and_a_list_act_at_once) e invio all'host in crates/ip-plugins/src/host/calls.rs:74. Manca il collegamento in ip-app
+09;UI-86;Apri file di configurazione, Reload;da-fare;Pulsanti in crates/ip-ui/src/pages/plugins/module.rs:27 (test actions_reload_and_the_config_file_are_reached), riavvio in crates/ip-plugins/src/host/manager.rs:134 e apertura del file in crates/ip-platform/src/open.rs:131. Manca il collegamento in ip-app
+09;UI-87;Installa plugin da ZIP;da-fare;Scelta e controllo dell'archivio (crates/ip-ui/src/pages/plugins.rs:39, test an_archive_is_checked_before_the_program_installs_it) e installazione (crates/ip-plugins/src/install/apply.rs:102, test a_zip_chosen_by_hand_names_a_flat_plugin_and_is_not_deleted). Manca il collegamento in ip-app
+09;UI-88;Installazione degli ZIP lasciati nella cartella;da-fare;crates/ip-plugins/src/install/apply.rs:111, test each_archive_left_in_the_folder_is_installed_on_its_own. Manca il collegamento in ip-app che la chiama all'avvio
+09;UI-89;Disinstalla plugin;da-fare;Pulsante con conferma (crates/ip-ui/src/dialog/plugins.rs:10, test switching_a_plugin_off_asks_the_program_and_offers_the_removal) e rimozione (crates/ip-plugins/src/install/remove.rs:15, test uninstalling_removes_an_added_plugin_only). Manca il collegamento in ip-app
+09;UI-90;Apri la cartella dei plugin;da-fare;Pulsante in crates/ip-ui/src/pages/plugins.rs:60 (test the_plugins_folder_is_opened) e apertura in crates/ip-platform/src/open.rs:131. Manca il collegamento in ip-app
+09;UI-91;Tasti globali del cronometro;da-fare;Tre caselle con Clear nella scheda (crates/ip-ui/src/pages/plugins/stopwatch.rs:48, test the_stopwatch_has_its_three_hotkeys) e azioni in crates/ip-platform/src/hotkeys.rs:31 (test the_stopwatch_actions_are_the_methods_of_the_bundled_plugin). Manca il collegamento in ip-app che registra i tasti e invia l'azione al plugin
+09;UI-92;Catalogo online: elenco, ricerca, filtri;da-fare;Elenco per nome, ricerca e categorie senza accesso (crates/ip-ui/src/pages/plugins/catalog.rs:37, test the_search_and_the_category_filter_the_list) e lettura del file pubblico (crates/ip-plugins/src/catalog/client.rs:35). Manca il collegamento in ip-app che scarica il catalogo
+09;UI-93;Catalogo: dettaglio, installa, aggiorna;da-fare;Versioni, novità, Install, Update e Uninstall (crates/ip-ui/src/pages/plugins/releases.rs:51, test the_releases_of_a_plugin_are_asked_before_installing_it e an_installed_plugin_offers_the_update_and_the_removal) e scaricamento con installazione (crates/ip-plugins/src/catalog/download.rs:20). Manca il collegamento in ip-app
+09;UI-94;Catalogo: voto a stelle;rimandata;I voti richiedono l'API dell'autore originale. Decisione in docs/rust-port/PIANO.md:33 (Account e catalogo plugin) e docs/rust-port/PIANO.md:39, punto 2
+09;UI-95;Accesso con Discord;rimandata;Niente account, il fork non ha i servizi dell'autore originale. Decisione in docs/rust-port/PIANO.md:33 e docs/rust-port/PIANO.md:39, punto 2
+09;UI-96;Token cifrato su disco;rimandata;Senza account non c'è nessun token da conservare. Decisione in docs/rust-port/PIANO.md:33 e docs/rust-port/PIANO.md:39, punto 2
+09;UI-97;Uscita da questo PC o da tutti;rimandata;Senza account non c'è un'uscita. Decisione in docs/rust-port/PIANO.md:33 e docs/rust-port/PIANO.md:39, punto 2
+09;UI-98;Elenco e revoca delle sessioni;rimandata;Senza account non ci sono sessioni. Decisione in docs/rust-port/PIANO.md:33 e docs/rust-port/PIANO.md:39, punto 2
+09;UI-99;Controllo nuova versione;da-fare;Confronto delle versioni ed esito nella pagina (crates/ip-ui/src/updates.rs:13 e crates/ip-ui/src/state/updates.rs:33, test a_version_is_newer_as_the_original_tells_it e a_failed_check_is_not_taken_for_no_update). Manca il collegamento in ip-app che legge le release del fork, all'avvio e dal pulsante
+09;UI-100;Notifica di nuova versione;da-fare;Messaggio nella finestra, una volta per versione (crates/ip-ui/src/state/updates.rs:45, test a_new_version_is_told_once) e notifica di Windows pronta (crates/ip-platform/src/service.rs:107). Manca il collegamento in ip-app che la manda e, al clic, apre la pagina Updates
+09;UI-101;Scarica e avvia l'installatore;rimandata;Solo avviso con collegamento alle release del fork, nulla viene scaricato ed eseguito. Decisione in docs/rust-port/PIANO.md:32 (Aggiornamenti) e docs/rust-port/PIANO.md:39, punto 6
+09;UI-102;Novità delle versioni;da-fare;La pagina mostra le note con titoli, elenchi e grassetto (crates/ip-ui/src/pages/updates.rs:30, test the_page_checks_and_links_to_the_releases_of_the_fork e the_summary_is_split_as_the_original_splits_it). Manca il collegamento in ip-app che scarica le note: senza, la pagina resta vuota
+09;UI-103;Autosalvataggio;fatta;Interruttore e secondi da 1 a 60 (crates/ip-ui/src/pages/settings/application.rs:46), copia scritta da ip-ui su un thread separato (crates/ip-ui/src/state/autosave.rs:72). Test the_copy_is_written_away_from_the_interface, a_copy_left_behind_is_offered_and_taken e the_numbers_keep_the_limits_of_the_original
+09;UI-104;Colore selezione e griglia dell'editor;fatta;Comandi in crates/ip-ui/src/pages/settings/panel.rs:10, effetto sulla tela in crates/ip-ui/src/pages/design/canvas/overlay.rs. Test a_color_of_the_settings_stays_when_the_page_is_left, the_numbers_keep_the_limits_of_the_original e the_grid_starts_one_space_in_and_only_with_a_selection. Griglia e riquadri sulla finestra del profilo sono in CFG-13
+09;UI-105;Accendi LibreHardwareMonitor;da-fare;Interruttore in crates/ip-ui/src/pages/settings/sensors.rs:38 (test every_switch_changes_its_setting), rispettato solo all'avvio (crates/ip-app/src/sources.rs:83). Manca il collegamento in ip-app che avvia o ferma la fonte quando l'interruttore cambia
+09;UI-106;Stato e installazione di PawnIO;da-fare;Pulsante, stato e rimando al sito ufficiale (crates/ip-ui/src/pages/settings/sensors.rs:13, test a_missing_pawnio_leads_to_its_download_page e an_installed_pawnio_is_only_reported) e lettura dal registro (crates/ip-sensors/src/pawnio/windows.rs:16). Manca il collegamento in ip-app, con il riavvio dell'aiutante dopo l'installazione
+09;UI-107;Sensori dei dischi e intervallo;fatta;crates/ip-ui/src/pages/settings/sensors.rs:51 e :62, da 1 a 300 secondi. Test every_switch_changes_its_setting, the_numbers_keep_the_limits_of_the_original e the_storage_interval_steps_by_five. All'avvio i valori arrivano all'aiutante, il riavvio immediato arriva con ip-app
+09;UI-108;Frequenza dei fotogrammi;da-fare;Cursore da 1 a 60 in crates/ip-ui/src/pages/settings/sensors.rs:70, valore usato solo all'avvio (crates/ip-app/src/app/window.rs:108). Manca il collegamento in ip-app per l'effetto immediato e manca in ip-ui un test che muova il cursore
+09;UI-109;Frequenza dei grafici;da-fare;Cursore da 100 a 3000 a passi di 100 in crates/ip-ui/src/pages/settings/sensors.rs:75, valore usato solo all'avvio (crates/ip-app/src/app/window.rs:96). Manca il collegamento in ip-app per l'effetto immediato e manca in ip-ui un test che muova il cursore
+09;UI-110;Server web: accensione, IP, porta, frequenza;da-fare;Comandi con gli elenchi dell'originale, bloccati a server acceso (crates/ip-ui/src/pages/settings/remote.rs:29, test the_web_server_lists_offer_the_values_of_the_original e address_port_and_rate_are_locked_while_the_server_runs) e server in crates/ip-web/src/server.rs:43. Manca il collegamento in ip-app che lo avvia e lo ferma
+09;UI-111;Apri la cartella dei dati;da-fare;Pulsante in crates/ip-ui/src/pages/settings/remote.rs:60 (test the_data_folder_is_opened) e apertura in crates/ip-platform/src/open.rs:131. Manca il collegamento in ip-app
+09;UI-112;Registro della sessione, copia;fatta;crates/ip-ui/src/pages/logs.rs:9 e lettura in crates/ip-ui/src/logs.rs, test the_log_is_shown_copied_and_read_again e only_the_lines_of_this_run_are_kept. In più c'è il pulsante che apre la cartella, che funzionerà con ip-app
+09;UI-113;Informazioni, versione, crediti, licenze;fatta;crates/ip-ui/src/pages/about.rs:17, con licenza GPLv3, autori originali e librerie vere. Test the_license_and_the_authors_of_the_original_stay e every_library_of_the_workspace_has_its_license_listed. I collegamenti si apriranno con ip-app
+09;UI-114;Lingua: solo inglese;fatta;Testi solo in inglese, raccolti in crates/ip-ui/src/text.rs e nella sua cartella. Test the_menu_changes_page. Se aggiungere l'italiano è una domanda ancora aperta in docs/rust-port/PIANO.md
 10;10-01;Finestra overlay senza bordi;da-fare;
 10;10-02;Trasparenza per pixel (modalità CPU);da-fare;
 10;10-03;Disegno con OpenGL, senza trasparenza;da-fare;
