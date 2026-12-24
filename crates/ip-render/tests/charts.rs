@@ -17,7 +17,7 @@ use std::fs;
 use std::sync::Arc;
 
 use chart_common::{history, snapshot};
-use common::{Budget, context, data_in, mismatch, number, rows_in};
+use common::{Budget, context, data_in, full, mismatch, number, rows_in};
 use ip_eval::Locale;
 use ip_model::{Profile, read_display_items};
 use ip_render::{Pixels, Renderer};
@@ -79,8 +79,8 @@ fn sensors() -> (Arc<Snapshot>, History) {
 
 fn render(row: &[String], renderer: &mut Renderer, data: &(Arc<Snapshot>, History)) -> Pixels {
     let profile = Profile {
-        width: number(&row[1]),
-        height: number(&row[2]),
+        width: full(&row[1], &row[5]),
+        height: full(&row[2], &row[5]),
         background_color: row[3].clone(),
         font_scale: number(&row[4]),
         ..Profile::default()

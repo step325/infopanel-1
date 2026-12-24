@@ -3,9 +3,9 @@
 //! `CanvasExtensions.DrawPicture` and the image and gauge branches of `PanelDraw`.
 //!
 //! Animations and plugin images are identical. The other scenes differ only on the edges
-//! of curves and of turned shapes (SVG circles, the turned layer and placeholder), which
-//! the two builds of Skia antialias differently (`engine.rs`). The budgets are what was
-//! measured plus a fifth.
+//! of curves and of turned shapes, which the two builds of Skia antialias differently
+//! (`engine.rs`), and in `features` on the letters too, which arrive here as outlines.
+//! The budgets are what was measured plus a fifth.
 
 #![allow(clippy::unwrap_used, clippy::print_stdout)]
 
@@ -27,11 +27,13 @@ use ip_sensors::{Snapshot, Value};
 
 /// Scene, pixels allowed over the tolerance and worst channel allowed. Scenes not listed
 /// must be identical to the reference.
-const BUDGETS: [(&str, usize, u8); 4] = [
+const BUDGETS: [(&str, usize, u8); 6] = [
     ("stills", 9, 8),
     ("halved", 50, 36),
-    ("svg", 768, 60),
-    ("gauge", 167, 48),
+    ("svg", 920, 63),
+    ("gauge", 189, 48),
+    ("features", 427, 143),
+    ("natural", 40, 41),
 ];
 
 /// The plugin of the oracle: 20 by 10 premultiplied RGBA.
@@ -70,8 +72,8 @@ fn sensors() -> Arc<Snapshot> {
 /// Draws a scene as the oracle does: everything loaded, at the time the row says.
 fn render(row: &[String], snapshot: &Snapshot) -> Pixels {
     let profile = Profile {
-        width: common::number(&row[2]),
-        height: common::number(&row[3]),
+        width: common::full(&row[2], &row[5]),
+        height: common::full(&row[3], &row[5]),
         background_color: row[4].clone(),
         ..Profile::default()
     };

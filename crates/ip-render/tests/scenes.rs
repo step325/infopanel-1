@@ -14,7 +14,7 @@ mod common;
 
 use std::fs;
 
-use common::{Budget, context, data, mismatch, number, rows};
+use common::{Budget, context, data, full, mismatch, number, rows};
 use ip_eval::Locale;
 use ip_model::{Profile, read_display_items};
 use ip_render::{Pixels, Renderer};
@@ -25,8 +25,8 @@ const BUDGETS: [(&str, usize); 3] = [("fonts", 900), ("wrap", 3000), ("common", 
 
 fn render(row: &[String], renderer: &mut Renderer) -> Pixels {
     let profile = Profile {
-        width: number(&row[1]),
-        height: number(&row[2]),
+        width: full(&row[1], &row[5]),
+        height: full(&row[2], &row[5]),
         background_color: row[3].clone(),
         font_scale: number(&row[4]),
         ..Profile::default()

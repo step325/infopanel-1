@@ -1,0 +1,15 @@
+# name	source width	source height	panel width	panel height	clockwise degrees	alpha
+same	80	48	80	48	0	premultiplied
+same-opaque	80	48	80	48	0	opaque
+wide	80	48	200	48	0	premultiplied
+wide-opaque	80	48	200	48	0	opaque
+tall	80	48	80	120	0	premultiplied
+tall-opaque	80	48	80	120	0	opaque
+down	80	48	53	29	0	premultiplied
+up	80	48	320	200	0	premultiplied
+up-opaque	80	48	320	200	0	opaque
+turned	80	48	48	80	90	premultiplied
+turned-opaque	80	48	48	80	90	opaque
+turned-square	80	48	100	100	90	premultiplied
+upside-down	80	48	80	48	180	premultiplied
+turned-back	80	48	61	97	270	premultiplied

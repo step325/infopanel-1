@@ -21,12 +21,18 @@ impl Animation {
         if self.shown == Some(index) {
             return Ok(());
         }
+        if self.bad.contains(&index) {
+            return Err(RenderError::Picture("decode"));
+        }
         if self.held.is_some_and(|held| held >= index) {
             self.held = None;
         }
         self.shown = None;
         for at in self.held.map_or(0, |held| held + 1)..=index {
-            self.step(at, index)?;
+            if let Err(error) = self.step(at, index) {
+                self.bad.insert(index);
+                return Err(error);
+            }
         }
         self.shown = Some(index);
         Ok(())
@@ -68,5 +74,13 @@ impl Animation {
             self.held = Some(at);
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+impl Animation {
+    /// Whether frame `index` is remembered as one that does not decode.
+    pub(crate) fn known_bad(&self, index: usize) -> bool {
+        self.bad.contains(&index)
     }
 }

@@ -25,6 +25,7 @@ internal static class Program
         ImageDisplayItem.Assets = Path.Combine(folder, "assets", Profile);
         InfoPanel.Cache.Camera = new ProxyPluginImage(20, 10, Camera());
         Animations(folder);
+        SvgSizes(folder);
         foreach (var row in File.ReadAllLines(Path.Combine(folder, "scenes.tsv")).Where(l => !l.StartsWith('#')))
         {
             try { Render(folder, row.Split('\t')); }
@@ -107,6 +108,22 @@ internal static class Program
         using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
         using var file = File.Create(path);
         data.SaveTo(file);
+    }
+
+    /// <summary>The CullRect of every SVG, which LockedImage takes for its size.</summary>
+    private static void SvgSizes(string folder)
+    {
+        var sizes = new StringBuilder("# file\tleft\ttop\twidth\theight\n");
+        foreach (var path in Directory.GetFiles(ImageDisplayItem.Assets, "*.svg").Order(StringComparer.Ordinal))
+        {
+            using var svg = new Svg.Skia.SKSvg();
+            using var stream = File.OpenRead(path);
+            svg.Load(stream);
+            var box = svg.Picture?.CullRect ?? SKRect.Empty;
+            var values = new[] { box.Left, box.Top, box.Width, box.Height }.Select(v => v.ToString("0.###", CultureInfo.InvariantCulture));
+            sizes.Append($"{Path.GetFileName(path)}\t{string.Join('\t', values)}\n");
+        }
+        File.WriteAllText(Path.Combine(folder, "svg-sizes.tsv"), sizes.ToString());
     }
 
     /// <summary>The frames side by side, composed in order, and the frame at each time.</summary>

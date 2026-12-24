@@ -1,45 +1,55 @@
 //! SVG files, drawn as vectors at every frame (`CanvasExtensions.DrawPicture`). The C#
-//! reads them with `Svg.Skia`, here the SVG module of Skia does.
+//! reads them with `Svg.Skia`. The SVG module of Skia covers much less, so `usvg` first
+//! resolves what it lacks (style sheets, `use`, symbols, markers, entities, units, text
+//! turned into outlines) and hands it a plain document. No file or address named inside
+//! an SVG is ever opened.
 //!
-//! Known gap: that module does not read `<style>` sheets, which `Svg.Skia` does, so a
-//! shape colored by a class comes out black (observed on both with a red rectangle).
-//! Colors in attributes and in `style="..."` are read.
+//! A profile may come from somebody else, so a document over 16 MiB, one that draws
+//! more than that once its references are resolved, and one nested more than 256
+//! groups deep are refused.
+//!
+//! Known to differ: an SVG used as the picture of an `<image>` inside an SVG is left out.
+
+mod fonts;
+mod normalize;
+mod size;
 
 use skia_safe::{Canvas, FontMgr, Point, Size, svg};
 
-/// A parsed SVG and the size of its document.
+/// No picture comes close; a larger document is not parsed.
+const LARGEST: usize = 16 * 1024 * 1024;
+
+/// A parsed SVG and its natural size.
 pub(crate) struct Drawing {
     dom: svg::Dom,
-    size: Size,
+    size: (i32, i32),
 }
 
 impl Drawing {
     pub(crate) fn load(bytes: &[u8]) -> Result<Self, String> {
-        let dom = svg::Dom::from_bytes(bytes, FontMgr::new());
+        if bytes.len() > LARGEST {
+            return Err("the SVG is too large".to_owned());
+        }
+        let plain = normalize::normalize(bytes)?;
+        let dom = svg::Dom::from_bytes(plain.document.as_bytes(), FontMgr::new());
         let mut dom = dom.map_err(|error| error.to_string())?;
-        let root = dom.root();
-        let mut size = root.intrinsic_size();
-        // Without a width of its own, or with a relative one, that of the view box.
-        let view = root.view_box();
-        if size.width <= 0.0 {
-            size.width = view.map_or(0.0, |view| view.width());
-        }
-        if size.height <= 0.0 {
-            size.height = view.map_or(0.0, |view| view.height());
-        }
-        dom.set_container_size(size);
-        Ok(Self { dom, size })
+        dom.set_container_size(Size::new(plain.canvas.0, plain.canvas.1));
+        Ok(Self {
+            dom,
+            size: plain.size,
+        })
     }
 
+    /// The size an element without one of its own takes: that of the `CullRect`.
     pub(crate) fn size(&self) -> (i32, i32) {
-        (self.size.width as i32, self.size.height as i32)
+        self.size
     }
 
     /// Stretches the document into the box and turns it. The centre of the turn takes
     /// half the *width* for the height too, as the C# does: a picture that is not square
     /// moves when turned. Opacity is ignored there, so it is not asked here.
     pub(crate) fn draw(&self, canvas: &Canvas, x: i32, y: i32, size: (i32, i32), degrees: i32) {
-        if self.size.width <= 0.0 || self.size.height <= 0.0 {
+        if self.size.0 <= 0 || self.size.1 <= 0 {
             return;
         }
         let (x, y) = (x as f32, y as f32);
@@ -51,8 +61,11 @@ impl Drawing {
         canvas.rotate(degrees as f32, None);
         canvas.translate(-centre);
         canvas.translate((x, y));
-        canvas.scale((width / self.size.width, height / self.size.height));
+        canvas.scale((width / self.size.0 as f32, height / self.size.1 as f32));
         self.dom.render(canvas);
         canvas.restore();
     }
 }
+
+#[cfg(test)]
+mod tests;

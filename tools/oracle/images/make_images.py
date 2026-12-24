@@ -148,10 +148,62 @@ def svgs():
     (OUT / "short.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
 
 
+NAMESPACES = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"'
+# The program takes for an SVG only a file of 512 bytes or more.
+PADDING = "<!-- " + "Padding, for the program to take the file for a picture. " * 10 + "-->"
+SIZED = 'width="40" height="30" viewBox="0 0 40 30"'
+RED = '<rect width="30" height="20" fill="#dd2222"/>'
+OFFSET = '<rect x="10" y="10" width="30" height="20" fill="#dd2222"/><rect x="45" y="35" width="5" height="5" fill="#2222dd"/>'
+MARKER = (
+    '<defs><marker id="m" markerWidth="4" markerHeight="4" refX="2" refY="2"><circle cx="2" cy="2" r="2" fill="#2222dd"/>'
+    '</marker></defs><path d="M5 15 L30 15" stroke="#dd2222" stroke-width="3" marker-end="url(#m)"/>'
+)
+# What the SVG module of Skia does not do by itself: name, root attributes, content.
+FEATURES = {
+    "symbol": (SIZED, '<symbol id="s" viewBox="0 0 20 20"><rect width="20" height="20" fill="#dd2222"/></symbol><use xlink:href="#s" x="5" y="5" width="20" height="20"/>'),
+    "use": (SIZED, '<defs><rect id="r" width="10" height="10" fill="#dd2222"/></defs><use xlink:href="#r" x="2" y="2"/><use href="#r" x="22" y="15"/>'),
+    "entity": (SIZED, '<rect x="5" y="5" width="20" height="20" style="fill:&red;"/>'),
+    "marker": (SIZED, MARKER),
+    "style": (SIZED, '<style>.a{fill:#00ff00}</style><rect class="a" x="5" y="5" width="20" height="20"/>'),
+    "nested": (SIZED, '<svg x="5" y="5" width="20" height="10" viewBox="0 0 2 2"><rect width="4" height="4" fill="#dd2222"/></svg>'),
+    "data": (SIZED, '<image x="4" y="4" width="20" height="20" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8AARAwMDP//MzAwAAAf7gP9y5pJpwAAAABJRU5ErkJggg=="/>'),
+    "words": (SIZED, '<text x="2" y="20" font-family="Liberation Sans" font-size="14" fill="#dddddd">Abg 1</text>'),
+}
+# The sizes `Svg.Skia` gives a document.
+SIZES = {
+    "nodims": ("", RED),
+    "offset": ("", '<rect x="10" y="5" width="30" height="20" fill="#dd2222"/>'),
+    "negative": ("", '<rect x="-10" y="-5" width="30" height="20" fill="#dd2222"/><circle cx="30.5" cy="12" r="6" fill="#2222dd"/>'),
+    "stroked": ("", '<rect x="10" y="10" width="30" height="20" fill="none" stroke="#dd2222" stroke-width="8"/>'),
+    "line": ("", '<line x1="5" y1="10" x2="35" y2="10" stroke="#dd2222" stroke-width="4"/>'),
+    "unseen": ("", '<rect x="4" y="4" width="10" height="10" fill="#dd2222"/><rect width="50" height="40" fill="none"/><rect width="80" height="30" visibility="hidden"/><defs><rect id="d" width="90" height="90"/></defs>'),
+    "moved": ("", '<g transform="translate(5 7) scale(2)"><rect width="10" height="6" fill="#dd2222"/></g>'),
+    "relative": ("", '<rect width="50%" height="50%" fill="#dd2222"/><rect x="20" y="10" width="30" height="20" fill="#2222dd"/>'),
+    "marked": ("", MARKER),
+    "mm": ('width="20mm" height="10mm"', '<rect width="100%" height="100%" fill="#dd2222"/>'),
+    "units": ('width="0.5in" height="24pt"', '<rect width="100%" height="100%" fill="#dd2222"/>'),
+    "fraction": ('width="40.7" height="20.2px"', '<rect width="100%" height="100%" fill="#dd2222"/>'),
+    "percent": ('width="100%" height="100%"', RED),
+    "wide": ('width="80"', RED),
+    "widebox": ('width="80" viewBox="10 10 40 30"', OFFSET),
+    "boxoffset": ('viewBox="10 10 40 30"', OFFSET),
+    "boxnegative": ('viewBox="-20 -15 40 30"', '<rect x="-20" y="-15" width="10" height="8" fill="#dd2222"/><rect x="10" y="7" width="10" height="8" fill="#2222dd"/>'),
+    "boxpercent": ('width="50%" height="200%" viewBox="10 10 40 30"', OFFSET),
+    "boxsized": ('width="80" height="60" viewBox="10 10 40 30"', OFFSET),
+}
+
+
+def cases():
+    for name, (attributes, body) in {**FEATURES, **SIZES}.items():
+        head = '<!DOCTYPE svg [ <!ENTITY red "#dd2222"> ]>\n' if name == "entity" else ""
+        (OUT / f"{name}.svg").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n{head}<svg {NAMESPACES} {attributes}>\n{PADDING}\n{body}\n</svg>\n')
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 gifs()
 rasters()
 svgs()
+cases()
 
 
 SCENES = pathlib.Path("crates/ip-render/tests/data/images")
@@ -203,6 +255,18 @@ def scenes():
         picture("shape.svg", 140, 90, Layer="true", LayerColor="#4400FF00"),
         picture("short.svg", 190, 4, Width=20, Height=20),
     )
+    layout("features", *(picture(f"{name}.svg", 4 + 48 * (i % 4), 4 + 40 * (i // 4)) for i, name in enumerate(FEATURES)))
+    layout(
+        "natural",
+        picture("nodims.svg", 4, 4),
+        picture("nodims.svg", 50, 4, Width=61, Height=47),
+        picture("mm.svg", 120, 4),
+        picture("boxoffset.svg", 200, 4),
+        picture("negative.svg", 4, 60),
+        picture("stroked.svg", 60, 60, Width=66, Height=51),
+        picture("line.svg", 130, 60, Width=74, Height=36),
+        picture("relative.svg", 210, 60),
+    )
     layout(
         "gauge",
         gauge(4, 4, ["g0.png", "g1.png", "g2.png"], AnimationSpeed=15),
@@ -226,6 +290,7 @@ def scenes():
     rows = ["# name\tlayout\twidth\theight\tbackground\tscale\tmillis", "stills\tstills\t240\t170\t#FF101418\t1\t0", "halved\tstills\t120\t85\t#FF101418\t0.5\t0"]
     rows += ["svg\tsvg\t240\t140\t#FF101418\t1\t0", "gauge\tgauge\t200\t100\t#FF101418\t1\t100", "plugin\tplugin\t150\t60\t#FF101418\t1\t0"]
     rows += [f"frames{t}\tframes\t170\t90\t#FF101418\t1\t{t}" for t in (0, 100, 101, 200, 201, 300, 450, 500, 650)]
+    rows += ["features\tfeatures\t200\t90\t#FF101418\t1\t0", "natural\tnatural\t270\t120\t#FF101418\t1\t0"]
     (SCENES / "scenes.tsv").write_text("\n".join(rows) + "\n")
 
 

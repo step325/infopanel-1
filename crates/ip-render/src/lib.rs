@@ -23,9 +23,11 @@
 //! height at the maximum instead of at the span.
 //!
 //! Images, animations, SVG, gauges and plugin images are drawn as `LockedImage.cs` and
-//! `PanelDraw.cs` do, with two differences kept on purpose: animations are composed by
-//! the rules of their format, and a failed download keeps the previous picture. Videos
-//! are not drawn yet. Downloads and plugin images come through [`Network`] and
+//! `PanelDraw.cs` do, with three differences kept on purpose: animations are composed by
+//! the rules of their format, a failed download keeps the previous picture, and no more
+//! than 64 Mi pixels of a picture are held: a larger JPEG is decoded reduced, so it is
+//! less sharp when drawn near its own size, and a larger picture of another format or
+//! an animation is left out. Videos are not drawn yet. Downloads and plugin images come through [`Network`] and
 //! [`PluginImageSource`], which the program provides.
 //!
 //! Shapes, gradients, guides, grid and selection marks are those of `PanelDraw.cs`; an
@@ -34,20 +36,22 @@
 //! program does on Windows, ask for the guides on every consumer.
 //!
 //! [`SharedFrames`] holds the one numbered frame of each profile for its consumers,
+//! [`fit_to_panel`] gives a frame the size and rotation of a panel,
 //! [`Renderer::save_png`] writes a still picture and [`SkiaJpegEncoder`] is the JPEG
-//! encoder of the panels. The `FPS` band of the windows and the fit to the size and
-//! rotation of a panel are not here yet.
+//! encoder of the panels. The `FPS` band of the windows is not here yet.
 //!
 //! The expected values of the tests come from `tools/oracle/render`, which runs the
 //! original C# text functions, `tools/oracle/charts`, which runs those of the charts and
 //! tables, `tools/oracle/images`, which runs those of the images, `tools/oracle/profile`,
-//! which runs the whole `PanelDraw.Run`, and `tools/oracle/jpeg`.
+//! which runs the whole `PanelDraw.Run`, `tools/oracle/fit`, which runs
+//! `EnsureBitmapSize`, and `tools/oracle/jpeg`.
 
 mod chart;
 mod color;
 mod compare;
 mod decorate;
 mod error;
+mod fit;
 mod image;
 mod jpeg;
 mod paint;
@@ -65,6 +69,7 @@ pub use color::parse_color;
 pub use compare::{Comparison, compare};
 pub use decorate::{Decorations, Grid, Selection};
 pub use error::RenderError;
+pub use fit::fit_to_panel;
 pub use image::{ImageLoadError, Network, PluginFrame, PluginImageSource, USER_AGENT};
 pub use jpeg::SkiaJpegEncoder;
 pub use pixels::Pixels;

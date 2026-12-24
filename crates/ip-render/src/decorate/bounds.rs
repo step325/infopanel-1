@@ -47,15 +47,15 @@ impl Painter<'_, '_> {
             DisplayItem::Group(_) => Some(Rect::new(0.0, 0.0, 0.0, 0.0)),
             DisplayItem::Image(i) => {
                 let origin = self.origin(&i.image);
-                self.image_bounds(&i.base, &i.image, origin)
+                Some(self.image_bounds(&i.base, &i.image, origin))
             }
             DisplayItem::SensorImage(i) => {
                 let origin = self.origin(&i.image);
-                self.image_bounds(&i.base, &i.image, origin)
+                Some(self.image_bounds(&i.base, &i.image, origin))
             }
             DisplayItem::HttpImage(i) => {
                 let origin = self.http_origin(i);
-                self.image_bounds(&i.base, &i.image, origin)
+                Some(self.image_bounds(&i.base, &i.image, origin))
             }
             DisplayItem::Gauge(i) => Some(self.gauge_bounds(i)),
             DisplayItem::TableSensor(i) => Some(self.table_bounds(item, i)?),
@@ -146,18 +146,19 @@ impl Painter<'_, '_> {
         (side(image.width, natural.0), side(image.height, natural.1))
     }
 
-    /// `None` where the C# leaves the image branch before the mark: a picture that
-    /// would be drawn with no size.
-    fn image_bounds(
-        &mut self,
-        base: &ItemBase,
-        image: &ImageProperties,
-        origin: Origin,
-    ) -> Option<Rect> {
+    /// A picture without a size is a point, which the union of a group counts.
+    fn image_bounds(&mut self, base: &ItemBase, image: &ImageProperties, origin: Origin) -> Rect {
         let (width, height) = self.extent(image, origin, image.scale);
-        let scale = self.context.scale;
-        let drawn = |side: f32| position(side as i32, scale) > 0;
-        (drawn(width) && drawn(height)).then(|| sized(base, width, height))
+        sized(base, width, height)
+    }
+
+    /// Whether a selected item gets its mark: the image branch of `PanelDraw` leaves
+    /// before it for a picture that would be drawn with no size.
+    pub(super) fn marked(&self, item: &DisplayItem, rect: Rect) -> bool {
+        use DisplayItem::{HttpImage, Image, SensorImage};
+        let drawn = |side: f32| position(side as i32, self.context.scale) > 0;
+        !matches!(item, Image(_) | SensorImage(_) | HttpImage(_))
+            || drawn(rect.width()) && drawn(rect.height())
     }
 
     /// With both sides set, those, without the scale; else the current image.

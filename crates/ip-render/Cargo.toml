@@ -22,6 +22,7 @@ thiserror.workspace = true
 unicode-bidi.workspace = true
 unicode-linebreak.workspace = true
 unicode-segmentation.workspace = true
+usvg.workspace = true
 
 [dev-dependencies]
 ip-dotnet.workspace = true

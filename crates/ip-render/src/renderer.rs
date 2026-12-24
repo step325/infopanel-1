@@ -16,7 +16,7 @@ use crate::{FontLibrary, RenderError};
 /// A frame and what could not be put into it.
 #[derive(Debug, Clone)]
 pub struct Rendered {
-    /// Premultiplied BGRA, of the size of the profile.
+    /// Premultiplied BGRA, of the size of the profile times the scale of the frame.
     pub frame: Frame,
     /// The elements left out, each with its reason. The others are all drawn.
     pub failures: Vec<ItemFailure>,
@@ -62,7 +62,9 @@ impl Renderer {
         context: &FrameContext<'_>,
         decorations: &Decorations<'_>,
     ) -> Result<Rendered, RenderError> {
-        let size = (profile.width, profile.height);
+        // `(int)(Width * scale)`, as the previews of the C# make their bitmaps.
+        let side = |side: i32| (side as f32 * context.scale) as i32;
+        let size = (side(profile.width), side(profile.height));
         let mut surface = match self.surface.take() {
             Some(surface) if surface.size() == size => surface,
             _ => Surface::new(size.0, size.1)?,
@@ -75,6 +77,7 @@ impl Renderer {
         }
         let now = context.charts.now;
         self.images.store.receive(now);
+        self.shapes.start(items, now);
         let mut painter = Painter {
             canvas,
             fonts: &mut self.fonts,

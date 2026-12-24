@@ -23,6 +23,7 @@
   <DisplayItem xsi:type="ShapeDisplayItem"><Name>pill</Name><X>130</X><Y>280</Y><Type>Capsule</Type><Width>90</Width><Height>28</Height><GradientAnimationSpeed>0</GradientAnimationSpeed><CornerRadius>12</CornerRadius><FrameThickness>2</FrameThickness><FillColor>#FF8040C0</FillColor><ShowGradient>false</ShowGradient><FrameColor>#FFFFFFFF</FrameColor></DisplayItem>
   <DisplayItem xsi:type="GroupDisplayItem"><Name>inner</Name><X>5</X><Y>5</Y><DisplayItems>
   <DisplayItem xsi:type="BarDisplayItem"><Name>inner bar</Name><X>240</X><Y>286</Y><SensorType>Plugin</SensorType><PluginSensorId>high</PluginSensorId><BackgroundColor>#FF202830</BackgroundColor><FrameColor>#FF8090A0</FrameColor><Width>120</Width><Height>14</Height><Color>#FFFF6040</Color></DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem"><Name>no size</Name><X>600</X><Y>340</Y><FilePath>absent.png</FilePath><RelativePath>true</RelativePath></DisplayItem>
   </DisplayItems></DisplayItem>
   </DisplayItems></DisplayItem>
   <DisplayItem xsi:type="TextDisplayItem"><Name>ghost</Name><X>20</X><Y>320</Y><Font>Liberation Sans</Font><FontStyle>Regular</FontStyle><FontSize>30</FontSize><Color>#FFE0E0E0</Color><Hidden>true</Hidden></DisplayItem>

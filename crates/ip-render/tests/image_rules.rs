@@ -123,10 +123,17 @@ fn a_picture_cut_short_does_not_take_the_frame_away() {
     let (mut studio, red) = red_square();
     let mut broken = file_image("broken.png");
     broken.base.name = "broken".to_owned();
-    let drawn = studio.loaded(&[DisplayItem::Image(broken), red]);
+    let items = [DisplayItem::Image(broken), red];
+    let drawn = studio.loaded(&items);
     assert_eq!(pixel(&drawn, 62, 2), RED);
     let names: Vec<_> = drawn.failures.iter().map(|f| f.name.as_str()).collect();
     assert_eq!(names, ["broken"]);
+    // Found at the load, so it reaches the log, and only once.
+    let errors = studio.renderer.take_image_errors();
+    assert!(errors[0].source.ends_with("broken.png"), "{errors:?}");
+    assert_eq!(errors.len(), 1);
+    assert_eq!(studio.draw(&items).failures.len(), 1);
+    assert!(studio.renderer.take_image_errors().is_empty());
 }
 
 #[test]

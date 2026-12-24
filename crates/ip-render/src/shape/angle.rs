@@ -3,10 +3,11 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use ip_model::{ItemId, ShapeItem};
+use ip_model::{DisplayItem, ItemId, ShapeItem};
 
 /// Since when each shape turns. The C# starts the clock of an item when it makes it; here
-/// it starts when the item is first drawn.
+/// it starts at the first frame of the profile that holds the item, shown or not, so
+/// that the shapes of a profile stay in phase.
 #[derive(Default)]
 pub(crate) struct ShapeClocks {
     started: HashMap<ItemId, Duration>,
@@ -25,6 +26,19 @@ fn animated(set: i32, speed: i32, seconds: f64) -> i32 {
 }
 
 impl ShapeClocks {
+    /// Starts the clock of every shape not met yet, in groups too.
+    pub(crate) fn start(&mut self, items: &[DisplayItem], now: Duration) {
+        for item in items {
+            match item {
+                DisplayItem::Shape(shape) => {
+                    self.started.entry(shape.base.id).or_insert(now);
+                }
+                DisplayItem::Group(group) => self.start(&group.items, now),
+                _ => {}
+            }
+        }
+    }
+
     pub(crate) fn angle(&mut self, item: &ShapeItem, now: Duration) -> i32 {
         let started = *self.started.entry(item.base.id).or_insert(now);
         let seconds = now.saturating_sub(started).as_secs_f64();
@@ -53,7 +67,7 @@ mod tests {
     }
 
     #[test]
-    fn each_shape_starts_when_it_is_first_drawn_deduced() {
+    fn each_shape_keeps_the_start_of_its_own_clock_deduced() {
         let mut clocks = ShapeClocks::default();
         let item = ShapeItem {
             gradient_animation_speed: 10,

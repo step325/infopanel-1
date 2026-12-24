@@ -55,6 +55,26 @@ fn the_frame_is_premultiplied_bgra_of_the_size_of_the_profile() {
     assert_eq!(&frame.data()[..4], &[0, 0, 128, 128]);
 }
 
+/// The previews of the C# are bitmaps of the profile times their scale, truncated.
+#[test]
+fn a_preview_has_the_size_of_the_profile_times_its_scale() {
+    let profile = Profile {
+        width: 201,
+        height: 100,
+        background_color: "#FFFF0000".to_owned(),
+        ..Profile::default()
+    };
+    let (snapshot, locale) = (Snapshot::default(), Locale::INVARIANT);
+    let mut frame_context = context(&snapshot, &locale);
+    frame_context.scale = 0.25;
+    let drawn = Renderer::new().render(&profile, &[], &frame_context);
+    let frame = drawn.unwrap().frame;
+    assert_eq!((frame.width(), frame.height()), (50, 25));
+    frame_context.scale = 0.001;
+    let drawn = Renderer::new().render(&profile, &[], &frame_context);
+    assert!(matches!(drawn, Err(RenderError::Surface { .. })));
+}
+
 #[test]
 fn a_background_that_is_no_color_leaves_the_frame_transparent() {
     let frame = draw(Vec::new(), "nothing").frame;

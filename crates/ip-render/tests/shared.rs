@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ip_frame::{Frame, PixelFormat};
 use ip_model::Guid;
@@ -127,4 +127,60 @@ fn a_request_waits_for_the_frame_of_the_drawing_thread() {
     drawing.join().unwrap();
     assert_eq!(got.frame.data()[0], 7);
     assert!(page.wait_newer(got.number, millis(10)).is_none());
+}
+
+/// Runs the wait of a drawing thread that has just drawn at 0, does `then` while it
+/// sleeps and returns what the wait said and how long it took.
+fn woken_by(frames: &SharedFrames, then: impl FnOnce()) -> (bool, Duration) {
+    let waiting = {
+        let frames = frames.clone();
+        thread::spawn(move || {
+            let started = Instant::now();
+            let go_on = frames.wait_due(millis(0), Duration::from_secs(20));
+            (go_on, started.elapsed())
+        })
+    };
+    thread::sleep(millis(30));
+    then();
+    waiting.join().unwrap()
+}
+
+#[test]
+fn a_first_consumer_wakes_a_drawing_thread_that_has_nobody_to_draw_for() {
+    let frames = SharedFrames::new();
+    let mut held = None;
+    let (go_on, took) = woken_by(&frames, || held = Some(frames.subscribe(profile(1), 60)));
+    assert!(go_on);
+    assert!(took < Duration::from_secs(5), "{took:?}");
+    assert_eq!(frames.due(took), [profile(1)]);
+}
+
+#[test]
+fn a_faster_consumer_does_not_wait_for_the_slot_of_a_slow_one() {
+    for change_of_rate in [false, true] {
+        let frames = SharedFrames::new();
+        let mut slow = frames.subscribe(profile(1), 1);
+        assert_eq!(frames.due(millis(0)).len(), 1);
+        let mut fast = None;
+        let (go_on, took) = woken_by(&frames, || match change_of_rate {
+            true => slow.set_rate(50),
+            false => fast = Some(frames.subscribe(profile(1), 50)),
+        });
+        assert!(go_on);
+        assert!(took < millis(700), "{took:?}");
+        assert_eq!(frames.due(took), [profile(1)]);
+    }
+}
+
+#[test]
+fn the_wait_ends_at_its_limit_and_at_a_stop() {
+    let frames = SharedFrames::new();
+    let started = Instant::now();
+    assert!(frames.wait_due(millis(0), millis(20)));
+    assert!(started.elapsed() >= millis(20));
+    let (go_on, took) = woken_by(&frames, || frames.stop());
+    assert!(!go_on);
+    assert!(took < Duration::from_secs(5), "{took:?}");
+    // Stopped for good, not only the wait that was under way.
+    assert!(!frames.wait_due(millis(0), Duration::from_secs(20)));
 }

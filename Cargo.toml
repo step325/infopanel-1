@@ -39,6 +39,8 @@ base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 skia-safe = { version = "=0.159.0", features = ["ganesh", "vulkan", "svg", "textlayout", "webp", "no-compile"] }
 harfrust = "0.16"
 unicode-linebreak = "0.1.5"
+# Normalizza gli SVG prima del modulo di Skia, che ne legge solo una parte.
+usvg = { version = "0.49", default-features = false, features = ["writer", "text", "system-fonts", "memmap-fonts"] }
 unicode-segmentation = "1.14"
 unicode-bidi = { version = "0.3.18", default-features = false, features = ["hardcoded-data", "std"] }
 

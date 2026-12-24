@@ -1,10 +1,11 @@
 //! One numbered frame per profile, shared by everything that shows it. The drawing thread
-//! asks which profiles are [due](SharedFrames::due), draws each once and
-//! [publishes](SharedFrames::publish) it; the consumers subscribe at their own rate and
-//! read. Only bytes cross the threads. There is nothing of Skia here.
+//! asks which profiles are [due](SharedFrames::due), draws each once,
+//! [publishes](SharedFrames::publish) it and [waits](SharedFrames::wait_due); the
+//! consumers subscribe at their own rate and read. Only bytes cross the threads. There is nothing of Skia here.
 
 mod pacer;
 mod subscription;
+mod wait;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
@@ -45,6 +46,8 @@ struct State {
     profiles: HashMap<Guid, Shared>,
     /// The last number given to a consumer or a frame.
     last: u64,
+    /// The drawing thread has been asked to end.
+    stopped: bool,
 }
 
 impl State {
@@ -59,6 +62,8 @@ impl State {
 pub struct SharedFrames {
     state: Arc<Mutex<State>>,
     published: Arc<Condvar>,
+    /// Tells the drawing thread that what it waits for has changed.
+    wake: Arc<Condvar>,
 }
 
 impl SharedFrames {
@@ -79,6 +84,7 @@ impl SharedFrames {
         let shared = state.profiles.entry(profile).or_default();
         shared.rates.insert(consumer, frames_per_second);
         drop(state);
+        self.wake.notify_all();
         Subscription::new(self.clone(), profile, consumer, frames_per_second)
     }
 
@@ -97,7 +103,8 @@ impl SharedFrames {
         due.collect()
     }
 
-    /// How long the drawing thread may sleep; `None` while nobody consumes.
+    /// How long until a profile is due; `None` while nobody consumes. The drawing thread
+    /// sleeps with [`wait_due`](SharedFrames::wait_due), which a new consumer wakes.
     pub fn next_due(&self, now: Duration) -> Option<Duration> {
         let state = self.lock();
         let waits = state.profiles.values().map(|shared| {
@@ -152,6 +159,7 @@ impl SharedFrames {
         if let Some(shared) = self.lock().profiles.get_mut(&profile) {
             shared.rates.insert(consumer, frames_per_second);
         }
+        self.wake.notify_all();
     }
 
     fn unsubscribe(&self, profile: Guid, consumer: u64) {

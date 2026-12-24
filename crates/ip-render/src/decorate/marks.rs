@@ -104,7 +104,7 @@ impl Painter<'_, '_> {
         if !selected || matches!(item, DisplayItem::Group(_)) {
             return Ok(());
         }
-        if let Some(rect) = self.bounds(item)? {
+        if let Some(rect) = self.bounds(item)?.filter(|&rect| self.marked(item, rect)) {
             self.marks.push((rect, base.rotation));
         }
         Ok(())

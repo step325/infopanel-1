@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="30" viewBox="0 0 40 30">
+<!-- Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. -->
+<defs><marker id="m" markerWidth="4" markerHeight="4" refX="2" refY="2"><circle cx="2" cy="2" r="2" fill="#2222dd"/></marker></defs><path d="M5 15 L30 15" stroke="#dd2222" stroke-width="3" marker-end="url(#m)"/>
+</svg>

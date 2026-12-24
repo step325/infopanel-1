@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use skia_safe::{AlphaType, ColorType, CubicResampler, Data, Image, ImageInfo, Pixmap, images};
 
-use super::{Animation, LARGEST};
+use super::{Animation, pixels};
 use crate::RenderError;
 
 /// A size nobody draws is dropped after this long.
@@ -56,12 +56,19 @@ impl Animation {
     fn resize(&mut self, index: usize, size: (i32, i32)) -> Result<Image, RenderError> {
         let (width, height) = size;
         let error = RenderError::Surface { width, height };
-        let pixels = i64::from(width) * i64::from(height);
-        if width <= 0 || height <= 0 || pixels > LARGEST {
+        let too_large = pixels(width, height) > self.limit;
+        // A size no larger than the file, which was reduced to be held, is drawn by
+        // stretching what is here.
+        let stretched = too_large && width <= self.natural.0 && height <= self.natural.1;
+        if width <= 0 || height <= 0 || too_large && !stretched {
             return Err(error);
         }
         self.compose(index)?;
         let row = self.info.min_row_bytes();
+        if stretched {
+            let data = Data::new_copy(&self.frame);
+            return images::raster_from_data(&self.info, data, row).ok_or(error);
+        }
         let source = Pixmap::new(&self.info, &mut self.frame, row).ok_or(error.clone())?;
         let target = ImageInfo::new(size, ColorType::N32, AlphaType::Premul, None);
         let mut data = vec![0; width as usize * height as usize * 4];

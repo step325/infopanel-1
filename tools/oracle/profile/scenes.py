@@ -71,7 +71,9 @@ def everything():
     dated = lambda kind, name, x, y, size, format: item(
         kind, name, x, y, **FONT, FontSize=size, Color="#FFFFD040", Format=format)
     inner = group("inner", 5, 5, [chart("BarDisplayItem", "inner bar", 240, 286, "high",
-                                        Width=120, Height=14, Color="#FFFF6040")])
+                                        Width=120, Height=14, Color="#FFFF6040"),
+                                  # A picture without any size still stretches the group to its place.
+                                  picture("ImageDisplayItem", "no size", 600, 340, "absent.png")])
     return [
         shape("backdrop", 0, 0, 640, 360, ShowFrame=False, FillColor="#FF18202C",
               GradientColor="#FF2A3C5C", GradientColor2="#FF101418", GradientAngle=30),

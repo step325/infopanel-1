@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>symbol.svg</Name><X>4</X><Y>4</Y><FilePath>symbol.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>use.svg</Name><X>52</X><Y>4</Y><FilePath>use.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>entity.svg</Name><X>100</X><Y>4</Y><FilePath>entity.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>marker.svg</Name><X>148</X><Y>4</Y><FilePath>marker.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>style.svg</Name><X>4</X><Y>44</Y><FilePath>style.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>nested.svg</Name><X>52</X><Y>44</Y><FilePath>nested.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>data.svg</Name><X>100</X><Y>44</Y><FilePath>data.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>words.svg</Name><X>148</X><Y>44</Y><FilePath>words.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+</ArrayOfDisplayItem>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>nodims.svg</Name><X>4</X><Y>4</Y><FilePath>nodims.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>nodims.svg</Name><X>50</X><Y>4</Y><FilePath>nodims.svg</FilePath><RelativePath>true</RelativePath><Width>61</Width><Height>47</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>mm.svg</Name><X>120</X><Y>4</Y><FilePath>mm.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>boxoffset.svg</Name><X>200</X><Y>4</Y><FilePath>boxoffset.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>negative.svg</Name><X>4</X><Y>60</Y><FilePath>negative.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>stroked.svg</Name><X>60</X><Y>60</Y><FilePath>stroked.svg</FilePath><RelativePath>true</RelativePath><Width>66</Width><Height>51</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>line.svg</Name><X>130</X><Y>60</Y><FilePath>line.svg</FilePath><RelativePath>true</RelativePath><Width>74</Width><Height>36</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>relative.svg</Name><X>210</X><Y>60</Y><FilePath>relative.svg</FilePath><RelativePath>true</RelativePath>
+  </DisplayItem>
+</ArrayOfDisplayItem>

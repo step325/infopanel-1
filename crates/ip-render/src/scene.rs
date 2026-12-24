@@ -22,7 +22,7 @@ pub struct FrameContext<'a> {
     /// The universal time in milliseconds, which scrolling text follows: every consumer
     /// shows the same position.
     pub utc_millis: i64,
-    /// 1 for the frame at its size, less for a preview.
+    /// 1 for the frame at its size, less for a preview, which is that much smaller.
     pub scale: f32,
     /// What graphs, bars and donuts read besides the readings.
     pub charts: ChartClock<'a>,

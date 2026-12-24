@@ -89,12 +89,16 @@ impl ImageStore {
 
     fn accept(&mut self, loaded: Loaded, now: Duration) {
         let Loaded { key, ticket, bytes } = loaded;
-        let asset = bytes.and_then(|bytes| Asset::decode(&bytes, now));
+        let mut asset = bytes.and_then(|bytes| Asset::decode(&bytes, now));
         let first = self.pending.get(&key).filter(|p| p.ticket == ticket);
         let failure = if let Some(pending) = first {
             let (asked, persistent) = (pending.asked, pending.persistent);
             self.pending.remove(&key);
-            let failure = asset.as_ref().err().cloned();
+            // A picture cut short keeps its size, as in the C#, and draws nothing.
+            let failure = match &mut asset {
+                Ok(asset) => (!asset.is_whole()).then(|| "cut short".to_owned()),
+                Err(reason) => Some(reason.clone()),
+            };
             let entry = Entry::new(asset.unwrap_or(Asset::Failed), asked, now, persistent);
             self.entries.insert(key.clone(), entry);
             failure

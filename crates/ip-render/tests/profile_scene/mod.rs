@@ -15,7 +15,7 @@ use ip_render::{Decorations, Grid, Pixels, Renderer, Selection};
 use ip_sensors::{Cell, History, Snapshot, Table, Value};
 
 use crate::chart_common::{history, number as reading, snapshot};
-use crate::common::{context, data_in, number, rows_in};
+use crate::common::{context, data_in, full, number, rows_in};
 use crate::image_common::{Web, assets};
 
 /// The rows of `tables.tsv` as the sensors publish them.
@@ -102,8 +102,8 @@ pub fn renderer() -> Renderer {
 
 pub fn profile(row: &[String]) -> Profile {
     Profile {
-        width: number(&row[2]),
-        height: number(&row[3]),
+        width: full(&row[2], &row[10]),
+        height: full(&row[3], &row[10]),
         background_color: row[4].clone(),
         font_scale: number(&row[5]),
         ..Profile::default()

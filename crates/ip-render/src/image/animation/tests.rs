@@ -138,3 +138,45 @@ fn a_long_animation_keeps_one_resized_frame_and_shows_the_same_ones() {
     }
     assert_eq!(animation.kept(size), 1);
 }
+
+/// Decoding a large picture only to fail takes as long as decoding it whole.
+#[test]
+fn a_frame_that_cannot_be_decoded_is_tried_once() {
+    let mut animation = open("broken.png");
+    assert!(!animation.known_bad(0));
+    assert!(!animation.decodes());
+    assert!(animation.known_bad(0));
+    let size = animation.size();
+    let again = animation.scaled(0, size, true, Duration::ZERO);
+    assert!(again.is_err());
+}
+
+/// A photo of a telephone has more pixels than are held: a JPEG is decoded at a
+/// fraction of its size, which the C# does not need to do.
+#[test]
+fn a_still_picture_over_the_limit_is_decoded_reduced_where_the_format_allows() {
+    let bytes = fs::read(data(PROFILE).join("photo.jpg")).unwrap();
+    let mut reduced = Animation::within(&bytes, Duration::ZERO, 400).unwrap();
+    // The element still takes the size of the file.
+    assert_eq!(reduced.size(), (48, 32));
+    let drawn = |animation: &mut Animation, size| {
+        let image = animation.scaled(0, size, false, Duration::ZERO).unwrap();
+        ((image.width(), image.height()), bgra(&image))
+    };
+    let (size, small) = drawn(&mut reduced, (20, 13));
+    assert_eq!(size, (20, 13));
+    let (_, full) = drawn(&mut open("photo.jpg"), (20, 13));
+    let centre = (6 * 20 + 10) * 4;
+    for channel in centre..centre + 3 {
+        assert!(small[channel].abs_diff(full[channel]) <= 16);
+    }
+    // At a size that cannot be held either, the decoded picture is stretched as drawn.
+    assert_eq!(drawn(&mut reduced, (48, 32)).0, (24, 16));
+    assert!(
+        reduced
+            .scaled(0, (4000, 4000), false, Duration::ZERO)
+            .is_err()
+    );
+    let png = fs::read(data(PROFILE).join("alpha.png")).unwrap();
+    assert!(Animation::within(&png, Duration::ZERO, 400).is_err());
+}

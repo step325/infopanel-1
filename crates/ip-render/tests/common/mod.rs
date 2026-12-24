@@ -46,6 +46,12 @@ where
     text.parse().unwrap()
 }
 
+/// The side of the profile whose frame at `scale` is `side` pixels: the oracles of the
+/// halved scenes draw into a bitmap of the size of the row.
+pub fn full(side: &str, scale: &str) -> i32 {
+    (number::<f32>(side) / number::<f32>(scale)) as i32
+}
+
 /// The fonts of the references must be those installed here.
 pub fn assert_fonts(fonts: &mut FontLibrary) {
     for row in rows("fonts.tsv") {

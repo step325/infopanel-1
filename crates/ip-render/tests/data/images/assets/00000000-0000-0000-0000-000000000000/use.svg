@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="30" viewBox="0 0 40 30">
+<!-- Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. Padding, for the program to take the file for a picture. -->
+<defs><rect id="r" width="10" height="10" fill="#dd2222"/></defs><use xlink:href="#r" x="2" y="2"/><use href="#r" x="22" y="15"/>
+</svg>

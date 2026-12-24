@@ -13,3 +13,5 @@ frames300	frames	170	90	#FF101418	1	300
 frames450	frames	170	90	#FF101418	1	450
 frames500	frames	170	90	#FF101418	1	500
 frames650	frames	170	90	#FF101418	1	650
+features	features	200	90	#FF101418	1	0
+natural	natural	270	120	#FF101418	1	0

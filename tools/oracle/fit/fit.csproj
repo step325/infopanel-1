@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for the fit of a frame to a panel in crates/ip-render: EnsureBitmapSize of
+       SKBitmapExtensions.cs, cut out by extract.sh and run unedited.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-render/tests/data/fit -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.2" />
+  </ItemGroup>
+</Project>
