@@ -52,10 +52,6 @@ pub fn second(data: &Data, wait: Duration) -> (Answer, Option<u32>) {
 
 pub fn listen(instance: &mut Instance) -> Receiver<()> {
     let (sender, receiver) = channel();
-    instance
-        .on_show(move || {
-            let _ = sender.send(());
-        })
-        .unwrap();
+    instance.on_show(move || sender.send(()).is_ok()).unwrap();
     receiver
 }

@@ -1,0 +1,125 @@
+//! Scratch folders, the demo data folder and the folders of a program under test.
+
+#![allow(dead_code, clippy::unwrap_used)]
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use ip_app::app::Wiring;
+use ip_platform::AppFolders;
+
+/// The profile of the demo data folder.
+pub const DEMO: &str = "5f0c2b7a-1d34-4a8e-9b61-2c7d9e0a4f15";
+
+/// A folder of its own, removed when dropped, with what was put beside it.
+pub struct Scratch(PathBuf);
+
+impl Scratch {
+    pub fn new() -> Self {
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let number = NEXT.fetch_add(1, Ordering::Relaxed);
+        let name = format!("ip-app-{}-{number}", std::process::id());
+        let path = std::env::temp_dir().join(name);
+        drop(fs::remove_dir_all(&path));
+        fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        drop(fs::remove_dir_all(&self.0));
+    }
+}
+
+pub fn copy_tree(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+pub fn demo_folder() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/demo")
+}
+
+/// The folder of the built programs, where `infopanel-svg` is left by cargo.
+pub fn built_programs() -> PathBuf {
+    let test = std::env::current_exe().unwrap();
+    test.parent().unwrap().parent().unwrap().to_path_buf()
+}
+
+/// The folders of a program whose data is `scratch/data` and whose original is
+/// `scratch/original`, neither created.
+pub fn folders(scratch: &Scratch) -> AppFolders {
+    let data = scratch.path().join("data");
+    AppFolders {
+        logs: data.join("logs"),
+        plugins: data.join("plugins"),
+        data,
+        original: scratch.path().join("original"),
+        original_plugins: None,
+        program: built_programs(),
+    }
+}
+
+/// Every file under `folder` with its bytes, sorted.
+pub fn files(folder: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let mut found = Vec::new();
+    let Ok(entries) = fs::read_dir(folder) else {
+        return found;
+    };
+    for entry in entries {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            found.extend(files(&path));
+        } else {
+            let bytes = fs::read(&path).unwrap();
+            found.push((path, bytes));
+        }
+    }
+    found.sort();
+    found
+}
+
+/// The text of every log file of `folder`.
+pub fn logged(folder: &Path) -> String {
+    let logs = files(folder).into_iter();
+    logs.map(|(_, bytes)| String::from_utf8_lossy(&bytes).into_owned())
+        .collect()
+}
+
+/// The program over a copy of the demo data in `scratch/data`.
+pub fn wiring(scratch: &Scratch) -> Wiring {
+    copy_tree(&demo_folder(), &scratch.path().join("data"));
+    Wiring {
+        folders: folders(scratch),
+        demo_sensors: true,
+        owns_process: false,
+    }
+}
+
+/// The identifier of the profile [`add_profile`] adds.
+pub const OTHER: &str = "11111111-1111-1111-1111-111111111111";
+
+/// A second profile after "Demo", active, with `extra` XML in it and no elements.
+pub fn add_profile(data: &Path, name: &str, extra: &str) {
+    let list = data.join("profiles.xml");
+    let text = fs::read_to_string(&list).unwrap();
+    let added = format!(
+        "<Profile><Guid>{OTHER}</Guid><Name>{name}</Name><Width>200</Width>\
+         <Height>100</Height><Active>true</Active>{extra}</Profile></ArrayOfProfile>"
+    );
+    fs::write(list, text.replace("</ArrayOfProfile>", &added)).unwrap();
+}

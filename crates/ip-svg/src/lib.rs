@@ -1,70 +1,74 @@
-//! SVG files resolved into documents Skia can draw. The C# reads them with `Svg.Skia`.
-//! The SVG module of Skia covers much less, so `usvg` first resolves what it lacks (style
-//! sheets, `use`, symbols, markers, entities, units, text turned into outlines) and hands
-//! it a plain document. No file or address named inside an SVG is ever opened, and an SVG
-//! used as the picture of an `<image>` inside an SVG is left out.
+//! SVG files drawn into pixels. The C# reads and draws them with `Svg.Skia`; here
+//! `usvg` reads them and `resvg` draws them, and no other part of the program does either:
+//! what it gets is a [`Picture`].
+//!
+//! A profile may come from somebody else, and an SVG is a program for whoever draws it:
+//! a few hundred bytes can ask for minutes of work or gigabytes of memory, or end the
+//! stack. So both steps run in a process of their own, the `infopanel-svg` helper, and
+//! what protects the program is that process, not anything read in the file:
+//!
+//! - memory: its allocator stops at 512 MiB, and all that reads and draws is Rust;
+//! - time: the program kills it after [`DEFAULT_LIMIT`], or the limit of its [`Reader`];
+//! - a crash, an abort or an exhausted stack end the helper only, without a core dump;
+//! - what comes back is read to the exact length of the size asked for, no further;
+//! - no more than two helpers run at once, in the order asked;
+//! - no file or address named inside an SVG is ever opened, and an SVG used as the
+//!   picture of an `<image>` inside an SVG is left out.
+//!
+//! The only limits on the content are that a file over [`LARGEST`] is not read and that a
+//! surface has no side over [`MAX_SIDE`]. What the program holds of many files is its own
+//! to bound.
 //!
 //! What `usvg` reads and `Svg.Skia` does not (the baselines of a text, the origin of a
-//! transform and a few more, in `ignored`) is hidden from it, and patterns are moved
-//! where Skia draws them.
+//! transform, the blend mode, `display` on an `svg` or `a` element and a few more, in
+//! `ignored`) is hidden from it.
 //!
-//! A profile may come from somebody else, and a small file built on purpose ends the
-//! stack or the memory inside `usvg`. So `usvg` runs in a process of its own, the
-//! `infopanel-svg` helper, with a limit on memory and on time: the program starts it
-//! through [`Reader`], and a helper that dies costs that picture only. No more than two
-//! run at once.
+//! Edges are antialiased otherwise than by Skia. Known to differ besides, all observed
+//! with `tools/oracle/svg-known` (`tests/known.rs` holds them).
 //!
-//! What comes out is parsed and drawn by Skia inside the program, so it has limits of its
-//! own, taken on the resolved tree (`budget`): no more than 16 MiB of document, a million
-//! elements once every use of a mask, clip path, pattern or filter is followed, a long
-//! path or a large picture counting for several, and 256 levels of groups and references
-//! one inside the other, a pattern counting for four and a filter primitive after
-//! another for two. A file over 16 MiB is not read.
-//!
-//! Known to differ, all observed. Geometry written in CSS (`width`, `height`, `r`, `x`,
-//! `y` in `style` or in a sheet), `!important` against `style`, `direction="rtl"`,
-//! `writing-mode="tb"`, `small-caps` and `context-stroke` are not read alike. Nor are
-//! unusual sizes of the root (`width="4em"`, a single side of zero, a `viewBox` of five
-//! numbers). A file of 8 bits that declares `encoding="utf-16"`, or one that declares
-//! `<?xml version="1.1"?>`, is shown here and not loaded by the original. A circle of
-//! references that `usvg` does not end refuses the picture, where the original draws the
-//! rest of it. A color with its alpha in eight hex digits is drawn translucent, where the
-//! original does not read it and draws black. An `feFlood` merged by a filter that names
-//! no color space comes out lighter. The constant column of an `feColorMatrix` weighs
-//! less than in the original. A span with `baseline-shift="sub"` goes down less. Of masks
-//! or clip paths chained on the elements themselves (`mask` on a `<mask>`, `clip-path` on
-//! a `<clipPath>`), the writer of `usvg` keeps two levels: a longer chain is drawn
-//! without the rest.
+//! - Not read alike: geometry written in CSS (`r`, `width`, `height` and the like in
+//!   `style` or in a sheet), `!important` against `style`, `direction="rtl"`,
+//!   `writing-mode="tb"`, `small-caps`, `context-stroke`, a root whose `viewBox` has five
+//!   numbers, a `display:none` that a sheet puts on the root, on an inner `svg`, on an
+//!   `a` or on a `symbol`, `mask-type="alpha"`, `image-rendering="optimizeSpeed"`,
+//!   `patternTransform`, a `font` shorthand with a quoted family.
+//! - Sizes of letters: one in `em`, in `%` or a name such as `large` is drawn much larger
+//!   by the original.
+//! - An animation (`animate`, `set`) is not read, where the original shows what it says
+//!   at its start: a shape that fades in is not there at all.
+//! - An `ellipse` with one radius is a circle here and nothing in the original.
+//! - A file of 8 bits that declares `encoding="utf-16"`, or one that declares
+//!   `<?xml version="1.1"?>`, is shown here and not loaded by the original.
+//! - A color with its alpha in four or eight hex digits is drawn translucent, where the
+//!   original does not read it and draws black.
+//! - The constant column of an `feColorMatrix` weighs less than in the original, and a
+//!   span with `baseline-shift="sub"` goes down less.
+//! - An element with an `feDropShadow` is drawn with its shadow, where the original draws
+//!   nothing of it. A raster picture inside an SVG whose checksums are wrong is left out,
+//!   where the original draws it.
+//! - What leaves the box of a picture is drawn up to half a side of the box beyond it
+//!   (and to [`MAX_SIDE`] in all), where the original draws it however far. A root with
+//!   `overflow="hidden"` or `scroll` cuts it at the box in both.
 
-mod budget;
 mod client;
+mod document;
 mod encoding;
 mod fonts;
 pub mod helper;
 mod ignored;
-mod normalize;
-mod patterns;
+mod protocol;
+mod raster;
 mod root;
 mod size;
 
 use std::borrow::Cow;
 use std::ops::Range;
 
-pub use client::Reader;
+pub use client::{DEFAULT_LIMIT, Reader, may_pass};
+pub use protocol::{MAX_SIDE, Picture, Request, fit};
 
-/// No picture comes close; a larger file or document is not parsed.
-const LARGEST: usize = 16 * 1024 * 1024;
-
-/// A document with nothing left to resolve.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Plain {
-    /// The SVG Skia is to draw.
-    pub document: String,
-    /// Width and height of its root, against which Skia draws it.
-    pub canvas: (f32, f32),
-    /// The natural size of the picture.
-    pub size: (i32, i32),
-}
+/// No picture comes close; a larger file is not read.
+pub const LARGEST: usize = 16 * 1024 * 1024;
 
 /// Replaces ranges of `text` that do not overlap.
 fn splice(text: &str, mut changes: Vec<(Range<usize>, String)>) -> Cow<'_, str> {

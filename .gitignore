@@ -207,3 +207,6 @@ InnoSetup/Output/
 
 # Pacchetti di prova generati
 /dist/
+
+# Python
+__pycache__/

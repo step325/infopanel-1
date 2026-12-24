@@ -53,6 +53,41 @@ impl<T> Loaded<T> {
     }
 }
 
+/// What a look at a file gave: nothing was moved nor written.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Peeked<T> {
+    /// No file, no backup, no damaged copy.
+    Missing,
+    /// The file.
+    Read(T),
+    /// The backup, the file being damaged or gone.
+    Backup(T),
+    /// The file is damaged, now or earlier, and there is no usable backup.
+    Damaged(Damage),
+}
+
+/// Reads `path`, else its backup, for who does not hold the data folder.
+pub(crate) fn peek<T>(
+    path: &Path,
+    parse: impl Fn(&[u8]) -> Result<T, Damage>,
+) -> Result<Peeked<T>, StoreError> {
+    let damage = match read_optional(path)? {
+        Some(bytes) => match parse(&bytes) {
+            Ok(value) => return Ok(Peeked::Read(value)),
+            Err(damage) => Some(damage),
+        },
+        None => None,
+    };
+    let backup = read_optional(&backup_of(path))?;
+    if let Some(value) = backup.and_then(|bytes| parse(&bytes).ok()) {
+        return Ok(Peeked::Backup(value));
+    }
+    Ok(match damage {
+        Some(damage) => Peeked::Damaged(damage),
+        None => kept_aside(path)?.map_or(Peeked::Missing, |_| Peeked::Damaged(Damage::Earlier)),
+    })
+}
+
 /// The backup, if it is usable, once copied over the file. A file that was `gone` leaves
 /// no damaged copy of itself, so an empty one is made, which stops the pruning.
 fn restore<T>(

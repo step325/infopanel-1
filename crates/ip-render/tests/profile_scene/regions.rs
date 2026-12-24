@@ -58,8 +58,9 @@ const HALF: &[Region] = &[
 
 /// Scene, its regions, pixels over the tolerance allowed in them and worst channel
 /// allowed: what was measured plus a fifth. The 255 of `shapes` is the single pixel at
-/// the centre of a conic gradient.
-pub const SCENES: [(&str, &[Region], usize, u8); 7] = [
+/// the centre of a conic gradient. The `FPS` band differs by one level at most, so it has
+/// no region at all.
+pub const SCENES: [(&str, &[Region], usize, u8); 9] = [
     ("everything", EVERYTHING, 1990, 147),
     ("selection-on", SELECTED, 2100, 147),
     ("selection-off", SELECTED, 1980, 147),
@@ -67,4 +68,6 @@ pub const SCENES: [(&str, &[Region], usize, u8); 7] = [
     ("shapes", SHAPES, 1240, 255),
     ("shapes-later", SHAPES, 1240, 255),
     ("shapes-half", HALF, 1480, 44),
+    ("band", &[], 0, 1),
+    ("band-narrow", &[], 0, 0),
 ];

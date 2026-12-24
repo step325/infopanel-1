@@ -4,7 +4,7 @@ mod common;
 use std::time::{Duration, SystemTime};
 
 use common::{guid, model_data, profiles, put, read, starting, store};
-use ip_store::{Damage, Loaded};
+use ip_store::{Damage, Loaded, Peeked};
 
 const BROKEN: &[u8] = b"<Settings><UiWidth>12";
 
@@ -110,4 +110,28 @@ fn a_file_that_cannot_be_opened_is_an_error_and_is_not_moved() {
     put(folder.join("settings.xml/inside"), b"not a file");
     assert!(store.load_settings().is_err());
     assert!(folder.join("settings.xml/inside").exists());
+}
+
+/// For who does not hold the data folder: the file and then its backup are read, and
+/// everything stays where it is.
+#[test]
+fn a_look_at_files_moves_and_restores_nothing() {
+    let (folder, store) = store();
+    assert!(matches!(store.peek_settings(), Ok(Peeked::Missing)));
+    put(folder.join("settings.xml"), BROKEN);
+    assert!(matches!(store.peek_settings(), Ok(Peeked::Damaged(_))));
+    put(folder.join("profiles.xml.bak"), model_data("profiles.xml"));
+    assert!(matches!(store.peek_profiles(), Ok(Peeked::Backup(_))));
+    assert_eq!(read(folder.join("settings.xml")), BROKEN);
+    assert!(!folder.join("profiles.xml").exists());
+    assert!(starting(folder.path(), "settings.xml.corrupt-").is_empty());
+    // Set aside by the program that runs: still not a mere absence.
+    store.load_settings().unwrap();
+    assert!(matches!(
+        store.peek_settings(),
+        Ok(Peeked::Damaged(Damage::Earlier))
+    ));
+    put(store.dir().items(&guid(1)), BROKEN);
+    assert!(matches!(store.peek_items(&guid(1)), Ok(Peeked::Damaged(_))));
+    assert_eq!(read(store.dir().items(&guid(1))), BROKEN);
 }

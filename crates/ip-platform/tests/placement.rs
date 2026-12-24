@@ -7,7 +7,9 @@ mod common;
 
 use common::{layout, monitor, number, rows};
 use ip_model::{Profile, TargetWindow};
-use ip_platform::{Placement, choose, current_entry, monitor_at, pick, place, primary, remember};
+use ip_platform::{
+    Placement, choose, current_entry, fill, monitor_at, pick, place, primary, remember,
+};
 
 fn index(monitors: &[ip_platform::Monitor], found: Option<&ip_platform::Monitor>) -> i32 {
     found.map_or(-1, |found| {
@@ -168,4 +170,27 @@ fn choosing_an_entry_of_the_picker_writes_what_the_original_writes() {
         };
         assert_eq!(profile.target_window, expected, "{row:?}");
     }
+}
+
+/// "Fill screen" (`DisplayWindow.xaml.cs:596-609`), from reading it: the size is that of
+/// the monitor under the corner of the window, and the saved monitor is not touched.
+#[test]
+fn filling_the_screen_takes_the_monitor_under_the_corner_of_the_window() {
+    let monitors = [
+        monitor("A", 0, 0, 1920, 1080),
+        monitor("B", 1920, 0, 800, 480),
+    ];
+    let mut profile = Profile {
+        target_window: Some(target(Some("A"), 1920, 1080)),
+        window_x: 2000,
+        window_y: 7,
+        ..Profile::default()
+    };
+    let saved = profile.target_window.clone();
+    assert!(fill(&mut profile, &monitors));
+    assert_eq!((profile.window_x, profile.window_y), (0, 0));
+    assert_eq!((profile.width, profile.height), (800, 480));
+    assert_eq!(profile.target_window, saved);
+    assert!(!fill(&mut profile, &[]));
+    assert_eq!(profile.width, 800);
 }

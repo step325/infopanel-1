@@ -31,7 +31,7 @@ pub use first_run::{FirstRun, first_run};
 pub use guid::new_guid;
 pub use import::{ImportLimits, Imported};
 pub use layout::DataDir;
-pub use load::{Damage, Loaded};
+pub use load::{Damage, Loaded, Peeked};
 pub use locate::{Folders, Platform};
 pub use migrate::{CURRENT_VERSION, fresh_settings, migrate_settings};
 pub use prune::{Prune, PruneSkip};

@@ -19,6 +19,15 @@ pub enum PlatformError {
     /// The data folders cannot be told.
     #[error(transparent)]
     Folders(#[from] ip_store::StoreError),
+    /// The system thread is not working.
+    #[error("the system thread {0}")]
+    Thread(&'static str),
+    /// Something that is not opened.
+    #[error(transparent)]
+    Open(#[from] crate::OpenRefusal),
+    /// A scheduled task that is not one of this program.
+    #[error("{0:?} is not a task of this program")]
+    ForeignTask(String),
     /// The path of the executable has no folder.
     #[error("the folder of the program cannot be told from {}", .0.display())]
     NoProgramFolder(std::path::PathBuf),

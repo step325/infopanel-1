@@ -1,6 +1,6 @@
 [package]
 name = "ip-svg"
-description = "Lettura degli SVG con usvg in un processo a parte (infopanel-svg), con tetto di memoria e di tempo, e il client che lo lancia."
+description = "Lettura e disegno degli SVG con resvg in un processo a parte (infopanel-svg), con tetto di memoria e di tempo, e il client che lo lancia."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,7 +13,11 @@ workspace = true
 
 [dependencies]
 cap.workspace = true
-usvg.workspace = true
+resvg.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 rlimit.workspace = true
+
+[dev-dependencies]
+# I file ostili delle prove si scrivono una riga alla volta.
+png.workspace = true

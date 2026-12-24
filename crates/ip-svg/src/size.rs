@@ -3,8 +3,8 @@
 //! say it, is rounded to pixels; the other is that of what is drawn, together with the
 //! first pixel of the document.
 
-use usvg::tiny_skia_path::Rect;
-use usvg::{Group, Node, Tree};
+use resvg::usvg::tiny_skia_path::Rect;
+use resvg::usvg::{Group, Node, Tree};
 
 fn union(all: Option<Rect>, one: Rect) -> Option<Rect> {
     let Some(all) = all else {
@@ -44,7 +44,9 @@ pub(crate) fn natural(tree: &Tree, sides: (Option<f32>, Option<f32>)) -> (i32, i
     };
     let all = union(Rect::from_xywh(0.0, 0.0, 1.0, 1.0), drawn).unwrap_or(drawn);
     let whole = |side: Option<f32>, from: f32, to: f32| {
-        side.unwrap_or_else(|| to.ceil() - from.floor()) as i32
+        let side = side.unwrap_or_else(|| to.ceil() - from.floor());
+        // A side that is no number of pixels leaves the picture empty.
+        if side.is_finite() { side as i32 } else { 0 }
     };
     (
         whole(sides.0, all.left(), all.right()),

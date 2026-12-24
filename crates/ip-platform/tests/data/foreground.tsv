@@ -1,0 +1,89 @@
+# Written by tools/oracle/hotkeys: do not edit.
+profile	always	1	\N
+profile	blank	1	  
+profile	chrome	1	chrome
+profile	game	1	 Cyberpunk2077.EXE , witcher3 
+profile	off	0	chrome
+profile	off-always	0	\N
+profile	empties	1	,, ,
+profile	dotted	1	my.app,tool.exe.exe
+profile	accent	1	Éditeur,straße,ıstanbul
+profile	spaces	1	\tnote pad\a,two words.exe
+profile	exe-alone	1	.exe
+shown	\N	1	always,blank
+shown	\N	0	always,blank
+shown		1	always,blank
+shown		0	always,blank
+shown	   	1	always,blank
+shown	   	0	always,blank
+shown	chrome	1	chrome
+shown	chrome	0	always,blank,chrome
+shown	CHROME	1	chrome
+shown	CHROME	0	always,blank,chrome
+shown	chrome.exe	1	chrome
+shown	chrome.exe	0	always,blank,chrome
+shown	 chrome 	1	chrome
+shown	 chrome 	0	always,blank,chrome
+shown	cyberpunk2077	1	game
+shown	cyberpunk2077	0	always,blank,game
+shown	Witcher3.Exe	1	game
+shown	Witcher3.Exe	0	always,blank,game
+shown	firefox	1	always,blank
+shown	firefox	0	always,blank
+shown	my.app	1	dotted
+shown	my.app	0	always,blank,dotted
+shown	my	1	always,blank
+shown	my	0	always,blank
+shown	tool.exe	1	always,blank
+shown	tool.exe	0	always,blank
+shown	tool	1	always,blank
+shown	tool	0	always,blank
+shown	éditeur	1	accent
+shown	éditeur	0	always,blank,accent
+shown	STRASSE	1	always,blank
+shown	STRASSE	0	always,blank
+shown	STRAẞE	1	always,blank
+shown	STRAẞE	0	always,blank
+shown	STRAßE	1	accent
+shown	STRAßE	0	always,blank,accent
+shown	Istanbul	1	always,blank
+shown	Istanbul	0	always,blank
+shown	ISTANBUL	1	always,blank
+shown	ISTANBUL	0	always,blank
+shown	note pad	1	spaces
+shown	note pad	0	always,blank,spaces
+shown	two words	1	spaces
+shown	two words	0	always,blank,spaces
+shown	exe	1	always,blank
+shown	exe	0	always,blank
+process	C:/Program Files/Google/Chrome/chrome.exe	chrome
+process	C:/x/My.App.exe	My.App
+process	C:/x/noext	noext
+process	C:/x/.hidden	
+process	C:/x/trailing.	trailing
+process	chrome.exe	chrome
+process	C:/dir.v2/tool	tool
+process	C:/x/a.b.c	a.b
+running	svchost
+running	Chrome
+running	chrome
+running	explorer
+running	Éditeur
+running	éditeur
+running	_hidden
+running	Zed
+running	alpha
+running	[x]
+running	  
+running	
+running	SVCHOST
+running	a b
+picker	a b
+picker	alpha
+picker	Chrome
+picker	explorer
+picker	svchost
+picker	Zed
+picker	[x]
+picker	_hidden
+picker	Éditeur

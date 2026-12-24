@@ -6,3 +6,5 @@ hover-inner	everything	640	360	#00000000	1	2100	-	inner	20	1
 shapes	shapes	640	500	#FF202830	1	0	-	-	-	1
 shapes-later	shapes	640	500	#FF202830	1	1234	-	-	-	1
 shapes-half	shapes	320	250	#FF202830	1	0	-	-	-	0.5
+band	band	240	40	#FF101418	1.33	0	-	-	-	1	60,3
+band-narrow	band	96	60	#FF303840	1.33	0	-	-	-	1	7,142

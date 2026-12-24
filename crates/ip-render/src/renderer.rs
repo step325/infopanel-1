@@ -2,7 +2,7 @@
 
 use ip_frame::Frame;
 use ip_model::{DisplayItem, Profile};
-use skia_safe::Color;
+use skia_safe::{Canvas, Color};
 
 use crate::chart::ChartMemory;
 use crate::color::parse_color;
@@ -76,9 +76,30 @@ impl Renderer {
             canvas.clear(Color::new(background));
         }
         let now = context.charts.now;
-        self.images.store.receive(now);
+        self.images.receive(now);
         self.shapes.start(items, now);
-        let mut painter = Painter {
+        let mut painter = self.painter(canvas, profile, context, decorations);
+        painter.items(items);
+        painter.decorate(profile, items);
+        let counted = (!context.charts.preview).then_some(profile.guid);
+        painter.images.videos.end_frame(counted, now);
+        painter.charts.forget(now);
+        painter.images.sweep(now);
+        let failures = painter.failures;
+        let frame = surface.frame()?;
+        self.surface = Some(surface);
+        Ok(Rendered { frame, failures })
+    }
+
+    /// The state of one frame of `profile` on `canvas`.
+    pub(crate) fn painter<'a, 'c>(
+        &'a mut self,
+        canvas: &'a Canvas,
+        profile: &Profile,
+        context: &'a FrameContext<'c>,
+        decorations: &'a Decorations<'a>,
+    ) -> Painter<'a, 'c> {
+        Painter {
             canvas,
             fonts: &mut self.fonts,
             context,
@@ -90,14 +111,6 @@ impl Renderer {
             shapes: &mut self.shapes,
             decorations,
             marks: Vec::new(),
-        };
-        painter.items(items);
-        painter.decorate(profile, items);
-        painter.charts.forget(now);
-        painter.images.store.sweep(now);
-        let failures = painter.failures;
-        let frame = surface.frame()?;
-        self.surface = Some(surface);
-        Ok(Rendered { frame, failures })
+        }
     }
 }

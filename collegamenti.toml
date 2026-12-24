@@ -80,3 +80,20 @@ cerca = "PanelFamily::{valore} =>"
 nome = "Interfaccia: titoli e testi delle famiglie"
 file = "crates/ip-ui/src/text/panels.rs"
 cerca = "PanelFamily::{valore} =>"
+
+[[concetto]]
+id = "indirizzi_apribili"
+descrizione = "Indirizzi https che il programma può aprire (elenco fisso di ip-platform)"
+quando = "Cambi l'indirizzo del sito di PawnIO"
+# Quando ip-ui sarà unito in questo ramo, vanno aggiunte qui come fonti anche le sue
+# costanti: GUIDE_URL, ORIGINAL_URL, FORK_URL, HWINFO_URL, HWINFO_LINK, BEADA_TOOLS_URL e
+# RELEASES_URL (crates/ip-ui/src/text.rs, text/, updates.rs).
+
+[concetto.fonte]
+file = "crates/ip-sensors/src/pawnio.rs"
+regex = 'DOWNLOAD_PAGE: &str = "([^"]+)"'
+
+[[concetto.consumatore]]
+nome = "Apertura con il programma associato"
+file = "crates/ip-platform/src/open.rs"
+cerca = '"{valore}"'

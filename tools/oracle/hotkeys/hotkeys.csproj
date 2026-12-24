@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for crates/ip-platform, hotkeys and profiles bound to a program: the real
+       code of KeyInterop.VirtualKeyFromKey of WindowsBase.dll, taken from the runtime pack, and
+       the original code cut out by extract.sh.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-platform/tests/data -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <WpfRuntimeVersion>8.0.34</WpfRuntimeVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Not referenced: the IL of WindowsBase.dll is read at run time and run. -->
+    <PackageDownload Include="Microsoft.WindowsDesktop.App.Runtime.win-x64" Version="[$(WpfRuntimeVersion)]" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>WindowsBase</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.windowsdesktop.app.runtime.win-x64/$(WpfRuntimeVersion)/runtimes/win-x64/lib/net8.0/WindowsBase.dll</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

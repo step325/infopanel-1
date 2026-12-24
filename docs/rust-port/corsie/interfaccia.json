@@ -1,56 +1,59 @@
 {
- "radice": "/home/step325/Projects/infopanelrust/.worktrees/interfaccia",
- "corsia": "interfaccia egui (fase 7, compiti 7.3-7.6)",
- "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito): ha già una tela interna con zoom e maniglie in src/InfoPanel.App/Designer, utile come esempio.",
- "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Interfaccia con eframe/egui (versione bloccata con «=» in [workspace.dependencies], renderer glow). egui vive solo nel crate ip-ui; ip-ui NON dipende da ip-render: la tela mostra un Frame già pronto che arriva da fuori.\n- Tutta la logica dell'editor sta in ip-editor, puro e senza interfaccia, così si prova su Linux senza finestre. ip-ui la chiama e basta.\n- Si modifica in due posti: su una tela interna alla finestra principale (come nel port Linux) e direttamente sull'overlay (come nel programma Windows). Il clic sinistro seleziona; il tasto centrale continua a funzionare come nell'originale.\n- Limiti dei campi e valori predefiniti: quelli di Windows. Le funzioni che la guida utente promette ma che nel codice non esistono (Ctrl+D, frecce da 1 px, trascinamento dei sensori sulla tela, annulla illimitato) NON si fanno ora: vanno segnate come rimandate.\n- I difetti elencati in docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.18 si correggono.\n- Testi dell'interfaccia in inglese come l'originale, raccolti in un solo modulo per poterli tradurre dopo.\n- Niente account, niente telemetria, niente API di infopanel.net: il catalogo dei plugin viene dal file pubblico plugins.json.\n- MEMORIA: eframe e il crate windows sono compilazioni pesanti. Prima di ognuna esegui «free -m»: se «available» è sotto 6000 aspetta due minuti e ricontrolla (al massimo dieci volte, poi fermati e riferisci). Una alla volta, mai in background.\n- Non aprire finestre sullo schermo dell'utente: l'interfaccia si prova con egui_kittest (senza schermo); niente esecuzione del programma grafico.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente.\n- I compiti 7.1, 7.2 (ip-editor), 8.1 (ip-web) e 9.1 (ip-video) sono stati fatti nella corsia «logica-indipendente» (ramo rust-indipendenti, poi unito in rust): quei crate esistono già, leggili prima di usarli e non riscriverli.\n- Questa corsia lavora nella copia di lavoro /home/step325/Projects/infopanelrust/.worktrees/interfaccia (ramo rust-interfaccia). Nel ramo ci sono già TUTTI i crate su cui ip-ui si appoggia: ip-model, ip-store, ip-editor, ip-platform (parte 1: monitor, cartelle, istanza singola), ip-plugins, ip-sensors, ip-frame, ip-panels, ip-transport, ip-web, ip-video, ip-paths. Leggi le loro API pubbliche prima di definire lo stato condiviso: non duplicare tipi che esistono già. ip-app e ip-overlay NON esistono ancora in questo ramo (li scrive un'altra corsia nella radice): ip-ui non deve dipenderne; ciò che ip-app dovrà fornire o chiamare va scritto come trait o tipo di stato in ip-ui e riportato nel resoconto sotto «da collegare in ip-app».\n- Leggi in docs/rust-port/PIANO.md le sezioni «Da collegare in ip-app» e «Da collegare per ip-store» e in docs/rust-port/STATO.md i «minori» di ip-editor: molte voci dicono che cosa l'interfaccia deve mostrare o chiedere all'utente (domanda di ripristino della copia automatica, avvisi dei file rovinati, percorsi rifiutati mostrati accanto all'elemento, scelta tra pannelli omonimi). Dove un compito tocca quelle voci, falle; le altre elencale nel resoconto.\n- Percorsi di immagini e video scelti dall'utente: i percorsi di rete e di dispositivo sono rifiutati dal programma (crate ip-paths); l'interfaccia deve dirlo subito quando l'utente ne sceglie uno, con il motivo.\n- Il runner di questa corsia è «tests/run_all_tests.sh ip-ui»; in più «cargo xwin check -p ip-ui --target x86_64-pc-windows-msvc -j 4» deve uscire con 0 (prima «free -m»). I test a tempo devono reggere un PC carico.",
- "compiti": [
-  {
-   "id": "7.3",
-   "crate": "ip-ui",
-   "effort": "high",
-   "titolo": "Finestra principale, navigazione, pagine Home, Profili e Impostazioni",
-   "fonti": "docs/rust-port/analisi/09-interfaccia-pagine.md §3.5, §3.6 (Home, Profili, Impostazioni), §3.8, §3.9, §6; docs/rust-port/analisi/12-ecosistema-rust.md §3.1; la prova spikes/s4-egui se presente. C#: InfoPanel/Views/Windows/MainWindow.xaml(.cs), InfoPanel/Views/Pages/HomePage, ProfilesPage, SettingsPage con i loro ViewModel.",
-   "cosa": "Crea il crate ip-ui (dipende da ip-editor, ip-store, ip-model, ip-platform, ip-plugins, ip-sensors, ip-frame; NON da ip-render): applicazione eframe con navigazione a pagine, tema chiaro e scuro, notifiche e dialoghi; pagina dei profili (elenco con anteprima ricevuta come Frame, crea, duplica, elimina, importa ed esporta, attiva, proprietà del profilo compresa l'assegnazione al monitor); pagina delle impostazioni con ogni controllo dell'originale e l'impostazione che modifica; pagina Home ridotta. Lo stato dell'app arriva da un tipo condiviso definito qui, che ip-app riempirà. Test con egui_kittest sulle interazioni principali."
-  },
-  {
-   "id": "7.4",
-   "crate": "ip-ui",
-   "effort": "high",
-   "titolo": "Pagina Design: elenco degli elementi, tela, proprietà (testo e sensori)",
-   "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.9, §3.10, §3.11, §3.12 (proprietà comuni, testo, sensore, orologio, calendario, tabella); C#: InfoPanel/Views/Pages/DesignPage, InfoPanel/Views/Components/ (DisplayItems, CommonProperties, Text/, Sensors/, Custom/).",
-   "cosa": "Aggiungi a ip-ui la pagina Design: elenco ad albero degli elementi con ricerca, selezione multipla, trascinamento per riordinare e raggruppare, pulsanti di aggiunta per ogni tipo; tela interna con zoom che mostra il fotogramma del profilo e inoltra mouse e tastiera a ip-editor; pannelli delle proprietà comuni e della famiglia del testo (testo, sensore con soglie e formato, orologio, calendario, tabella) campo per campo con i limiti dell'originale; scelta del font tra quelli di sistema; scelta del colore con alfa; alberi dei sensori delle tre fonti. Test con egui_kittest."
-  },
-  {
-   "id": "7.5",
-   "crate": "ip-ui",
-   "effort": "high",
-   "titolo": "Proprietà di immagini, gauge, grafici, forme e gruppi",
-   "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.12 (immagini, gauge, grafici, barre, ciambelle, forme, gruppi, guide). C#: InfoPanel/Views/Components/Image/, Chart/, Shape/, Group/, Guide/, Custom/.",
-   "cosa": "Completa in ip-ui i pannelli delle proprietà per immagine, immagine da URL, immagine da sensore, gauge con la sua lista di immagini (limite di 101), grafico, barra, ciambella con soglie, forma con gradiente e animazione, gruppo e guida, campo per campo con i limiti dell'originale; scelta dei file con finestra di sistema e copia negli asset del profilo. Test con egui_kittest."
-  },
-  {
-   "id": "7.6",
-   "crate": "ip-ui",
-   "effort": "high",
-   "titolo": "Pagine dei pannelli USB, dei plugin, Informazioni, aggiornamenti e log",
-   "fonti": "docs/rust-port/analisi/09-interfaccia-pagine.md §3.6 (pagina USB, pagina plugin, browser dei plugin, aggiornamenti, Informazioni), §3.11; docs/rust-port/analisi/08-plugin.md §3.13, §3.14, §3.15, §3.17. C#: InfoPanel/Views/Pages/UsbPanelsPage, PluginsPage, UpdatesPage, AboutPage con i loro ViewModel, InfoPanel/Views/Components/PluginProperties.",
-   "cosa": "Aggiungi a ip-ui: pagina dei pannelli USB con UN solo componente riusato per le otto famiglie (interruttore, ricerca, elenco dei dispositivi, profilo assegnato, rotazione, luminosità, frequenza, stato e fotogrammi al secondo); pagina dei plugin (elenco, accendi e spegni, consumi, impostazioni, azioni) e catalogo dal file pubblico con installazione da ZIP; pagina Informazioni con le licenze; avviso di aggiornamento con collegamento alle release del fork; visore del log. La finestra Turing per i video non si porta. Test con egui_kittest."
-  }
- ],
- "gruppi": [
-  {
-   "crate": "ip-ui",
-   "ids": [
-    "7.3",
-    "7.4"
-   ]
-  },
-  {
-   "crate": "ip-ui",
-   "ids": [
-    "7.5",
-    "7.6"
-   ]
-  }
- ]
+  "radice": "/home/step325/Projects/infopanelrust/.worktrees/interfaccia",
+  "corsia": "interfaccia egui (fase 7, compiti 7.3-7.6)",
+  "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito): ha già una tela interna con zoom e maniglie in src/InfoPanel.App/Designer, utile come esempio.",
+  "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Interfaccia con eframe/egui (versione bloccata con «=» in [workspace.dependencies], renderer glow). egui vive solo nel crate ip-ui; ip-ui NON dipende da ip-render: la tela mostra un Frame già pronto che arriva da fuori.\n- Tutta la logica dell'editor sta in ip-editor, puro e senza interfaccia, così si prova su Linux senza finestre. ip-ui la chiama e basta.\n- Si modifica in due posti: su una tela interna alla finestra principale (come nel port Linux) e direttamente sull'overlay (come nel programma Windows). Il clic sinistro seleziona; il tasto centrale continua a funzionare come nell'originale.\n- Limiti dei campi e valori predefiniti: quelli di Windows. Le funzioni che la guida utente promette ma che nel codice non esistono (Ctrl+D, frecce da 1 px, trascinamento dei sensori sulla tela, annulla illimitato) NON si fanno ora: vanno segnate come rimandate.\n- I difetti elencati in docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.18 si correggono.\n- Testi dell'interfaccia in inglese come l'originale, raccolti in un solo modulo per poterli tradurre dopo.\n- Niente account, niente telemetria, niente API di infopanel.net: il catalogo dei plugin viene dal file pubblico plugins.json.\n- MEMORIA: eframe e il crate windows sono compilazioni pesanti. Prima di ognuna esegui «free -m»: se «available» è sotto 6000 aspetta due minuti e ricontrolla (al massimo dieci volte, poi fermati e riferisci). Una alla volta, mai in background.\n- Non aprire finestre sullo schermo dell'utente: l'interfaccia si prova con egui_kittest (senza schermo); niente esecuzione del programma grafico.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente.\n- I compiti 7.1, 7.2 (ip-editor), 8.1 (ip-web) e 9.1 (ip-video) sono stati fatti nella corsia «logica-indipendente» (ramo rust-indipendenti, poi unito in rust): quei crate esistono già, leggili prima di usarli e non riscriverli.\n- Questa corsia lavora nella copia di lavoro /home/step325/Projects/infopanelrust/.worktrees/interfaccia (ramo rust-interfaccia). Nel ramo ci sono già TUTTI i crate su cui ip-ui si appoggia: ip-model, ip-store, ip-editor, ip-platform (parte 1: monitor, cartelle, istanza singola), ip-plugins, ip-sensors, ip-frame, ip-panels, ip-transport, ip-web, ip-video, ip-paths. Leggi le loro API pubbliche prima di definire lo stato condiviso: non duplicare tipi che esistono già. ip-app e ip-overlay NON esistono ancora in questo ramo (li scrive un'altra corsia nella radice): ip-ui non deve dipenderne; ciò che ip-app dovrà fornire o chiamare va scritto come trait o tipo di stato in ip-ui e riportato nel resoconto sotto «da collegare in ip-app».\n- Leggi in docs/rust-port/PIANO.md le sezioni «Da collegare in ip-app» e «Da collegare per ip-store» e in docs/rust-port/STATO.md i «minori» di ip-editor: molte voci dicono che cosa l'interfaccia deve mostrare o chiedere all'utente (domanda di ripristino della copia automatica, avvisi dei file rovinati, percorsi rifiutati mostrati accanto all'elemento, scelta tra pannelli omonimi). Dove un compito tocca quelle voci, falle; le altre elencale nel resoconto.\n- Percorsi di immagini e video scelti dall'utente: i percorsi di rete e di dispositivo sono rifiutati dal programma (crate ip-paths); l'interfaccia deve dirlo subito quando l'utente ne sceglie uno, con il motivo.\n- Il runner di questa corsia è «tests/run_all_tests.sh ip-ui»; in più «cargo xwin check -p ip-ui --target x86_64-pc-windows-msvc -j 4» deve uscire con 0 (prima «free -m»). I test a tempo devono reggere un PC carico.",
+  "compiti": [
+    {
+      "id": "7.3",
+      "crate": "ip-ui",
+      "effort": "high",
+      "titolo": "Finestra principale, navigazione, pagine Home, Profili e Impostazioni",
+      "fonti": "docs/rust-port/analisi/09-interfaccia-pagine.md §3.5, §3.6 (Home, Profili, Impostazioni), §3.8, §3.9, §6; docs/rust-port/analisi/12-ecosistema-rust.md §3.1; la prova spikes/s4-egui se presente. C#: InfoPanel/Views/Windows/MainWindow.xaml(.cs), InfoPanel/Views/Pages/HomePage, ProfilesPage, SettingsPage con i loro ViewModel.",
+      "cosa": "Crea il crate ip-ui (dipende da ip-editor, ip-store, ip-model, ip-platform, ip-plugins, ip-sensors, ip-frame; NON da ip-render): applicazione eframe con navigazione a pagine, tema chiaro e scuro, notifiche e dialoghi; pagina dei profili (elenco con anteprima ricevuta come Frame, crea, duplica, elimina, importa ed esporta, attiva, proprietà del profilo compresa l'assegnazione al monitor); pagina delle impostazioni con ogni controllo dell'originale e l'impostazione che modifica; pagina Home ridotta. Lo stato dell'app arriva da un tipo condiviso definito qui, che ip-app riempirà. Test con egui_kittest sulle interazioni principali."
+    },
+    {
+      "id": "7.4",
+      "crate": "ip-ui",
+      "effort": "high",
+      "titolo": "Pagina Design: elenco degli elementi, tela, proprietà (testo e sensori)",
+      "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.9, §3.10, §3.11, §3.12 (proprietà comuni, testo, sensore, orologio, calendario, tabella); C#: InfoPanel/Views/Pages/DesignPage, InfoPanel/Views/Components/ (DisplayItems, CommonProperties, Text/, Sensors/, Custom/).",
+      "cosa": "Aggiungi a ip-ui la pagina Design: elenco ad albero degli elementi con ricerca, selezione multipla, trascinamento per riordinare e raggruppare, pulsanti di aggiunta per ogni tipo; tela interna con zoom che mostra il fotogramma del profilo e inoltra mouse e tastiera a ip-editor; pannelli delle proprietà comuni e della famiglia del testo (testo, sensore con soglie e formato, orologio, calendario, tabella) campo per campo con i limiti dell'originale; scelta del font tra quelli di sistema; scelta del colore con alfa; alberi dei sensori delle tre fonti. Test con egui_kittest."
+    },
+    {
+      "id": "7.5",
+      "crate": "ip-ui",
+      "effort": "high",
+      "titolo": "Proprietà di immagini, gauge, grafici, forme e gruppi",
+      "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.12 (immagini, gauge, grafici, barre, ciambelle, forme, gruppi, guide). C#: InfoPanel/Views/Components/Image/, Chart/, Shape/, Group/, Guide/, Custom/.",
+      "cosa": "Completa in ip-ui i pannelli delle proprietà per immagine, immagine da URL, immagine da sensore, gauge con la sua lista di immagini (limite di 101), grafico, barra, ciambella con soglie, forma con gradiente e animazione, gruppo e guida, campo per campo con i limiti dell'originale; scelta dei file con finestra di sistema e copia negli asset del profilo. Test con egui_kittest. REGOLE NATE DOPO LA SCRITTURA DI QUESTO COMPITO: (1) ogni numero passa dal campo numerico unico già presente (crates/ip-ui/src/number.rs e crates/ip-ui/src/number/): mai DragValue né un secondo componente; limiti, SmallChange e LargeChange presi dall'XAML del campo; modo «mentre si scrive» (Rule::while_typing) solo dove il code-behind dell'originale ha un gestore TextChanged che scrive nel modello; dove l'XAML ha uno Slider si usa un cursore trascinabile con effetto immediato, come quelli di crates/ip-ui/src/pages/design/properties/text.rs. (2) Gli id dei widget delle proprietà comprendono il Guid del profilo e l'id dell'elemento. (3) I test con più eventi nello stesso fotogramma usano l'helper same_frame di crates/ip-ui/tests/common/harness.rs, che passa dalla divisione degli eventi di crates/ip-ui/src/app/frames.rs."
+    },
+    {
+      "id": "7.6",
+      "crate": "ip-ui",
+      "effort": "high",
+      "titolo": "Pagine dei pannelli USB, dei plugin, Informazioni, aggiornamenti e log",
+      "fonti": "docs/rust-port/analisi/09-interfaccia-pagine.md §3.6 (pagina USB, pagina plugin, browser dei plugin, aggiornamenti, Informazioni), §3.11; docs/rust-port/analisi/08-plugin.md §3.13, §3.14, §3.15, §3.17. C#: InfoPanel/Views/Pages/UsbPanelsPage, PluginsPage, UpdatesPage, AboutPage con i loro ViewModel, InfoPanel/Views/Components/PluginProperties.",
+      "cosa": "Aggiungi a ip-ui: pagina dei pannelli USB con UN solo componente riusato per le otto famiglie (interruttore, ricerca, elenco dei dispositivi, profilo assegnato, rotazione, luminosità, frequenza, stato e fotogrammi al secondo); pagina dei plugin (elenco, accendi e spegni, consumi, impostazioni, azioni) e catalogo dal file pubblico con installazione da ZIP; pagina Informazioni con le licenze; avviso di aggiornamento con collegamento alle release del fork; visore del log. La finestra Turing per i video non si porta. Test con egui_kittest. REGOLE NATE DOPO LA SCRITTURA DI QUESTO COMPITO: (1) ogni numero passa dal campo numerico unico già presente (crates/ip-ui/src/number.rs e crates/ip-ui/src/number/): mai DragValue né un secondo componente; limiti, SmallChange e LargeChange presi dall'XAML del campo; modo «mentre si scrive» (Rule::while_typing) solo dove il code-behind dell'originale ha un gestore TextChanged che scrive nel modello; dove l'XAML ha uno Slider si usa un cursore trascinabile con effetto immediato, come quelli di crates/ip-ui/src/pages/design/properties/text.rs. (2) Gli id dei widget delle proprietà comprendono il Guid del profilo e l'id dell'elemento. (3) I test con più eventi nello stesso fotogramma usano l'helper same_frame di crates/ip-ui/tests/common/harness.rs, che passa dalla divisione degli eventi di crates/ip-ui/src/app/frames.rs."
+    }
+  ],
+  "gruppi": [
+    {
+      "crate": "ip-ui",
+      "ids": [
+        "7.3",
+        "7.4"
+      ]
+    },
+    {
+      "crate": "ip-ui",
+      "ids": [
+        "7.5",
+        "7.6"
+      ]
+    }
+  ],
+  "accettati": [
+    "ip-ui:7.3,7.4"
+  ]
 }

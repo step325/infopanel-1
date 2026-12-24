@@ -1,5 +1,7 @@
 // Draws the scenes of scenes.tsv with the original PanelDraw.Run: profiles with every kind
-// of item, with the selection marks of the editor where the scene says so.
+// of item, with the selection marks of the editor where the scene says so and the FPS band
+// where the last column gives its figures. bounds.tsv gets what EvaluateBounds says of every
+// item of each scene, once it has been drawn.
 #nullable enable
 using System;
 using System.Collections;
@@ -39,7 +41,16 @@ internal static class Program
         foreach (var row in Rows(Path.Combine(folder, "tables.tsv"))) AddRow(row[0], row[1].Split('|'));
         foreach (var row in Rows(Path.Combine(folder, "texts.tsv"))) Texts[row[0]] = row[1];
         Fill();
-        foreach (var scene in Rows(Path.Combine(folder, "scenes.tsv"))) Render(folder, scene);
+        var bounds = new List<string> { "# scene, item, left, top, right, bottom, rotation: EvaluateBounds, written by tools/oracle/profile" };
+        foreach (var scene in Rows(Path.Combine(folder, "scenes.tsv"))) Render(folder, scene, bounds);
+        File.WriteAllText(Path.Combine(folder, "bounds.tsv"), string.Join("\n", bounds) + "\n");
+    }
+
+    private static string Bounds(string scene, DisplayItem item)
+    {
+        var rect = item.EvaluateBounds();
+        var sides = new[] { rect.Left, rect.Top, rect.Right, rect.Bottom }.Select(side => side.ToString(CultureInfo.InvariantCulture));
+        return $"{scene}\t{item.Name}\t{string.Join("\t", sides)}\t{item.Rotation}";
     }
 
     private static void AddRow(string id, string[] cells)
@@ -65,8 +76,8 @@ internal static class Program
         }
     }
 
-    // name, items, width, height, background, font scale, millis, selected, hover, grid, scale
-    private static void Render(string folder, string[] scene)
+    // name, items, width, height, background, font scale, millis, selected, hover, grid, scale, fps
+    private static void Render(string folder, string[] scene, List<string> bounds)
     {
         Clock.Millis = 0;
         Cache.Images.Clear();
@@ -93,10 +104,18 @@ internal static class Program
         Clock.Millis = long.Parse(scene[6]);
         Clock.UtcMilliseconds = Clock.Millis;
         var scale = (float)Number(scene[10]);
+        FpsCounter? counter = null;
+        if (scene.Length > 11)
+        {
+            var figures = scene[11].Split(',');
+            counter = new FpsCounter { FramesPerSecond = int.Parse(figures[0]), FrameTime = long.Parse(figures[1]) };
+            profile.ShowFps = true;
+        }
 
         using var bitmap = new SKBitmap(new SKImageInfo(profile.Width, profile.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
         using (var graphics = SkiaGraphics.FromCanvas(new SKCanvas(bitmap), profile.FontScale))
-            PanelDraw.Run(profile, graphics, scale: scale);
+            PanelDraw.Run(profile, graphics, scale: scale, fpsCounter: counter);
+        bounds.AddRange(all.Select(item => Bounds(scene[0], item)));
         using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
         using var file = File.Create(Path.Combine(folder, scene[0] + ".png"));
         data.SaveTo(file);

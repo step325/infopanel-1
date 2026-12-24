@@ -92,6 +92,18 @@ prefisso_wine() {
   unset WINEDLLOVERRIDES
 }
 
+# Un prefisso in cui Wine usa il driver grafico nullo: senza, senza schermo non crea
+# nemmeno una finestra nascosta, e con lo schermo metterebbe l'icona di prova nella barra
+# dell'utente. Lo usa ip-platform, gli altri crate restano sul loro. In una sotto-shell.
+prefisso_wine_senza_schermo() {
+  export WINEPREFIX="$PWD/target/wine-null" WINEDEBUG=-all
+  mkdir -p target
+  [ ! -d "$WINEPREFIX" ] || return 0
+  WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+  wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d null /f >/dev/null 2>&1
+  wineserver -k >/dev/null 2>&1 || true
+}
+
 host_sotto_wine() {
   local lavoro="$PWD/target/dotnet-work" plugin
   dotnet build -c Release tools/oracle/plugin-frameworks --artifacts-path "$lavoro" \
@@ -168,14 +180,35 @@ controlli_piattaforma() {
   fi
   echo "== test $crate, Windows (wine)"
   (
-    prefisso_wine
+    if [ "$crate" = ip-platform ]; then
+      prefisso_wine_senza_schermo
+    else
+      prefisso_wine
+    fi
+    # Come sul sistema di sviluppo: le prove di ip-app leggono gli SVG con l'aiutante.
+    if [ "$crate" = ip-app ]; then
+      cargo xwin build --target x86_64-pc-windows-msvc -p ip-svg -j 4
+    fi
     timeout 900 cargo xwin test "${windows[@]}"
     wineserver -k >/dev/null 2>&1 || true
   )
   saltato+=" (prove Windows di $crate eseguite SOLO SOTTO WINE)"
+  prove_con_finestre "$crate"
 }
 
-# Le prove di ip-video con file veri escono subito, e passano, se ffmpeg non c'è.
+# Le prove che aprono finestre vere e muovono il mouse sono #[ignore]: il runner non le
+# esegue, e il codice che provano è solo compilato e controllato da clippy.
+prove_con_finestre() {
+  local file="crates/$1/tests/real_windows.rs" quante
+  [ -f "$file" ] || return 0
+  quante=$(grep -c '^#\[ignore' "$file" || true)
+  [ "$quante" -gt 0 ] || return 0
+  echo "SALTATE: $quante prove con finestre vere in $file (comando in testa al file)"
+  saltato+=" (SALTATE: $quante prove con finestre vere di $1, comando in testa a $file)"
+}
+
+# Le prove di ip-video e di ip-render con file veri escono subito, e passano, se ffmpeg
+# non c'è.
 prove_video() {
   if ! command -v ffmpeg >/dev/null; then
     saltato+=" (SALTATO: prove video, ffmpeg non trovato)"
@@ -196,8 +229,8 @@ for crate in "${crates[@]}"; do
   echo "== clippy $crate"
   cargo clippy -p "$crate" --all-targets -j 4 -- -D warnings
   echo "== test $crate"
-  # I test di ip-render leggono gli SVG con l'aiutante di ip-svg.
-  if [ "$crate" = ip-render ]; then
+  # I test di ip-render e di ip-app leggono gli SVG con l'aiutante di ip-svg.
+  if [ "$crate" = ip-render ] || [ "$crate" = ip-app ]; then
     cargo build -p ip-svg -j 4
   fi
   cargo test -p "$crate" -j 4
@@ -218,7 +251,7 @@ for crate in "${crates[@]}"; do
       fi
       ;;
   esac
-  if [ "$crate" = ip-video ]; then
+  if [ "$crate" = ip-video ] || [ "$crate" = ip-render ]; then
     prove_video
   fi
 done

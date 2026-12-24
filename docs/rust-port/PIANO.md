@@ -32,7 +32,9 @@ Sono le mie proposte, prese per non fermare il lavoro. Il titolare può ribaltar
 | Aggiornamenti | avviso con collegamento alle release del fork | niente eseguibili scaricati senza verifica |
 | Account e catalogo plugin | niente account; catalogo dal file pubblico `plugins.json` | l'API serve solo a voti e conteggi |
 | Difetti del C# | corretti quelli che perdono dati o bloccano; lasciati uguali quelli che cambierebbero l'aspetto dei profili esistenti | un profilo deve apparire come prima |
-| Rimandati | video con audio, gestione memoria dei Turing, XuanFang 3,5", importazione AIDA64, modalità OpenGL | oggi irraggiungibili o secondari |
+| Rimandati | video con audio, video e flussi di rete (`rtsp://`, `http://`: riconosciuti e non riprodotti, si riproducono solo file locali), gestione memoria dei Turing, XuanFang 3,5", importazione AIDA64, modalità OpenGL | oggi irraggiungibili o secondari; per i flussi di rete: ffmpeg aprirebbe indirizzi scritti in un profilo scambiato tra utenti (vedi riga «Video») |
+| Codice morto dell'originale (deciso il 24/12) | non si porta ciò che nel C# nessuno chiama: `Resize` di `Extensions/SKBitmapExtensions.cs` (voce 03-68; l'adattamento ai pannelli è già in `ip-render`, `fit.rs`) | l'utente non può notarne la mancanza; cercati i chiamanti in tutto `InfoPanel/`: nessuno |
+| Privilegi e cartella del programma (deciso il 24/12) | il programma gira da amministratore, quindi: (1) l'attività pianificata che lo avvia con Windows senza chiedere conferma si registra SOLO se l'eseguibile, la sua cartella e tutte le cartelle sopra sono scrivibili soltanto da amministratori e sistema; altrimenti l'avvio con Windows viene rifiutato con un messaggio che dice di spostare la cartella, per esempio sotto `C:\Program Files`; (2) file, cartelle e indirizzi non si aprono mai dal processo elevato: si chiede a Esplora file, che gira con i diritti normali dell'utente, di aprirli; se non c'è, non si apre nulla e si mostra il percorso | lo zip portatile si scompatta di solito in una cartella dell'utente: un programma senza privilegi potrebbe sostituire l'eseguibile e ottenere i diritti di amministratore al prossimo accesso, oppure cambiare il programma associato a un tipo di file e farlo partire elevato. L'originale registra la stessa attività, ma si installa sotto `Program Files`. Rilievi della revisione di sicurezza automatica sul commit `0a8576b` |
 | Prima consegna | zip portatile, con `--dump-sensors` e `--render-once` | l'installatore viene dopo |
 | SVG (deciso il 24/12, rivisto lo stesso giorno) | gli SVG si leggono E SI DISEGNANO in un processo aiutante separato (`infopanel-svg`, crate `ip-svg`, in Rust puro con `usvg` e `resvg`, senza Skia), con tetto di memoria e di tempo; il programma riceve solo i pixel, alla misura a cui l'elemento li mostra, e li tratta come un'immagine qualunque. Nel programma non resta nessun lettore né disegno di SVG | primo tentativo: l'aiutante risolveva il documento e Skia lo disegnava nel programma a ogni fotogramma, con un controllo di costo e profondità. La revisione indipendente ha mostrato che non regge: 180 byte con un tratteggio minuscolo tengono il disegno 127 s a fotogramma, 2 KB di gruppi annidati con opacità, maschera e filtro portano il programma a 5,9 GB, un PNG incorporato di 146 KB si espande in 900 MB. Ogni peso aggiunto lasciava un altro caso scoperto. Disegnando nell'aiutante il costo è limitato per costruzione: se sfora, muore l'aiutante e si perde solo l'immagine. Prezzo: un SVG ruotato è un'immagine ruotata (bordi appena diversi dall'originale), e la resa è quella di `resvg` e non di Skia |
 | Percorsi (deciso il 24/12) | percorsi di rete e di dispositivo di Windows (`\\server\…`, `\\?\`, `\\.\`, nomi come `COM3`) rifiutati per immagini e video; regola unica nel crate `ip-paths` | aprirli fa partire un'autenticazione verso il server, e i profili si scambiano tra utenti. Deviazione dall'originale; un disco di rete con lettera di unità resta ammesso |
@@ -52,8 +54,8 @@ crates/
   ip-sensors/    HWiNFO, protocollo dell'aiutante, storico; poi Linux
   ip-plugins/    pipe, JSON-RPC, processi, memoria condivisa
   ip-paths/      giudizio sul testo di un percorso: rete, dispositivo, nome semplice
-  ip-svg/        lettura degli SVG con usvg, nel processo aiutante infopanel-svg
-  ip-render/     disegno con Skia, immagini, SVG già risolti
+  ip-svg/        lettura e disegno degli SVG con resvg, nel processo aiutante infopanel-svg
+  ip-render/     disegno con Skia, immagini; degli SVG riceve solo i pixel
   ip-video/      processo ffmpeg
   ip-transport/  bulk, HID, seriale, SCSI, versioni finte per i test
   ip-panels/     protocolli e driver, una feature per famiglia
@@ -193,6 +195,50 @@ Il revisore di `ip-model` ha confrontato il Rust con le classi C# vere su circa 
 - i colori restano il testo letto dal file: il `#` mancante non viene aggiunto, chi disegna deve tollerarlo;
 - `first_run` va chiamato prima di `Store::new` e prima di scrivere qualsiasi cosa, log compresi: è l'unico controllo che impedisce di usare come cartella dati quella del programma C#;
 - `import` restituisce il profilo ma non lo aggiunge alla lista: chi chiama deve aggiungerlo e salvare prima di lanciare la pulizia, altrimenti i file appena importati finiscono nel cestino.
+
+### Fase 2 — chiusa il 24/12/2026
+
+Crate `ip-eval`, `ip-frame` (scritto nella corsia dei pannelli), `ip-render`, più `ip-svg` e `ip-paths` nati dalle revisioni.
+
+**Criterio della fase**: un profilo disegnato in un PNG e confrontato con l'originale. L'oracolo (`tools/oracle/render`, `profile`, `images`, `eval`) esegue il C# vero con SkiaSharp 3.119.2 e RichTextKit su .NET 8; le scene coincidono salvo i bordi dei glifi e delle curve, con i margini scritti nei test (`every_scene_of_the_profile_looks_like_the_oracle_observed`).
+
+**Controlli rieseguiti dall'orchestratore**: `tests/run_all_tests.sh ip-paths ip-svg ip-render` su `2806522`, «TUTTO VERDE», 204 test, 0 falliti, 0 ignorati (fmt, clippy senza avvisi, audit su 232 dipendenze senza segnalazioni, nessun file oltre 200 righe). `ip-eval` e `ip-frame` verdi nel giro completo sul ramo unito del 24/12 mattina.
+
+**Revisione** (agenti Opus diversi dagli autori): `ip-eval` superata al primo giro; `ip-render` 2.2-2.3 al terzo; `ip-render` 2.4-2.5 NON superata per gli SVG (un file di pochi byte bloccava o chiudeva il programma), da cui la decisione di disegnarli in un processo aiutante (`ip-svg`), superata al terzo giro con i sei minori poi chiusi.
+
+**Mai provato**: resa dei font con DirectWrite su Windows vero; `ip-render` e `ip-svg` sotto Wine sono eseguiti solo attraverso le prove di `ip-app`.
+
+### Fase 3 — chiusa il 24/12/2026 (programma minimo)
+
+Crate `ip-platform` (monitor, cartelle, istanza singola), `ip-overlay`, `ip-app` con l'eseguibile `infopanel-rs` e il primo `packaging/windows/build.sh`.
+
+**Criterio della fase**: l'eseguibile compilato con `cargo-xwin` parte sotto Wine e `--render-once` disegna il profilo dimostrativo con il suo SVG (`the_demo_profile_is_drawn_with_its_svg`, verde su Linux e sotto Wine). La consegna all'amico non è ancora avvenuta: arriva con il pacchetto completo.
+
+**Controlli rieseguiti dall'orchestratore**: `ip-platform ip-overlay` «TUTTO VERDE», 212 test, 0 falliti, 3 ignorati (2 prove con finestre vere, mai lanciate); `ip-app` su `6f9f63e` «TUTTO VERDE», 181 test, 0 falliti, 1 ignorato; prove Windows eseguite solo sotto Wine.
+
+**Revisione**: `ip-platform` superata al secondo giro; `ip-overlay` e `ip-app` fermi dopo tre giri e chiusi con un agente dedicato più una revisione Opus indipendente ciascuno (vedi `STATO.md`, cancelli accettati).
+
+**Mai provato**: finestre vere, più monitor, DPI misti, Windows vero.
+
+### Fase 4 — chiusa il 24/12/2026 (libreria e aiutante)
+
+Crate `ip-sensors`, aiutante .NET per LibreHardwareMonitor in `dotnet/`. HWiNFO dalla memoria condivisa, LibreHardwareMonitor nei modi A (aiutante con la libreria vera) e B (istanza esterna già aperta).
+
+**Controlli rieseguiti dall'orchestratore** con la fase 6: 318 test Rust, 0 falliti, 6 ignorati. **Revisione**: tre giri, cancello 4.3-4.4 chiuso con un agente dedicato. **Mai provato**: sensori veri; il collegamento alle pagine e al programma è nei compiti 10.2 e 10.5.
+
+### Fase 5 — chiusa il 24/12/2026 (driver)
+
+Crate `ip-frame`, `ip-transport`, `ip-panels`: le famiglie Beada, Turing seriale e USB, Thermalright, Thermaltake, Jonsbo, Lian Li, JL e VMAX.
+
+**Controlli rieseguiti dall'orchestratore**: `ip-transport ip-panels` su `c545e63`, «TUTTO VERDE», 579 test, 0 falliti, compresi clippy per Windows e prove sotto Wine. **Revisione**: tre cancelli fermi e chiusi con decisioni scritte (codificatore JPEG, Turing seriale, ponti MS9132). **Mai provato**: nessun pannello vero è mai stato collegato; l'avvio dal programma è nel compito 10.4.
+
+### Fase 6 — chiusa il 24/12/2026 (libreria e host)
+
+Crate `ip-plugins` e host dei plugin compilato dagli stessi sorgenti .NET. **Controlli**: vedi fase 4; `ip-plugins` rieseguito sul ramo unito, 174 test, 0 falliti, 4 ignorati, con l'host C# vero avviato sotto Wine. **Mai provato**: plugin su Windows vero; la pagina e l'avvio dal programma sono nel compito 10.5.
+
+### Fasi 7, 8 e 9 — in corso
+
+Chiusi e uniti: `ip-editor` (7.1, 7.2), `ip-web` (8.1), `ip-video` (9.1). In corso: `ip-ui` (7.3-7.6, copia `interfaccia`), video nel disegno (10.1, copia `svg-rev`). Da fare: collegamento del programma (10.2-10.5), resto di `ip-platform` (8.2), pacchetto e `COLLAUDO.md` (8.3). Gli esiti si scrivono qui alla chiusura.
 
 ## Da ricordare per `ip-dotnet`
 

@@ -1,31 +1,57 @@
 //! What InfoPanel asks of the system it runs on: the monitors and the choice of that of
-//! a profile, the folders, one instance at a time, privileges, the state of the process.
+//! a profile, the folders, one instance at a time, privileges, the state of the process,
+//! the notification icon, the hotkeys, the start with Windows, the program in front, the
+//! events of power and session, opening with the associated program.
 //!
 //! The rules are plain code, tried on Linux. Only the `cfg(windows)` modules call the
 //! system, with `unsafe`. The Linux side does the least that lets the program run; it
 //! lists no monitor yet.
 //!
 //! Order at startup: [`prepare_process`], [`claim`], then the first run of `ip-store`,
-//! which must find a data folder that nothing has written to yet.
+//! which must find a data folder that nothing has written to yet. [`SystemThread`], which
+//! needs a thread with a message loop and has its own, can start at any time after.
 
+mod autostart;
 mod displays;
 mod error;
 mod folders;
+mod foreground;
+mod hotkeys;
 mod instance;
 mod monitor;
 mod names;
+mod open;
 mod placement;
 mod privilege;
+mod router;
+mod service;
 mod startup;
+mod tray;
 
+pub use autostart::{Autostart, TASK_NAME, task_xml};
 pub use displays::monitors;
 pub use error::PlatformError;
 pub use folders::AppFolders;
+pub use foreground::{
+    POLL_INTERVAL, foreground_process, picker_names, process_name, running_processes,
+    shown_profiles,
+};
+pub use hotkeys::{
+    Hotkey, HotkeyAction, HotkeyPlan, STOPWATCH_PLUGIN_ID, SkipReason, Skipped, StopwatchAction,
+    SwitchError, hotkey_plan, modifier_bits, switch_profile, virtual_key,
+};
 pub use instance::{ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, instance_name};
 pub use monitor::{Monitor, Rect};
 pub use names::{apply_friendly_names, from_wide, picker_order};
+pub use open::{ADDRESSES, OpenRefusal, OpenTarget, RELEASES_PAGE, judge_target, open_in_system};
 pub use placement::{
-    Placement, assign, choose, current_entry, monitor_at, pick, place, primary, remember,
+    Placement, assign, choose, current_entry, fill, monitor_at, pick, place, primary, remember,
 };
 pub use privilege::is_elevated;
+pub use router::{Effect, RESUME_DELAY, Router, Signal};
+pub use service::{
+    Refused, SystemCommand, SystemEvent, SystemListener, SystemOptions, SystemReady, SystemThread,
+    SystemWaker,
+};
 pub use startup::prepare_process;
+pub use tray::{MENU, MenuCommand, MenuEntry, ORIGINAL_ICON, copy_wide, icon_image};

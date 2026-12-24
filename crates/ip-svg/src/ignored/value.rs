@@ -17,6 +17,34 @@ pub(super) fn declared(css: &str) -> &str {
     &css[..end.unwrap_or(css.len())]
 }
 
+/// Each declaration of `name` in `css`: where the name and where its value are written,
+/// and the value.
+pub(super) fn written<'a>(
+    css: &'a str,
+    name: &'a str,
+) -> impl Iterator<Item = (usize, usize, &'a str)> {
+    css.match_indices(name).filter_map(move |(at, _)| {
+        // The whole name: not the end of a longer one, nor a part of a selector.
+        let before = css[..at].chars().next_back();
+        let whole = before.is_none_or(|c| c.is_whitespace() || ";{".contains(c))
+            || css[..at].ends_with("*/");
+        let after = css[at + name.len()..].trim_start().strip_prefix(':')?;
+        whole.then(|| (at, css.len() - after.len(), declared(after)))
+    })
+}
+
+/// The one word a value says, without comments and `!important`, in small letters.
+pub(super) fn word(value: &str) -> String {
+    let mut left = value;
+    let mut said = String::new();
+    while let Some((before, comment)) = left.split_once("/*") {
+        said.push_str(before);
+        left = comment.split_once("*/").map_or("", |(_, after)| after);
+    }
+    said.push_str(left);
+    plain(&said).to_ascii_lowercase()
+}
+
 fn plain(value: &str) -> &str {
     let value = value.trim();
     let value = value.strip_suffix("!important").unwrap_or(value);

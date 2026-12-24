@@ -51,7 +51,7 @@ type Choice = (String, String, bool, bool);
 
 /// Fonts and what was already looked up. It belongs to the drawing thread.
 pub struct FontLibrary {
-    pub(super) mgr: FontMgr,
+    pub(crate) mgr: FontMgr,
     chosen: HashMap<Choice, Typeface>,
     faces: HashMap<u32, Rc<Face>>,
     /// The font for a character missing in a face.
