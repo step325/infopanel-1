@@ -40,6 +40,18 @@ impl RegistryEntry {
         self.repo.split_once('/').map_or("", |(_, name)| name)
     }
 
+    /// The name the catalogue of the original gives it, which its `.hub` files hold: the
+    /// repository in lower case with `-` between owner and name.
+    pub fn original_slug(&self) -> String {
+        self.repo.replace('/', "-").to_ascii_lowercase()
+    }
+
+    /// Whether the text of a `.hub` file means this plugin.
+    pub(super) fn is_marked_by(&self, hub: &str) -> bool {
+        let names = [&self.repo, self.repo_name(), &self.original_slug()];
+        names.iter().any(|name| hub.eq_ignore_ascii_case(name))
+    }
+
     /// The owner of the repository.
     pub fn author(&self) -> &str {
         self.repo.split_once('/').map_or("", |(owner, _)| owner)

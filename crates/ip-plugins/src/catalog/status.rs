@@ -21,18 +21,15 @@ pub enum Status {
 }
 
 /// The installed package of a plugin of the registry: the one whose `.hub` names it, or
-/// else the one whose folder is named after the repository, whatever the case. The `.hub`
-/// files of the original hold a name of its catalogue, which the folder covers.
+/// else the one whose folder is named after the repository, whatever the case. A `.hub`
+/// written by the original holds the name of the plugin in its catalogue.
 pub fn installed_package<'a>(
     entry: &RegistryEntry,
     packages: &'a [PluginPackage],
 ) -> Option<&'a PluginPackage> {
-    let named = |name: &str| {
-        name.eq_ignore_ascii_case(&entry.repo) || name.eq_ignore_ascii_case(entry.repo_name())
-    };
     let by_hub = packages
         .iter()
-        .find(|p| p.hub.as_deref().is_some_and(named));
+        .find(|p| p.hub.as_deref().is_some_and(|hub| entry.is_marked_by(hub)));
     by_hub.or_else(|| {
         let name = entry.repo_name();
         packages

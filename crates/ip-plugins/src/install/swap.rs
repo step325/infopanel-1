@@ -5,7 +5,7 @@ use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::Path;
 
-use super::OLD;
+use super::{OLD, discard};
 
 /// Endings of program files: the old ones must go with the old version.
 const PROGRAM: [&str; 7] = [
@@ -37,9 +37,13 @@ pub(crate) fn existing_folder(external: &Path, name: &str) -> io::Result<Option<
     Ok(None)
 }
 
+/// Added to the name of a default configuration that gave way to the user's.
+const DEFAULT: &str = ".new";
+
 /// Copies from the installed folder what the new one must not lose: every file it does not
-/// bring, except program files and the manifest, and the configuration `*.dll.ini` even
-/// when it brings a default one, which the original writes over the user's.
+/// bring, except program files and the manifest, and every configuration `*.ini` even when
+/// it brings a default one, which is then left beside it as `*.ini.new`. The original
+/// writes the default over the user's.
 pub(super) fn keep_user_files(old: &Path, new: &Path) -> io::Result<()> {
     for entry in fs::read_dir(old)? {
         let entry = entry?;
@@ -51,6 +55,11 @@ pub(super) fn keep_user_files(old: &Path, new: &Path) -> io::Result<()> {
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent)?;
             }
+            if target.is_file() {
+                let mut aside = target.clone().into_os_string();
+                aside.push(DEFAULT);
+                fs::rename(&target, aside)?;
+            }
             fs::copy(entry.path(), target)?;
         }
     }
@@ -59,11 +68,12 @@ pub(super) fn keep_user_files(old: &Path, new: &Path) -> io::Result<()> {
 
 fn is_kept(name: &str, target: &Path) -> bool {
     let name = name.to_ascii_lowercase();
-    if name.ends_with(".dll.ini") {
-        return true;
+    // The manifest is of the version; a default set aside before is out of date.
+    if name == "plugininfo.ini" || name.ends_with(".ini.new") {
+        return false;
     }
     let program = PROGRAM.iter().any(|ending| name.ends_with(ending));
-    !program && name != "plugininfo.ini" && !target.exists()
+    name.ends_with(".ini") || (!program && !target.exists())
 }
 
 /// Moves `staging` to `external/name`. The installed folder is set aside first and put back
@@ -75,14 +85,15 @@ pub(super) fn swap(external: &Path, name: &str, staging: &Path) -> io::Result<()
     }
     let old = external.join(format!("{OLD}{name}"));
     if old.exists() {
-        fs::remove_dir_all(&old)?;
+        discard(external, &old, name)?;
     }
     fs::rename(&target, &old)?;
     if let Err(error) = fs::rename(staging, &target) {
         fs::rename(&old, &target)?;
         return Err(error);
     }
-    // What cannot be deleted now is deleted by `recover_installs`.
-    let _ = fs::remove_dir_all(old);
+    // It is not the plugin to put back any more. Should even the renaming fail,
+    // `uninstall_plugin` still knows it by its name.
+    let _ = discard(external, &old, name);
     Ok(())
 }

@@ -2,67 +2,17 @@
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
+mod catalog_common;
 mod files_common;
 
-use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use catalog_common::{API, ASSET, answer, catalog, entry, release};
 use files_common::{TempDir, data, zip_of};
 use ip_plugins::{
-    Catalog, CatalogError, Fetch, FetchError, HttpFetch, PluginFolders, Registry, RegistryEntry,
-    Release, Response, Status, discover_plugins, latest_release, parse_releases, status_of,
+    CatalogError, Fetch, HttpFetch, PluginFolders, Response, Status, discover_plugins,
+    latest_release, status_of,
 };
-
-const API: &str = "https://api.github.com/repos/owner/InfoPanel.A/releases?per_page=20";
-const ASSET: &str = "https://github.com/owner/InfoPanel.A/releases/download/v2.0.0/InfoPanel.A.zip";
-
-#[derive(Default)]
-struct FakeFetch {
-    answers: BTreeMap<String, Response>,
-    asked: Mutex<Vec<String>>,
-}
-
-impl Fetch for FakeFetch {
-    fn get(&self, url: &str, _limit: u64) -> Result<Response, FetchError> {
-        self.asked.lock().unwrap().push(url.to_owned());
-        let found = self.answers.get(url).cloned();
-        found.ok_or_else(|| FetchError(format!("no network: {url}")))
-    }
-}
-
-fn answer(status: u16, body: impl Into<Vec<u8>>) -> Response {
-    Response {
-        status,
-        body: body.into(),
-        rate_remaining: None,
-        rate_reset: None,
-    }
-}
-
-fn entry() -> RegistryEntry {
-    let json = br#"{"plugins":[{"repo":"owner/InfoPanel.A","name":"A"}]}"#;
-    Registry::parse(json).unwrap().entries()[0].clone()
-}
-
-fn release(size: usize, url: &str) -> Release {
-    let json = format!(
-        r#"[{{"tag_name":"v2.0.0","assets":[{{"name":"InfoPanel.A.zip","size":{size},
-        "browser_download_url":"{url}"}}]}}]"#
-    );
-    parse_releases(json.as_bytes()).unwrap().remove(0)
-}
-
-fn catalog(answers: &[(&str, Response)]) -> (Catalog, Arc<FakeFetch>) {
-    let fetch = Arc::new(FakeFetch {
-        answers: answers
-            .iter()
-            .map(|(u, r)| ((*u).to_owned(), r.clone()))
-            .collect(),
-        asked: Mutex::default(),
-    });
-    (Catalog::new(fetch.clone()), fetch)
-}
 
 #[test]
 fn the_registry_comes_from_the_public_file_of_the_repository() {
@@ -149,6 +99,37 @@ fn a_download_that_is_cut_elsewhere_or_hides_another_plugin_is_refused() {
 }
 
 #[test]
+fn a_plugin_installed_by_hand_under_another_name_is_replaced_once_the_user_agrees() {
+    // As 1ZeeN/InfoPanel.EasyBluetooth, whose archive holds InfoPanel.EasyBT/.
+    let zip = zip_of(&[("InfoPanel.B/InfoPanel.B.dll", "new")]).into_inner();
+    let release = release(zip.len(), ASSET);
+    let (catalog, _) = catalog(&[(ASSET, answer(200, zip))]);
+    let root = TempDir::new();
+    root.write("plugins/InfoPanel.B/InfoPanel.B.dll", "by hand");
+    let external = root.path().join("plugins");
+    let dll = || root.read("plugins/InfoPanel.B/InfoPanel.B.dll");
+    let over = |agreed| catalog.install_over(&entry(), &release, &external, agreed);
+    let asked = catalog.install(&entry(), &release, &external);
+    assert!(
+        matches!(&asked, Err(CatalogError::OtherPlugin(name)) if name == "InfoPanel.B"),
+        "{asked:?}"
+    );
+    // Agreeing to replace one folder is not agreeing for another.
+    assert!(over("InfoPanel.C").is_err());
+    // A plugin the catalogue knows as another one is not replaced by agreeing.
+    root.write("plugins/InfoPanel.B/.hub", "other/InfoPanel.B");
+    assert!(over("InfoPanel.B").is_err());
+    assert_eq!(dll(), "by hand");
+    std::fs::remove_file(external.join("InfoPanel.B/.hub")).unwrap();
+    over("infopanel.b").unwrap();
+    assert_eq!(dll(), "new");
+    assert_eq!(root.read("plugins/InfoPanel.B/.hub"), "owner/InfoPanel.A");
+    // Marked by the original with its own name, it is updated without asking.
+    root.write("plugins/InfoPanel.B/.hub", "owner-infopanel.a");
+    catalog.install(&entry(), &release, &external).unwrap();
+}
+
+#[test]
 fn installed_and_updatable_follow_the_folder_and_the_hub_file() {
     let root = TempDir::new();
     let folders = PluginFolders {
@@ -181,6 +162,11 @@ fn installed_and_updatable_follow_the_folder_and_the_hub_file() {
     assert_eq!(status(), Status::NotInstalled);
     root.write("plugins/Renamed/.hub", "owner/InfoPanel.A");
     assert_eq!(status(), Status::Installed);
+    // The original writes the name of the plugin in its catalogue, seen on 24/12/2026.
+    root.write("plugins/Renamed/.hub", "owner-infopanel.a\r\n");
+    assert_eq!(status(), Status::Installed);
+    root.write("plugins/Renamed/.hub", "other-infopanel.a");
+    assert_eq!(status(), Status::NotInstalled);
 }
 
 #[test]

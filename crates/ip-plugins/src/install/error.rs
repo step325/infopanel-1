@@ -20,8 +20,8 @@ pub enum InstallError {
     /// An entry would be written outside its folder, or is not a file name of Windows.
     #[error("unsafe path in the archive: {0:?}")]
     UnsafePath(String),
-    /// An entry is not inside the folder of the plugin.
-    #[error("entry outside the plugin folder: {0:?}")]
+    /// An entry is inside the folder of another plugin.
+    #[error("entry of another plugin folder: {0:?}")]
     OutsideFolder(String),
     /// The DLL named after the folder is not there.
     #[error("the archive has no {0}.dll")]

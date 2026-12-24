@@ -6,6 +6,7 @@
 //! are taken from there, where the original keeps those of the first load.
 
 mod block;
+mod catalog;
 mod convert;
 
 use std::collections::BTreeMap;
@@ -14,6 +15,7 @@ use std::sync::Arc;
 use ip_sensors::{BlockKey, SensorStore};
 
 use self::block::Block;
+pub use self::catalog::{PluginSensors, SensorContainer, SensorEntry};
 use crate::{Container, HostEvent, Notification, PluginMetadata, SensorBatch};
 
 /// Publishes what the manager tells into a sensor store.
@@ -33,6 +35,13 @@ impl SensorBridge {
             store,
             plugins: BTreeMap::new(),
         }
+    }
+
+    /// The loaded plugins with their containers and entries, by plugin id. The values are
+    /// in the store.
+    pub fn catalog(&self) -> Vec<PluginSensors> {
+        let plugins = self.plugins.iter();
+        plugins.map(|(id, block)| block.tree(id)).collect()
     }
 
     /// Publishes and removes plugin readings as `event` says; other events change nothing.
@@ -63,7 +72,7 @@ impl SensorBridge {
         self.drop_blocks(key, |id| plugins.iter().all(|plugin| plugin.id != id));
         for plugin in plugins {
             let of_plugin = containers.get(&plugin.id).map_or(&[][..], Vec::as_slice);
-            let block = Block::new(key, &plugin.id, of_plugin);
+            let block = Block::new(key, plugin, of_plugin);
             self.store.publish(key_of(&plugin.id), block.entries());
             self.plugins.insert(plugin.id.clone(), block);
         }

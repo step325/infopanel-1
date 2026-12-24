@@ -5,13 +5,19 @@ use std::sync::Arc;
 
 use ip_sensors::{Reading, SensorId};
 
-use super::convert;
-use crate::{Container, EntryUpdate};
+use super::{PluginSensors, SensorContainer, SensorEntry, convert};
+use crate::{Container, EntryUpdate, PluginMetadata};
 
 pub(super) struct Block {
     /// The plugin folder whose host has it.
     owner: String,
     entries: Vec<(SensorId, Reading)>,
+    /// Name of the plugin.
+    name: String,
+    /// Id and name of each container.
+    containers: Vec<(String, String)>,
+    /// For each entry, its place in `containers`.
+    container_of: Vec<usize>,
     /// Container id and entry id to place in `entries`.
     places: HashMap<(String, String), usize>,
 }
@@ -19,14 +25,19 @@ pub(super) struct Block {
 impl Block {
     /// The entries in the order of the host, which is `IndexOrder`. Of two with the same
     /// path the last is kept, and only its updates are seen (`SENSORHASH[id] = ...`).
-    pub(super) fn new(owner: &str, plugin_id: &str, containers: &[Container]) -> Self {
+    pub(super) fn new(owner: &str, plugin: &PluginMetadata, containers: &[Container]) -> Self {
+        let plugin_id = &plugin.id;
+        let names = |c: &Container| (c.id.clone(), c.name.clone());
         let mut block = Self {
             owner: owner.to_owned(),
             entries: Vec::new(),
+            name: plugin.name.clone(),
+            containers: containers.iter().map(names).collect(),
+            container_of: Vec::new(),
             places: HashMap::new(),
         };
         let mut paths: HashMap<Arc<str>, usize> = HashMap::new();
-        for container in containers {
+        for (group, container) in containers.iter().enumerate() {
             for entry in &container.entries {
                 // `PluginProcessManager.cs:341-343`.
                 let path: Arc<str> = if container.is_ephemeral_path {
@@ -40,14 +51,41 @@ impl Block {
                 if place < block.entries.len() {
                     block.places.retain(|_, taken| *taken != place);
                     block.entries[place] = (id, reading);
+                    block.container_of[place] = group;
                 } else {
                     block.entries.push((id, reading));
+                    block.container_of.push(group);
                 }
                 let names = (container.id.clone(), entry.id.clone());
                 block.places.insert(names, place);
             }
         }
         block
+    }
+
+    /// The containers that hold an entry, each with its own.
+    pub(super) fn tree(&self, plugin_id: &str) -> PluginSensors {
+        let containers = self.containers.iter().enumerate();
+        let containers = containers.filter_map(|(group, (id, name))| {
+            let entries = self.entries.iter().zip(&self.container_of);
+            let entries: Vec<SensorEntry> = entries
+                .filter(|(_, of)| **of == group)
+                .map(|((id, reading), _)| SensorEntry {
+                    name: Arc::clone(&reading.name),
+                    id: id.clone(),
+                })
+                .collect();
+            (!entries.is_empty()).then(|| SensorContainer {
+                id: id.clone(),
+                name: name.clone(),
+                entries,
+            })
+        });
+        PluginSensors {
+            id: plugin_id.to_owned(),
+            name: self.name.clone(),
+            containers: containers.collect(),
+        }
     }
 
     pub(super) fn owner(&self) -> &str {

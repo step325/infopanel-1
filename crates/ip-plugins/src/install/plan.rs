@@ -3,12 +3,15 @@
 //! the files at the root of an archive named `InfoPanel.Name`.
 
 mod layout;
+mod runtime;
 
 use std::io::{Read, Seek};
 
 use zip::ZipArchive;
 
 use super::{InstallError, path};
+
+pub use runtime::HOST_RUNTIME;
 
 /// How much an archive may hold.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +48,11 @@ pub(super) struct Entry {
 pub struct ArchivePlan {
     /// The folder of the plugin it installs.
     pub folder_name: String,
+    /// Entries beside that folder, which are not extracted.
+    pub skipped: Vec<String>,
+    /// The major version of .NET the plugin needs, set only when the host is older: it
+    /// would be installed and then fail to load.
+    pub newer_runtime: Option<u32>,
     pub(super) entries: Vec<Entry>,
 }
 
@@ -70,7 +78,9 @@ pub(super) fn plan<R: Read + Seek>(
     if entries.is_empty() {
         return Err(InstallError::Empty);
     }
-    layout::place(entries, fallback)
+    let (mut plan, dll) = layout::place(entries, fallback)?;
+    plan.newer_runtime = runtime::newer_runtime(archive, &dll)?;
+    Ok(plan)
 }
 
 /// The entries with their checked paths, as the archive lists them.

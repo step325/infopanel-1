@@ -5,8 +5,8 @@
 
 mod files_common;
 
-use files_common::{data, observed, zip_of};
-use ip_plugins::{InstallError, Limits, inspect_archive};
+use files_common::{TempDir, data, observed, zip_of};
+use ip_plugins::{HOST_RUNTIME, InstallError, Limits, inspect_archive, install_archive};
 
 fn plan(entries: &[&str], fallback: Option<&str>) -> Result<String, InstallError> {
     let entries: Vec<(&str, &str)> = entries.iter().map(|name| (*name, "x")).collect();
@@ -75,8 +75,28 @@ fn a_path_that_leaves_the_folder_refuses_the_whole_archive() {
 }
 
 #[test]
-fn an_entry_beside_the_plugin_folder_is_refused() {
-    for other in ["readme.txt", "InfoPanel.B/b.dll", "other/x", "InfoPanel.Ax"] {
+fn an_entry_beside_the_plugin_folder_is_left_out_and_told() {
+    // The original extracts them beside the plugin; archives made on macOS carry some.
+    for other in [
+        "readme.txt",
+        "__MACOSX/InfoPanel.A/._InfoPanel.A.dll",
+        ".DS_Store",
+        "other/x",
+        "InfoPanel.Ax",
+    ] {
+        let root = TempDir::new();
+        let external = root.path().join("plugins");
+        let zip = zip_of(&[("InfoPanel.A/InfoPanel.A.dll", "a"), (other, "x")]);
+        let done = install_archive(&external, zip, None).unwrap();
+        assert_eq!(done.skipped, [other]);
+        assert_eq!(root.names("plugins"), ["InfoPanel.A"]);
+        assert_eq!(root.names("plugins/InfoPanel.A"), ["InfoPanel.A.dll"]);
+    }
+}
+
+#[test]
+fn an_entry_of_another_plugin_folder_refuses_the_archive() {
+    for other in ["InfoPanel.B/b.dll", "InfoPanel.B/"] {
         let result = plan(&["InfoPanel.A/InfoPanel.A.dll", other], None);
         assert!(
             matches!(result, Err(InstallError::OutsideFolder(_))),
@@ -118,6 +138,27 @@ fn a_plugin_without_its_dll_is_refused_and_the_case_of_its_name_does_not_count()
     );
     let obs = plan(&["InfoPanel.OBS/", "InfoPanel.OBS/InfoPanel.Obs.dll"], None);
     assert_eq!(obs.unwrap(), "InfoPanel.OBS");
+}
+
+#[test]
+fn a_plugin_built_for_a_later_dotnet_than_the_host_is_told() {
+    // The text of `TargetFrameworkAttribute`, as read in the DLLs of InfoPanel.FPS 2.0.1,
+    // InfoPanel.RTSS 1.2.1 (v10.0) and InfoPanel.BTData 1.4.0 (v8.0) on 24/12/2026.
+    for (version, newer) in [("v10.0", Some(10)), ("v8.0", None), ("v6.0", None)] {
+        let dll = format!("MZ\0\0.NETCoreApp,Version={version}\u{1}");
+        let zip = zip_of(&[("InfoPanel.A/InfoPanel.A.dll", &dll)]);
+        let plan = inspect_archive(zip, None, Limits::default()).unwrap();
+        assert_eq!(plan.newer_runtime, newer, "{version}");
+        let zip = zip_of(&[("InfoPanel.A/InfoPanel.A.dll", &dll)]);
+        let root = TempDir::new();
+        let done = install_archive(&root.path().join("plugins"), zip, None).unwrap();
+        assert_eq!(done.newer_runtime, newer, "{version}");
+    }
+    // The version compared with is the one the shipped host is built for.
+    let host =
+        include_str!("../../../dotnet/InfoPanel.Plugins.Host.Rs/InfoPanel.Plugins.Host.Rs.csproj");
+    let target = format!("<TargetFramework>net{HOST_RUNTIME}.0-windows");
+    assert!(host.contains(&target), "{target}");
 }
 
 #[test]

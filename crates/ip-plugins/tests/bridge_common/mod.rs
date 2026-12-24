@@ -28,6 +28,7 @@ impl Rig {
             key: key.to_owned(),
             plugins: vec![PluginMetadata {
                 id: plugin.to_owned(),
+                name: format!("{plugin} name"),
                 ..PluginMetadata::default()
             }],
             containers: serde_json::from_value(containers).unwrap(),

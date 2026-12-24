@@ -82,17 +82,23 @@ percorso_wine() {
   printf 'Z:%s' "$(printf '%s' "$1" | tr '/' '\\')"
 }
 
+# Prepara il prefisso di Wine delle prove: va chiamata in una sotto-shell.
+prefisso_wine() {
+  export WINEPREFIX="$PWD/target/wine-dist" WINEDEBUG=-all
+  mkdir -p target
+  # Il prefisso nasce senza Mono e Gecko (niente richieste di scaricarli); poi mscoree
+  # deve restare attivo, perché Wine gli affida le librerie .NET di solo IL.
+  [ -d "$WINEPREFIX" ] || WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+  unset WINEDLLOVERRIDES
+}
+
 host_sotto_wine() {
   local lavoro="$PWD/target/dotnet-work" plugin
   dotnet build -c Release tools/oracle/plugin-frameworks --artifacts-path "$lavoro" \
     --nologo -v quiet --disable-build-servers
   plugin="$lavoro/bin/FrameworksPlugin/release_win-x64/FrameworksPlugin.dll"
   (
-    export WINEPREFIX="$PWD/target/wine-dist" WINEDEBUG=-all
-    # Il prefisso nasce senza Mono e Gecko (niente richieste di scaricarli); poi mscoree
-    # deve restare attivo, perché Wine gli affida le librerie .NET di solo IL.
-    [ -d "$WINEPREFIX" ] || WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
-    unset WINEDLLOVERRIDES
+    prefisso_wine
     IP_DIST="$(percorso_wine "$PWD/target/windows-dist")" \
       IP_PLUGIN_FRAMEWORKS="$(percorso_wine "$plugin")" \
       timeout 600 cargo xwin test -p ip-plugins --target x86_64-pc-windows-msvc -j 4 \
@@ -104,7 +110,7 @@ host_sotto_wine() {
 
 # Il codice Windows di ip-plugins (src/host/windows, src/image/windows.rs) su Linux non è
 # compilato né da clippy né dai test: si controlla per il target Windows. Le sue prove
-# (tests/host_windows.rs, tests/image_windows.rs) qui sono vuote e non provano nulla.
+# (tests/host_windows.rs, tests/image_windows.rs) su Linux sono vuote: girano sotto Wine.
 codice_windows() {
   echo "== clippy Windows ip-plugins"
   if command -v cargo-xwin >/dev/null; then
@@ -114,9 +120,24 @@ codice_windows() {
     echo "SALTATO: cargo-xwin non trovato, codice Windows non compilato"
   fi
   if [ "$(uname -s)" = Linux ]; then
-    saltato+=" (SALTATO: prove host_windows e image_windows, girano solo su Windows)"
-    echo "SALTATO: tests/host_windows.rs e tests/image_windows.rs non provano nulla fuori da Windows"
+    prove_windows_sotto_wine
   fi
+}
+
+prove_windows_sotto_wine() {
+  echo "== prove Windows di ip-plugins sotto Wine"
+  if ! command -v wine >/dev/null || ! command -v cargo-xwin >/dev/null; then
+    saltato+=" (SALTATO: prove host_windows e image_windows, manca wine o cargo-xwin)"
+    echo "SALTATO: manca wine o cargo-xwin, tests/host_windows.rs e image_windows.rs non provati"
+    return
+  fi
+  (
+    prefisso_wine
+    timeout 600 cargo xwin test -p ip-plugins --target x86_64-pc-windows-msvc -j 4 \
+      --test host_windows --test image_windows
+    wineserver -k >/dev/null 2>&1 || true
+  )
+  saltato+=" (host_windows e image_windows provate SOLO SOTTO WINE, albero dei processi escluso)"
 }
 
 echo "== fmt"

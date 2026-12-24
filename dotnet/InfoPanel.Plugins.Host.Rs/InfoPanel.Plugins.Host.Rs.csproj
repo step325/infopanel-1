@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The plugin host shipped with the Rust program: the sources of the original
-       InfoPanel.Plugins.Host, linked and unchanged, with the frameworks the plugins find
+       InfoPanel.Plugins.Host, linked and unchanged (but for where they keep their
+       files), with the frameworks the plugins find
        today inside InfoPanel.exe (WPF, Windows Forms, ASP.NET, the Windows Runtime
        projections). The original project alone is plain net8.0.
        Published by packaging/windows/build-dotnet.sh. Build it through the script, or pass
@@ -25,6 +26,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <!-- HostEnvironment.cs of this folder gives them another data folder. -->
   <ItemGroup>
     <Compile Include="../../InfoPanel.Plugins.Host/*.cs" />
   </ItemGroup>

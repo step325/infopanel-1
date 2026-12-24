@@ -43,6 +43,7 @@ impl WindowsLauncher {
     fn start(&self, pipe: &str, dll: &Path) -> io::Result<HostChild> {
         let child = Command::new(self.program.program())
             .args(self.program.arguments(pipe, dll))
+            .envs(self.program.environment())
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())

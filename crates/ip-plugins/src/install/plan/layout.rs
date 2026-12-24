@@ -13,16 +13,17 @@ fn is_plugin_name(name: &str) -> bool {
 pub(super) fn place(
     mut entries: Vec<Entry>,
     fallback: Option<&str>,
-) -> Result<ArchivePlan, InstallError> {
+) -> Result<(ArchivePlan, Entry), InstallError> {
     let inside = |entry: &&Entry| entry.is_dir || entry.parts.len() > 1;
     let folder = entries
         .iter()
         .filter(inside)
         .map(|entry| entry.parts[0].clone())
         .find(|first| is_plugin_name(first));
+    let mut skipped = Vec::new();
     let folder_name = match folder {
         Some(folder) => {
-            strip(&mut entries, &folder)?;
+            skipped = strip(&mut entries, &folder)?;
             folder
         }
         None => flat_name(fallback)?,
@@ -30,13 +31,16 @@ pub(super) fn place(
     let dll = format!("{folder_name}.dll");
     let is_dll =
         |e: &Entry| !e.is_dir && e.parts.len() == 1 && e.parts[0].eq_ignore_ascii_case(&dll);
-    if !entries.iter().any(is_dll) {
+    let Some(main) = entries.iter().find(|entry| is_dll(entry)).cloned() else {
         return Err(InstallError::MissingDll(folder_name));
-    }
-    Ok(ArchivePlan {
+    };
+    let plan = ArchivePlan {
         folder_name,
         entries,
-    })
+        skipped,
+        newer_runtime: None,
+    };
+    Ok((plan, main))
 }
 
 fn flat_name(fallback: Option<&str>) -> Result<String, InstallError> {
@@ -48,15 +52,24 @@ fn flat_name(fallback: Option<&str>) -> Result<String, InstallError> {
     }
 }
 
-/// Takes the folder off every path; an entry beside it refuses the archive.
-fn strip(entries: &mut Vec<Entry>, folder: &str) -> Result<(), InstallError> {
-    for entry in entries.iter_mut() {
-        let under = entry.parts[0].eq_ignore_ascii_case(folder);
-        if !under || (entry.parts.len() == 1 && !entry.is_dir) {
-            return Err(InstallError::OutsideFolder(entry.name.clone()));
-        }
-        entry.parts.remove(0);
+/// Takes the folder off every path. An entry beside it is left out and returned, never
+/// written; one of another plugin folder refuses the archive.
+fn strip(entries: &mut Vec<Entry>, folder: &str) -> Result<Vec<String>, InstallError> {
+    let under = |entry: &Entry| {
+        entry.parts[0].eq_ignore_ascii_case(folder) && (entry.parts.len() > 1 || entry.is_dir)
+    };
+    let (inside, beside): (Vec<_>, Vec<_>) = std::mem::take(entries).into_iter().partition(under);
+    let foreign = |entry: &&Entry| {
+        let first = &entry.parts[0];
+        let is_folder = entry.is_dir || entry.parts.len() > 1;
+        is_folder && is_plugin_name(first) && !first.eq_ignore_ascii_case(folder)
+    };
+    if let Some(entry) = beside.iter().find(foreign) {
+        return Err(InstallError::OutsideFolder(entry.name.clone()));
     }
-    entries.retain(|entry| !entry.parts.is_empty());
-    Ok(())
+    entries.extend(inside.into_iter().filter_map(|mut entry| {
+        entry.parts.remove(0);
+        (!entry.parts.is_empty()).then_some(entry)
+    }));
+    Ok(beside.into_iter().map(|entry| entry.name).collect())
 }

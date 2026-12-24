@@ -15,9 +15,14 @@ mod plan;
 mod remove;
 mod swap;
 
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
+
 pub use apply::{Installed, install_archive, install_pending_zips, install_zip};
 pub use error::InstallError;
-pub use plan::{ArchivePlan, Limits, inspect_archive};
+pub use plan::{ArchivePlan, HOST_RUNTIME, Limits, inspect_archive};
 pub use remove::{recover_installs, uninstall_plugin};
 pub(crate) use swap::existing_folder;
 
@@ -33,4 +38,20 @@ pub(crate) fn is_leftover(name: &str) -> bool {
     [STAGING, OLD, REMOVED]
         .iter()
         .any(|prefix| name.starts_with(prefix))
+}
+
+/// A folder of `external` that does not exist yet, starting with `prefix`.
+fn unused_folder(external: &Path, prefix: &str, name: &str) -> PathBuf {
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+    let number = NEXT.fetch_add(1, Ordering::Relaxed);
+    external.join(format!("{prefix}{name}.{}-{number}", std::process::id()))
+}
+
+/// Gets `folder`, of the plugin `name`, out of the way under a name that is never put back,
+/// and deletes what it can of it; `recover_installs` deletes the rest.
+fn discard(external: &Path, folder: &Path, name: &str) -> io::Result<()> {
+    let aside = unused_folder(external, REMOVED, name);
+    fs::rename(folder, &aside)?;
+    let _ = fs::remove_dir_all(aside);
+    Ok(())
 }

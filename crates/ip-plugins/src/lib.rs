@@ -34,7 +34,7 @@ mod notification;
 mod pending;
 mod state;
 
-pub use bridge::SensorBridge;
+pub use bridge::{PluginSensors, SensorBridge, SensorContainer, SensorEntry};
 pub use catalog::{
     Asset, Catalog, CatalogError, Category, DotNetVersion, Fetch, FetchError, HttpFetch,
     REGISTRY_URL, Registry, RegistryEntry, Release, Response, Status, installed_package, is_update,
@@ -55,9 +55,9 @@ pub use error::{Error, Result};
 #[cfg(windows)]
 pub use host::windows::WindowsLauncher;
 pub use host::{
-    Ending, HOST_FILE_NAME, HostError, HostEvent, HostLauncher, HostManager, HostProcess,
-    HostProgram, HostSpec, HostState, HostUsage, Launched, RestartPolicy, Restarts, Timings,
-    pipe_name,
+    Ending, HOST_DATA_VARIABLE, HOST_FILE_NAME, HostError, HostEvent, HostLauncher, HostManager,
+    HostProcess, HostProgram, HostSpec, HostState, HostUsage, Launched, RestartPolicy, Restarts,
+    Timings, host_settings_folder, pipe_name,
 };
 #[cfg(windows)]
 pub use image::windows::WindowsImageOpener;
@@ -67,7 +67,7 @@ pub use image::{
 };
 pub use info::PluginInfo;
 pub use install::{
-    ArchivePlan, InstallError, Installed, Limits, inspect_archive, install_archive,
+    ArchivePlan, HOST_RUNTIME, InstallError, Installed, Limits, inspect_archive, install_archive,
     install_pending_zips, install_zip, recover_installs, uninstall_plugin,
 };
 pub use ip_sensors::libre::DOTNET_FOLDER;

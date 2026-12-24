@@ -8,7 +8,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use ip_plugins::{ConfigProperty, ConfigType, ConfigValue};
-use ip_plugins::{HostProgram, RestartPolicy, Restarts, Timings, pipe_name};
+use ip_plugins::{HOST_DATA_VARIABLE, HostProgram, host_settings_folder};
+use ip_plugins::{RestartPolicy, Restarts, Timings, pipe_name};
 
 fn texts(arguments: Vec<OsString>) -> Vec<String> {
     let text = |argument: OsString| argument.into_string().unwrap();
@@ -40,7 +41,7 @@ fn the_installed_app_used_as_a_host_wants_its_switch_first() {
 #[test]
 fn the_host_shipped_with_the_program_is_in_its_dotnet_folder() {
     // The layout `packaging/windows/build-dotnet.sh` writes; `dist.rs` checks its output.
-    let program = HostProgram::beside(Path::new("app"));
+    let program = HostProgram::beside(Path::new("app"), "data");
     let expected = Path::new("app")
         .join("dotnet")
         .join("host")
@@ -51,6 +52,21 @@ fn the_host_shipped_with_the_program_is_in_its_dotnet_folder() {
         texts(arguments),
         ["--pipe", "name", "--plugin", "Extras.dll"]
     );
+}
+
+#[test]
+fn the_shipped_host_is_told_to_keep_its_files_in_our_data_folder() {
+    // The sources of the original write under %LOCALAPPDATA%\InfoPanel, the folder of the
+    // original program; `dotnet/InfoPanel.Plugins.Host.Rs` reads this variable instead.
+    let program = HostProgram::beside(Path::new("app"), "data");
+    let told: Vec<_> = program.environment().collect();
+    assert_eq!(told, [(HOST_DATA_VARIABLE, Path::new("data").as_os_str())]);
+    // The sources still add their own two folders to the one they are given.
+    let settings = Path::new("data").join("InfoPanel").join("plugins");
+    assert_eq!(host_settings_folder(Path::new("data")), settings);
+    // Another host, and the installed original, keep their own places.
+    let installed = HostProgram::installed_app("InfoPanel.exe");
+    assert_eq!(installed.environment().count(), 0);
 }
 
 #[test]

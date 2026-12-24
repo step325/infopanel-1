@@ -3,13 +3,12 @@
 use std::fs::{self, File};
 use std::io::{BufReader, Read, Seek};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU32, Ordering};
 
 use zip::ZipArchive;
 
 use super::plan::plan;
 use super::swap::{existing_folder, keep_user_files, swap};
-use super::{ArchivePlan, InstallError, Limits, STAGING, extract::extract};
+use super::{ArchivePlan, InstallError, Limits, STAGING, extract::extract, unused_folder};
 
 /// A plugin that has just been installed. It keeps its line of `plugins.bin`: one that was
 /// off stays off.
@@ -21,6 +20,10 @@ pub struct Installed {
     pub folder: PathBuf,
     /// Whether there was a version before.
     pub replaced: bool,
+    /// Entries of the archive beside the plugin folder, which were not extracted.
+    pub skipped: Vec<String>,
+    /// The major version of .NET the plugin needs, when the host is older.
+    pub newer_runtime: Option<u32>,
 }
 
 /// Installs or updates from an archive into `external`, the folder of the added plugins.
@@ -37,7 +40,7 @@ pub fn install_archive<R: Read + Seek>(
     let existing = existing_folder(external, &plan.folder_name)?;
     let replaced = existing.is_some();
     let folder_name = existing.unwrap_or_else(|| plan.folder_name.clone());
-    let staging = staging_in(external, &folder_name);
+    let staging = unused_folder(external, STAGING, &folder_name);
     let done = build(
         &mut archive,
         &plan,
@@ -55,6 +58,8 @@ pub fn install_archive<R: Read + Seek>(
         folder: external.join(&folder_name),
         folder_name,
         replaced,
+        skipped: plan.skipped,
+        newer_runtime: plan.newer_runtime,
     })
 }
 
@@ -72,12 +77,6 @@ fn build<R: Read + Seek>(
     }
     swap(external, name, staging)?;
     Ok(())
-}
-
-fn staging_in(external: &Path, name: &str) -> PathBuf {
-    static NEXT: AtomicU32 = AtomicU32::new(0);
-    let number = NEXT.fetch_add(1, Ordering::Relaxed);
-    external.join(format!("{STAGING}{name}.{}-{number}", std::process::id()))
 }
 
 /// Installs a ZIP the user chose; the file stays where it is.

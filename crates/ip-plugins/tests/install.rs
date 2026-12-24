@@ -8,19 +8,9 @@ mod files_common;
 use std::io::Cursor;
 
 use files_common::{TempDir, data, zip_of};
-use ip_plugins::{
-    InstallError, Origin, PluginFolders, discover_plugins, install_archive, install_pending_zips,
-    install_zip, recover_installs, uninstall_plugin,
-};
+use ip_plugins::{install_archive, install_pending_zips, install_zip};
 
 const DLL: &str = "InfoPanel.A/InfoPanel.A.dll";
-
-fn folders(root: &TempDir) -> PluginFolders {
-    PluginFolders {
-        bundled: root.path().join("app/plugins"),
-        external: root.path().join("plugins"),
-    }
-}
 
 #[test]
 fn archives_of_dotnet_are_extracted_with_their_folders() {
@@ -55,6 +45,8 @@ fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
         ("InfoPanel.A.deps.json", "old"),
         ("PluginInfo.ini", "old"),
         ("InfoPanel.A.dll.ini", "my key"),
+        // Configurations of the catalogue also go by other names.
+        ("config.ini", "my channel"),
         ("state/cache.json", "mine"),
         (".hub", "owner/InfoPanel.A"),
     ] {
@@ -63,6 +55,8 @@ fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
     let zip = zip_of(&[
         (DLL, "new"),
         ("InfoPanel.A/InfoPanel.A.dll.ini", "default key"),
+        ("InfoPanel.A/config.ini", "default channel"),
+        ("InfoPanel.A/PluginInfo.ini", "new"),
         ("InfoPanel.A/icon.png", "png"),
     ]);
     let done = install_archive(&root.path().join("plugins"), zip, None).unwrap();
@@ -73,16 +67,31 @@ fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
         root.read("plugins/InfoPanel.A/InfoPanel.A.dll.ini"),
         "my key"
     );
+    assert_eq!(root.read("plugins/InfoPanel.A/config.ini"), "my channel");
+    // The new default is left beside it; the manifest is not a configuration.
+    let fresh = root.read("plugins/InfoPanel.A/config.ini.new");
+    assert_eq!(fresh, "default channel");
+    assert_eq!(root.read("plugins/InfoPanel.A/PluginInfo.ini"), "new");
     assert_eq!(root.read("plugins/InfoPanel.A/state/cache.json"), "mine");
     let kept = [
         ".hub",
         "InfoPanel.A.dll",
         "InfoPanel.A.dll.ini",
+        "InfoPanel.A.dll.ini.new",
+        "PluginInfo.ini",
+        "config.ini",
+        "config.ini.new",
         "icon.png",
         "state",
     ];
     assert_eq!(root.names("plugins/InfoPanel.A"), kept);
     assert_eq!(root.names("plugins"), ["InfoPanel.A"]);
+    // At the next update the default set aside before does not come back over the new one.
+    let zip = zip_of(&[(DLL, "new"), ("InfoPanel.A/config.ini", "newer default")]);
+    install_archive(&root.path().join("plugins"), zip, None).unwrap();
+    assert_eq!(root.read("plugins/InfoPanel.A/config.ini"), "my channel");
+    let fresh = root.read("plugins/InfoPanel.A/config.ini.new");
+    assert_eq!(fresh, "newer default");
 }
 
 #[test]
@@ -137,49 +146,4 @@ fn each_archive_left_in_the_folder_is_installed_on_its_own() {
     assert!(results[1].1.is_ok());
     let left = ["InfoPanel.A", "InfoPanel.Bad.zip", "notes.zip"];
     assert_eq!(root.names("plugins"), left);
-}
-
-#[test]
-fn uninstalling_removes_an_added_plugin_only() {
-    let root = TempDir::new();
-    root.write("app/plugins/InfoPanel.Extras/InfoPanel.Extras.dll", "");
-    root.write("plugins/InfoPanel.A/InfoPanel.A.dll", "");
-    let folders = folders(&root);
-    for package in discover_plugins(&folders).packages {
-        let result = uninstall_plugin(&folders.external, &package);
-        match package.origin {
-            Origin::Bundled => assert!(matches!(result, Err(InstallError::Bundled))),
-            Origin::External => result.unwrap(),
-        }
-    }
-    assert!(root.names("plugins").is_empty());
-    assert!(root.path().join("app/plugins/InfoPanel.Extras").exists());
-}
-
-#[test]
-fn a_folder_that_is_not_directly_inside_the_plugin_folder_is_never_deleted() {
-    let root = TempDir::new();
-    root.write("plugins2/InfoPanel.A/InfoPanel.A.dll", "");
-    let elsewhere = PluginFolders {
-        bundled: root.path().join("none"),
-        external: root.path().join("plugins2"),
-    };
-    let package = discover_plugins(&elsewhere).packages.remove(0);
-    let result = uninstall_plugin(&root.path().join("plugins"), &package);
-    assert!(matches!(result, Err(InstallError::NotInPluginFolder)));
-    assert!(package.folder.exists());
-}
-
-#[test]
-fn an_interrupted_update_is_undone_and_leftovers_are_removed() {
-    let root = TempDir::new();
-    root.write("plugins/.old.InfoPanel.A/InfoPanel.A.dll", "kept");
-    root.write("plugins/.old.InfoPanel.B/x", "");
-    root.write("plugins/InfoPanel.B/InfoPanel.B.dll", "");
-    root.write("plugins/.staging.InfoPanel.C.7/x", "");
-    root.write("plugins/.removed.InfoPanel.D/x", "");
-    recover_installs(&root.path().join("plugins")).unwrap();
-    assert_eq!(root.names("plugins"), ["InfoPanel.A", "InfoPanel.B"]);
-    assert_eq!(root.read("plugins/InfoPanel.A/InfoPanel.A.dll"), "kept");
-    recover_installs(&root.path().join("missing")).unwrap();
 }

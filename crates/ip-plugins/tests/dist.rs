@@ -27,6 +27,15 @@ fn dist() -> PathBuf {
     built("IP_DIST")
 }
 
+/// A data folder of this run only, where the shipped host writes.
+fn data_folder() -> PathBuf {
+    std::env::temp_dir().join(format!("ip-host-data-{}", std::process::id()))
+}
+
+fn host() -> HostProgram {
+    HostProgram::beside(&dist(), data_folder())
+}
+
 fn bundled() -> Vec<PluginPackage> {
     let dist = dist();
     let found = discover_plugins(&PluginFolders::beside(&dist, dist.join("no-added-plugins")));
@@ -37,7 +46,7 @@ fn bundled() -> Vec<PluginPackage> {
 #[test]
 #[ignore = "needs the output of packaging/windows/build-dotnet.sh in IP_DIST"]
 fn the_program_finds_the_host_the_helper_and_the_bundled_plugins() {
-    assert!(HostProgram::beside(&dist()).program().is_file());
+    assert!(host().program().is_file());
     assert!(HelperCommand::beside(&dist()).program().is_file());
     let packages = bundled();
     let names: Vec<_> = packages.iter().map(|p| p.folder_name.as_str()).collect();
@@ -58,7 +67,7 @@ fn the_program_finds_the_host_the_helper_and_the_bundled_plugins() {
 #[test]
 #[ignore = "needs the output of packaging/windows/build-dotnet.sh in IP_DIST"]
 fn the_host_brings_the_runtime_and_the_frameworks_of_the_original_app() {
-    let host = HostProgram::beside(&dist());
+    let host = host();
     let folder = host.program().parent().unwrap();
     let files = [
         "coreclr.dll",
