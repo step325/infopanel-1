@@ -112,79 +112,79 @@ zona;id;funzione;stato;nota
 02;CFG-54;Anteprime dei profili a rotazione;da-fare;Le schede mostrano l'anteprima ricevuta e dicono quali profili servono (crates/ip-ui/src/pages/profiles/card.rs:36 e :152, test the_cards_ask_for_their_previews_only_on_this_page). Manca in ip-app il disegno periodico delle anteprime a rotazione.
 02;CFG-55;Elenco dei plugin disattivati;da-fare;Lettura e scrittura di plugins.bin ci sono (crates/ip-plugins/src/state.rs:15, test a_file_of_the_original_is_written_back_byte_for_byte). Mancano l'uso all'avvio dei plugin (ip-app) e l'interruttore nella pagina Plugin (ip-ui).
 02;CFG-56;Attesa unificata (`Debouncer`);da-fare;Al posto di una classe comune ogni attesa sta dove serve: 400 ms per annulla (crates/ip-editor/src/history.rs:12), inattività per la copia automatica (crates/ip-editor/src/autosave.rs:118) e 500 ms per i profili (crates/ip-app/src/session.rs:24). Manca in ip-app quella delle impostazioni, assegnata insieme a CFG-03 in docs/rust-port/PIANO.md:237.
-03;03-01;Ciclo del fotogramma: sfondo, elementi in ordine, nascosti;da-fare;
-03;03-02;Griglia dell'editor;da-fare;
-03;03-03;Rettangoli di selezione lampeggianti;da-fare;
-03;03-04;Evidenza del gruppo di destinazione;da-fare;
-03;03-05;Fascia FPS;da-fare;
-03;03-06;Gruppi e figli;da-fare;
-03;03-07;Raccolta dei limiti dell'elemento selezionato;da-fare;
-03;03-08;Testo semplice con allineamento e larghezza;da-fare;
-03;03-09;A capo e puntini;da-fare;
-03;03-10;Sottolineato e barrato;da-fare;
-03;03-11;Rotazione del testo;da-fare;
-03;03-12;Bagliore con modi di fusione;da-fare;
-03;03-13;Testo scorrevole;da-fare;
-03;03-14;Misura del testo;da-fare;
-03;03-15;Scelta del font per nome di stile;da-fare;
-03;03-16;Ricerca di font simili e ripieghi;da-fare;
-03;03-17;Orologio;da-fare;
-03;03-18;Calendario;da-fare;
-03;03-19;Testo del sensore: modificatori e decimali;da-fare;
-03;03-20;Separatore delle migliaia, unità, nome;da-fare;
-03;03-21;Scala automatica dell'unità;da-fare;
-03;03-22;Colore del testo per soglia;da-fare;
-03;03-23;Tabella di un plugin;da-fare;
-03;03-24;Limiti e prova di clic sugli elementi;da-fare;
-03;03-25;Storia dei valori e campionamento;da-fare;
-03;03-26;Minimo e massimo automatici;da-fare;
-03;03-27;Grafico a linea;da-fare;
-03;03-28;Linea con soglie a tratti colorati;da-fare;
-03;03-29;Istogramma;da-fare;
-03;03-30;Barra orizzontale e verticale;da-fare;
-03;03-31;Ciambella completa o parziale;da-fare;
-03;03-32;Animazione dei valori;da-fare;
-03;03-33;Colori per soglia dei grafici;da-fare;
-03;03-34;Cornice e sfondo dei grafici;da-fare;
-03;03-35;Copia del grafico con ribaltamento e rotazione;da-fare;
-03;03-36;Gauge: scelta e animazione dell'immagine;da-fare;
-03;03-37;Gauge: sovrapposizione di due immagini;da-fare;
-03;03-38;Forme (12 sagome);da-fare;
-03;03-39;Bordo e riempimento delle forme;da-fare;
-03;03-40;Gradienti (6 tipi);da-fare;
-03;03-41;Animazione dell'angolo del gradiente;da-fare;
-03;03-42;Guide;da-fare;
-03;03-43;Immagine: misura, rotazione, ribaltamento, opacità;da-fare;
-03;03-44;Velo di colore sull'immagine;da-fare;
-03;03-45;Segnaposto «nessuna immagine»;da-fare;
-03;03-46;Immagine visibile per intervallo di valori;da-fare;
-03;03-47;SVG vettoriale;da-fare;
-03;03-48;Decodifica di immagini fisse;da-fare;
-03;03-49;Animazioni GIF/WebP;da-fare;
-03;03-50;Ridimensionamento e cache dei fotogrammi;da-fare;
-03;03-51;Cache su texture GPU;da-fare;
-03;03-52;Cache globale con caricamento in secondo piano;da-fare;
-03;03-53;Aggiornamento periodico da URL;da-fare;
-03;03-54;Invalidazione e mantenimento in vita;da-fare;
-03;03-55;Immagini dal vivo dei plugin;da-fare;
-03;03-56;Video da file, URL, RTSP;da-fare;
-03;03-57;Volume del video;da-fare;
-03;03-58;Barra di controllo del video;da-fare;
-03;03-59;Disegno fuori schermo in bitmap;da-fare;
-03;03-60;Superficie della finestra su CPU;da-fare;
-03;03-61;Superficie della finestra su OpenGL;da-fare;
-03;03-62;Ritmo dei fotogrammi della finestra;da-fare;
-03;03-63;Ripristino di OpenGL;da-fare;
-03;03-64;Miniature dei profili;da-fare;
-03;03-65;Contatore FPS;da-fare;
-03;03-66;Adattamento e rotazione per il pannello;da-fare;
-03;03-67;Confronto a settori tra fotogrammi;da-fare;
-03;03-68;Ridimensionamento su sfondo (`Resize`);da-fare;
-03;03-69;Elenco dei font installati;da-fare;
-03;03-70;Testo compatto dei numeri nell'albero sensori;da-fare;
-03;03-71;Nomi di file ripuliti, sottocartelle, URL validi;da-fare;
-03;03-72;Lettura di valori da dizionario (import SensorPanel);da-fare;
-03;03-73;Descrizione degli enum;da-fare;
+03;03-01;Ciclo del fotogramma: sfondo, elementi in ordine, nascosti;fatta;Ciclo in crates/ip-render/src/renderer.rs:58, nascosti e ordine in crates/ip-render/src/scene.rs:74, usato da crates/ip-app/src/drawing.rs:100. Test hidden_items_and_hidden_groups_are_not_drawn, the_last_item_is_on_top, every_scene_of_the_profile_looks_like_the_oracle_observed. Un elemento che fallisce resta fuori da solo, mentre nel C# si perde tutto il fotogramma
+03;03-02;Griglia dell'editor;da-fare;Disegno pronto in crates/ip-render/src/decorate/marks.rs:65 (test grid_and_rectangles_need_a_selected_item_that_is_drawn). Manca il collegamento: crates/ip-app/src/drawing.rs:28 chiede sempre solo le guide, senza selezione né griglia. Servono ip-ui e la selezione dell'editor in ip-app
+03;03-03;Rettangoli di selezione lampeggianti;da-fare;Disegno pronto in crates/ip-render/src/decorate/marks.rs:147, visibili 600 ms ogni secondo (scene selection-on e selection-off di every_scene_of_the_profile_looks_like_the_oracle_observed). Manca il collegamento in ip-app: crates/ip-app/src/drawing.rs:30 passa sempre nessuna selezione
+03;03-04;Evidenza del gruppo di destinazione;da-fare;Disegno pronto in crates/ip-render/src/decorate/marks.rs:122 (scena hover-inner di every_scene_of_the_profile_looks_like_the_oracle_observed). Manca il collegamento in ip-app: crates/ip-app/src/drawing.rs:31 passa sempre nessun gruppo
+03;03-05;Fascia FPS;da-fare;Il profilo legge e conserva ShowFps (crates/ip-model/src/profile.rs:56) ma nessuno disegna la fascia, e crates/ip-render/src/lib.rs:47 lo dichiara. Mancano il disegno in ip-render e il conteggio dei fotogrammi della finestra in ip-app
+03;03-06;Gruppi e figli;fatta;crates/ip-render/src/scene.rs:92, posizione e rotazione del gruppo ignorate come nel C#. Test a_group_draws_its_items_where_they_are_and_ignores_its_own_place e hidden_items_and_hidden_groups_are_not_drawn
+03;03-07;Raccolta dei limiti dell'elemento selezionato;da-fare;Raccolta pronta in crates/ip-render/src/decorate/marks.rs:96 con i limiti di crates/ip-render/src/decorate/bounds.rs:34 (test a_selected_group_has_no_rectangle_of_its_own e a_picture_of_no_size_gets_no_rectangle_unless_out_of_range_deduced). Manca il collegamento in ip-app, che non passa mai una selezione
+03;03-08;Testo semplice con allineamento e larghezza;fatta;crates/ip-render/src/text/item.rs:49 e composizione in crates/ip-render/src/text/block.rs:163. Test every_case_is_laid_out_as_richtextkit_does_observed e every_scene_looks_like_the_oracle_observed. Qualche differenza dichiarata nei testi a due direzioni con caratteri invisibili (crates/ip-render/src/lib.rs:8)
+03;03-09;A capo e puntini;fatta;Righe in crates/ip-render/src/text/breaking.rs e crates/ip-render/src/text/lines.rs, puntini in crates/ip-render/src/text/ellipsis.rs:49. Test every_case_is_laid_out_as_richtextkit_does_observed e odd_texts_in_narrow_boxes_end_in_a_layout
+03;03-10;Sottolineato e barrato;fatta;crates/ip-render/src/text/paint.rs:53 (sottolineato) e :59 (barrato). Test every_scene_looks_like_the_oracle_observed, scena decor
+03;03-11;Rotazione del testo;fatta;Centro di rotazione in crates/ip-render/src/text/draw.rs:58. Test every_scene_looks_like_the_oracle_observed, scena rotation
+03;03-12;Bagliore con modi di fusione;fatta;Bagliore in crates/ip-render/src/text/draw.rs:100, modi di fusione in :37. Test every_scene_looks_like_the_oracle_observed (scena decor con Screen, Overlay e Plus) e an_unknown_blend_mode_draws_the_glow_normally_deduced. Differenza voluta: un modo sconosciuto disegna il testo normale, nel C# il testo sparisce
+03;03-13;Testo scorrevole;fatta;crates/ip-render/src/text/item.rs:74. Test every_scene_looks_like_the_oracle_observed (scena marquee) e the_phase_follows_the_clock_and_a_null_speed_is_one_deduced
+03;03-14;Misura del testo;fatta;crates/ip-render/src/text/library.rs:125, usata da tabelle, testo scorrevole, rotazione e limiti. Test every_case_is_laid_out_as_richtextkit_does_observed
+03;03-15;Scelta del font per nome di stile;fatta;crates/ip-render/src/text/select.rs:23. Test colors_base_names_and_styles_are_those_of_the_original_observed e every_case_is_laid_out_as_richtextkit_does_observed. Sul PC Windows resta da confrontare la resa dei font variabili (docs/rust-port/PIANO.md, sezione «Da provare sul PC Windows»)
+03;03-16;Ricerca di font simili e ripieghi;fatta;Famiglie simili e Arial in crates/ip-render/src/text/select.rs:35, caratteri mancanti in crates/ip-render/src/text/fallback.rs:60. Test a_fallback_is_not_what_was_asked_deduced, the_width_comes_from_the_words_of_the_name_deduced e every_case_is_laid_out_as_richtextkit_does_observed. Differenza voluta: gli a capo restano al font dell'elemento
+03;03-17;Orologio;fatta;crates/ip-eval/src/content.rs:62, ora locale da crates/ip-app/src/clock.rs e lingua da crates/ip-app/src/locale.rs. Test clocks_and_calendars_match_the_original. Un formato rifiutato da .NET usa quello predefinito
+03;03-18;Calendario;fatta;crates/ip-eval/src/content.rs:67. Test clocks_and_calendars_match_the_original. I calendari non gregoriani scelti a mano in Windows non sono riprodotti (docs/rust-port/PIANO.md, sezione «Da ricordare per ip-dotnet»)
+03;03-19;Testo del sensore: modificatori e decimali;fatta;crates/ip-eval/src/sensor_text.rs:13 (modificatori) e :41 (decimali). Test text_and_color_match_the_original e an_empty_text_shows_zero
+03;03-20;Separatore delle migliaia, unità, nome;fatta;crates/ip-eval/src/sensor_text.rs:85 e crates/ip-eval/src/thousands.rs. Test text_and_color_match_the_original e the_thousands_separator_keeps_the_decimals_of_a_comma_culture. Differenza voluta: con una lingua che usa la virgola i decimali non si perdono come nel C#
+03;03-21;Scala automatica dell'unità;fatta;crates/ip-eval/src/scale.rs:45. Test text_and_color_match_the_original
+03;03-22;Colore del testo per soglia;fatta;crates/ip-eval/src/color.rs:22. Test text_and_color_match_the_original e a_color_without_hash_gets_one
+03;03-23;Tabella di un plugin;da-fare;Contenuto in crates/ip-eval/src/table.rs:60 e disegno in crates/ip-render/src/text/table.rs:23, già chiamati dal ciclo (test the_table_is_drawn_like_the_original e every_chart_scene_looks_like_the_oracle_observed). Manca il collegamento dei plugin in ip-app: nessuna tabella arriva mai e l'elemento scrive sempre «Invalid sensor»
+03;03-24;Limiti e prova di clic sugli elementi;da-fare;Prova di clic in crates/ip-editor/src/hit.rs:28 e crates/ip-editor/src/geometry.rs:95 (test a_point_is_inside_a_rotated_item_where_the_original_says_so), limiti in crates/ip-render/src/decorate/bounds.rs:34 ma privati di ip-render. Mancano una funzione pubblica che dia i limiti all'editor e il collegamento in ip-app, dove i clic vengono scartati (crates/ip-app/src/session/events.rs:30)
+03;03-25;Storia dei valori e campionamento;fatta;crates/ip-sensors/src/history.rs:50, campionata da crates/ip-render/src/chart/mod.rs:53 con l'intervallo delle impostazioni (crates/ip-app/src/app/window.rs:96). Test the_history_is_sampled_by_the_frames_that_draw_a_chart, only_the_newest_samples_are_kept e sampling_waits_for_more_than_the_interval
+03;03-26;Minimo e massimo automatici;fatta;crates/ip-eval/src/motion.rs:47. Test charts_draw_what_the_original_draws e every_chart_scene_looks_like_the_oracle_observed. I campioni non finiti non entrano nella scala
+03;03-27;Grafico a linea;fatta;crates/ip-render/src/chart/graph.rs:69, altezze in crates/ip-eval/src/graph.rs:48. Test every_chart_scene_looks_like_the_oracle_observed (scena line) e points_go_leftwards_and_their_height_is_cut_to_a_whole_pixel
+03;03-28;Linea con soglie a tratti colorati;fatta;crates/ip-render/src/chart/graph.rs:97. Test every_chart_scene_looks_like_the_oracle_observed (scena thresholds), a_run_ends_on_the_first_point_of_another_level e a_threshold_colors_the_line_and_the_area_with_its_own_color
+03;03-29;Istogramma;fatta;crates/ip-render/src/chart/graph.rs:132. Test every_chart_scene_looks_like_the_oracle_observed (scena histogram), columns_leave_their_thickness_their_step_and_two_pixels e a_histogram_keeps_its_fill_and_outlines_each_column_by_its_own_level
+03;03-30;Barra orizzontale e verticale;fatta;crates/ip-render/src/chart/bar.rs:59, valore in crates/ip-eval/src/bar.rs:32. Test every_chart_scene_looks_like_the_oracle_observed (scena bar) e a_tall_bar_fills_from_the_bottom_and_stops_at_its_room_deduced
+03;03-31;Ciambella completa o parziale;fatta;crates/ip-render/src/chart/donut.rs:85, valore in crates/ip-eval/src/bar.rs:55. Test every_chart_scene_looks_like_the_oracle_observed (scena donut) e the_ring_is_a_pixel_inside_half_the_width_deduced
+03;03-32;Animazione dei valori;fatta;crates/ip-eval/src/motion.rs:85, memoria per elemento in crates/ip-render/src/chart/memory.rs. Test a_bar_left_alone_starts_again_from_zero e a_bar_grows_from_zero_and_each_item_remembers_its_own_value
+03;03-33;Colori per soglia dei grafici;fatta;Livelli in crates/ip-eval/src/chart.rs:54, colori in crates/ip-eval/src/bar.rs:45 e crates/ip-render/src/chart/graph.rs:42. Test a_bar_takes_the_color_of_the_threshold_its_reading_reaches e charts_draw_what_the_original_draws. La ciambella non usa le soglie, come nel C#
+03;03-34;Cornice e sfondo dei grafici;fatta;crates/ip-render/src/chart/graph.rs:150 e :167, crates/ip-render/src/chart/bar.rs:62 e :74, crates/ip-render/src/chart/donut.rs:91 e :111. Test every_chart_scene_looks_like_the_oracle_observed e a_frame_takes_a_pixel_on_every_side_and_one_of_radius_deduced
+03;03-35;Copia del grafico con ribaltamento e rotazione;fatta;crates/ip-render/src/chart/mod.rs:26. Test every_chart_scene_looks_like_the_oracle_observed, scene placed e bar con FlipX e rotazione
+03;03-36;Gauge: scelta e animazione dell'immagine;fatta;crates/ip-eval/src/gauge.rs:69, stato per elemento in crates/ip-render/src/image/gauge.rs:23. Test gauges_move_like_the_original e a_gauge_shows_the_image_of_its_value_at_once
+03;03-37;Gauge: sovrapposizione di due immagini;fatta;crates/ip-render/src/image/gauge.rs:44. Test every_image_scene_looks_like_the_oracle_observed, scena gauge. Con immagini SVG l'opacità è ignorata, come nel C#
+03;03-38;Forme (12 sagome);fatta;crates/ip-render/src/shape/path.rs:143. Test every_scene_of_the_profile_looks_like_the_oracle_observed (scena shapes) e an_odd_side_has_an_integer_centre
+03;03-39;Bordo e riempimento delle forme;fatta;crates/ip-render/src/shape.rs:68. Test every_scene_of_the_profile_looks_like_the_oracle_observed (scene shapes e shapes-half)
+03;03-40;Gradienti (6 tipi);fatta;crates/ip-render/src/shape/gradient.rs:92. Test every_scene_of_the_profile_looks_like_the_oracle_observed (scena shapes, sei tipi a tre angoli)
+03;03-41;Animazione dell'angolo del gradiente;fatta;crates/ip-render/src/shape/angle.rs:17. Test the_angle_follows_the_time_and_only_the_sign_of_the_setting_deduced, a_gradient_turns_from_the_start_of_the_profile_not_from_its_first_drawing_deduced e la scena shapes-later. L'orologio parte al primo fotogramma del profilo e non alla creazione dell'elemento
+03;03-42;Guide;fatta;crates/ip-render/src/shape.rs:79, chieste da crates/ip-app/src/drawing.rs:28 per finestre e --render-once. Test guides_are_drawn_only_when_asked_for e every_scene_of_the_profile_looks_like_the_oracle_observed
+03;03-43;Immagine: misura, rotazione, ribaltamento, opacità;fatta;Misura in crates/ip-render/src/image/element.rs:17, disegno in crates/ip-render/src/image/draw.rs:36. Test every_image_scene_looks_like_the_oracle_observed (scene stills, halved, features e gauge). I percorsi di rete, di dispositivo o fuori dagli asset sono rifiutati per scelta (docs/rust-port/PIANO.md, riga «Percorsi»)
+03;03-44;Velo di colore sull'immagine;fatta;crates/ip-render/src/image/draw.rs:90, chiamata da crates/ip-render/src/image/element.rs:101. Test every_scene_of_the_profile_looks_like_the_oracle_observed (elemento tinted) e a_failed_load_keeps_no_placeholder_and_still_draws_the_layer_deduced
+03;03-45;Segnaposto «nessuna immagine»;fatta;crates/ip-render/src/image/placeholder.rs:18. Test a_placeholder_is_shown_until_the_image_arrives_observed e the_placeholder_stays_until_the_first_drawing_arrives
+03;03-46;Immagine visibile per intervallo di valori;fatta;crates/ip-eval/src/images.rs:10, usata in crates/ip-render/src/image/element.rs:34. Test sensor_images_show_like_the_original e a_sensor_image_out_of_range_is_neither_drawn_nor_loaded
+03;03-47;SVG vettoriale;fatta;Disegnati dall'aiutante (crates/ip-svg/src/raster.rs) e copiati da crates/ip-render/src/image/draw.rs:60, aiutante collegato in crates/ip-app/src/drawing.rs:39. Test every_svg_is_where_the_original_puts_it_observed e the_demo_profile_is_drawn_with_its_svg. Differenza voluta: resa di resvg e un SVG ruotato è un'immagine ruotata, con bordi un po' diversi (docs/rust-port/PIANO.md, riga «SVG»)
+03;03-48;Decodifica di immagini fisse;fatta;crates/ip-render/src/image/animation.rs:85 con i codec di Skia. Test every_image_scene_looks_like_the_oracle_observed e a_still_picture_over_the_limit_is_decoded_reduced_where_the_format_allows. Oltre 64 Mi di pixel un JPEG è decodificato ridotto e gli altri formati restano fuori
+03;03-49;Animazioni GIF/WebP;fatta;Tempi in crates/ip-render/src/image/animation.rs:134, composizione in crates/ip-render/src/image/animation/compose.rs:20. Test the_frame_at_each_time_is_the_one_observed e frames_are_disposed_of_after_they_are_shown. Differenza voluta: lo smaltimento segue la regola del formato e non l'ordine sbagliato del C#
+03;03-50;Ridimensionamento e cache dei fotogrammi;fatta;crates/ip-render/src/image/animation/scaled.rs:29, filtro Mitchell, misura nella chiave e scadenza di 5 s. Test a_long_animation_keeps_one_resized_frame_and_shows_the_same_ones ed every_image_scene_looks_like_the_oracle_observed. Sopra 8 fotogrammi ne tiene uno solo, come il port Linux
+03;03-51;Cache su texture GPU;rimandata;La cache di texture serve solo alla modalità OpenGL, che è tra i rimandati in docs/rust-port/PIANO.md:35 (secondaria). Il disegno Rust è tutto su CPU
+03;03-52;Cache globale con caricamento in secondo piano;fatta;crates/ip-render/src/image/store.rs:71 e thread di caricamento in crates/ip-render/src/image/loader/pool.rs:66. Test a_placeholder_is_shown_until_the_image_arrives_observed, a_failed_load_is_not_tried_again_while_the_element_asks e loads_past_the_limit_wait_without_a_thread
+03;03-53;Aggiornamento periodico da URL;fatta;crates/ip-render/src/image/store.rs:91, scaricamento in crates/ip-app/src/network.rs:52. Test a_web_image_is_fetched_again_every_interval_and_survives_a_failure. Differenza voluta: un aggiornamento fallito tiene l'immagine buona
+03;03-54;Invalidazione e mantenimento in vita;da-fare;Scadenza dopo 10 s in crates/ip-render/src/image/store.rs:169 (test an_image_nobody_asks_for_is_dropped_after_ten_seconds e the_images_of_a_gauge_never_expire) e invalidazione in crates/ip-render/src/image/settings.rs:55 (test an_invalidated_image_is_loaded_again). Manca chi chiama l'invalidazione quando l'utente cambia o sostituisce un file, in ip-app con l'editor, e il mantenimento in vita per le miniature
+03;03-55;Immagini dal vivo dei plugin;da-fare;Disegno in crates/ip-render/src/image/plugin.rs:20 (scena plugin di every_image_scene_looks_like_the_oracle_observed) e lettura della memoria condivisa in crates/ip-plugins/src/image/set.rs:30. Manca il collegamento in ip-app, che non chiama set_plugin_images: oggi si vede sempre il segnaposto
+03;03-56;Video da file, URL, RTSP;da-fare;Lettore dei file locali pronto in crates/ip-video/src/player.rs:78 (prove in crates/ip-video/tests/playback.rs) ma non usato da nessuno. Manca il video in ip-render, che risponde «non ancora disegnato» (crates/ip-render/src/image/found.rs:99), e l'avvio di ffmpeg in ip-app. Flussi rtsp e http esclusi per decisione (docs/rust-port/PIANO.md:35 nella radice del repo, riga «Rimandati») e liste m3u8 escluse (riga «Video»)
+03;03-57;Volume del video;rimandata;Il video con audio è tra i rimandati in docs/rust-port/PIANO.md:35 (secondario). crates/ip-video/src/lib.rs:9 dichiara che il volume degli elementi è ignorato
+03;03-58;Barra di controllo del video;da-fare;Nessun codice: crates/ip-video/src/lib.rs:21 dichiara che la barra manca e docs/rust-port/PIANO.md la assegna alla fase 9. Mancano il disegno in ip-render, dopo il video, e il formato del tempo in ip-dotnet
+03;03-59;Disegno fuori schermo in bitmap;fatta;crates/ip-render/src/renderer.rs:58 e crates/ip-render/src/surface.rs:53, usato da finestre e --render-once. Test the_frame_is_premultiplied_bgra_of_the_size_of_the_profile e the_demo_profile_is_drawn_with_its_svg. Il tipo di alfa opaco per i pannelli si ottiene in crates/ip-render/src/fit.rs:17
+03;03-60;Superficie della finestra su CPU;solo-windows;Bitmap in crates/ip-overlay/src/compose.rs:11 (test a_premultiplied_frame_of_the_size_of_the_window_is_copied_as_it_is) e finestra con UpdateLayeredWindow in crates/ip-overlay/src/windows/layered.rs:15. Le due prove con finestre vere di crates/ip-overlay/tests/real_windows.rs sono saltate. Da provare a mano: il profilo appare trasparente dove è vuoto, il clic passa, resta sopra e si ridisegna
+03;03-61;Superficie della finestra su OpenGL;rimandata;La modalità OpenGL è tra i rimandati in docs/rust-port/PIANO.md:35 (secondaria). Le finestre usano sempre il disegno su CPU
+03;03-62;Ritmo dei fotogrammi della finestra;fatta;Ritmo in crates/ip-render/src/shared/pacer.rs:27 e crates/ip-render/src/shared.rs:93, ciclo in crates/ip-app/src/drawing.rs:110 con TargetFrameRate letto all'avvio, finestra in crates/ip-overlay/src/engine/draw.rs:54. Test a_loop_far_behind_starts_again_from_now_instead_of_catching_up e a_frame_is_drawn_when_its_number_changes_and_not_otherwise. Il cambio di frequenza a programma aperto arriverà con la pagina delle impostazioni
+03;03-63;Ripristino di OpenGL;rimandata;Riguarda solo la modalità OpenGL, tra i rimandati in docs/rust-port/PIANO.md:35. Senza OpenGL non c'è un contesto grafico da ripristinare
+03;03-64;Miniature dei profili;da-fare;Il disegno in scala e senza animazioni c'è (crates/ip-render/src/renderer.rs:66, test a_preview_has_the_size_of_the_profile_times_its_scale). Mancano il coordinatore che ridisegna le miniature a gruppi di tre ogni 500 ms e il collegamento in ip-app con la pagina dei profili di ip-ui
+03;03-65;Contatore FPS;da-fare;Contatore pronto per i pannelli in crates/ip-panels/src/pacing.rs:32 (test the_rate_is_counted_over_half_seconds_and_kept_in_range e the_frame_time_is_the_truncated_mean_of_the_last_60_sends). Mancano quello delle finestre e il collegamento di ip-panels in ip-app
+03;03-66;Adattamento e rotazione per il pannello;da-fare;Funzione pronta in crates/ip-render/src/fit.rs:17 (test every_case_looks_like_the_oracle_observed e a_frame_of_the_size_of_the_panel_is_copied_as_it_is). Nessun programma la chiama: manca il collegamento dei pannelli in ip-app
+03;03-67;Confronto a settori tra fotogrammi;da-fare;Funzione pronta in crates/ip-frame/src/diff.rs:92 (test every_case_gives_the_rectangles_of_the_original), usata dai Turing seriali in crates/ip-panels/src/turing_serial/session.rs:36. Manca il collegamento dei pannelli in ip-app
+03;03-68;Ridimensionamento su sfondo (`Resize`);rimandata;Non portata per decisione scritta in docs/rust-port/PIANO.md (riga «Codice morto dell'originale»): nel C# nessuno chiama la funzione Resize di InfoPanel/Extensions/SKBitmapExtensions.cs. L'adattamento ai pannelli con scala uniforme e centratura è già in crates/ip-render/src/fit.rs:17
+03;03-69;Elenco dei font installati;da-fare;Elenco ordinato in crates/ip-render/src/text/library.rs:79 e stili in :87 (test families_are_listed_once_and_sorted_deduced). Oggi serve solo a scegliere il font del primo profilo (crates/ip-app/src/startup/first_profile.rs:41). Mancano gli elenchi nelle pagine di ip-ui e il loro collegamento in ip-app
+03;03-70;Testo compatto dei numeri nell'albero sensori;da-fare;Scritta solo nel ramo dell'interfaccia (crates/ip-ui/src/pages/design/sensors/pick.rs:41), non ancora unito né avviato da un programma. Manca il collegamento di ip-ui in ip-app
+03;03-71;Nomi di file ripuliti, sottocartelle, URL validi;da-fare;URL validi in crates/ip-render/src/image/source.rs:74 (test addresses_and_videos_are_told_apart_deduced), già in uso. Nomi ripuliti in crates/ip-store/src/name.rs:32, usati dall'esportazione (crates/ip-store/src/export.rs:122) che nessun programma chiama ancora. Le sottocartelle sono sostituite dall'origine del plugin (crates/ip-plugins/src/discovery/package.rs:17). Manca il collegamento in ip-app di esportazione e plugin
+03;03-72;Lettura di valori da dizionario (import SensorPanel);rimandata;Serve solo all'importazione SensorPanel di AIDA64, che è tra i rimandati in docs/rust-port/PIANO.md:35 (secondaria)
+03;03-73;Descrizione degli enum;da-fare;Nel C# dà i nomi leggibili della rotazione e della maschera nella pagina dei pannelli USB. In Rust c'è solo il tipo della rotazione (crates/ip-frame/src/rotate.rs:7), senza testi. Mancano i testi nella pagina dei pannelli di ip-ui
 04;04-01;Apertura della memoria condivisa locale di HWiNFO;solo-windows;ip-sensors/src/hwinfo/windows.rs:55, ciclo in hwinfo/monitor.rs:120, logica provata da readings_are_published_at_the_first_tick_and_refreshed_at_the_next con una fonte finta, sul PC Windows va provata l'apertura della memoria vera di HWiNFO in Global (i test di hwinfo_windows.rs usano una memoria creata da loro), poi ip-app deve avviare HwInfoService
 04;04-02;Scoperta dei PC remoti, con nuova ricerca ogni 5 giri;solo-windows;ip-sensors/src/hwinfo/monitor.rs:111 e nomi _REMOTE_n in hwinfo/windows.rs:37, logica provata da new_remotes_are_searched_every_five_ticks e the_search_stops_at_the_first_missing_number, sul PC Windows va provato un HWiNFO con un PC remoto vero collegato, avvio da fare in ip-app
 04;04-03;Lettura di intestazione, gruppi e letture;fatta;ip-sensors/src/hwinfo/layout.rs:61, test oracle_readings_keep_keys_order_names_units_and_values
