@@ -4,13 +4,17 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 
 mod backend;
+mod catalog;
 mod design;
 mod folder;
 mod harness;
 mod pages;
 mod panels;
+mod plugins;
+mod usb;
 
 pub use backend::{Fake, monitor};
+pub use catalog::*;
 pub use design::*;
 pub use folder::TempDir;
 pub use harness::{
@@ -19,6 +23,8 @@ pub use harness::{
 };
 pub use pages::{detail, first, settings, settings_page};
 pub use panels::*;
+pub use plugins::*;
+pub use usb::*;
 
 use ip_model::{DisplayItem, DisplayItems, Guid, Listed, Profile, Profiles, Settings, TextItem};
 use ip_store::{DataDir, Store};

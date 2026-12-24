@@ -1,5 +1,6 @@
 //! The dialogs drawn over the window, one at a time.
 
+mod plugins;
 pub(crate) mod processes;
 
 use eframe::egui::{Context, Id, Modal, Ui};
@@ -9,7 +10,7 @@ use ip_sensors::pawnio;
 
 use crate::pages::{self, Screen};
 use crate::text::{dialogs as text, profiles};
-use crate::{Notice, Warning};
+use crate::{Notice, PluginReplacement, Warning};
 
 use processes::{Picked, Picker, append};
 
@@ -25,6 +26,13 @@ pub(crate) enum Dialog {
     DamagedItems(Guid),
     /// The glow costs; the box silences the warning.
     Glow(bool),
+    /// A plugin of the user is to be removed.
+    Uninstall {
+        key: String,
+        name: String,
+    },
+    /// An install would write over another plugin.
+    Replace(Box<PluginReplacement>),
 }
 
 /// The buttons of a question; `Some(true)` for yes, `Some(false)` for no.
@@ -107,7 +115,11 @@ fn picker(ui: &mut Ui, screen: &mut Screen<'_>, picker: &mut Picker) -> bool {
 
 /// Draws the open dialog; with none open, takes the next warning.
 pub(crate) fn show(ctx: &Context, screen: &mut Screen<'_>) {
-    let next = || screen.state.warnings.first().cloned().map(Dialog::Warning);
+    let next = || {
+        let warning = screen.state.warnings.first().cloned().map(Dialog::Warning);
+        let mut replace = || screen.state.plugins.replacement.take();
+        warning.or_else(|| replace().map(|asked| Dialog::Replace(Box::new(asked))))
+    };
     let Some(mut dialog) = screen.view.dialog.take().or_else(next) else {
         return;
     };
@@ -121,6 +133,8 @@ pub(crate) fn show(ctx: &Context, screen: &mut Screen<'_>) {
             Dialog::Restore(guid, which) => pages::restore_question(ui, screen, *guid, *which),
             Dialog::DamagedItems(guid) => pages::damaged_question(ui, screen, *guid),
             Dialog::Glow(silence) => pages::glow_question(ui, screen, silence),
+            Dialog::Uninstall { key, name } => plugins::uninstall(ui, screen, key, name),
+            Dialog::Replace(asked) => plugins::replace(ui, screen, asked),
         }
     });
     // Escape and a click outside answer "no", except where "no" deletes something.

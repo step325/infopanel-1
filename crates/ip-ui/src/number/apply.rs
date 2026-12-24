@@ -8,8 +8,9 @@ use std::time::Instant;
 use eframe::egui::{Context, Event, Key, Rect};
 use ip_editor::ItemId;
 use ip_model::{DisplayItem, Guid, Profile};
+use ip_plugins::{ConfigType, ConfigValue};
 
-use super::draft::{Draft, Target, put, take};
+use super::draft::{Draft, SettingRef, Target, put, take};
 use crate::text::media;
 use crate::{AppState, Change, Notice, Page, refusal};
 
@@ -33,7 +34,29 @@ fn commit_item(state: &mut AppState, at: (Guid, ItemId), edit: impl FnOnce(&mut 
     }
 }
 
+/// A text goes as it is; a number as the type of its setting.
+fn commit_setting(state: &mut AppState, at: &SettingRef, draft: &Draft) {
+    let value = match at.kind {
+        ConfigType::Integer => match draft.rule.accept(&draft.text) {
+            // Inside the limits of an `int`: the rule saw to it.
+            Some(number) => ConfigValue::Integer(number as i32),
+            None => return,
+        },
+        ConfigType::Double => match draft.rule.accept(&draft.text) {
+            Some(number) => ConfigValue::Double(number),
+            None => return,
+        },
+        _ => ConfigValue::Text(draft.text.clone()),
+    };
+    let at = (at.key.as_str(), at.plugin_id.as_str(), at.property.as_str());
+    state.change_setting(at, value);
+}
+
 fn commit(state: &mut AppState, draft: &Draft) {
+    if let Target::Setting(at) = &draft.target {
+        commit_setting(state, at, draft);
+        return;
+    }
     if let Target::Line(guid, id, set) = draft.target {
         // An address that is a path of the network is not taken: the user is told why.
         if let Some(refusal) = refusal::address(&draft.text) {
@@ -45,11 +68,11 @@ fn commit(state: &mut AppState, draft: &Draft) {
     let Some(value) = draft.rule.accept(&draft.text) else {
         return;
     };
-    match draft.target {
+    match draft.target.clone() {
         Target::Profile(guid, set) => commit_profile(state, guid, set, value),
         Target::Item(guid, id, set) => commit_item(state, (guid, id), |item| set(item, value)),
         // Taken above.
-        Target::Line(..) => {}
+        Target::Line(..) | Target::Setting(_) => {}
         Target::Settings(set) => {
             let before = state.settings.clone();
             set(&mut state.settings, value);

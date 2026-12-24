@@ -3,12 +3,19 @@
 
 mod access;
 mod autosave;
+mod catalog;
 mod design;
+mod discovery;
 mod notice;
 mod page;
+mod panels;
+mod plugins;
+mod request;
 mod sensors;
+mod updates;
 
 use std::collections::HashMap;
+use std::time::SystemTime;
 
 use ip_dotnet::{Culture, DateTimeCulture};
 use ip_editor::EditSession;
@@ -18,6 +25,13 @@ use ip_store::Store;
 
 pub use notice::{Notice, NoticeKind, UiError, Warning};
 pub use page::Page;
+pub(crate) use panels::PanelChoice;
+pub use panels::{
+    FoundPanel, PanelFamily, PanelKey, PanelModelInfo, PanelProblem, PanelStatus, Panels,
+};
+pub(crate) use plugins::Loading;
+pub use plugins::{PluginCard, PluginReplacement, PluginRequest, Plugins};
+pub use request::Request;
 pub use sensors::Sensors;
 
 use autosave::Writer;
@@ -55,6 +69,10 @@ pub struct AppState {
     pub canvas: HashMap<Guid, Frame>,
     /// What the sensor sources publish, for the trees of the Design page.
     pub sensors: Sensors,
+    /// The state of the USB panels.
+    pub panels: Panels,
+    /// The plugins and their catalogue.
+    pub plugins: Plugins,
     /// How the user's system writes dates and times.
     pub dates: DateTimeCulture,
     /// How the user's system writes numbers.
@@ -63,12 +81,17 @@ pub struct AppState {
     pub tray_available: bool,
     /// Version shown in the title.
     pub version: String,
+    /// When the process started: the Logs page shows what was written since then, or
+    /// all of the newest log while it is not said.
+    pub started: Option<SystemTime>,
     pub(crate) page: Page,
     pub(crate) selected: Option<Guid>,
     pub(crate) wanted_previews: Vec<Guid>,
     pub(crate) wanted_canvas: Option<Guid>,
     pub(crate) autosave: Writer,
     pub(crate) changes: Vec<Change>,
+    pub(crate) requests: Vec<Request>,
+    pub(crate) updates: updates::Updates,
     pub(crate) notices: Vec<Notice>,
     pub(crate) warnings: Vec<Warning>,
     pub(crate) window_request: Option<WindowRequest>,
@@ -88,16 +111,21 @@ impl AppState {
             previews: HashMap::new(),
             canvas: HashMap::new(),
             sensors: Sensors::default(),
+            panels: Panels::default(),
+            plugins: Plugins::default(),
             dates: DateTimeCulture::INVARIANT,
             numbers: Culture::INVARIANT,
             tray_available: false,
             version: env!("CARGO_PKG_VERSION").to_owned(),
+            started: None,
             page: Page::Home,
             selected: None,
             wanted_previews: Vec::new(),
             wanted_canvas: None,
             autosave: Writer::default(),
             changes: Vec::new(),
+            requests: Vec::new(),
+            updates: Default::default(),
             notices: Vec::new(),
             warnings: Vec::new(),
             window_request: None,

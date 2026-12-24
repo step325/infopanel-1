@@ -10,7 +10,7 @@ use ip_model::{DisplayItem, Guid, Profile};
 use ip_platform::Monitor;
 use ip_sensors::pawnio;
 
-use crate::AppState;
+use crate::{AppState, PanelFamily, PanelModelInfo, Request};
 
 /// What the interface changed, told once the state holds the new value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,6 +63,18 @@ pub trait Backend {
         let _ = state;
     }
 
+    /// Does what the interface asks; the answer comes later into the state.
+    fn request(&mut self, state: &AppState, request: Request);
+
+    /// What the drivers know of the model of a saved panel, `None` if they do not know
+    /// it. `model` is its name as the settings file writes it.
+    fn panel_model(
+        &self,
+        family: PanelFamily,
+        device_id: &str,
+        model: &str,
+    ) -> Option<PanelModelInfo>;
+
     /// The monitors, with their declared names.
     fn monitors(&mut self) -> Vec<Monitor>;
 
@@ -104,4 +116,7 @@ pub trait Backend {
 
     /// Opens an address in the browser.
     fn open_link(&mut self, url: &str);
+
+    /// Opens a file with the program the system uses for it.
+    fn open_file(&mut self, path: &Path);
 }

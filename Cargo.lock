@@ -1483,7 +1483,9 @@ dependencies = [
  "ip-plugins",
  "ip-sensors",
  "ip-store",
+ "serde_json",
  "thiserror 2.0.24",
+ "zip",
 ]
 
 [[package]]

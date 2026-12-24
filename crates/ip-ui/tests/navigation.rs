@@ -21,9 +21,16 @@ fn the_menu_changes_page() {
     assert!(shows(&ui, "Run on startup"));
     menu(&mut ui, "Profiles");
     assert!(shows(&ui, "New Profile"));
-    for later in ["USB Panels", "Logs"] {
-        menu(&mut ui, later);
-        assert!(shows(&ui, "This page is not available yet."), "{later}");
+    for (entry, page, holds) in [
+        ("Updates", Page::Updates, "Check for updates"),
+        ("Plugins", Page::Plugins, "Import Plugin"),
+        ("USB Panels", Page::UsbPanels, "VMAX Displays"),
+        ("Logs", Page::Logs, "Refresh"),
+        ("About", Page::About, "Licenses"),
+    ] {
+        menu(&mut ui, entry);
+        assert_eq!(ui.state().state().page(), page);
+        assert!(shows(&ui, holds), "{entry}");
     }
 }
 

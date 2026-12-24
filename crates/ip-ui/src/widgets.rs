@@ -61,10 +61,22 @@ pub(crate) fn named<T: PartialEq + Clone>(
 /// A slider of the original with its number beside it, which acts while it is dragged.
 /// A value outside it stays until the slider is moved.
 pub(crate) fn slider(ui: &mut Ui, label: &str, value: &mut i32, range: RangeInclusive<i32>) {
+    slider_stepped(ui, label, value, range, 1);
+}
+
+/// A [`slider`] whose values are `step` apart, as its `TickFrequency`.
+pub(crate) fn slider_stepped(
+    ui: &mut Ui,
+    label: &str,
+    value: &mut i32,
+    range: RangeInclusive<i32>,
+    step: i32,
+) {
     ui.horizontal(|ui| {
         let name = ui.label(label).id;
         let slider = Slider::new(value, range)
             .show_value(false)
+            .step_by(step.into())
             .clamping(SliderClamping::Edits);
         ui.add(slider).labelled_by(name);
         ui.label(value.to_string());

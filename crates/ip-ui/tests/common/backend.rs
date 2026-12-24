@@ -7,7 +7,7 @@ use ip_dotnet::{DateTimeValue, DayOfWeek};
 use ip_model::{DisplayItem, Guid, Profile};
 use ip_platform::{Monitor, Rect};
 use ip_sensors::pawnio;
-use ip_ui::{AppState, Backend, Bounds, Change};
+use ip_ui::{AppState, Backend, Bounds, Change, PanelFamily, PanelModelInfo, Request};
 
 /// A monitor without scaling.
 pub fn monitor(number: u8, x: i32, width: i32, height: i32, primary: bool) -> Monitor {
@@ -40,6 +40,8 @@ pub struct Fake {
     pub asked_extensions: Vec<String>,
     pub opened_folders: Vec<PathBuf>,
     pub opened_links: Vec<String>,
+    pub opened_files: Vec<PathBuf>,
+    pub requests: Vec<Request>,
     /// The previews asked for at the last `poll`.
     pub wanted: Vec<Guid>,
 }
@@ -61,6 +63,8 @@ impl Default for Fake {
             asked_extensions: Vec::new(),
             opened_folders: Vec::new(),
             opened_links: Vec::new(),
+            opened_files: Vec::new(),
+            requests: Vec::new(),
             wanted: Vec::new(),
         }
     }
@@ -73,6 +77,19 @@ impl Backend for Fake {
 
     fn changed(&mut self, _state: &AppState, change: Change) {
         self.changes.push(change);
+    }
+
+    fn request(&mut self, _state: &AppState, request: Request) {
+        self.requests.push(request);
+    }
+
+    fn panel_model(&self, _family: PanelFamily, _id: &str, model: &str) -> Option<PanelModelInfo> {
+        Some(PanelModelInfo {
+            name: format!("Model {model}"),
+            width: 1920,
+            height: 480,
+            jpeg_quality: model != "AliVision320x240",
+        })
     }
 
     fn monitors(&mut self) -> Vec<Monitor> {
@@ -150,5 +167,9 @@ impl Backend for Fake {
 
     fn open_link(&mut self, url: &str) {
         self.opened_links.push(url.to_owned());
+    }
+
+    fn open_file(&mut self, path: &Path) {
+        self.opened_files.push(path.to_path_buf());
     }
 }

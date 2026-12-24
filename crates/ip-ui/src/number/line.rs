@@ -17,7 +17,11 @@ pub(crate) fn line(
     at: (Guid, ItemId),
     set: fn(&mut DisplayItem, &str),
 ) {
-    let target = Target::Line(at.0, at.1, set);
+    line_to(ui, label, value, Target::Line(at.0, at.1, set));
+}
+
+/// A [`line`] whose text goes to `target`.
+pub(crate) fn line_to(ui: &mut Ui, label: &str, value: &str, target: Target) {
     let name = ui.label(label).id;
     // With its owner, as the numeric fields: the box must not bring its text to another.
     let id = ui.make_persistent_id((label, target.owner()));

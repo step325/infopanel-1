@@ -1,5 +1,7 @@
 //! Reading and steering the state.
 
+use std::path::PathBuf;
+
 use ip_model::{Guid, Listed, Profile};
 
 use super::{AppState, Notice, Page, Warning, WindowRequest};
@@ -14,6 +16,12 @@ impl AppState {
     /// Shows a page, as the menu and the notification icon do.
     pub fn go_to(&mut self, page: Page) {
         self.page = page;
+    }
+
+    /// Where the program writes its `infopanel-*.log` files, each line starting with
+    /// `yyyy-MM-dd HH:mm:ss.fff zzz`.
+    pub fn log_folder(&self) -> PathBuf {
+        self.store.dir().root().join("logs")
     }
 
     /// The profiles that could be read, in the order of the list.

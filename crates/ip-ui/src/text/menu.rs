@@ -14,7 +14,6 @@ pub(crate) const ABOUT: &str = "About";
 
 pub(crate) const CLOSE_MENU: &str = "«";
 pub(crate) const OPEN_MENU: &str = "»";
-pub(crate) const NOT_AVAILABLE: &str = "This page is not available yet.";
 
 pub(crate) const WELCOME: &str = "Welcome to InfoPanel.";
 pub(crate) const TAGLINE: &str = "Level up your desktop.";

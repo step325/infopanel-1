@@ -3,6 +3,7 @@
 
 mod frames;
 mod menu;
+mod run;
 mod view;
 
 use std::time::Instant;
@@ -10,13 +11,13 @@ use std::time::Instant;
 use eframe::egui::{CentralPanel, Context, RawInput, Theme, Ui};
 use ip_model::Guid;
 
+pub use run::run;
 pub(crate) use view::View;
 
 use crate::pages::{self, Screen};
 use crate::state::AppState;
-use crate::text::menu::APP_NAME;
-use crate::window::{Facts, Window, viewport};
-use crate::{Backend, Page, UiError, Waker, dialog, number};
+use crate::window::{Facts, Window};
+use crate::{Backend, Page, Waker, dialog, number};
 
 /// The interface over a state and a backend.
 pub struct UiApp<B> {
@@ -131,6 +132,9 @@ impl<B: Backend> UiApp<B> {
         for change in self.state.take_changes() {
             self.backend.changed(&self.state, change);
         }
+        for request in self.state.take_requests() {
+            self.backend.request(&self.state, request);
+        }
     }
 
     /// Draws the window.
@@ -153,7 +157,7 @@ impl<B: Backend> UiApp<B> {
         self.drawn = (self.state.page(), self.state.selected());
         // A change made while drawing shows from the next frame.
         self.frames.drawn(&ctx);
-        if !self.state.changes.is_empty() {
+        if !self.state.changes.is_empty() || !self.state.requests.is_empty() {
             ui.ctx().request_repaint();
         }
         self.tell();
@@ -181,19 +185,4 @@ impl<B: Backend> eframe::App for UiApp<B> {
         self.state.settle_autosave();
         self.backend.closing(&self.state);
     }
-}
-
-/// Opens the window and returns when it is closed for good.
-pub fn run<B: Backend + 'static>(state: AppState, backend: B) -> Result<(), UiError> {
-    let options = eframe::NativeOptions {
-        viewport: viewport(&state),
-        ..eframe::NativeOptions::default()
-    };
-    let app = move |_: &eframe::CreationContext<'_>| {
-        let app: Box<dyn eframe::App> = Box::new(UiApp::new(state, backend));
-        Ok(app)
-    };
-    eframe::run_native(APP_NAME, options, Box::new(app)).map_err(|error| UiError::Window {
-        reason: error.to_string(),
-    })
 }

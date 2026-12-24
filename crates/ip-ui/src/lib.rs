@@ -15,18 +15,27 @@ mod backend;
 mod color;
 mod dialog;
 mod library;
+mod logs;
 mod number;
 mod pages;
+mod panels;
 mod picture;
+mod plugins;
 mod refusal;
 mod state;
 mod text;
 mod toast;
+mod updates;
 mod widgets;
 mod window;
 
 pub use app::{UiApp, run};
 pub use backend::{Backend, Change, Waker};
 pub use ip_editor::{Bounds, HwInfoRow, PluginRow};
-pub use state::{AppState, Notice, NoticeKind, PREVIEW_SIZE, Page, Sensors, UiError, Warning};
+pub use state::{
+    AppState, FoundPanel, Notice, NoticeKind, PREVIEW_SIZE, Page, PanelFamily, PanelKey,
+    PanelModelInfo, PanelProblem, PanelStatus, Panels, PluginCard, PluginReplacement,
+    PluginRequest, Plugins, Request, Sensors, UiError, Warning,
+};
 pub use text::GUIDE_URL;
+pub use updates::RELEASES_URL;

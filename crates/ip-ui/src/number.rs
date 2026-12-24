@@ -14,8 +14,8 @@ use eframe::egui::accesskit::Role;
 use eframe::egui::{TextEdit, Ui};
 
 pub(crate) use apply::{after_drawing, before_drawing, commit_all};
-pub(crate) use draft::{Target, pending_undo};
-pub(crate) use line::line;
+pub(crate) use draft::{SettingRef, Target, pending_undo};
+pub(crate) use line::{line, line_to};
 pub(crate) use rule::Rule;
 
 /// A numeric field with its label, showing `value`. What the user puts in it is written
