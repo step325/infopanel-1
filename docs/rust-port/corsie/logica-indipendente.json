@@ -58,8 +58,5 @@
       ]
     }
   ],
-  "accettati": [
-    "ip-editor:7.1,7.2",
-    "ip-web:8.1"
-  ]
+  "accettati": ["ip-editor:7.1,7.2", "ip-web:8.1", "ip-video:9.1"]
 }
