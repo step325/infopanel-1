@@ -4,8 +4,9 @@ use super::{Calendar, names};
 
 /// The parts of a .NET `DateTimeFormatInfo` that date formats depend on.
 ///
-/// The presets hold what .NET 8 reports with ICU and no user overrides; a locale read
-/// from the system is built field by field.
+/// The presets hold what .NET 8 reports with no user overrides and the ICU 72.1 that
+/// Microsoft ships; a locale read from the system is built field by field, because the
+/// parts change with the ICU version.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DateTimeCulture {
     /// How years, months and days are counted. The names and the patterns below must
@@ -73,7 +74,8 @@ impl DateTimeCulture {
         year_month_pattern: Cow::Borrowed("yyyy MMMM"),
     };
 
-    /// English, United States. Times have a narrow no-break space before AM and PM.
+    /// English, United States. Newer ICU versions, such as 78, put a narrow no-break
+    /// space (U+202F) before AM and PM.
     pub const EN_US: Self = Self {
         calendar: Calendar::Gregorian,
         day_names: names::EN_DAYS,
@@ -89,9 +91,9 @@ impl DateTimeCulture {
         time_separator: Cow::Borrowed(":"),
         short_date_pattern: Cow::Borrowed("M/d/yyyy"),
         long_date_pattern: Cow::Borrowed("dddd, MMMM d, yyyy"),
-        short_time_pattern: Cow::Borrowed("h:mm\u{202f}tt"),
-        long_time_pattern: Cow::Borrowed("h:mm:ss\u{202f}tt"),
-        full_date_time_pattern: Cow::Borrowed("dddd, MMMM d, yyyy h:mm:ss\u{202f}tt"),
+        short_time_pattern: Cow::Borrowed("h:mm tt"),
+        long_time_pattern: Cow::Borrowed("h:mm:ss tt"),
+        full_date_time_pattern: Cow::Borrowed("dddd, MMMM d, yyyy h:mm:ss tt"),
         month_day_pattern: Cow::Borrowed("MMMM d"),
         year_month_pattern: Cow::Borrowed("MMMM yyyy"),
     };

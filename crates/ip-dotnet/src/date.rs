@@ -7,6 +7,7 @@ mod pattern;
 mod persian;
 mod render;
 mod standard;
+mod um_al_qura;
 mod value;
 
 pub use calendar::Calendar;

@@ -1,4 +1,4 @@
-//! Day and month names printed by `tools/oracle/dates` (.NET 8, ICU 78).
+//! Day and month names printed by `tools/oracle/dates` (.NET 8, ICU 72.1 of Microsoft).
 
 use std::borrow::Cow;
 

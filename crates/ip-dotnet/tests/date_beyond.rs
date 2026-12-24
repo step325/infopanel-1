@@ -72,6 +72,7 @@ fn fields_out_of_range_never_panic() {
                 Calendar::Gregorian,
                 Calendar::ThaiBuddhist,
                 Calendar::Persian,
+                Calendar::UmAlQura,
             ] {
                 let culture = DateTimeCulture {
                     calendar,
@@ -99,6 +100,7 @@ fn the_universal_full_format_is_gregorian_in_every_calendar() {
     let gregorian = under(Calendar::Gregorian, &VALUE, "U");
     assert_eq!(under(Calendar::ThaiBuddhist, &VALUE, "U"), gregorian);
     assert_eq!(under(Calendar::Persian, &VALUE, "U"), gregorian);
+    assert_eq!(under(Calendar::UmAlQura, &VALUE, "U"), gregorian);
 }
 
 /// The table of Persian new years covers 1800 to 2300; .NET goes further.
@@ -108,6 +110,29 @@ fn a_date_outside_the_persian_table_stays_gregorian() {
         let value = DateTimeValue { year, ..VALUE };
         let text = under(Calendar::Persian, &value, "yyyy-MM-dd");
         assert_eq!(text, Some(format!("{year:04}-12-24")));
+    }
+}
+
+/// .NET counts Um al-Qura dates from 30 April 1900 to 16 November 2077 and throws
+/// outside (observed); the crate keeps the Gregorian date there.
+#[test]
+fn a_date_outside_the_um_al_qura_table_stays_gregorian() {
+    let days = [
+        (1, 1, 1),
+        (1900, 4, 29),
+        (2077, 11, 17),
+        (2077, 12, 31),
+        (9999, 12, 31),
+    ];
+    for (year, month, day) in days {
+        let value = DateTimeValue {
+            year,
+            month,
+            day,
+            ..VALUE
+        };
+        let text = under(Calendar::UmAlQura, &value, "yyyy-MM-dd");
+        assert_eq!(text, Some(format!("{year:04}-{month:02}-{day:02}")));
     }
 }
 

@@ -130,7 +130,9 @@ Scostamenti noti da .NET:
 
 - Sotto un calendario non gregoriano il formato `U` dà la data gregoriana, ma con nomi ed era del calendario della lingua.
 - Il calendario persiano copre 1800-2300; fuori resta la data gregoriana.
-- I calendari che un utente può scegliere in Windows (Um al-Qura, Hijri, giapponese, ebraico) non sono riprodotti.
+- Il calendario Um al-Qura copre dal 30/04/1900 al 16/11/2077; fuori resta la data gregoriana, dove .NET dà errore.
+- I calendari che un utente può scegliere in Windows (Hijri, giapponese, ebraico) non sono riprodotti.
+- Nomi, modelli e anche il calendario di una lingua cambiano con la versione di ICU: ar-SA conta in Um al-Qura con l'ICU 72.1 di Microsoft e in gregoriano con ICU 78. Le tabelle delle date sono fatte con la prima (`tools/oracle/dates`), quelle di maiuscole e minuscole con l'ICU 78 di questo PC (`tools/oracle/casing`), che converte lettere nuove sconosciute alla 72. Sul sistema dell'utente la lingua va letta campo per campo, calendario compreso.
 - La forma `{0x...,{...}}` di un Guid, mai scritta da .NET, è rifiutata.
 
 ## Come si verifica senza hardware

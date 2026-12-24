@@ -1,7 +1,7 @@
 //! The Persian calendar of .NET, which follows the astronomical new year. The days it
 //! falls on are those printed by `tools/oracle/dates` rather than computed here.
 
-use super::value::{days_in_month, is_leap};
+use super::value::{day_of_year, is_leap};
 
 /// First Gregorian year of the table.
 const FIRST_YEAR: u16 = 1800;
@@ -24,8 +24,7 @@ pub(super) fn from_gregorian(year: u16, month: u8, day: u8) -> Option<(u16, u8, 
     if !(1..=12).contains(&month) {
         return None;
     }
-    let before: u32 = (1..month).map(|m| u32::from(days_in_month(year, m))).sum();
-    let ordinal = before + u32::from(day);
+    let ordinal = day_of_year(year, month, day);
     let start = new_year(year)?;
     let (persian, elapsed) = if ordinal >= start {
         (year - 621, ordinal - start)

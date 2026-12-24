@@ -6,7 +6,7 @@ namespace Oracle;
 internal static class Casing
 {
     private static readonly string[] Names =
-        ["tr-TR", "az-Latn-AZ", "az-Cyrl-AZ", "en-US", "it-IT", "el-GR", "ka-GE"];
+        ["tr-TR", "az-Latn-AZ", "az-Cyrl-AZ", "en-US", "it-IT", "el-GR", "ka-GE", "C"];
 
     /// Rows of (culture, character, upper, lower) as code points: every character that
     /// changes in the invariant culture, then, for each other culture, those where it

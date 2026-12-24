@@ -49,6 +49,7 @@ pub fn culture(name: &str) -> DateTimeCulture {
         "GregorianCalendar" => Calendar::Gregorian,
         "ThaiBuddhistCalendar" => Calendar::ThaiBuddhist,
         "PersianCalendar" => Calendar::Persian,
+        "UmAlQuraCalendar" => Calendar::UmAlQura,
         other => panic!("no calendar {other}"),
     };
     let week = |field: &str| <[_; 7]>::try_from(values(field)).unwrap();

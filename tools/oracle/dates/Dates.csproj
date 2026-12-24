@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Oracle for crates/ip-dotnet (date module): prints what .NET 8 really does with
        DateTime.ToString. Arguments: an output directory and an optional count of random
-       formats. -->
+       formats.
+       The ICU is the one Microsoft ships, so that the tables do not depend on the ICU of
+       the machine: with ICU 78 en-US puts U+202F before AM and PM and ar-SA counts in
+       the Gregorian calendar. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
@@ -11,5 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../numbers/Tsv.cs" Link="Tsv.cs" />
+    <PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
+    <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="72.1.0.3" />
   </ItemGroup>
 </Project>

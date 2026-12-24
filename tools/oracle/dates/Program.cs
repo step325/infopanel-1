@@ -20,7 +20,7 @@ Tsv.Write(output, "date_calendar.tsv", Tables.Rows(Moments.Months, Formats.Calen
 Tsv.Write(output, "date_random.tsv", Tables.Rows(Moments.Random, Formats.Fuzz(count)));
 Tsv.Write(output, "date_other_calendars.tsv", Calendars.Rows());
 Tsv.Write(output, "persian_new_year.tsv", Calendars.PersianNewYears());
-Tsv.Write(output, "casing_map.tsv", Casing.Map());
-Tsv.Write(output, "casing_text.tsv", Casing.Texts());
+Tsv.Write(output, "date_um_al_qura.tsv", Calendars.UmAlQuraRows());
+Tsv.Write(output, "um_al_qura_months.tsv", UmAlQura.Months());
 Console.WriteLine($".NET {Environment.Version}: wrote {output}");
 return 0;

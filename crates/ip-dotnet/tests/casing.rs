@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use ip_dotnet::{to_lower, to_upper};
 
 /// The cultures of the table that differ from the invariant one somewhere.
-const CULTURES: [&str; 8] = [
+const CULTURES: [&str; 9] = [
     "",
     "tr-TR",
     "az-Latn-AZ",
@@ -19,6 +19,8 @@ const CULTURES: [&str; 8] = [
     "it-IT",
     "el-GR",
     "ka-GE",
+    // The locale of `LANG=C`, which .NET treats as the invariant culture.
+    "C",
 ];
 
 fn character(code: &str) -> char {
@@ -74,7 +76,17 @@ fn turkic_languages_are_told_by_their_subtag() {
     for name in ["tr", "TR-tr", "az_AZ", "tr-CY"] {
         assert_eq!(to_upper("i", name), "\u{130}", "{name:?}");
     }
-    for name in ["trv-TW", "en-TR", "C"] {
+    for name in ["trv-TW", "en-TR"] {
         assert_eq!(to_upper("i", name), "I", "{name:?}");
     }
+}
+
+/// Deduced: .NET refuses a name with an encoding, which only a system locale carries.
+#[test]
+fn the_encoding_of_a_system_locale_is_ignored() {
+    for name in ["C.UTF-8", "c.utf8"] {
+        assert_eq!(to_upper("\u{131}", name), "\u{131}", "{name:?}");
+        assert_eq!(to_lower("\u{130}", name), "\u{130}", "{name:?}");
+    }
+    assert_eq!(to_upper("i", "tr.UTF-8"), "\u{130}");
 }

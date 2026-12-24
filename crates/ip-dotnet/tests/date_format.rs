@@ -68,6 +68,44 @@ fn other_calendars_match_the_oracle() {
     check("date_other_calendars.tsv");
 }
 
+/// ar-SA, inside the range of its Um al-Qura calendar.
+#[test]
+fn the_um_al_qura_calendar_matches_the_oracle() {
+    check("date_um_al_qura.tsv");
+}
+
+/// The first and the last day of every month that .NET supports.
+#[test]
+fn every_um_al_qura_month_matches_the_oracle() {
+    let culture = DateTimeCulture {
+        calendar: Calendar::UmAlQura,
+        ..DateTimeCulture::INVARIANT
+    };
+    let show = |day: &str| {
+        let part = |i: usize| day.split('-').nth(i).unwrap().parse::<u16>().unwrap();
+        let value = DateTimeValue {
+            year: part(0),
+            month: u8::try_from(part(1)).unwrap(),
+            day: u8::try_from(part(2)).unwrap(),
+            hour: 12,
+            minute: 0,
+            second: 0,
+            ticks: 0,
+            day_of_week: DayOfWeek::Sunday,
+            offset_minutes: 0,
+        };
+        format_date_time(&value, "yyyy-MM-dd", &culture).ok()
+    };
+    for row in common::rows("um_al_qura_months.tsv") {
+        let (year, month): (u16, u8) = (row[0].parse().unwrap(), row[1].parse().unwrap());
+        let length: u8 = row[4].parse().unwrap();
+        let first = format!("{year:04}-{month:02}-01");
+        let last = format!("{year:04}-{month:02}-{length:02}");
+        assert_eq!(show(&row[2]), Some(first), "{row:?}");
+        assert_eq!(show(&row[3]), Some(last), "{row:?}");
+    }
+}
+
 /// Every Persian new year of the table, and the last day of the year before it.
 #[test]
 fn every_persian_new_year_matches_the_oracle() {

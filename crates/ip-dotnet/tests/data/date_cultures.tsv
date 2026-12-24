@@ -31,9 +31,9 @@ en-US	date_separator	/
 en-US	time_separator	:
 en-US	short_date_pattern	M/d/yyyy
 en-US	long_date_pattern	dddd, MMMM d, yyyy
-en-US	short_time_pattern	h:mm tt
-en-US	long_time_pattern	h:mm:ss tt
-en-US	full_date_time_pattern	dddd, MMMM d, yyyy h:mm:ss tt
+en-US	short_time_pattern	h:mm tt
+en-US	long_time_pattern	h:mm:ss tt
+en-US	full_date_time_pattern	dddd, MMMM d, yyyy h:mm:ss tt
 en-US	month_day_pattern	MMMM d
 en-US	year_month_pattern	MMMM yyyy
 it-IT	calendar	GregorianCalendar
@@ -114,13 +114,13 @@ x-test	month_day_pattern	MMMM, d
 x-test	year_month_pattern	yyyy/MMM
 th-TH	calendar	ThaiBuddhistCalendar
 th-TH	day_names	วันอาทิตย์	วันจันทร์	วันอังคาร	วันพุธ	วันพฤหัสบดี	วันศุกร์	วันเสาร์
-th-TH	abbreviated_day_names	อาทิตย์	จันทร์	อังคาร	พุธ	พฤหัส	ศุกร์	เสาร์
+th-TH	abbreviated_day_names	อา.	จ.	อ.	พ.	พฤ.	ศ.	ส.
 th-TH	month_names	มกราคม	กุมภาพันธ์	มีนาคม	เมษายน	พฤษภาคม	มิถุนายน	กรกฎาคม	สิงหาคม	กันยายน	ตุลาคม	พฤศจิกายน	ธันวาคม
 th-TH	month_genitive_names	มกราคม	กุมภาพันธ์	มีนาคม	เมษายน	พฤษภาคม	มิถุนายน	กรกฎาคม	สิงหาคม	กันยายน	ตุลาคม	พฤศจิกายน	ธันวาคม
 th-TH	abbreviated_month_names	ม.ค.	ก.พ.	มี.ค.	เม.ย.	พ.ค.	มิ.ย.	ก.ค.	ส.ค.	ก.ย.	ต.ค.	พ.ย.	ธ.ค.
 th-TH	abbreviated_month_genitive_names	ม.ค.	ก.พ.	มี.ค.	เม.ย.	พ.ค.	มิ.ย.	ก.ค.	ส.ค.	ก.ย.	ต.ค.	พ.ย.	ธ.ค.
-th-TH	am_designator	AM
-th-TH	pm_designator	PM
+th-TH	am_designator	ก่อนเที่ยง
+th-TH	pm_designator	หลังเที่ยง
 th-TH	era_name	พ.ศ.
 th-TH	date_separator	/
 th-TH	time_separator	:
@@ -138,8 +138,8 @@ fa-IR	month_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	�
 fa-IR	month_genitive_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	شهریور	مهر	آبان	آذر	دی	بهمن	اسفند
 fa-IR	abbreviated_month_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	شهریور	مهر	آبان	آذر	دی	بهمن	اسفند
 fa-IR	abbreviated_month_genitive_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	شهریور	مهر	آبان	آذر	دی	بهمن	اسفند
-fa-IR	am_designator	ق.ظ.
-fa-IR	pm_designator	ب.ظ.
+fa-IR	am_designator	قبل‌ازظهر
+fa-IR	pm_designator	بعدازظهر
 fa-IR	era_name	ه‍.ش.
 fa-IR	date_separator	/
 fa-IR	time_separator	:
@@ -150,3 +150,22 @@ fa-IR	long_time_pattern	H:mm:ss
 fa-IR	full_date_time_pattern	yyyy MMMM d, dddd H:mm:ss
 fa-IR	month_day_pattern	d MMMM
 fa-IR	year_month_pattern	yyyy MMMM
+ar-SA	calendar	UmAlQuraCalendar
+ar-SA	day_names	الأحد	الاثنين	الثلاثاء	الأربعاء	الخميس	الجمعة	السبت
+ar-SA	abbreviated_day_names	الأحد	الاثنين	الثلاثاء	الأربعاء	الخميس	الجمعة	السبت
+ar-SA	month_names	محرم	صفر	ربيع الأول	ربيع الآخر	جمادى الأولى	جمادى الآخرة	رجب	شعبان	رمضان	شوال	ذو القعدة	ذو الحجة
+ar-SA	month_genitive_names	محرم	صفر	ربيع الأول	ربيع الآخر	جمادى الأولى	جمادى الآخرة	رجب	شعبان	رمضان	شوال	ذو القعدة	ذو الحجة
+ar-SA	abbreviated_month_names	محرم	صفر	ربيع الأول	ربيع الآخر	جمادى الأولى	جمادى الآخرة	رجب	شعبان	رمضان	شوال	ذو القعدة	ذو الحجة
+ar-SA	abbreviated_month_genitive_names	محرم	صفر	ربيع الأول	ربيع الآخر	جمادى الأولى	جمادى الآخرة	رجب	شعبان	رمضان	شوال	ذو القعدة	ذو الحجة
+ar-SA	am_designator	ص
+ar-SA	pm_designator	م
+ar-SA	era_name	بعد الهجرة
+ar-SA	date_separator	‏/
+ar-SA	time_separator	:
+ar-SA	short_date_pattern	d‏/M‏/yyyy g
+ar-SA	long_date_pattern	dddd، d MMMM yyyy g
+ar-SA	short_time_pattern	h:mm tt
+ar-SA	long_time_pattern	h:mm:ss tt
+ar-SA	full_date_time_pattern	dddd، d MMMM yyyy g h:mm:ss tt
+ar-SA	month_day_pattern	d MMMM
+ar-SA	year_month_pattern	MMMM yyyy g

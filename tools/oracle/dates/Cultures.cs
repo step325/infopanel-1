@@ -12,7 +12,7 @@ internal static class Cultures
         ["", "en-US", "it-IT", "de-DE", "fr-FR", Artificial];
 
     /// Cultures whose own calendar is not the Gregorian one.
-    public static string[] OtherCalendars { get; private set; } = ["th-TH", "fa-IR"];
+    public static string[] OtherCalendars { get; private set; } = ["th-TH", "fa-IR", "ar-SA"];
 
     /// Replaces the lists with every culture of the machine: a wider check of the rules,
     /// too large to commit.

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for crates/ip-dotnet (casing module): prints what String.ToUpper() and
+       ToLower() of .NET 8 do under a culture. Argument: an output directory.
+       Unlike the dates oracle it keeps the ICU of the machine: the tables were made
+       with ICU 78, whose Unicode version has letters that ICU 72 does not know and
+       that the Rust standard library does change. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../numbers/Tsv.cs" Link="Tsv.cs" />
+  </ItemGroup>
+</Project>

@@ -142,6 +142,12 @@ pub(super) fn is_leap(year: u16) -> bool {
     year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
 }
 
+/// Position of a date in its Gregorian year, from 1. The month is from 1 to 12.
+pub(super) fn day_of_year(year: u16, month: u8, day: u8) -> u32 {
+    let before: u32 = (1..month).map(|m| u32::from(days_in_month(year, m))).sum();
+    before + u32::from(day)
+}
+
 /// Length of a Gregorian month.
 pub(super) fn days_in_month(year: u16, month: u8) -> u8 {
     match month {

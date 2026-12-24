@@ -3,8 +3,8 @@
 //! .NET maps one character at a time to one character, so the text never grows: `ß` and
 //! `ﬁ` stay as they are, where `str::to_uppercase` writes `SS` and `FI`.
 //!
-//! The `culture` of these functions is a .NET or system name, such as `it-IT` or `tr_TR`;
-//! the empty name is the invariant culture.
+//! The `culture` of these functions is a .NET or system name, such as `it-IT` or
+//! `tr_TR.UTF-8`; the empty name and `C` are the invariant culture.
 
 /// The three ways cultures treat the letter I.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -17,8 +17,10 @@ enum Casing {
 
 impl Casing {
     fn of(culture: &str) -> Self {
-        let language = culture.split(['-', '_']).next().unwrap_or(culture);
-        if culture.is_empty() {
+        // A system locale may end with its encoding, as in `C.UTF-8`.
+        let name = culture.split('.').next().unwrap_or(culture);
+        let language = name.split(['-', '_']).next().unwrap_or(name);
+        if name.is_empty() || name.eq_ignore_ascii_case("C") {
             Self::Invariant
         } else if ["tr", "az"]
             .iter()
