@@ -169,10 +169,26 @@ controlli_piattaforma() {
   echo "== test $crate, Windows (wine)"
   (
     prefisso_wine
+    # Come sul sistema di sviluppo: le prove di ip-app leggono gli SVG con l'aiutante.
+    if [ "$crate" = ip-app ]; then
+      cargo xwin build --target x86_64-pc-windows-msvc -p ip-svg -j 4
+    fi
     timeout 900 cargo xwin test "${windows[@]}"
     wineserver -k >/dev/null 2>&1 || true
   )
   saltato+=" (prove Windows di $crate eseguite SOLO SOTTO WINE)"
+  prove_con_finestre "$crate"
+}
+
+# Le prove che aprono finestre vere e muovono il mouse sono #[ignore]: il runner non le
+# esegue, e il codice che provano è solo compilato e controllato da clippy.
+prove_con_finestre() {
+  local file="crates/$1/tests/real_windows.rs" quante
+  [ -f "$file" ] || return 0
+  quante=$(grep -c '^#\[ignore' "$file" || true)
+  [ "$quante" -gt 0 ] || return 0
+  echo "SALTATE: $quante prove con finestre vere in $file (comando in testa al file)"
+  saltato+=" (SALTATE: $quante prove con finestre vere di $1, comando in testa a $file)"
 }
 
 # Le prove di ip-video con file veri escono subito, e passano, se ffmpeg non c'è.
@@ -196,8 +212,8 @@ for crate in "${crates[@]}"; do
   echo "== clippy $crate"
   cargo clippy -p "$crate" --all-targets -j 4 -- -D warnings
   echo "== test $crate"
-  # I test di ip-render leggono gli SVG con l'aiutante di ip-svg.
-  if [ "$crate" = ip-render ]; then
+  # I test di ip-render e di ip-app leggono gli SVG con l'aiutante di ip-svg.
+  if [ "$crate" = ip-render ] || [ "$crate" = ip-app ]; then
     cargo build -p ip-svg -j 4
   fi
   cargo test -p "$crate" -j 4

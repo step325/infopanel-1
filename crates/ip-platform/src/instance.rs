@@ -78,12 +78,17 @@ impl Instance {
     /// window, also for a request made before this call. It replaces the previous one.
     /// To be called as early as possible: a start waits [`ANSWER_WAIT`] for it.
     ///
-    /// The other start is told [`Answer::Shown`] when `show` returns, not if it panics.
-    /// For a hung window to be noticed, `show` may wait for the thread of the window,
-    /// with a time limit of its own. It must never wait without one: that thread may be
+    /// The other start is told [`Answer::Shown`] when `show` returns `true`, not when it
+    /// returns `false` or panics: that start then goes on waiting, and takes the place
+    /// of this one if it ends meanwhile. For a hung window to be noticed, `show` may
+    /// wait for the thread of the window, with a time limit of its own below
+    /// [`ANSWER_WAIT`]. It must never wait without one: that thread may be
     /// the one dropping the [`Instance`], which then waits two seconds for `show` and
     /// leaves it running.
-    pub fn on_show(&mut self, show: impl FnMut() + Send + 'static) -> Result<(), PlatformError> {
+    pub fn on_show(
+        &mut self,
+        show: impl FnMut() -> bool + Send + 'static,
+    ) -> Result<(), PlatformError> {
         self.listener = None;
         self.listener = Some(self.held.listen(Box::new(show))?);
         Ok(())
@@ -162,10 +167,11 @@ fn recorded_process(data: &Path) -> Option<u32> {
     text.trim().parse().ok()
 }
 
-/// Calls `show` for a request and says whether to answer it: not when it panicked, which
-/// must not end the listener, nor when the claim is being dropped meanwhile.
-fn serve(show: &mut dyn FnMut(), ending: &AtomicBool) -> bool {
-    let done = panic::catch_unwind(AssertUnwindSafe(show)).is_ok();
+/// Calls `show` for a request and says whether to answer it: not when it said it could
+/// not, nor when it panicked, which must not end the listener, nor when the claim is
+/// being dropped meanwhile.
+fn serve(show: &mut dyn FnMut() -> bool, ending: &AtomicBool) -> bool {
+    let done = panic::catch_unwind(AssertUnwindSafe(show)).unwrap_or(false);
     done && !ending.load(Ordering::SeqCst)
 }
 

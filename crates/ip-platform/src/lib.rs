@@ -25,7 +25,7 @@ pub use instance::{ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, in
 pub use monitor::{Monitor, Rect};
 pub use names::{apply_friendly_names, from_wide, picker_order};
 pub use placement::{
-    Placement, assign, choose, current_entry, monitor_at, pick, place, primary, remember,
+    Placement, assign, choose, current_entry, fill, monitor_at, pick, place, primary, remember,
 };
 pub use privilege::is_elevated;
 pub use startup::prepare_process;

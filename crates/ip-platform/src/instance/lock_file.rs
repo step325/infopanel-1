@@ -91,7 +91,7 @@ pub(super) fn claim(data: &Path, wait: Duration) -> Result<Found, PlatformError>
 impl Held {
     pub(super) fn listen(
         &self,
-        mut show: Box<dyn FnMut() + Send>,
+        mut show: Box<dyn FnMut() -> bool + Send>,
     ) -> Result<Listener, PlatformError> {
         let (stop, stopped) = channel::<()>();
         let ending = Arc::new(AtomicBool::new(false));

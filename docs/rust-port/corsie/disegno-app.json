@@ -110,6 +110,7 @@
     }
   ],
   "accettati": [
-    "ip-render:2.4,2.5"
+    "ip-render:2.4,2.5",
+    "ip-overlay:3.2"
   ]
 }

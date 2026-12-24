@@ -143,7 +143,7 @@ fn asked(stop: &OwnedHandle, show: &Weak<OwnedHandle>) -> bool {
 impl Held {
     pub(super) fn listen(
         &self,
-        mut show: Box<dyn FnMut() + Send>,
+        mut show: Box<dyn FnMut() -> bool + Send>,
     ) -> Result<Listener, PlatformError> {
         let failed = || system("listen for other starts");
         let (stop, _) = event(None, true).map_err(failed())?;
