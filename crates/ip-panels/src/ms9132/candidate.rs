@@ -59,11 +59,19 @@ impl Candidate {
         paths.collect()
     }
 
-    /// Whether a driver is saved with one of its interfaces, a name no other
-    /// bridge has.
-    pub fn is_saved_by_interface(&self, claims: &Claims) -> bool {
+    /// Whether another driver is saved with one of its interfaces, a name no
+    /// other bridge has. An identifier equal to `own`, the name of the driver
+    /// asking, is not another's.
+    pub fn is_saved_by_another(&self, claims: &Claims, own: &str) -> bool {
+        let others = self.interfaces().map(|info| &info.instance_id);
+        let mut others = others.filter(|id| !id.eq_ignore_ascii_case(own));
+        others.any(|id| claims.is_saved(id))
+    }
+
+    /// The panel size noted by the session that holds the bridge.
+    pub fn noted_size(&self, claims: &Claims) -> Option<(u32, u32)> {
         let mut interfaces = self.interfaces();
-        interfaces.any(|info| claims.is_saved(&info.instance_id))
+        interfaces.find_map(|info| claims.noted_size(&info.path))
     }
 
     /// The identifier of one interface, which no other bridge has.
@@ -93,10 +101,15 @@ pub(super) fn names(interfaces: &[&DeviceInfo]) -> Vec<String> {
     let serials: Vec<String> = ids.clone().filter_map(serial_id).collect();
     // What the C# saves when the HID interface has no serial number, whatever
     // the video one has (`JonsboPanelHelper.cs:74-85`).
+    // Without a HID interface listed, the video one has its say.
     let mut hids = ids.clone().filter(|info| info.kind == TransportKind::Hid);
-    let bare = hids
-        .all(|hid| serial(hid).is_none())
-        .then(|| NAME.to_owned());
+    let unnamed = match hids.next() {
+        Some(first) => std::iter::once(first)
+            .chain(hids)
+            .all(|hid| serial(hid).is_none()),
+        None => serials.is_empty(),
+    };
+    let bare = unnamed.then(|| NAME.to_owned());
     let instances = ids.map(|info| info.instance_id.clone());
     serials.into_iter().chain(bare).chain(instances).collect()
 }

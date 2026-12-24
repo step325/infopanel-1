@@ -64,8 +64,9 @@ fn a_homonym_in_use_is_not_passed_over() {
     );
     foreign.edids = ["vmax", "ds339"];
     foreign.broken = true;
-    // accepted: nobody else claims it, as the C# does. The busy DS339 is saved
-    // by its own interface, and the mute homonym is the one bridge left.
+    // accepted: no other driver saved it by its own identifier, as the C# does.
+    // The busy DS339 is saved by its own interface, and the mute homonym (or one
+    // of a third size) is the one bridge left.
     let both = twins("SAME");
     let mut left = row(
         "the mute homonym of a claimed one",

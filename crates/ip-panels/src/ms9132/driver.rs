@@ -4,7 +4,7 @@ use ip_transport::{BulkTransport, DeviceInfo, Endpoint, OutEndpoint, TransportKi
 
 use super::choice::take;
 use super::discovery::Ms9132Links;
-use super::opening::Taken;
+use super::opening::{Taken, note_size};
 use super::session::{Ms9132Session, describe};
 use super::startup::{Started, start};
 use super::video::Video;
@@ -140,6 +140,10 @@ impl PanelDriver for Ms9132Driver {
             self.variant.pixels,
             context,
         )?;
+        // What the startup read counts too, for a probe that got nothing.
+        if let Some(size) = started.edid.as_ref().and_then(|edid| edid.size) {
+            note_size(&taken.claims, size);
+        }
         self.tell(taken.serial.clone(), &started);
         let brightness = settings.brightness.min(100);
         Ok(Box::new(self.session(taken, &started, brightness)))

@@ -48,6 +48,13 @@ fn edid_of(kind: Ms9132Kind, size: Option<(u32, u32)>) -> Edid {
     }
 }
 
+/// Notes on every interface of a held bridge the size its panel said.
+pub(super) fn note_size(claims: &[Claim], size: (u32, u32)) {
+    for claim in claims {
+        claim.note_size(size);
+    }
+}
+
 /// What came of opening one bridge.
 pub(super) enum Opened {
     /// Another driver holds it.
@@ -67,15 +74,22 @@ pub(super) fn open(
     context: RunContext<'_>,
 ) -> Result<Opened, PanelError> {
     let Some(claims) = candidate.hold(&links.claims) else {
-        return Ok(Opened::Held);
+        // Who holds it has told whose panel it is, or it may be this one.
+        let noted = candidate.noted_size(&links.claims);
+        return Ok(match edid_of(kind, noted) {
+            Edid::Foreign => Opened::Foreign,
+            _ => Opened::Held,
+        });
     };
     let Some(video) = &candidate.bulk else {
         return Err(PanelError::NoVideoInterface);
     };
     let bulk = links.opener.open_bulk(video, VIDEO_INTERFACE, OPEN_TIMEOUT);
     let control = links.control(candidate, context);
-    if matches!(control, Err(PanelError::Stopped)) {
-        return Err(PanelError::Stopped);
+    match &control {
+        Err(PanelError::Stopped) => return Err(PanelError::Stopped),
+        Ok((_, Some(size))) => note_size(&claims, *size),
+        _ => {}
     }
     let edid = control.as_ref().map(|(_, size)| edid_of(kind, *size));
     if edid == Ok(Edid::Foreign) {

@@ -2,7 +2,9 @@
 
 use ip_panels::ms9132::{Ms9132Config, Ms9132Driver, Ms9132Kind};
 use ip_panels::{PanelError, PanelSession};
-use ip_transport::{DeviceInfo, TransportError, TransportKind};
+use ip_transport::{
+    DeviceInfo, DeviceOpener, FakeDevice, ReportId, Timeout, TransportError, TransportKind,
+};
 
 use super::{Bench, at, case, edid, queue, queue_startup, second_fake};
 
@@ -36,6 +38,8 @@ pub struct Row {
     pub reserved: Vec<String>,
     /// Name of a driver whose session is open before.
     pub held: Option<String>,
+    /// The panel of that driver, if not that of the row.
+    pub held_as: Option<Ms9132Kind>,
     /// The first opening of an interface fails.
     pub broken: bool,
     /// The fake that must get nothing at all, 1 or 2.
@@ -57,6 +61,7 @@ pub fn row(
         edids: ["ds339", "ds339"],
         reserved: Vec::new(),
         held: None,
+        held_as: None,
         broken: false,
         untouched: None,
     }
@@ -79,35 +84,72 @@ pub fn block_of(name: &str) -> Vec<u8> {
     block
 }
 
+/// Queues what the fake with this EDID answers to a driver of `kind`.
+fn replies(fake: &FakeDevice, block: &str, kind: Ms9132Kind) {
+    // The startup of the panel the block is of, else of the driver.
+    let startup = startup_of(match block {
+        "ds339" => Ms9132Kind::Ds339,
+        "vmax" => Ms9132Kind::Vmax46,
+        _ => kind,
+    });
+    // A probe that gets no reply, the startup then reading a DS339.
+    if block == "silent" {
+        fake.push_read_error(TransportError::Timeout { transferred: 0 });
+        queue_startup(fake, &edid("ds339"), &startup);
+    } else {
+        queue(fake, &block_of(block), &startup);
+    }
+}
+
+fn drain(bench: &Bench, n: usize, fake: &FakeDevice) {
+    let info = hid(n as u8, "", "-");
+    let timeout = Timeout::from_millis(1);
+    let mut channel = bench.opener.clone().open_hid(&info, timeout).unwrap();
+    while fake.remaining_replies() > 0 {
+        let _ = channel.get_feature(ReportId::Unnumbered, &mut [0; 8], timeout);
+    }
+}
+
+fn startup_of(kind: Ms9132Kind) -> Vec<String> {
+    match kind {
+        Ms9132Kind::Ds339 => case("ds339.txt", "native"),
+        Ms9132Kind::Vmax46 => case("vmax.txt", "default"),
+    }
+}
+
 fn driver(bench: &Bench, kind: Ms9132Kind, saved: &str) -> Ms9132Driver {
     let device_id = saved.to_owned();
     Ms9132Driver::new(Ms9132Config { kind, device_id }, bench.links())
 }
 
 impl Row {
+    /// The holder has probed the bridges it did not take: their replies are
+    /// queued anew for the driver of the row.
+    fn queue_again(&self, bench: &Bench, fakes: &[FakeDevice; 2]) {
+        for (n, (fake, block)) in fakes.iter().zip(self.edids).enumerate() {
+            if fake.sent().len() <= 5 {
+                drain(bench, n + 1, fake);
+                replies(fake, block, self.kind);
+            }
+        }
+    }
+
     /// What happens: the fake that got more than the probe, or the error.
     fn run(&self) -> Result<usize, PanelError> {
         let bench = Bench::new(self.kind);
         let fakes = [bench.panel.clone(), second_fake(&bench)];
         bench.enumerator.set_devices(self.listed.clone());
-        let startup = match self.kind {
-            Ms9132Kind::Ds339 => case("ds339.txt", "native"),
-            Ms9132Kind::Vmax46 => case("vmax.txt", "default"),
-        };
+        let holder = self.held_as.unwrap_or(self.kind);
         for (fake, block) in fakes.iter().zip(self.edids) {
-            // A probe that gets no reply, the startup then reading a DS339.
-            if block == "silent" {
-                fake.push_read_error(TransportError::Timeout { transferred: 0 });
-                queue_startup(fake, &edid("ds339"), &startup);
-            } else {
-                queue(fake, &block_of(block), &startup);
-            }
+            replies(fake, block, holder);
         }
         let saved = self.reserved.iter();
         let _reserved: Vec<_> = saved.map(|id| driver(&bench, self.kind, id)).collect();
         let _held: Option<Box<dyn PanelSession>> = self.held.as_ref().map(|id| {
-            let opened = bench.open_with(driver(&bench, self.kind, id), 100);
-            opened.ok().unwrap()
+            let opened = bench.open_with(driver(&bench, holder, id), 100);
+            let session = opened.ok().unwrap();
+            self.queue_again(&bench, &fakes);
+            session
         });
         if self.broken {
             bench.opener.fail_next(TransportError::AccessDenied);

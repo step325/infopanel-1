@@ -11,6 +11,9 @@ struct Paths {
     saved: Vec<String>,
     /// Held by an open session.
     open: Vec<String>,
+    /// The panel size read on a held path.
+    #[cfg(feature = "ms9132")]
+    sizes: Vec<(String, (u32, u32))>,
 }
 
 /// Shared by every driver of a family: one clone in each of their links.
@@ -25,7 +28,26 @@ pub(crate) struct Claim {
     open: bool,
 }
 
+#[cfg(feature = "ms9132")]
+impl Claim {
+    /// Notes the size the panel of a held path said.
+    pub(crate) fn note_size(&self, size: (u32, u32)) {
+        let mut paths = self.claims.paths();
+        paths.sizes.retain(|(path, _)| *path != self.path);
+        paths.sizes.push((self.path.clone(), size));
+    }
+}
+
 impl Claims {
+    /// The size noted by who holds the path.
+    #[cfg(feature = "ms9132")]
+    pub(crate) fn noted_size(&self, path: &str) -> Option<(u32, u32)> {
+        let path = path.to_ascii_lowercase();
+        let paths = self.paths();
+        let noted = paths.sizes.iter().find(|(held, _)| *held == path);
+        noted.map(|&(_, size)| size)
+    }
+
     fn paths(&self) -> MutexGuard<'_, Paths> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -100,6 +122,10 @@ impl Claims {
 impl Drop for Claim {
     fn drop(&mut self) {
         let mut paths = self.claims.paths();
+        #[cfg(feature = "ms9132")]
+        if self.open {
+            paths.sizes.retain(|(path, _)| *path != self.path);
+        }
         let list = match self.open {
             true => &mut paths.open,
             false => &mut paths.saved,

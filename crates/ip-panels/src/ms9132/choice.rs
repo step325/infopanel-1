@@ -19,6 +19,8 @@ struct Survey {
     unsure: bool,
     foreign: bool,
     driverless: bool,
+    /// All those left are saved by other drivers.
+    reserved: bool,
 }
 
 impl Survey {
@@ -26,7 +28,7 @@ impl Survey {
     /// opened: the one left is not taken because another does not answer now.
     /// `orphan` says that the name is also that of an interface of no bridge.
     fn choose(self, orphan: bool) -> Result<Taken, PanelError> {
-        if self.unsure || (orphan && self.mine.is_empty()) {
+        if self.unsure || orphan {
             return Err(PanelError::Ambiguous);
         }
         if self.held {
@@ -42,10 +44,14 @@ impl Survey {
         if fitting.len() > 1 {
             return Err(PanelError::Ambiguous);
         }
-        fitting.pop().ok_or(match (self.driverless, self.foreign) {
-            (true, _) => PanelError::NoVideoInterface,
-            (false, true) => PanelError::OtherFamily,
-            (false, false) => PanelError::NotFound,
+        fitting.pop().ok_or(if self.reserved {
+            PanelError::Busy
+        } else if self.driverless {
+            PanelError::NoVideoInterface
+        } else if self.foreign {
+            PanelError::OtherFamily
+        } else {
+            PanelError::NotFound
         })
     }
 }
@@ -74,6 +80,7 @@ fn survey(
     links: &mut Ms9132Links,
     kind: Ms9132Kind,
     bearing: &[&Candidate],
+    saved: &str,
     context: RunContext<'_>,
 ) -> Result<Survey, PanelError> {
     let mut survey = Survey::default();
@@ -93,11 +100,12 @@ fn survey(
             judged => left.push((candidate, judged)),
         }
     }
-    let choice = left.len() > 1;
-    for (candidate, judged) in left {
-        if !(choice && candidate.is_saved_by_interface(&links.claims)) {
-            survey.note(judged);
-        }
+    if left.len() > 1 {
+        left.retain(|(candidate, _)| !candidate.is_saved_by_another(&links.claims, saved));
+        survey.reserved = left.is_empty();
+    }
+    for (_, judged) in left {
+        survey.note(judged);
     }
     Ok(survey)
 }
@@ -139,5 +147,5 @@ pub(super) fn take(
     if bearing.is_empty() && !orphan {
         return only(links, kind, &bridges, context);
     }
-    survey(links, kind, &bearing, context)?.choose(orphan)
+    survey(links, kind, &bearing, saved, context)?.choose(orphan)
 }
