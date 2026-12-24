@@ -35,6 +35,7 @@ enum Raw {
     Commands,
     Tick,
     Monitors,
+    WorkArea,
     Pointer(HWND, PointerInput),
     CaptureLost(HWND),
     Key(HWND, KeyEvent),
@@ -72,6 +73,7 @@ impl Runtime {
             }
             Raw::Tick => engine.tick(now),
             Raw::Monitors => engine.monitors_changed(),
+            Raw::WorkArea => engine.work_area_changed(),
             Raw::Pointer(window, input) => {
                 if let Some(id) = engine.desktop().id_of(window) {
                     engine.pointer(id, input, now);

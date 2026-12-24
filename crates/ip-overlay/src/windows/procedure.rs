@@ -2,8 +2,9 @@
 
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    DefWindowProcW, HTCLIENT, WM_APP, WM_CAPTURECHANGED, WM_CLOSE, WM_DISPLAYCHANGE, WM_DPICHANGED,
-    WM_KEYDOWN, WM_KEYUP, WM_SETCURSOR, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER,
+    DefWindowProcW, HTCLIENT, SPI_SETWORKAREA, WM_APP, WM_CAPTURECHANGED, WM_CLOSE,
+    WM_DISPLAYCHANGE, WM_DPICHANGED, WM_KEYDOWN, WM_KEYUP, WM_SETCURSOR, WM_SETTINGCHANGE,
+    WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER,
 };
 
 use super::input::{key, pointer, set_cursor};
@@ -19,6 +20,9 @@ pub(super) unsafe extern "system" fn controller_procedure(
         WM_APP => post(Raw::Commands),
         WM_TIMER => post(Raw::Tick),
         WM_DISPLAYCHANGE => post(Raw::Monitors),
+        // A taskbar moved or resized changes only the work area, which Windows does not
+        // report as a change of the displays.
+        WM_SETTINGCHANGE if wparam == SPI_SETWORKAREA as WPARAM => post(Raw::WorkArea),
         // SAFETY: the parameters are those received.
         _ => return unsafe { DefWindowProcW(window, message, wparam, lparam) },
     }

@@ -4,25 +4,35 @@ use ip_model::{Guid, Profile};
 use ip_platform::{Placement, Rect, place};
 
 use super::Engine;
-use crate::window::{Presence, placed_anew, side};
+use crate::window::{Presence, layout, placed_anew, side};
 use crate::{Desktop, OverlayEvent};
 
 impl<D: Desktop> Engine<D> {
-    /// Lists the monitors again. When they cannot be had the last list stays, and the
-    /// reason is given back.
-    pub(super) fn list_monitors(&mut self) -> Option<String> {
-        match self.desktop.monitors() {
-            Ok(monitors) => {
-                self.monitors = monitors;
-                None
-            }
-            Err(error) => Some(error.to_string()),
+    /// The only place where the list of the monitors is replaced. When names or bounds
+    /// differ from the last one they were rearranged: the windows being dragged are
+    /// marked, the others are placed again, all but `placing`, which the caller places.
+    /// True when they were rearranged; a list that cannot be had changes nothing.
+    pub(super) fn refresh_monitors(&mut self, placing: Option<Guid>) -> Result<bool, String> {
+        let monitors = self.desktop.monitors().map_err(|error| error.to_string())?;
+        let rearranged = layout(&monitors) != layout(&self.monitors);
+        self.monitors = monitors;
+        if !rearranged {
+            return Ok(false);
         }
+        let all: Vec<Guid> = self.windows.keys().copied().collect();
+        for id in all {
+            match self.windows.get_mut(&id).and_then(|w| w.drag.as_mut()) {
+                Some(drag) => (drag.deferred, drag.rearranged) = (true, true),
+                None if placing != Some(id) => self.relocate(id),
+                None => {}
+            }
+        }
+        Ok(true)
     }
 
     /// Lists the monitors again for one window, telling it when they cannot be had.
-    pub(super) fn list_monitors_for(&mut self, id: Guid) {
-        if let Some(why) = self.list_monitors() {
+    pub(super) fn refresh_monitors_for(&mut self, id: Guid, placing: Option<Guid>) {
+        if let Err(why) = self.refresh_monitors(placing) {
             self.tell(id, OverlayEvent::Failed(why));
         }
     }
@@ -34,7 +44,7 @@ impl<D: Desktop> Engine<D> {
     pub fn update(&mut self, profile: Profile) {
         let id = profile.guid;
         if self.take_profile(profile) {
-            self.list_monitors_for(id);
+            self.refresh_monitors_for(id, Some(id));
             self.relocate(id);
         }
     }
@@ -72,37 +82,51 @@ impl<D: Desktop> Engine<D> {
         false
     }
 
-    /// Lists the monitors again and puts each window where its profile says, showing it
-    /// again when its monitor is back. A window being dragged waits for the release.
+    /// The system announced a change of the displays: the monitors are listed again and
+    /// every window that is not being dragged is put where its profile says, as the
+    /// system may have moved it (`SystemEvents_DisplaySettingsChanged`). A dragged one
+    /// waits for the release, unless the monitors were rearranged and its profile has
+    /// none left to be on, and then it is hidden at once.
     pub fn monitors_changed(&mut self) {
-        let failure = self.list_monitors();
+        let listed = self.refresh_monitors(None);
+        self.tell_all_if_unlisted(&listed);
+        let rearranged = matches!(listed, Ok(true));
         let all: Vec<Guid> = self.windows.keys().copied().collect();
         for id in all {
-            if let Some(why) = &failure {
-                self.tell(id, OverlayEvent::Failed(why.clone()));
-            }
-            if self.windows.get(&id).is_some_and(|w| w.drag.is_some()) {
-                self.rearranged(id);
-            } else {
+            let dragged = self.windows.get(&id).is_some_and(|w| w.drag.is_some());
+            // A rearrangement has placed the resting windows already.
+            let due = match dragged {
+                true => rearranged && self.has_no_monitor(id),
+                false => !rearranged,
+            };
+            if due {
                 self.relocate(id);
             }
         }
     }
 
-    /// The monitors changed under a drag: the pointer keeps the window until the
-    /// release, unless its profile has no monitor to be on, and then it is hidden.
-    pub(super) fn rearranged(&mut self, id: Guid) {
-        let Some(window) = self.windows.get_mut(&id) else {
+    /// The work area of a monitor changed, as a taskbar does: the monitors are listed
+    /// again, and no window moves unless they turn out to be rearranged.
+    pub fn work_area_changed(&mut self) {
+        let listed = self.refresh_monitors(None);
+        self.tell_all_if_unlisted(&listed);
+    }
+
+    fn tell_all_if_unlisted(&mut self, listed: &Result<bool, String>) {
+        let Err(why) = listed else {
             return;
         };
-        let Some(drag) = window.drag.as_mut() else {
-            return;
-        };
-        drag.deferred = true;
-        drag.rearranged = true;
-        if place(&self.monitors, &window.profile) == Placement::Hidden {
-            self.relocate(id);
+        let all: Vec<Guid> = self.windows.keys().copied().collect();
+        for id in all {
+            self.tell(id, OverlayEvent::Failed(why.clone()));
         }
+    }
+
+    /// Whether the profile of a window has no monitor to be on.
+    fn has_no_monitor(&self, id: Guid) -> bool {
+        self.windows
+            .get(&id)
+            .is_some_and(|window| place(&self.monitors, &window.profile) == Placement::Hidden)
     }
 
     /// Puts a window where its profile says with the monitors as last listed, hiding or

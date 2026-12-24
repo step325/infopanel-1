@@ -20,8 +20,8 @@ pub struct Engine<D> {
     desktop: D,
     listener: Box<dyn Listener>,
     windows: BTreeMap<Guid, Window>,
-    /// As last listed: at an opening, a placement, a change of the monitors or the end
-    /// of a drag.
+    /// As last listed, by [`Engine::refresh_monitors`] alone: at an opening, a
+    /// placement, a change of the monitors or the end of a drag.
     monitors: Vec<Monitor>,
     mouse: Option<input::Mouse>,
 }
@@ -77,18 +77,20 @@ impl<D: Desktop> Engine<D> {
     /// that was waiting for its monitor is shown if it is there now.
     pub fn open(&mut self, profile: Profile, source: Box<dyn FrameSource>) {
         let id = profile.guid;
-        self.list_monitors_for(id);
         if let Some(window) = self.windows.get_mut(&id) {
             window.source = source;
             window.drawn = None;
             if window.presence == Presence::Shown {
                 self.desktop.show(id);
             }
-            if self.take_profile(profile) {
+            let placing = self.take_profile(profile);
+            self.refresh_monitors_for(id, placing.then_some(id));
+            if placing {
                 self.relocate(id);
             }
             return;
         }
+        self.refresh_monitors_for(id, None);
         if let Err(error) = self.desktop.create(id, profile.topmost) {
             self.tell(id, OverlayEvent::Failed(error.to_string()));
             return;

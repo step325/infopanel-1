@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use ip_frame::Frame;
 use ip_model::Profile;
-use ip_platform::Rect;
+use ip_platform::{Monitor, Rect};
 
 use crate::{FrameSource, Gesture, MAX_SIDE};
 
@@ -31,12 +31,14 @@ pub(crate) struct Drag {
     /// A new place or size of the profile, or other monitors, arrived meanwhile: the
     /// window is placed at the end.
     pub deferred: bool,
-    /// The monitors changed and the pointer has not moved the window since.
+    /// The monitors were rearranged and the pointer has not moved the window since.
     pub rearranged: bool,
+    /// The monitors there were when it began.
+    pub seen: Layout,
 }
 
 impl Drag {
-    pub fn new(gesture: Gesture, start: Rect, now: Duration) -> Self {
+    pub fn new(gesture: Gesture, start: Rect, now: Duration, seen: Layout) -> Self {
         Self {
             gesture,
             start,
@@ -44,6 +46,7 @@ impl Drag {
             changed: now,
             deferred: false,
             rearranged: false,
+            seen,
         }
     }
 }
@@ -60,6 +63,17 @@ pub(crate) struct Window {
     pub drag: Option<Drag>,
     /// A failure has been told and nothing has succeeded since.
     pub failed: bool,
+}
+
+/// What of a list of monitors decides where windows go: names and bounds.
+pub(crate) type Layout = Vec<(String, Rect)>;
+
+/// The [`Layout`] of a list, the same however the system orders it.
+pub(crate) fn layout(monitors: &[Monitor]) -> Layout {
+    let named = |monitor: &Monitor| (monitor.device_name.clone(), monitor.bounds);
+    let mut all: Layout = monitors.iter().map(named).collect();
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    all
 }
 
 /// A width or height a window can have.

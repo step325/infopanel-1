@@ -8,14 +8,15 @@ use ip_platform::{Monitor, Placement, Rect, place, remember};
 
 use super::Engine;
 use crate::geometry::holds;
-use crate::window::Drag;
+use crate::window::{Drag, layout};
 use crate::{Desktop, Gesture, OverlayEvent, Placed, Point};
 
 impl<D: Desktop> Engine<D> {
     pub(super) fn begin(&mut self, id: Guid, now: Duration, gesture: impl FnOnce(Rect) -> Gesture) {
+        let seen = layout(&self.monitors);
         if let Some(window) = self.windows.get_mut(&id) {
             let rect = window.rect;
-            window.drag = Some(Drag::new(gesture(rect), rect, now));
+            window.drag = Some(Drag::new(gesture(rect), rect, now, seen));
         }
     }
 
@@ -52,6 +53,9 @@ impl<D: Desktop> Engine<D> {
 
     /// Ends the drag of a window and tells what is to be saved.
     pub(super) fn end(&mut self, id: Guid) {
+        // Read before the last look: a change found only now is not one that was told.
+        let drag = self.windows.get(&id).and_then(|w| w.drag.as_ref());
+        let unmoved = drag.is_some_and(|drag| drag.rearranged);
         self.look_again(id);
         let Some(window) = self.windows.get_mut(&id) else {
             return;
@@ -60,7 +64,13 @@ impl<D: Desktop> Engine<D> {
             return;
         };
         let resized = new_size(&mut window.profile, &drag, window.rect);
-        let moved = new_place(&mut window.profile, &self.monitors, &drag, window.rect);
+        let moved = new_place(
+            &mut window.profile,
+            &self.monitors,
+            &drag,
+            window.rect,
+            unmoved,
+        );
         for event in resized.into_iter().chain(moved) {
             self.tell(id, event);
         }
@@ -81,11 +91,7 @@ impl<D: Desktop> Engine<D> {
         if !due {
             return;
         }
-        let before = self.monitors.clone();
-        self.list_monitors_for(id);
-        if self.monitors != before {
-            self.rearranged(id);
-        }
+        self.refresh_monitors_for(id, None);
     }
 
     /// Esc: the window goes back to where the drag began and nothing of the drag is
@@ -120,13 +126,15 @@ fn new_size(profile: &mut Profile, drag: &Drag, rect: Rect) -> Option<OverlayEve
 
 /// Gives the profile the place the drag left, and says it. Nothing is saved of a click
 /// that moves nothing, where the original would give the profile the monitor it had only
-/// fallen back to; nor when the monitor of the profile is gone; nor of a position that is
-/// on no monitor because they changed and the pointer has not moved the window since.
+/// fallen back to; nor when the monitor of the profile is gone; nor when the monitors
+/// were rearranged and the pointer has not moved the window since (`unmoved`); nor of a
+/// position that was on a monitor which has gone and is on none now.
 fn new_place(
     profile: &mut Profile,
     monitors: &[Monitor],
     drag: &Drag,
     rect: Rect,
+    unmoved: bool,
 ) -> Option<OverlayEvent> {
     let corner = Point {
         x: rect.x,
@@ -134,7 +142,7 @@ fn new_place(
     };
     let still = (rect.x, rect.y) == (drag.start.x, drag.start.y);
     let gone = place(monitors, profile) == Placement::Hidden;
-    let lost = drag.rearranged && !monitors.iter().any(|m| holds(m.bounds, corner));
+    let lost = unmoved || left_behind(&drag.seen, monitors, corner);
     if still || gone || lost || !remember(profile, monitors, rect.x, rect.y) {
         return None;
     }
@@ -143,4 +151,14 @@ fn new_place(
         window_x: profile.window_x,
         window_y: profile.window_y,
     }))
+}
+
+/// Whether `at` was on a monitor that is not there any more, and no other holds it now.
+/// A point past the edges of monitors that are still there is not lost.
+fn left_behind(seen: &[(String, Rect)], now: &[Monitor], at: Point) -> bool {
+    let there = |name: &String| now.iter().any(|monitor| &monitor.device_name == name);
+    let was_on_one_gone = seen
+        .iter()
+        .any(|(name, bounds)| holds(*bounds, at) && !there(name));
+    was_on_one_gone && !now.iter().any(|monitor| holds(monitor.bounds, at))
 }

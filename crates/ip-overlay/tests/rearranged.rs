@@ -6,7 +6,7 @@
 
 mod common;
 
-use common::{Call, Rig, id, profile, rect, rig};
+use common::{Call, Rig, id, monitor, profile, rect, rig};
 use ip_overlay::{Key, KeyEvent, Modifiers, OverlayEvent};
 use ip_platform::Monitor;
 
@@ -24,6 +24,8 @@ fn a_resize_goes_on_through_a_change_of_the_monitors() {
     rig.press(2315, 345);
     rig.move_to(2365, 345, 10);
     rig.calls();
+    let third = monitor("3", rect(-1280, 0, 1280, 1024));
+    rig.engine.desktop().monitors.push(third);
     rig.engine.monitors_changed();
     assert_eq!(rig.calls(), []);
     rig.release(2365, 345, 20);
