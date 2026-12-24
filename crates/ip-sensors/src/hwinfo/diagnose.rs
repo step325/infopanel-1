@@ -5,7 +5,7 @@ use std::path::Path;
 use super::copy::stable_copy;
 use super::monitor::MAX_REMOTES;
 use super::scrub::scrub;
-use super::{Memory, MemorySource, Sample, SampleError};
+use super::{CodePage, Memory, MemorySource, Sample, SampleError};
 use crate::HwInfoKey;
 
 /// Most bytes taken from a memory whose header makes no sense.
@@ -16,8 +16,8 @@ const RAW_LIMIT: usize = 8 * 1024 * 1024;
 pub struct SampleReport {
     /// Connections saved.
     pub connections: Vec<i32>,
-    /// Connections saved as they were, because they could not be understood: their names
-    /// are not masked.
+    /// Connections that could not be understood: only the names of this PC are masked in
+    /// them, not the computer names and serial numbers of the sensor groups.
     pub not_cleaned: Vec<i32>,
 }
 
@@ -32,13 +32,14 @@ pub fn save_sample<S: MemorySource>(
         code_page: source.code_page_number(),
         memories: Vec::new(),
     };
+    let code_page = CodePage::from_number(sample.code_page).unwrap_or_default();
     let mut report = SampleReport {
         connections: Vec::new(),
         not_cleaned: Vec::new(),
     };
     let mut add = |remote: i32, memory: S::Memory| {
         let mut bytes = stable_copy(&memory).unwrap_or_else(|_| memory.copy(RAW_LIMIT));
-        if !scrub(&mut bytes, &private) {
+        if !scrub(&mut bytes, &private, code_page) {
             report.not_cleaned.push(remote);
         }
         report.connections.push(remote);

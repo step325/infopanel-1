@@ -4,29 +4,13 @@
 
 mod common;
 
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use common::monitor::{LOCAL, now};
+use common::sample::{Temp, holds};
 use common::{SAMPLE, block, name_group, pc, row};
 use ip_sensors::SensorStore;
 use ip_sensors::hwinfo::{CodePage, FakeSource, Monitor, Sample, SampleError, parse, save_sample};
-
-/// A file in the temporary directory, removed at the end of the test.
-struct Temp(PathBuf);
-
-impl Temp {
-    fn new(name: &str) -> Self {
-        let file = format!("ip-sensors-{}-{name}.bin", std::process::id());
-        Self(std::env::temp_dir().join(file))
-    }
-}
-
-impl Drop for Temp {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
-}
 
 #[test]
 fn a_saved_sample_reads_back_with_code_page_and_remotes() {
@@ -43,11 +27,6 @@ fn a_saved_sample_reads_back_with_code_page_and_remotes() {
     assert_eq!(sample.code_page, 1251);
     assert_eq!(sample.memories[0], (LOCAL, pc("System: X", 1.0)));
     assert_eq!(sample.memories[1], (1, pc("System: Y", 2.0)));
-}
-
-/// The bytes of `needle` occur somewhere in `bytes`.
-fn holds(bytes: &[u8], needle: &str) -> bool {
-    bytes.windows(needle.len()).any(|w| w == needle.as_bytes())
 }
 
 #[test]

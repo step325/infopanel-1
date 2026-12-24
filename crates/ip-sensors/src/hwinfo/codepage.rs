@@ -38,6 +38,12 @@ impl CodePage {
         let (text, _had_errors) = self.0.decode_without_bom_handling(&field[..end]);
         Arc::from(&*text)
     }
+
+    /// `text` in this code page; `None` if one of its characters is not in it.
+    pub(crate) fn encode(&self, text: &str) -> Option<Vec<u8>> {
+        let (bytes, _, unmappable) = self.0.encode(text);
+        (!unmappable).then(|| bytes.into_owned())
+    }
 }
 
 impl Default for CodePage {

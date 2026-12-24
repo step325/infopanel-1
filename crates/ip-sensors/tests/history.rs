@@ -1,5 +1,6 @@
 //! Graph history rules, deduced from reading InfoPanel/Drawing/GraphDraw.cs:84-195.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use ip_sensors::{
@@ -109,18 +110,24 @@ fn a_missing_hwinfo_or_libre_sensor_adds_zero() {
 }
 
 #[test]
-fn a_missing_or_textual_plugin_sensor_adds_nothing() {
+fn a_missing_textual_or_tabular_plugin_sensor_adds_nothing() {
     let (history, store) = (History::new(DEFAULT_INTERVAL), SensorStore::new());
     let missing = SensorId::Plugin("/p/missing".into());
     let text = SensorId::Plugin("/p/text".into());
     publish(&store, &text, Value::Text("12".into()));
+    let table = SensorId::Plugin("/p/table".into());
+    let tables = SensorStore::new();
+    publish(&tables, &table, Value::Table(Arc::default()));
     history.series(&missing);
     history.series(&text);
+    history.series(&table);
 
     history.sample_if_due(ms(1001), &store.snapshot());
+    history.sample_if_due(ms(2002), &tables.snapshot());
 
     assert!(history.series(&missing).is_empty());
     assert!(history.series(&text).is_empty());
+    assert!(history.series(&table).is_empty());
 }
 
 #[test]

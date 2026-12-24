@@ -8,8 +8,10 @@ use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 
 use super::connection::{SharedStatus, read_status};
-use super::copy::{CopyError, stable_copy};
-use super::{CodePage, Connection, HwInfoStatus, LayoutError, MemorySource, OpenError, parse};
+use super::copy::stable_copy;
+use super::{
+    CodePage, Connection, HwInfoStatus, Layout, LayoutError, MemorySource, ReadError, parse,
+};
 use crate::{BlockKey, HwInfoKey, SensorStore};
 
 /// Pause between two ticks while connected.
@@ -42,7 +44,7 @@ pub struct Monitor<S> {
     store: Arc<SensorStore>,
     links: BTreeMap<i32, Link>,
     ticks_since_probe: u32,
-    local_error: Option<OpenError>,
+    local_error: Option<ReadError>,
     status: SharedStatus,
 }
 
@@ -134,20 +136,11 @@ impl<S: MemorySource> Monitor<S> {
     }
 
     fn read(&mut self, remote: i32) -> Outcome {
-        let opened = self.source.open(remote);
+        let loaded = self.load(remote);
         if remote == HwInfoKey::LOCAL {
-            self.local_error = opened.as_ref().err().copied();
+            self.local_error = loaded.as_ref().err().cloned();
         }
-        let Ok(memory) = opened else {
-            return Outcome::Missing;
-        };
-        let code_page = CodePage::from_number(self.source.code_page_number()).unwrap_or_default();
-        let layout = match stable_copy(&memory) {
-            Ok(bytes) => parse(&bytes, code_page),
-            Err(CopyError::Layout(error)) => Err(error),
-            Err(CopyError::Torn) => return Outcome::Unreadable,
-        };
-        match layout {
+        match loaded {
             Ok(layout) => {
                 let first = layout.sensors.first().map(|group| &*group.name_default);
                 let link = Link {
@@ -159,9 +152,17 @@ impl<S: MemorySource> Monitor<S> {
                     .publish(BlockKey::HwInfo(remote), layout.entries(remote));
                 Outcome::Live
             }
-            Err(LayoutError::Dead) => Outcome::Dead,
+            Err(ReadError::Open(_)) => Outcome::Missing,
+            Err(ReadError::Layout(LayoutError::Dead)) => Outcome::Dead,
             Err(_) => Outcome::Unreadable,
         }
+    }
+
+    /// Opens, copies and parses the memory of one connection.
+    fn load(&mut self, remote: i32) -> Result<Layout, ReadError> {
+        let memory = self.source.open(remote)?;
+        let code_page = CodePage::from_number(self.source.code_page_number()).unwrap_or_default();
+        Ok(parse(&stable_copy(&memory)?, code_page)?)
     }
 
     /// Removes a connection; without the local one the remote ones go too.
@@ -179,7 +180,7 @@ impl<S: MemorySource> Monitor<S> {
         let connections = self.links.values().map(|l| l.connection.clone()).collect();
         let status = HwInfoStatus {
             connections,
-            local_error: self.local_error,
+            local_error: self.local_error.clone(),
         };
         *self.status.write().unwrap_or_else(PoisonError::into_inner) = status;
     }

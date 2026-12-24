@@ -2,6 +2,22 @@
 
 use thiserror::Error;
 
+use super::OpenError;
+
+/// Why the memory of a connection could not be read.
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum ReadError {
+    /// It could not be opened.
+    #[error(transparent)]
+    Open(#[from] OpenError),
+    /// It is dead, or not laid out as expected.
+    #[error(transparent)]
+    Layout(#[from] LayoutError),
+    /// HWiNFO kept writing while it was being copied.
+    #[error("the shared memory changed during every copy")]
+    Busy,
+}
+
 /// One of the two arrays described by the header.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Region {

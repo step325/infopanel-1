@@ -12,7 +12,7 @@ use std::sync::Arc;
 use common::monitor::{LOCAL, now};
 use common::{pc, put_u32};
 use ip_sensors::SensorStore;
-use ip_sensors::hwinfo::{Memory, MemorySource, Monitor, OpenError};
+use ip_sensors::hwinfo::{Memory, MemorySource, Monitor, OpenError, ReadError};
 
 /// Memory whose poll time changes at each of the first `writes` copies.
 struct Busy {
@@ -75,4 +75,5 @@ fn memory_that_never_holds_still_is_not_published() {
     monitor.tick();
 
     assert!(!store.snapshot().hwinfo_available());
+    assert_eq!(monitor.status().local_error, Some(ReadError::Busy));
 }

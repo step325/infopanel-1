@@ -5,9 +5,11 @@
 
 mod common;
 
-use common::monitor::{LOCAL, monitor, now};
-use common::{DEAD, HEADER, LIVE, pc, put_u32};
-use ip_sensors::hwinfo::{MAX_BAD_ROUNDS, OpenError, POLL_INTERVAL, RETRY_DELAY};
+use common::monitor::{LOCAL, id, monitor, now};
+use common::{DEAD, GROUP, HEADER, LIVE, pc, put_u32};
+use ip_sensors::hwinfo::{
+    LayoutError, MAX_BAD_ROUNDS, OpenError, POLL_INTERVAL, RETRY_DELAY, ReadError, Region,
+};
 use std::time::Duration;
 
 fn dead() -> Vec<u8> {
@@ -37,7 +39,8 @@ fn without_hwinfo_nothing_is_published_and_the_retry_comes_later() {
 
     assert!(!store.snapshot().hwinfo_available());
     assert!(monitor.status().connections.is_empty());
-    assert_eq!(monitor.status().local_error, Some(OpenError::Missing));
+    let missing = ReadError::Open(OpenError::Missing);
+    assert_eq!(monitor.status().local_error, Some(missing));
 }
 
 #[test]
@@ -52,6 +55,23 @@ fn readings_are_published_at_the_first_tick_and_refreshed_at_the_next() {
     assert_eq!(monitor.tick(), POLL_INTERVAL);
     assert_eq!(now(&store, LOCAL), Some(2.0));
     assert_eq!(monitor.status().local_error, None);
+}
+
+/// Deviation from C#, which keeps the unit and name of the first read.
+#[test]
+fn a_unit_changed_while_connected_is_taken_with_its_value() {
+    let (source, store, mut monitor) = monitor();
+    source.set(LOCAL, pc("a", 45.0));
+    monitor.tick();
+
+    let mut changed = pc("a", 113.0);
+    changed[HEADER + GROUP + 268] = b'F';
+    source.set(LOCAL, changed);
+    monitor.tick();
+
+    let snapshot = store.snapshot();
+    let reading = snapshot.get(&id(LOCAL)).unwrap();
+    assert_eq!((&*reading.unit, reading.now()), ("F", Some(113.0)));
 }
 
 #[test]
@@ -82,6 +102,8 @@ fn dead_memory_is_dropped_and_never_connected() {
 
     assert_eq!(monitor.tick(), RETRY_DELAY);
     assert!(!store.snapshot().hwinfo_available());
+    let dead = ReadError::Layout(LayoutError::Dead);
+    assert_eq!(monitor.status().local_error, Some(dead));
 }
 
 #[test]
@@ -107,10 +129,16 @@ fn unreadable_memory_is_not_connected_until_it_reads() {
 
     assert_eq!(monitor.tick(), RETRY_DELAY);
     assert!(!store.snapshot().hwinfo_available());
+    let strange = ReadError::Layout(LayoutError::StrideTooSmall {
+        region: Region::Readings,
+        stride: 8,
+    });
+    assert_eq!(monitor.status().local_error, Some(strange));
 
     source.set(LOCAL, pc("a", 1.0));
     monitor.tick();
     assert_eq!(now(&store, LOCAL), Some(1.0));
+    assert_eq!(monitor.status().local_error, None);
 }
 
 #[test]
@@ -136,5 +164,6 @@ fn a_refused_open_is_reported() {
 
     monitor.tick();
 
-    assert_eq!(monitor.status().local_error, Some(OpenError::Failed(5)));
+    let refused = ReadError::Open(OpenError::Failed(5));
+    assert_eq!(monitor.status().local_error, Some(refused));
 }

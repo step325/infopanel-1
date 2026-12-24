@@ -10,6 +10,7 @@ mod reading;
 mod relink;
 mod snapshot;
 mod store;
+mod table;
 
 pub use history::{CAPACITY, DEFAULT_INTERVAL, History};
 pub use id::{HwInfoKey, SensorId, SensorSource};
@@ -17,3 +18,4 @@ pub use reading::{Numbers, Reading, Value};
 pub use relink::relink_hwinfo;
 pub use snapshot::{BlockKey, Snapshot};
 pub use store::SensorStore;
+pub use table::{Cell, Table};

@@ -3,7 +3,7 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use super::OpenError;
+use super::ReadError;
 use crate::HwInfoKey;
 
 /// What the reader can tell the interface.
@@ -11,8 +11,8 @@ use crate::HwInfoKey;
 pub struct HwInfoStatus {
     /// Connections being read, the local one first.
     pub connections: Vec<Connection>,
-    /// Why the local memory could not be opened at the last attempt.
-    pub local_error: Option<OpenError>,
+    /// Why the local memory could not be read at the last attempt; `None` if it was.
+    pub local_error: Option<ReadError>,
 }
 
 /// Status shared between the reader thread and its owner.

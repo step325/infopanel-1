@@ -1,6 +1,15 @@
 //! A copy of the memory that HWiNFO did not change while it was being made.
 
-use super::{Header, LayoutError, Memory};
+use super::{Header, LayoutError, Memory, ReadError};
+
+impl From<CopyError> for ReadError {
+    fn from(error: CopyError) -> Self {
+        match error {
+            CopyError::Layout(error) => Self::Layout(error),
+            CopyError::Torn => Self::Busy,
+        }
+    }
+}
 
 const ATTEMPTS: usize = 3;
 

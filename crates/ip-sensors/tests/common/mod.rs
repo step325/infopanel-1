@@ -3,6 +3,7 @@
 #![allow(dead_code)]
 
 pub mod monitor;
+pub mod sample;
 
 pub const LIVE: u32 = 0x5369_5748;
 pub const DEAD: u32 = 0x4445_4144;

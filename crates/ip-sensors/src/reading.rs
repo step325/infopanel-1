@@ -2,6 +2,8 @@
 
 use std::sync::Arc;
 
+use crate::Table;
+
 /// Latest state of one sensor. Turning it into text is not done here.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Reading {
@@ -9,7 +11,7 @@ pub struct Reading {
     pub name: Arc<str>,
     /// Quantity measured, named as the source names it (for example `Temperature`).
     pub kind: Arc<str>,
-    /// Unit as given by the source; empty for text.
+    /// Unit as given by the source; empty for text and tables.
     pub unit: Arc<str>,
     /// The value itself.
     pub value: Value,
@@ -22,6 +24,8 @@ pub enum Value {
     Number(Numbers),
     /// A text published by a plugin.
     Text(Arc<str>),
+    /// A table published by a plugin.
+    Table(Arc<Table>),
 }
 
 /// The numbers of a measurement.
@@ -38,11 +42,11 @@ pub struct Numbers {
 }
 
 impl Reading {
-    /// Current value of a measurement; `None` for text.
+    /// Current value of a measurement; `None` for text and tables.
     pub fn now(&self) -> Option<f64> {
         match &self.value {
             Value::Number(numbers) => Some(numbers.now),
-            Value::Text(_) => None,
+            Value::Text(_) | Value::Table(_) => None,
         }
     }
 }

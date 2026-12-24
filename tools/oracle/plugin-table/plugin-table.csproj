@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- From the workspace root: dotnet run -c Release with this project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <RootNamespace>PluginTableOracle</RootNamespace>
+  </PropertyGroup>
+  <!-- The original sources, compiled as they are. -->
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel.Plugins/IPluginData.cs" />
+    <Compile Include="../../../InfoPanel.Plugins/IPluginSensor.cs" />
+    <Compile Include="../../../InfoPanel.Plugins/IPluginTable.cs" />
+    <Compile Include="../../../InfoPanel.Plugins/IPluginText.cs" />
+    <Compile Include="../../../InfoPanel/Monitors/PluginProxies/ProxyPluginSensor.cs" />
+    <Compile Include="../../../InfoPanel/Monitors/PluginProxies/ProxyPluginTable.cs" />
+    <Compile Include="../../../InfoPanel/Monitors/PluginProxies/ProxyPluginText.cs" />
+  </ItemGroup>
+</Project>
