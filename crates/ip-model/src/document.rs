@@ -1,14 +1,14 @@
 //! The frame every file of the program shares, and `profiles/{guid}.xml`: the list of
 //! the display items of a profile.
 
-use crate::xml::{XmlContent, XmlElement, emit, parse};
+use crate::xml::{XSI, XmlContent, XmlElement, emit, parse};
 use crate::{DisplayItem, ModelError};
 
 const ROOT: &str = "ArrayOfDisplayItem";
 const BOM: &str = "\u{feff}";
 const DECLARATION: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>";
 const NAMESPACES: [(&str, &str); 2] = [
-    ("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance"),
+    ("xmlns:xsi", XSI),
     ("xmlns:xsd", "http://www.w3.org/2001/XMLSchema"),
 ];
 
@@ -117,16 +117,27 @@ pub(crate) fn read_root(
     Ok((root, format))
 }
 
+/// The attributes of a root, with the namespaces the content may use added when `xsi`
+/// is not among them.
+fn declared(mut attributes: Vec<(String, String)>) -> Vec<(String, String)> {
+    let has = |attributes: &[(String, String)], name| attributes.iter().any(|(k, _)| k == name);
+    if !has(&attributes, NAMESPACES[0].0) {
+        for (name, value) in NAMESPACES {
+            if !has(&attributes, name) {
+                attributes.push((name.to_owned(), value.to_owned()));
+            }
+        }
+    }
+    attributes
+}
+
 /// Writes a document with its declaration and the namespaces of its root.
 pub(crate) fn write_root(name: &str, content: XmlContent, format: &FileFormat) -> Vec<u8> {
     let newline = match format.newline {
         Newline::Lf => "\n",
         Newline::CrLf => "\r\n",
     };
-    let mut attributes = format.root_attributes.clone();
-    if !attributes.iter().any(|(key, _)| key == NAMESPACES[0].0) {
-        attributes = FileFormat::unix().root_attributes;
-    }
+    let attributes = declared(format.root_attributes.clone());
     let root = XmlElement::new(name, attributes, content);
     let mut out = String::new();
     if format.bom {

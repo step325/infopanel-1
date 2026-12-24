@@ -4,7 +4,7 @@ mod common;
 
 use common::{assert_kept, assert_read_like_dotnet, case_items, forget, load, parse, text_of};
 use ip_model::{
-    DisplayItem, DonutItem, GaugeImage, GaugeItem, HttpImageItem, SensorImageItem,
+    DisplayItem, DisplayItems, DonutItem, GaugeImage, GaugeItem, HttpImageItem, SensorImageItem,
     write_display_items,
 };
 
@@ -57,23 +57,48 @@ fn the_items_of_groups_are_normalized() {
     assert_read_like_dotnet("group_children_setters", items);
 }
 
-/// Deduced from the analysis: the true count is written, where .NET keeps a wrong one
-/// that follows the items. What .NET ignores among them is kept and not counted.
+/// The counts written for the groups of a list.
+fn counts(list: &DisplayItems) -> Vec<String> {
+    let text = String::from_utf8(write_display_items(list)).unwrap_or_default();
+    let count = |line: &str| {
+        let value = line.trim().strip_prefix("<DisplayItemsCount>")?;
+        Some(value.strip_suffix("</DisplayItemsCount>")?.to_owned())
+    };
+    text.lines().filter_map(count).collect()
+}
+
+/// Observed: .NET keeps a wrong count that follows the items, and replaces one that
+/// precedes them. What it ignores among them is kept and not counted.
 #[test]
-fn the_count_of_a_group_is_recalculated() {
-    let mut items = normalized("group_count");
-    let Some(DisplayItem::Group(group)) = items.first_mut() else {
-        panic!("{items:?}");
+fn a_wrong_count_of_a_group_is_read_like_dotnet() {
+    let mut list = load("oracle/read_group_count.in.xml");
+    assert_eq!(counts(&list), ["7", "7"]);
+    list.normalize();
+    assert_eq!(counts(&list), ["7", "1"]);
+    let Some(DisplayItem::Group(group)) = list.items.first() else {
+        panic!("{list:?}");
     };
     assert!(matches!(group.items.get(1), Some(DisplayItem::Opaque(o))
         if o.element().name() == "Stranger"));
-    group.items.remove(1);
-    let expected = text_of("oracle/read_group_count.out.xml").replace(
-        "<DisplayItemsCount>7</DisplayItemsCount>",
-        "<DisplayItemsCount>1</DisplayItemsCount>",
-    );
-    let written = common::saved_as(items, ip_model::FileFormat::unix());
-    assert_eq!(written, expected);
+}
+
+/// Deduced from `GroupDisplayItem.cs`: the count follows the items once they change. A
+/// file without one is not given one before that.
+#[test]
+fn the_count_of_a_group_is_kept_until_its_items_change() {
+    let source = text_of("oracle/read_group_count.out.xml");
+    let without = source.replace("    <DisplayItemsCount>7</DisplayItemsCount>\n", "");
+    assert_ne!(without, source);
+    for (text, before) in [(&source, vec!["7", "1"]), (&without, vec!["1"])] {
+        assert_kept(text);
+        let mut list = parse(text);
+        assert_eq!(counts(&list), before);
+        let Some(DisplayItem::Group(group)) = list.items.first_mut() else {
+            panic!("{list:?}");
+        };
+        group.items.push(DisplayItem::Text(Default::default()));
+        assert_eq!(counts(&list), ["2", "1"]);
+    }
 }
 
 /// Deduced: a file whose radius disagrees with its width is kept until normalized, and

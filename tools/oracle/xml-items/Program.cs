@@ -26,10 +26,12 @@ Unknown.Write(At("unknown.xml"), "\r\n");
 foreach (var (name, items) in ImageValues.All.Concat(ShapeValues.All)) Files.Write(At($"{name}.xml"), items);
 Colors.Write(At("layer_colors.tsv"));
 
-foreach (var (name, body) in ReadCases.All.Concat(ImageCases.All).Concat(ChartCases.All))
+var bodies = ReadCases.All.Concat(ImageCases.All).Concat(ChartCases.All)
+    .Select(c => (c.Key, ReadCases.Root + c.Value + "</ArrayOfDisplayItem>"));
+foreach (var (name, document) in bodies.Concat(NamespaceCases.All.Select(c => (c.Key, c.Value))))
 {
     var input = At($"read_{name}.in.xml");
-    File.WriteAllText(input, ReadCases.Root + body + "</ArrayOfDisplayItem>");
+    File.WriteAllText(input, document);
     try
     {
         Files.Write(At($"read_{name}.out.xml"), Files.Read(input), "\n");

@@ -12,6 +12,7 @@ mod group;
 mod guide;
 mod image;
 mod image_items;
+mod layout;
 pub(crate) mod normalize;
 mod opaque;
 mod other_name;
@@ -34,7 +35,7 @@ pub use chart_items::{BarItem, GraphItem};
 pub use donut::{DonutItem, ReadRadius};
 pub use enums::{GradientType, GraphType, ImageType, SensorType, SensorValueType, ShapeType};
 pub use gauge::{GaugeImage, GaugeItem};
-pub use group::GroupItem;
+pub use group::{GroupItem, ReadCount};
 pub use guide::GuideItem;
 pub use image::ImageProperties;
 pub use image_items::{HttpImageItem, ImageItem, SensorImageItem};
@@ -47,6 +48,7 @@ pub use table::TableSensorItem;
 pub use text::{CalendarItem, ClockItem, TextItem};
 
 const TAG: &str = "DisplayItem";
+/// The attribute written for the type of an item.
 const TYPE: &str = "xsi:type";
 
 /// The typed items: each with its variant, its struct and the name of its C# class.
@@ -73,7 +75,7 @@ macro_rules! display_items {
             }
 
             pub(crate) fn from_element(element: &XmlElement) -> Self {
-                let typed = match element.attribute(TYPE).filter(|_| element.name() == TAG) {
+                let typed = match element.xsi_attribute("type").filter(|_| element.name() == TAG) {
                     $(Some(stringify!($class)) => properties::read(element).map(Self::$variant),)+
                     _ => return Self::opaque(element, None),
                 };
@@ -81,12 +83,15 @@ macro_rules! display_items {
             }
 
             pub(crate) fn to_element(&self) -> XmlElement {
-                let (class, children) = match self {
-                    $(Self::$variant(item) => (stringify!($class), properties::write(item)),)+
+                let (class, children, layout) = match self {
+                    $(Self::$variant(item) => {
+                        (stringify!($class), properties::write(item), &item.layout)
+                    })+
                     Self::Opaque(item) => return item.element.clone(),
                 };
                 let attributes = vec![(TYPE.to_owned(), class.to_owned())];
                 XmlElement::new(TAG, attributes, XmlContent::Elements(children))
+                    .with_attributes(layout.attributes())
             }
         }
     };

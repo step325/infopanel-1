@@ -4,7 +4,7 @@
 
 use ip_model::{
     DisplayItem, DisplayItems, FileFormat, GaugeImage, ImageItem, ItemBase, Layout, Listed,
-    PanelDevice, PanelModel, ReadRadius, Settings, TextStyle, read_display_items,
+    PanelDevice, PanelModel, ReadCount, ReadRadius, Settings, TextStyle, read_display_items,
     write_display_items,
 };
 
@@ -67,6 +67,7 @@ pub fn forget(mut item: DisplayItem) -> DisplayItem {
         DisplayItem::Guide(it) => it.layout = Layout::default(),
         DisplayItem::Group(it) => {
             it.layout = Layout::default();
+            it.read_count = ReadCount::default();
             it.items = it.items.drain(..).map(forget).collect();
         }
         DisplayItem::Opaque(_) => {}

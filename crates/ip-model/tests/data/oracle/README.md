@@ -6,6 +6,8 @@ settings of `SharedModel.SaveDisplayItems`. `\r\n` is set explicitly, as on Wind
 `*_lf.xml` and `read_*.out.xml` use `\n`. The `read_*.in.xml` files are hand written;
 their `.out.xml` is what the program reads from them, saved again (`error` when it
 refuses the file). The default font of the oracle is fixed to `Arial`.
+`read_prefix_rewritten.in.xml` (`NamespaceCases.cs`) is, byte for byte, what the Rust writes
+for `read_prefix.in.xml`: its `.out.xml` shows that .NET reads the two the same way.
 
 `layer_colors.tsv` says which texts the setter of `LayerColor` accepts (`SKColor.Parse`
 of SkiaSharp 3.119.2), with tab and line feed written `\t` and `\n`.

@@ -1,6 +1,5 @@
 //! An element kept as it is.
 
-use super::TYPE;
 use crate::ItemError;
 use crate::xml::XmlElement;
 
@@ -14,7 +13,7 @@ pub struct OpaqueItem {
 impl OpaqueItem {
     /// The .NET class name the element declares.
     pub fn type_name(&self) -> Option<&str> {
-        self.element.attribute(TYPE)
+        self.element.xsi_attribute("type")
     }
 
     /// Why an item of a type the model knows could not be read.

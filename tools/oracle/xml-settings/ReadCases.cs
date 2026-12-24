@@ -39,6 +39,14 @@ internal static class ReadCases
         ("settings_any_order",
             "<Version>120</Version><HotkeyBindings><HotkeyBinding><Key>A</Key><Extra>1</Extra></HotkeyBinding>" +
             "<HotkeyBinding /></HotkeyBindings><Stranger><Child>x</Child></Stranger><UiScale>1.2</UiScale>"),
+        // Texts .NET reads and then saves under another spelling.
+        ("settings_hotkey_texts",
+            "<HotkeyBindings><HotkeyBinding><ModifierKeys /><Key>Enter</Key></HotkeyBinding>" +
+            "<HotkeyBinding><ModifierKeys>Control\nAlt</ModifierKeys><Key>PageDown</Key></HotkeyBinding>" +
+            "</HotkeyBindings><StopwatchHotkeyStartModifiers>Windows Shift</StopwatchHotkeyStartModifiers>" +
+            "<StopwatchHotkeyStartKey>PrintScreen</StopwatchHotkeyStartKey>" +
+            "<StopwatchHotkeyStopModifiers>None Alt</StopwatchHotkeyStopModifiers>" +
+            "<StopwatchHotkeyStopKey>Oem3</StopwatchHotkeyStopKey>"),
     };
 
     // Texts for the element of an enum: which ones are read, and as what.

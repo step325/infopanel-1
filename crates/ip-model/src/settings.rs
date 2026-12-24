@@ -83,10 +83,23 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// What the program changes while loading: the autosave delay stays in 1 to 60,
-    /// and an old name of a panel model becomes the current one.
+    /// Part of what the program changes while loading: the autosave delay stays in 1
+    /// to 60, an old name of a panel model becomes the current one, and the texts of
+    /// the hotkeys that are understood get the spelling of .NET, which refuses the
+    /// whole file for some others (`Control, Alt`).
+    ///
+    /// Not done here, and left to the migrations of `ip-store`: moving to the Lian Li
+    /// list the Turing devices whose identifier is that of a Lian Li panel, dropping
+    /// the Lian Li devices whose identifier is then already there, and the changes
+    /// that follow from [`Settings::version`] (`ConfigModel.LoadSettings`).
     pub fn normalize(&mut self) {
         self.devices.normalize();
+        for listed in &mut self.hotkey_bindings {
+            if let Listed::Known(binding) = listed {
+                binding.normalize();
+            }
+        }
+        self.stopwatch.normalize();
         let delay = &mut self.editor.autosave_idle_seconds;
         *delay = (*delay).clamp(1, 60);
     }

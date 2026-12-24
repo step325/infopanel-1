@@ -150,7 +150,7 @@ fn layer_colors_are_accepted_like_dotnet() {
         let (input, kept) = line.rsplit_once('\t').unwrap();
         let input = input.replace("\\t", "\t").replace("\\n", "\n");
         let xml = format!(
-            "<ArrayOfDisplayItem xmlns:xsi=\"x\"><DisplayItem xsi:type=\"ImageDisplayItem\">\
+            "<ArrayOfDisplayItem><DisplayItem xsi:type=\"ImageDisplayItem\">\
              <LayerColor>{input}</LayerColor></DisplayItem></ArrayOfDisplayItem>"
         );
         let items = read_display_items(xml.as_bytes()).unwrap().items;

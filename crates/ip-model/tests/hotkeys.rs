@@ -3,8 +3,10 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 mod common;
 
-use common::{data, text_of};
-use ip_model::{Guid, HotkeyBinding, Key, Listed, Modifiers, read_settings, write_settings};
+use common::{data, forget_settings, text_of};
+use ip_model::{
+    FileFormat, Guid, HotkeyBinding, Key, Listed, Modifiers, read_settings, write_settings,
+};
 
 fn bindings(name: &str) -> Vec<HotkeyBinding> {
     let settings = read_settings(&data(name)).unwrap();
@@ -108,4 +110,37 @@ fn what_cannot_be_understood_is_kept() {
         String::from_utf8(write_settings(&settings)).unwrap(),
         source
     );
+}
+
+/// Observed (`read_settings_hotkey_texts`): .NET saves each text under its own
+/// spelling, which `normalize` asks for.
+#[test]
+fn normalized_hotkey_texts_are_written_as_dotnet_writes_them() {
+    let case = "oracle/config/read_settings_hotkey_texts";
+    let mut settings = read_settings(&data(&format!("{case}.in.xml"))).unwrap();
+    settings.normalize();
+    let written = write_settings(&forget_settings(settings, FileFormat::unix()));
+    let expected = text_of(&format!("{case}.out.xml"));
+    assert_eq!(String::from_utf8(written).unwrap(), expected);
+}
+
+/// Observed: .NET refuses the whole file for commas (`modifier_reads.tsv`), as the
+/// Linux port writes them. Deduced: what is not understood is left as it is.
+#[test]
+fn commas_are_gone_once_normalized() {
+    let source = text_of("oracle/config/settings_custom.xml")
+        .replace(">Alt Control<", ">Control, Alt<")
+        .replace(">Control Shift<", ">Control,Shift<")
+        .replace("<Key>F12<", "<Key>F99<")
+        .replace(">Alt Control Shift Windows<", ">Ctrl, Alt<");
+    let mut settings = read_settings(source.as_bytes()).unwrap();
+    let kept = write_settings(&settings);
+    assert_eq!(String::from_utf8(kept).unwrap(), source);
+    settings.normalize();
+    let first = &settings.hotkey_bindings[0];
+    assert!(matches!(first, Listed::Known(b)
+        if b.modifier_keys == "Alt Control" && b.key == "F99"));
+    let second = &settings.hotkey_bindings[1];
+    assert!(matches!(second, Listed::Known(b) if b.modifier_keys == "Ctrl, Alt"));
+    assert_eq!(settings.stopwatch.start.modifiers, "Control Shift");
 }

@@ -7,12 +7,10 @@ use super::color::is_color;
 use super::donut::ReadRadius;
 use super::enums::XmlName;
 use super::gauge::{self, GaugeImage};
-use super::group;
+use super::group::{self, ReadCount};
 use crate::ItemError;
 use crate::field::Field;
 use crate::xml::XmlElement;
-
-const NIL: &str = "xsi:nil";
 
 /// Why a value was refused.
 enum Refused {
@@ -68,8 +66,8 @@ pub(crate) enum Slot<'a> {
     Images(&'a mut Vec<GaugeImage>),
     /// The items of a group.
     Items(&'a mut Vec<DisplayItem>),
-    /// The number of items of a group: what the file says is ignored.
-    Count(usize),
+    /// The number of items of a group, with what the file said.
+    Count(&'a mut ReadCount, usize),
     /// A property that reads and writes its whole element.
     Field(&'a mut dyn Field),
 }
@@ -94,7 +92,7 @@ impl Slot<'_> {
         match self {
             Self::Images(images) => *images = gauge::read_images(element),
             Self::Items(items) => *items = group::read_items(element),
-            Self::Count(_) => {}
+            Self::Count(count, _) => count.read(element.text()),
             Self::Field(field) => field.read(element)?,
             Self::Nullable(value) if is_nil(element).map_err(refused)? => *value = None,
             slot => {
@@ -115,7 +113,7 @@ impl Slot<'_> {
                     *value = Some(text.to_owned());
                 }
             }
-            Self::Fixed(_) | Self::Images(_) | Self::Items(_) | Self::Count(_) => {}
+            Self::Fixed(_) | Self::Images(_) | Self::Items(_) | Self::Count(..) => {}
             // Read whole, before the text is looked at.
             Self::Field(_) => {}
             Self::Positive(_)
@@ -170,6 +168,6 @@ impl Slot<'_> {
 
 /// Whether the element says it holds no value, as .NET reads `xsi:nil`.
 fn is_nil(element: &XmlElement) -> Result<bool, Refused> {
-    let nil = element.attribute(NIL).map(xml::parse_bool);
+    let nil = element.xsi_attribute("nil").map(xml::parse_bool);
     Ok(nil.transpose()?.unwrap_or(false))
 }

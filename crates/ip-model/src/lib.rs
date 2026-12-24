@@ -6,6 +6,10 @@
 //! Reading is tolerant, writing is faithful: a file written by .NET, read and written
 //! back untouched, comes out byte for byte the same. What the C# program changes while
 //! reading is applied only on request, by the `normalize` methods.
+//!
+//! One limit, for documents made by hand or by other programs, since `XmlSerializer`
+//! writes neither: comments are dropped, and so is the text of an element that also has
+//! child elements.
 
 mod document;
 mod error;
@@ -26,7 +30,7 @@ pub use ip_dotnet::xml::Guid;
 pub use item::{
     BarItem, CalendarItem, ChartProperties, ClockItem, DisplayItem, DonutItem, GaugeImage,
     GaugeItem, GradientType, GraphItem, GraphType, GroupItem, GuideItem, HttpImageItem, ImageItem,
-    ImageProperties, ImageType, ItemBase, Layout, OpaqueItem, ReadRadius, SensorBinding,
+    ImageProperties, ImageType, ItemBase, Layout, OpaqueItem, ReadCount, ReadRadius, SensorBinding,
     SensorImageItem, SensorItem, SensorType, SensorValueType, ShapeItem, ShapeType,
     TableSensorItem, TextItem, TextStyle,
 };

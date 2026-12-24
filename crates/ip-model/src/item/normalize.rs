@@ -29,8 +29,9 @@ fn gauge(gauge: &mut GaugeItem) {
 
 impl DisplayItem {
     /// Makes the item what the program holds after reading it: colors get their `#`
-    /// where the program adds it, and the radius of a donut imposes its size. The items
-    /// of a group and the images of a gauge are included.
+    /// where the program adds it, the radius of a donut imposes its size, and a group
+    /// drops a number of items that the program counts again. The items of a group and
+    /// the images of a gauge are included.
     pub fn normalize(&mut self) {
         match self {
             Self::Text(it) => mark([&mut it.style.color]),
@@ -55,7 +56,10 @@ impl DisplayItem {
                 mark([&mut it.gradient_color]);
             }
             Self::Donut(it) => donut(it),
-            Self::Group(it) => it.items.iter_mut().for_each(Self::normalize),
+            Self::Group(it) => {
+                it.read_count.normalize();
+                it.items.iter_mut().for_each(Self::normalize);
+            }
             // The program takes their colors as they are.
             Self::Shape(_) | Self::Guide(_) | Self::Opaque(_) => {}
         }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="TextDisplayItem">
+    <Name>a</Name>
+    <Extra i:nil="true" />
+  </DisplayItem>
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Threshold xsi:nil="true" />
+    <Threshold2>5</Threshold2>
+  </DisplayItem>
+</ArrayOfDisplayItem>

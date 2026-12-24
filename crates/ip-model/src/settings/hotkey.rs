@@ -6,8 +6,20 @@ use ip_dotnet::xml::Guid;
 use crate::item::properties::{Layout, Properties};
 use crate::item::slot::Slot;
 use crate::listed::Tagged;
+use crate::{Key, Modifiers};
 
 const NONE: &str = "None";
+
+/// Gives the texts of a hotkey the spelling .NET writes; one that is not understood
+/// stays as it is.
+fn respell(modifiers: &mut String, key: &mut String) {
+    if let Some(read) = Modifiers::from_xml(modifiers) {
+        *modifiers = read.to_xml();
+    }
+    if let Some(read) = Key::from_xml(key) {
+        read.name().clone_into(key);
+    }
+}
 
 /// A key with its modifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +59,12 @@ impl StopwatchHotkeys {
         "StopwatchHotkeyResetModifiers",
         "StopwatchHotkeyResetKey",
     ];
+
+    pub(super) fn normalize(&mut self) {
+        for shortcut in [&mut self.start, &mut self.stop, &mut self.reset] {
+            respell(&mut shortcut.modifiers, &mut shortcut.key);
+        }
+    }
 
     pub(super) fn slot(&mut self, name: &str) -> Option<Slot<'_>> {
         Some(Slot::Text(match name {
@@ -91,6 +109,12 @@ impl Default for HotkeyBinding {
             profile_guid: Guid::default(),
             layout: Layout::default(),
         }
+    }
+}
+
+impl HotkeyBinding {
+    pub(super) fn normalize(&mut self) {
+        respell(&mut self.modifier_keys, &mut self.key);
     }
 }
 

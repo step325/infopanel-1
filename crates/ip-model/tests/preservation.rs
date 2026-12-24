@@ -74,6 +74,33 @@ fn a_property_read_from_the_file_stays_when_it_returns_to_default() {
     assert!(lines.contains(&"<ShowUnit>true</ShowUnit>".to_owned()));
 }
 
+/// Deduced: attributes the model does not know stay on the item and on its
+/// properties, a local namespace declaration among them.
+#[test]
+fn unknown_attributes_are_kept() {
+    let head = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ArrayOfDisplayItem \
+        xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" \
+        xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n";
+    let items = [
+        "  <DisplayItem xsi:type=\"TextDisplayItem\" version=\"2\" xmlns:e=\"urn:e\">",
+        "    <Name lang=\"it\">a</Name>",
+        "    <e:Extra />",
+        "  </DisplayItem>",
+        "  <DisplayItem xsi:type=\"GraphDisplayItem\">",
+        "    <Threshold xsi:nil=\"true\" why=\"x\" />",
+        "  </DisplayItem>",
+        "  <DisplayItem xsi:type=\"GaugeDisplayItem\">",
+        "    <Images a=\"1\">",
+        "      <ImageDisplayItem>",
+        "        <FilePath b=\"2\">c.png</FilePath>",
+        "      </ImageDisplayItem>",
+        "    </Images>",
+        "  </DisplayItem>",
+        "</ArrayOfDisplayItem>",
+    ];
+    assert_kept(&format!("{head}{}", items.join("\n")));
+}
+
 /// Deduced from the Linux sources: its extra block sits between `EntryId` and
 /// `LibreSensorId` and must stay there.
 #[test]

@@ -1,7 +1,7 @@
 use quick_xml::events::{BytesRef, BytesStart, Event};
 use quick_xml::{Reader, XmlVersion, escape};
 
-use super::{XmlContent, XmlElement};
+use super::{XSI, XmlContent, XmlElement};
 use crate::ModelError;
 
 /// Real files nest a handful of levels; the limit protects the recursive writer.
@@ -10,6 +10,8 @@ const MAX_DEPTH: usize = 64;
 /// An element whose end tag has not been read yet.
 struct Open {
     element: XmlElement,
+    /// Prefixes bound to the XSI namespace inside the element.
+    xsi: Vec<String>,
     text: String,
     children: Vec<XmlElement>,
 }
@@ -26,19 +28,49 @@ impl Open {
     }
 }
 
-#[derive(Default)]
 struct Tree {
     open: Vec<Open>,
     root: Option<XmlElement>,
+    /// Prefixes outside the root: a `xsi` that is not declared is still taken for it,
+    /// and gets its declaration when written.
+    outside: Vec<String>,
 }
 
 impl Tree {
+    fn new() -> Self {
+        Self {
+            open: Vec::new(),
+            root: None,
+            outside: vec!["xsi".to_owned()],
+        }
+    }
+
+    /// The element of a tag, and the XSI prefixes that hold inside it.
+    fn element(&self, tag: &BytesStart) -> Result<(XmlElement, Vec<String>), ModelError> {
+        let mut element = element(tag)?;
+        let parent = self.open.last().map_or(&self.outside, |open| &open.xsi);
+        let mut xsi = parent.clone();
+        for (name, value) in element.attributes() {
+            let Some(prefix) = name.strip_prefix("xmlns:") else {
+                continue;
+            };
+            xsi.retain(|bound| bound != prefix);
+            if value == XSI {
+                xsi.push(prefix.to_owned());
+            }
+        }
+        element.resolve_xsi(&xsi);
+        Ok((element, xsi))
+    }
+
     fn start(&mut self, tag: &BytesStart) -> Result<(), ModelError> {
         if self.open.len() >= MAX_DEPTH {
             return Err(ModelError::TooDeep);
         }
+        let (element, xsi) = self.element(tag)?;
         self.open.push(Open {
-            element: element(tag)?,
+            element,
+            xsi,
             text: String::new(),
             children: Vec::new(),
         });
@@ -66,7 +98,10 @@ impl Tree {
     fn event(&mut self, event: Event) -> Result<(), ModelError> {
         match event {
             Event::Start(tag) => self.start(&tag),
-            Event::Empty(tag) => self.attach(element(&tag)?),
+            Event::Empty(tag) => {
+                let (element, _) = self.element(&tag)?;
+                self.attach(element)
+            }
             Event::End(_) => {
                 let open = self.open.pop().ok_or(ModelError::Unbalanced)?;
                 self.attach(open.close())
@@ -83,7 +118,7 @@ impl Tree {
 /// Parses a document whose line ends are already `\n`, and returns its root.
 pub(crate) fn parse(text: &str) -> Result<XmlElement, ModelError> {
     let mut reader = Reader::from_str(text);
-    let mut tree = Tree::default();
+    let mut tree = Tree::new();
     loop {
         match reader.read_event().map_err(syntax)? {
             Event::Eof => break,

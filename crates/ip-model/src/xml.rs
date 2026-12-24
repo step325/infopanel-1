@@ -7,6 +7,9 @@ mod parse;
 pub(crate) use emit::emit;
 pub(crate) use parse::parse;
 
+/// The namespace of `xsi:type` and `xsi:nil`.
+pub(crate) const XSI: &str = "http://www.w3.org/2001/XMLSchema-instance";
+
 /// What an element holds.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum XmlContent {
@@ -24,6 +27,8 @@ pub struct XmlElement {
     name: String,
     attributes: Vec<(String, String)>,
     content: XmlContent,
+    /// Which attributes are in the XML Schema instance namespace (`type`, `nil`).
+    xsi: Vec<usize>,
 }
 
 impl XmlElement {
@@ -32,11 +37,55 @@ impl XmlElement {
         attributes: Vec<(String, String)>,
         content: XmlContent,
     ) -> Self {
-        Self {
+        let mut element = Self {
             name: name.into(),
             attributes,
             content,
+            xsi: Vec::new(),
+        };
+        element.resolve_xsi(&["xsi"]);
+        element
+    }
+
+    /// Notes which attributes are in the XSI namespace: those with one of the prefixes
+    /// bound to it where the element stands.
+    pub(crate) fn resolve_xsi(&mut self, prefixes: &[impl AsRef<str>]) {
+        let is_xsi = |(name, _): &(String, String)| {
+            let prefix = name.split_once(':').map(|(prefix, _)| prefix);
+            prefix.is_some_and(|prefix| prefixes.iter().any(|p| p.as_ref() == prefix))
+        };
+        let attributes = self.attributes.iter().enumerate();
+        self.xsi = attributes
+            .filter_map(|(index, a)| is_xsi(a).then_some(index))
+            .collect();
+    }
+
+    /// The value of the XSI attribute called `local`, under whatever prefix.
+    pub(crate) fn xsi_attribute(&self, local: &str) -> Option<&str> {
+        let attributes = self.xsi.iter().filter_map(|&i| self.attributes.get(i));
+        let mut named = attributes.filter(|(name, _)| {
+            let found = name.split_once(':').map(|(_, found)| found);
+            found == Some(local)
+        });
+        named.next().map(|(_, value)| value.as_str())
+    }
+
+    /// The attributes to write again as read: all but those of XSI, which follow from
+    /// what the element holds.
+    pub(crate) fn kept_attributes(&self) -> Vec<(String, String)> {
+        let attributes = self.attributes.iter().enumerate();
+        let kept = attributes.filter(|(index, _)| !self.xsi.contains(index));
+        kept.map(|(_, attribute)| attribute.clone()).collect()
+    }
+
+    /// The element with these attributes after its own, which win over them.
+    pub(crate) fn with_attributes(mut self, more: &[(String, String)]) -> Self {
+        for (name, value) in more {
+            if self.attribute(name).is_none() {
+                self.attributes.push((name.clone(), value.clone()));
+            }
         }
+        self
     }
 
     /// The tag name, prefix included.
