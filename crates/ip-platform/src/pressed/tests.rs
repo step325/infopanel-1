@@ -1,6 +1,8 @@
 use ip_model::Modifiers;
 
-use super::{PressedKey, pressed_of};
+#[cfg(windows)]
+use super::pressed_from_message;
+use super::{PressedKey, is_system_chord, pressed_of};
 
 const KEYDOWN: u32 = 0x0100;
 const KEYUP: u32 = 0x0101;
@@ -54,4 +56,36 @@ fn a_repeat_a_modifier_and_what_is_no_code_are_no_press() {
     for code in modifiers.into_iter().chain(0xA0..=0xA5).chain([0, 0x141]) {
         assert_eq!(pressed_of(KEYDOWN, code, 1, none), None, "{code:#x}");
     }
+}
+
+#[test]
+fn only_alt_f4_alt_space_and_f10_are_chords_of_the_window() {
+    let cases = [
+        (0x73, [true, false, false, false], true),
+        (0x20, [true, false, false, false], true),
+        (0x79, [false, false, false, false], true),
+        (0x73, [false, false, false, false], false),
+        (0x73, [true, true, false, false], false),
+        (0x20, [false, true, false, false], false),
+        (0x79, [false, false, true, false], false),
+        (0x41, [true, false, false, false], false),
+    ];
+    for (code, [alt, control, shift, windows], expected) in cases {
+        let modifiers = Modifiers {
+            alt,
+            control,
+            shift,
+            windows,
+        };
+        let press = PressedKey { code, modifiers };
+        assert_eq!(is_system_chord(press), expected, "{press:?}");
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn a_message_is_read_with_the_modifiers_of_the_system() {
+    assert_eq!(pressed_from_message(KEYUP, 0x41, 1), None);
+    let told = pressed_from_message(KEYDOWN, 0x41, 1);
+    assert_eq!(told.map(|press| press.code), Some(0x41));
 }

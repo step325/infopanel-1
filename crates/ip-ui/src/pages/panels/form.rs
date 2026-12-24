@@ -103,7 +103,7 @@ fn selectors(ui: &mut Ui, screen: &mut Screen<'_>, targets: Vec<Target>) {
 fn capture(ui: &mut Ui, screen: &mut Screen<'_>) {
     let chord = screen.view.hotkey.chord.as_ref();
     let shown = chord.map_or_else(|| text::EMPTY.to_owned(), display);
-    let capture = capture_box(ui, text::HOTKEY, &shown, screen.backend);
+    let capture = capture_box(ui, text::HOTKEY, &shown, screen);
     // `GotFocus` of the original forgets the combination.
     if capture.entered {
         screen.view.hotkey.chord = None;

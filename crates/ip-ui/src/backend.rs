@@ -88,18 +88,18 @@ pub trait Backend {
     fn listen_addresses(&mut self) -> Vec<Ipv4Addr>;
 
     /// The oldest press not given yet, then forgotten; `None` when there are no more.
-    /// While a box captures a hotkey it is asked every round until it answers `None`.
+    /// It is asked until it answers `None` in every round that leaves no event for a later
+    /// one, and in no other: by a box that has the focus, or, with none, to forget what was
+    /// pressed.
     ///
     /// `egui` does not tell the keypad from the main keyboard, the signs of the layout,
     /// Ctrl+Insert from Ctrl+C, the Windows key, or what AltGr holds. Where this answers,
     /// what `egui` says of the keyboard is ignored from then on; where it never does, the
     /// combination is guessed from `egui`.
     ///
-    /// The program hands [`crate::run`] a [`crate::EventLoopBuilderHook`] that calls
-    /// `with_msg_hook` of `winit`; that hook reads the `MSG` it is given, passes
-    /// `message`, `wParam` and `lParam` to `ip_platform::pressed_from_message`, puts a
-    /// press at the back of a queue (dropping the oldest beyond a few) and returns
-    /// `false`. This method takes from the front of that queue.
+    /// The queue is filled by the hook of the messages that the program hands to
+    /// [`crate::run`]: see there for its whole rule, system chords included. This method
+    /// takes from the front of that queue.
     fn take_pressed_key(&mut self) -> Option<PressedKey>;
 
     /// The PawnIO driver of this computer.

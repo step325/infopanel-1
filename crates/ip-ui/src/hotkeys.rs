@@ -4,6 +4,7 @@
 mod capture;
 mod events;
 mod names;
+mod round;
 mod taken;
 mod virtual_codes;
 
@@ -13,6 +14,7 @@ use crate::PanelFamily;
 use crate::text::hotkeys as text;
 
 pub(crate) use capture::capture_box;
+pub(crate) use round::{begin_round, end_round, stop_listening};
 
 /// `DeviceType` of the panels of a family. The original writes the first four and
 /// `Vmax`; the others are ours.

@@ -113,6 +113,40 @@ fn a_stepping_button_held_down_stays_in_one_frame() {
     }
 }
 
+/// The box clicked takes the focus in a frame before the one of the press.
+#[test]
+fn a_press_after_the_mouse_button_waits_for_the_next_frame() {
+    let (k, let_go) = (stroke(Key::K, true), stroke(Key::K, false));
+    let paste = Event::Paste("x".to_owned());
+    let cases = [
+        (
+            vec![button(false), k.clone()],
+            vec![vec![button(false)], vec![k.clone()]],
+        ),
+        (
+            vec![button(true), k.clone()],
+            vec![vec![button(true)], vec![k.clone()]],
+        ),
+        // `egui-winit` says these instead of the key.
+        (
+            vec![button(false), paste.clone()],
+            vec![vec![button(false)], vec![paste]],
+        ),
+        (
+            vec![button(false), Event::Copy],
+            vec![vec![button(false)], vec![Event::Copy]],
+        ),
+        (
+            vec![button(false), let_go.clone()],
+            vec![vec![button(false), let_go]],
+        ),
+        (vec![k.clone(), button(false)], vec![vec![k, button(false)]]),
+    ];
+    for (events, expected) in cases {
+        assert_eq!(slices(events.clone()), expected, "{events:?}");
+    }
+}
+
 #[test]
 fn what_waits_goes_before_what_arrives_later() {
     let mut frames = Frames::default();

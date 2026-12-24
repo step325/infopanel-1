@@ -17,7 +17,7 @@ pub(crate) use view::View;
 use crate::pages::{self, Screen};
 use crate::state::AppState;
 use crate::window::{Facts, Window};
-use crate::{Backend, Page, Waker, dialog, number};
+use crate::{Backend, Page, Waker, dialog, hotkeys, number};
 
 /// The interface over a state and a backend.
 pub struct UiApp<B> {
@@ -97,6 +97,7 @@ impl<B: Backend> UiApp<B> {
         // Nothing is on the screen: no preview is needed.
         if facts.minimized || self.window.hidden() {
             self.state.want_no_picture();
+            hotkeys::stop_listening(&self.state);
         }
         // The original drops the selection when the window is minimized.
         if facts.minimized {
@@ -146,13 +147,16 @@ impl<B: Backend> UiApp<B> {
         let ctx = ui.ctx().clone();
         number::before_drawing(&ctx, &mut self.state, self.drawn);
         menu::show(ui, &mut self.state);
+        let batch_ends = !self.frames.waiting();
         let mut screen = self.screen();
+        hotkeys::begin_round(&mut screen, batch_ends);
         if screen.state.page() != Page::Design && screen.view.design.shown.is_some() {
             pages::leave(&mut screen);
         }
         screen.view.enter(screen.state.page(), screen.backend);
         CentralPanel::default().show(ui, |ui| pages::show(ui, &mut screen));
         dialog::show(ui.ctx(), &mut screen);
+        hotkeys::end_round(&mut screen);
         let fresh = std::mem::take(&mut screen.state.notices);
         screen.view.toasts.show(ui.ctx(), fresh);
         screen.view.thumbnails.keep(&screen.state.thumbnails);

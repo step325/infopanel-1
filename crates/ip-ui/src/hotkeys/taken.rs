@@ -9,6 +9,7 @@ use ip_model::{Modifiers, Shortcut};
 
 use super::events::chord;
 use super::virtual_codes::name_of_code;
+use crate::pages::Screen;
 use crate::{Backend, PressedKey};
 
 /// `VK_TAB`.
@@ -51,11 +52,24 @@ fn leave(ui: &Ui, response: &Response) {
     ui.memory_mut(|memory| memory.move_focus(FocusDirection::Next));
 }
 
-/// The last combination of these presses. The focus moves in the round that has the Tab
-/// of `egui`, which may come after this one: earlier, `egui` would move it once more.
-fn from_system(ui: &Ui, response: &Response, presses: &[PressedKey]) -> Option<Taken> {
-    let leaving_id = response.id.with("leaving");
-    let mut leaving = ui.data(|data| data.get_temp(leaving_id).unwrap_or(false));
+/// What is left of a Tab between rounds: told by the system, told by `egui`.
+fn tab_ids(response: &Response) -> [Id; 2] {
+    ["leaving", "tabbed"].map(|name| response.id.with(name))
+}
+
+/// The last combination of these presses. The focus moves once both the system and `egui`
+/// have told the Tab: earlier, `egui` would move it once more. Its event may be in a round
+/// before the one that takes the presses, or after it.
+fn from_system(
+    ui: &Ui,
+    response: &Response,
+    presses: &[PressedKey],
+    batch_ends: bool,
+) -> Option<Taken> {
+    let [leaving_id, tabbed_id] = tab_ids(response);
+    let kept = |id| ui.data(|data| data.get_temp(id).unwrap_or(false));
+    let mut leaving = kept(leaving_id);
+    let tabbed = kept(tabbed_id) || ui.input(|input| bare_tab(&input.events));
     let mut last = None;
     for press in presses {
         if leaving {
@@ -67,11 +81,13 @@ fn from_system(ui: &Ui, response: &Response, presses: &[PressedKey]) -> Option<T
             last = Some(shortcut(press.modifiers, name));
         }
     }
-    if leaving && ui.input(|input| bare_tab(&input.events)) {
+    let leaves = leaving && tabbed;
+    if leaves {
         leave(ui, response);
         leaving = false;
     }
     ui.data_mut(|data| data.insert_temp(leaving_id, leaving));
+    ui.data_mut(|data| data.insert_temp(tabbed_id, tabbed && !leaves && !batch_ends));
     last.map(|shortcut| Taken {
         shortcut,
         guessed: false,
@@ -98,27 +114,36 @@ fn from_egui(ui: &Ui, response: &Response) -> Option<Taken> {
     })
 }
 
-/// The combination of this round. In the round the box takes the focus (`entered`) what
+pub(super) fn drain(backend: &mut dyn Backend) -> Vec<PressedKey> {
+    std::iter::from_fn(|| backend.take_pressed_key()).collect()
+}
+
+/// The combination of this round. While events wait for a later round (`batch_ends` not
+/// yet), the presses stay in the queue, which is full from the first round. In the round the box takes the focus (`entered`) what
 /// arrives was pressed before it had it, and is dropped. Once the system has told a
 /// press, what `egui` says of the keyboard is not heard again: it may come later.
 pub(super) fn taken(
     ui: &Ui,
     response: &Response,
-    backend: &mut dyn Backend,
+    screen: &mut Screen<'_>,
     entered: bool,
 ) -> Option<Taken> {
-    let presses: Vec<_> = std::iter::from_fn(|| backend.take_pressed_key()).collect();
-    let told_id = Id::unique("the system tells what is pressed");
-    let told = !presses.is_empty() || ui.data(|data| data.get_temp(told_id).unwrap_or(false));
-    ui.data_mut(|data| data.insert_temp(told_id, told));
+    let presses = if screen.view.batch_ends {
+        drain(screen.backend)
+    } else {
+        Vec::new()
+    };
+    screen.view.system_tells |= !presses.is_empty();
     if entered {
-        ui.data_mut(|data| data.remove::<bool>(response.id.with("leaving")));
+        for id in tab_ids(response) {
+            ui.data_mut(|data| data.remove::<bool>(id));
+        }
         // The filter of the focus holds from the second round: have it before a press.
         ui.ctx().request_repaint();
         return None;
     }
-    if told {
-        from_system(ui, response, &presses)
+    if screen.view.system_tells {
+        from_system(ui, response, &presses, screen.view.batch_ends)
     } else {
         from_egui(ui, response)
     }

@@ -3,7 +3,8 @@
 //! The text box reads its text while it is drawn, and whoever acts on such an event before
 //! or after that would take the two in the wrong order. A change of the modifiers does
 //! not join what the mouse did before it: egui reads them as they are at the end of the
-//! frame. What follows waits for the next frame.
+//! frame. A key pressed after a button of the mouse waits too: a box takes the focus in
+//! the frame of the click, and the press is for it. What follows waits for the next frame.
 //! Known limit: what waits is lost if the program closes, as no frame is left to give it.
 
 use eframe::egui::{Context, Event, Key};
@@ -68,6 +69,15 @@ fn repeats(last: Option<&Event>, next: &Event) -> bool {
     step(next).is_some() && last.and_then(step) == step(next)
 }
 
+/// Whether a key was pressed; `egui-winit` says some of them as what they ask for.
+fn strikes(event: &Event) -> bool {
+    match event {
+        Event::Copy | Event::Cut | Event::Paste(_) => true,
+        Event::Key { pressed, .. } => *pressed,
+        _ => false,
+    }
+}
+
 /// Whether the event may change what a text box holds.
 fn types(event: &Event) -> bool {
     match event {
@@ -81,14 +91,18 @@ fn types(event: &Event) -> bool {
 fn slices(events: Vec<Event>) -> Vec<Vec<Event>> {
     let mut done = Vec::new();
     let mut slice = Vec::new();
-    let (mut typed, mut closed, mut pointed) = (false, false, false);
+    let (mut typed, mut closed, mut pointed, mut buttoned) = (false, false, false, false);
     for event in events {
-        let apart = closed || (typed && closes(&event)) || (pointed && modifies(&event));
+        let apart = closed
+            || (typed && closes(&event))
+            || (pointed && modifies(&event))
+            || (buttoned && strikes(&event));
         if apart && !repeats(slice.last(), &event) {
             done.push(std::mem::take(&mut slice));
-            (typed, closed, pointed) = (false, false, false);
+            (typed, closed, pointed, buttoned) = (false, false, false, false);
         }
         pointed |= points(&event);
+        buttoned |= matches!(event, Event::PointerButton { .. });
         typed |= types(&event);
         closed |= closes(&event);
         slice.push(event);
@@ -124,10 +138,15 @@ impl Frames {
         (self.given, self.drawn) = (events.len(), false);
     }
 
+    /// Whether some events of those that arrived are for a later frame.
+    pub(super) fn waiting(&self) -> bool {
+        !self.later.is_empty()
+    }
+
     /// Notes a drawing; true if more events wait, and then asks for another frame.
     pub(super) fn drawn(&mut self, ctx: &Context) -> bool {
         self.drawn = true;
-        let waiting = !self.later.is_empty();
+        let waiting = self.waiting();
         if waiting {
             ctx.request_repaint();
         }

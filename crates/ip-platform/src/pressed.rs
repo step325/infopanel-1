@@ -19,6 +19,9 @@ const VK_CONTROL: u8 = 0x11;
 const VK_MENU: u8 = 0x12;
 const VK_LWIN: u8 = 0x5B;
 const VK_RWIN: u8 = 0x5C;
+const VK_SPACE: u8 = 0x20;
+const VK_F4: u8 = 0x73;
+const VK_F10: u8 = 0x79;
 /// The codes of the modifiers, either side or one of the two.
 const MODIFIERS: [u8; 11] = [
     VK_SHIFT, VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5,
@@ -57,6 +60,22 @@ pub fn pressed_of(
         windows: held(VK_LWIN) || held(VK_RWIN),
     };
     Some(PressedKey { code, modifiers })
+}
+
+/// Whether the press is Alt+F4, Alt+Space or F10, with exactly these modifiers: Windows
+/// acts on them by itself (closes the window, opens its menu) unless the message is kept
+/// from it.
+pub fn is_system_chord(press: PressedKey) -> bool {
+    let held = press.modifiers;
+    let alt = Modifiers {
+        alt: true,
+        ..Modifiers::default()
+    };
+    match press.code {
+        VK_F4 | VK_SPACE => held == alt,
+        VK_F10 => held == Modifiers::default(),
+        _ => false,
+    }
 }
 
 #[cfg(test)]

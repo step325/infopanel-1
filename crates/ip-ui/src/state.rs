@@ -17,6 +17,8 @@ mod thumbnails;
 mod updates;
 
 use std::collections::HashMap;
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use std::time::SystemTime;
 
 use ip_dotnet::{Culture, DateTimeCulture};
@@ -93,6 +95,7 @@ pub struct AppState {
     /// all of the newest log while it is not said.
     pub started: Option<SystemTime>,
     pub(crate) hotkeys: Hotkeys,
+    pub(crate) listening: Arc<AtomicBool>,
     pub(crate) page: Page,
     pub(crate) selected: Option<Guid>,
     pub(crate) wanted_previews: Vec<Guid>,
@@ -130,6 +133,7 @@ impl AppState {
             version: env!("CARGO_PKG_VERSION").to_owned(),
             started: None,
             hotkeys: Hotkeys::default(),
+            listening: Arc::default(),
             page: Page::Home,
             selected: None,
             wanted_previews: Vec::new(),

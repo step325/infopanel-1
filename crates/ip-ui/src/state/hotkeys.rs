@@ -1,5 +1,8 @@
 //! What the interface knows of the global hotkeys beyond the settings.
 
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+
 use ip_model::Shortcut;
 
 use super::{AppState, Notice};
@@ -23,6 +26,13 @@ impl Hotkeys {
 }
 
 impl AppState {
+    /// True while a capture box has the focus and waits for a combination. It is kept
+    /// by the interface and read by the hook of the program, which is made before
+    /// [`crate::run`] takes the state: see there.
+    pub fn hotkey_listening(&self) -> Arc<AtomicBool> {
+        Arc::clone(&self.listening)
+    }
+
     /// The program registers the hotkeys again after each [`crate::Change::Settings`] and
     /// says here which combinations the system refused. The one the user has just saved
     /// is warned about.

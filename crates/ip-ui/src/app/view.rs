@@ -19,6 +19,10 @@ pub(crate) struct View {
     pub thumbnails: Pictures<Thumbnail>,
     pub design: DesignView,
     pub hotkey: HotkeyForm,
+    /// No event of those that arrived is left for a later round.
+    pub batch_ends: bool,
+    /// The system has told a press: what `egui` says of the keyboard is not heard again.
+    pub system_tells: bool,
     pub plugins: PluginsView,
     /// The text of the Logs page, read when it is entered.
     pub log: Option<Log>,

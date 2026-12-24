@@ -50,7 +50,7 @@ pub use placement::{
 };
 #[cfg(windows)]
 pub use pressed::pressed_from_message;
-pub use pressed::{PressedKey, pressed_of};
+pub use pressed::{PressedKey, is_system_chord, pressed_of};
 pub use privilege::is_elevated;
 pub use router::{Effect, RESUME_DELAY, Router, Signal};
 pub use service::{
