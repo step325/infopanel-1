@@ -5,7 +5,7 @@
 
 use std::fs;
 use std::os::unix::fs::symlink;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
 
 use ip_app::AppError;
@@ -54,15 +54,7 @@ pub fn machine() -> Machine {
     let mut settings = fresh_settings();
     settings.version = 114;
     store.save_settings(&settings).unwrap();
-    let mut image = ImageItem::default();
-    image.image.file_path = Some(picture.to_str().unwrap().to_owned());
-    let items = DisplayItems {
-        items: vec![DisplayItem::Image(image)],
-        ..DisplayItems::default()
-    };
-    store
-        .save_items(&Guid::from_bytes(PROFILE), &items)
-        .unwrap();
+    save_pictures(&store, &[&picture]);
     let profile = Profile {
         guid: Guid::from_bytes(PROFILE),
         name: "Mine".to_owned(),
@@ -81,7 +73,28 @@ pub fn machine() -> Machine {
     Machine { scratch, folders }
 }
 
+/// The elements of the profile: one picture for each file, by its absolute path.
+fn save_pictures(store: &Store, files: &[&Path]) {
+    let images = files.iter().map(|path| {
+        let mut image = ImageItem::default();
+        image.image.file_path = Some(path.to_str().unwrap().to_owned());
+        DisplayItem::Image(image)
+    });
+    let items = DisplayItems {
+        items: images.collect(),
+        ..DisplayItems::default()
+    };
+    store
+        .save_items(&Guid::from_bytes(PROFILE), &items)
+        .unwrap();
+}
+
 impl Machine {
+    /// Makes the profile name these files in the place of the picture it has.
+    pub fn name_pictures(&self, files: &[&Path]) {
+        save_pictures(&Store::new(DataDir::new(self.folders.data.clone())), files);
+    }
+
     pub fn data(&self, path: &str) -> PathBuf {
         self.folders.data.join(path)
     }

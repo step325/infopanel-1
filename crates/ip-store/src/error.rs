@@ -39,6 +39,23 @@ pub enum StoreError {
         .0.display()
     )]
     LinkInTheWay(PathBuf),
+    /// In the strict mode, a link in the place of what the first copy must not do without:
+    /// the folder of the C# program, its settings or its profiles. Nothing is created, so
+    /// the copy is still to come.
+    #[error(
+        "{} is a link, a junction or cannot be read, and this program, which runs as \
+         administrator, copies no settings or profiles through one: put a real file or \
+         folder there with what it leads to and start again, or, to start without the \
+         old data, create the empty folder {} first",
+        .link.display(),
+        .data.display()
+    )]
+    LinkInTheOriginal {
+        /// What stands in the way, in the folder of the C# program.
+        link: PathBuf,
+        /// The data folder of this program.
+        data: PathBuf,
+    },
     /// A file whose extension is none of [`crate::MEDIA_EXTENSIONS`].
     #[error(
         "{0:?} is not an image or a video: choose a file ending in {accepted}",

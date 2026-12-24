@@ -154,3 +154,6 @@ impl Files {
         Ok(())
     }
 }
+
+#[cfg(all(test, unix))]
+mod tests;

@@ -8,7 +8,7 @@ use ip_model::{
 };
 
 use crate::aside::set_aside;
-use crate::atomic::{read_optional, save};
+use crate::atomic::{read_optional, replace, save};
 use crate::load::{load, peek};
 use crate::prune::mark_lost_list;
 use crate::{Damage, DataDir, Loaded, Peeked, StoreError};
@@ -117,5 +117,11 @@ impl Store {
     pub fn save_items(&self, profile: &Guid, list: &DisplayItems) -> Result<(), StoreError> {
         let bytes = write_display_items(list);
         save_over(&self.dir, &self.dir.items(profile), &bytes, items)
+    }
+
+    /// Replaces `plugins.bin` with these bytes. The one way the program has to write it:
+    /// a write of its own would not be behind the rule about links.
+    pub fn save_plugin_states(&self, bytes: &[u8]) -> Result<(), StoreError> {
+        replace(&self.dir, &self.dir.plugin_states(), bytes)
     }
 }

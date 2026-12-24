@@ -6,7 +6,7 @@ use std::process::{Command, Stdio};
 
 use ip_store::DataDir;
 
-use super::{KEPT, caught, install, report};
+use super::{KEPT, caught, install, make_report, report};
 use crate::logging::{Limits, Log};
 
 /// A folder of reports where nothing is judged.
@@ -72,6 +72,17 @@ fn the_report_just_written_is_kept_even_if_all_the_others_are_dated_after_it() {
     drop(fs::remove_dir_all(&folder));
 }
 
+/// A file already at the name, which can be a hard link of a user, is not written into.
+#[test]
+fn a_report_is_always_a_new_file() {
+    let folder = scratch("crash-new");
+    let taken = folder.join("crash-taken.log");
+    fs::write(&taken, "kept").unwrap();
+    assert!(make_report(&plain(&folder), &taken, "new").is_err());
+    assert_eq!(fs::read_to_string(&taken).unwrap(), "kept");
+    drop(fs::remove_dir_all(&folder));
+}
+
 /// In the elevated program a report is written under the rule about links, and is
 /// always a new file. Seen with symbolic links of Linux.
 #[cfg(unix)]
@@ -79,7 +90,7 @@ fn the_report_just_written_is_kept_even_if_all_the_others_are_dated_after_it() {
 fn a_report_is_not_written_through_a_link() {
     use std::os::unix::fs::symlink;
 
-    use super::write_report;
+    use super::{forget_old, write_report};
 
     let folder = scratch("crash-link");
     let outside = folder.join("outside");
@@ -90,6 +101,13 @@ fn a_report_is_not_written_through_a_link() {
     let said = write_report(&data, &data.root().join("logs"), "through the link.");
     assert!(said.starts_with("no report:"), "{said}");
     assert_eq!(fs::read_dir(&outside).unwrap().count(), 0);
+    // Nor are old reports removed from where it leads.
+    for number in 0..=KEPT {
+        let old = format!("crash-19990101-0000{number:02}-1-000000.log");
+        fs::write(outside.join(old), "not ours").unwrap();
+    }
+    forget_old(&data, &data.root().join("logs"), "");
+    assert_eq!(texts(&outside, "crash-").len(), KEPT + 1);
     // And a real folder takes it.
     fs::remove_file(data.root().join("logs")).unwrap();
     let said = write_report(&data, &data.root().join("logs"), "in its place.");

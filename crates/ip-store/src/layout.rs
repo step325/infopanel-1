@@ -5,12 +5,21 @@ use std::path::{Path, PathBuf};
 use ip_model::Guid;
 
 use crate::atomic::sibling;
+use crate::resolved;
+
+/// Where `root` leads now ([`resolved`]).
+pub(crate) fn leads_to(root: &Path) -> PathBuf {
+    // Absolute: of a relative path with nothing made yet there is nothing to resolve.
+    let whole = std::path::absolute(root);
+    resolved(whole.as_deref().unwrap_or(root))
+}
 
 /// A data folder. Nothing is created until something is written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DataDir {
     root: PathBuf,
-    strict: bool,
+    /// In the strict mode, where the root led when this was made.
+    pub(crate) led: Option<PathBuf>,
 }
 
 impl DataDir {
@@ -18,32 +27,32 @@ impl DataDir {
     pub fn new(root: impl Into<PathBuf>) -> Self {
         Self {
             root: root.into(),
-            strict: false,
+            led: None,
         }
     }
 
     /// The data folder of a program that runs as administrator: nothing is written,
     /// moved or removed through a link or junction there, see
     /// [`DataDir::prepare_write`], and neither the first copy nor the upgrade of old
-    /// profiles follows one.
+    /// profiles follows one. Where the folder leads is remembered from here: a folder
+    /// above it turned into a link later refuses too.
     pub fn strict(root: impl Into<PathBuf>) -> Self {
         // Rebuilt from its parts: a separator at the end would have a link followed.
-        Self {
-            root: root.into().components().collect(),
-            strict: true,
-        }
+        let root: PathBuf = root.into().components().collect();
+        let led = Some(leads_to(&root));
+        Self { root, led }
     }
 
     /// Whether this is the strict mode of [`DataDir::strict`].
     pub fn is_strict(&self) -> bool {
-        self.strict
+        self.led.is_some()
     }
 
     /// The folder named like this one with `.suffix` added, in the same mode.
     pub(crate) fn beside(&self, suffix: &str) -> Self {
         Self {
             root: sibling(&self.root, suffix),
-            strict: self.strict,
+            led: self.led.as_deref().map(|led| sibling(led, suffix)),
         }
     }
 

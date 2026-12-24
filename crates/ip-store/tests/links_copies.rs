@@ -19,7 +19,7 @@ fn original(scene: &Scene) -> std::path::PathBuf {
     put(original.join("settings.xml"), "settings");
     link(
         scene.outside.join("secret.png"),
-        original.join("profiles.xml"),
+        original.join("profiles.xml.bak"),
     );
     link(&scene.outside, original.join("assets/a"));
     link(scene.outside.join("gone"), original.join("plugins"));
@@ -38,21 +38,6 @@ fn the_first_copy_skips_and_counts_the_links_of_the_original() {
     };
     assert_eq!(done, wanted);
     assert_eq!(names(data.root()), ["assets/", "settings.xml"]);
-}
-
-#[test]
-fn an_original_that_is_a_link_is_skipped() {
-    let scene = Scene::new();
-    let linked = scene.root.join("InfoPanel");
-    link(&scene.outside, &linked);
-    let data = DataDir::strict(scene.root.join("new"));
-    let done = first_run(&data, &linked).unwrap();
-    let wanted = FirstRun::CopiedInPart {
-        files: 0,
-        skipped: 1,
-    };
-    assert_eq!(done, wanted);
-    assert_eq!(names(data.root()), Vec::<String>::new());
 }
 
 #[test]
@@ -136,4 +121,10 @@ fn the_assets_of_a_profile_are_not_read_through_a_link() {
     let source = scene.data(&linked).join("secret.png");
     scene.refused(scene.store.add_asset(&guid(2), &source), &linked);
     assert!(!scene.data(&format!("assets/{}", guid(2))).exists());
+    // One file that is a link, in a folder that is real.
+    let file = format!("assets/{}/secret.png", guid(3));
+    link(scene.outside.join("secret.png"), scene.data(&file));
+    scene.refused(scene.store.copy_assets(&guid(3), &guid(4)), &file);
+    let copy = format!("assets/{}/secret.png", guid(4));
+    assert!(!scene.data(&copy).exists(), "copied through the link");
 }

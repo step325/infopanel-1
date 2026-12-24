@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use crate::error::io_error;
 use crate::guard::{folders, levels, look, not_barred};
+use crate::layout::leads_to;
 use crate::{DataDir, StoreError};
 
 impl DataDir {
@@ -14,7 +15,7 @@ impl DataDir {
     /// replaced, also by who writes there beside the store. The folders missing above it
     /// are made. In the strict mode a link or junction among the data folder, the folders
     /// down to `target` or at `target` itself refuses, as does a `target` that is not in
-    /// the data folder.
+    /// the data folder, and a data folder that no longer leads where it did.
     pub fn prepare_write(&self, target: &Path) -> Result<(), StoreError> {
         if !self.is_strict() {
             return make_all(target.parent().unwrap_or(Path::new(".")));
@@ -31,6 +32,7 @@ impl DataDir {
         if !self.is_strict() {
             return Ok(());
         }
+        self.still_leads()?;
         let mut steps = levels(self.root(), target)?;
         steps.pop();
         if folders(&steps, &look, None)? {
@@ -47,7 +49,20 @@ impl DataDir {
         self.make_each(&levels(self.root(), folder)?)
     }
 
+    /// A folder above the data folder can be swapped for a link while the program runs:
+    /// nothing is done once the data folder leads elsewhere than when it was opened.
+    fn still_leads(&self) -> Result<(), StoreError> {
+        match &self.led {
+            Some(led) if leads_to(self.root()) != *led => {
+                Err(StoreError::LinkInTheWay(self.root().to_path_buf()))
+            }
+            _ => Ok(()),
+        }
+    }
+
     fn make_each(&self, steps: &[PathBuf]) -> Result<(), StoreError> {
+        // Before anything is made: not even a folder is to appear where a link leads.
+        self.still_leads()?;
         // Where the data folder is put is not judged here, only what is in it.
         let above = self.root().parent();
         if let Some(above) = above.filter(|path| !path.as_os_str().is_empty()) {

@@ -8,7 +8,7 @@ mod claim;
 use std::path::PathBuf;
 
 use claim::{Data, QUIET, SOON, first, listen, second};
-use ip_platform::{Answer, instance_name};
+use ip_platform::{Answer, Claim, claim_within, instance_name};
 
 #[test]
 fn a_second_start_asks_the_first_to_show_itself_and_every_time() {
@@ -74,4 +74,79 @@ fn the_name_depends_on_the_data_folder_alone() {
     assert_ne!(a, instance_name(&PathBuf::from("/y/infopanel-rs")));
     assert!(a.starts_with("infopanel-rs-"), "{a}");
     assert!(!a.contains(['/', '\\']), "{a}");
+}
+
+/// The number of the process is written beside the claim by an elevated program, in a
+/// folder anyone of the user can write: an older file goes, and the new one is made anew.
+#[test]
+fn the_number_of_an_older_run_gives_way_to_that_of_this_one() {
+    let data = Data::new("number");
+    std::fs::write(data.number(), "1").unwrap();
+    let _running = first(&data);
+    let written = std::fs::read_to_string(data.number()).unwrap();
+    assert_eq!(written, std::process::id().to_string());
+}
+
+/// A link that cannot be removed must not be written through. Here the folder is read
+/// only; on Windows the link is held open (below).
+#[cfg(unix)]
+#[test]
+fn nothing_is_written_through_a_link_that_cannot_be_removed() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    for hard in [true, false] {
+        let data = Data::new(if hard { "held-hard" } else { "held-symbolic" });
+        let outside = data.0.join("outside");
+        std::fs::write(&outside, "kept").unwrap();
+        if hard {
+            std::fs::hard_link(&outside, data.number()).unwrap();
+        } else {
+            symlink(&outside, data.number()).unwrap();
+        }
+        // The lock is there already: nothing else has to be made in the folder.
+        std::fs::write(data.0.join("data.lock"), "").unwrap();
+        let mode = |mode| std::fs::set_permissions(&data.0, PermissionsExt::from_mode(mode));
+        mode(0o555).unwrap();
+        let claimed = claim_within(&data.folder(), QUIET);
+        mode(0o755).unwrap();
+        assert!(matches!(claimed, Ok(Claim::First(_))), "{claimed:?}");
+        let found = std::fs::read_to_string(&outside).unwrap();
+        assert_eq!(found, "kept", "hard link: {hard}");
+    }
+}
+
+/// The same on Windows, where a link held open without the right to delete it cannot be
+/// removed. Seen under Wine; a symbolic link needs a right real Windows may not give.
+#[cfg(windows)]
+#[test]
+fn nothing_is_written_through_a_link_that_is_held_open() {
+    use std::os::windows::fs::{OpenOptionsExt, symlink_file};
+
+    /// `FILE_SHARE_READ | FILE_SHARE_WRITE`, without `FILE_SHARE_DELETE`.
+    const NO_DELETE: u32 = 3;
+    /// `FILE_FLAG_OPEN_REPARSE_POINT`: the link itself, not what it names.
+    const THE_LINK: u32 = 0x0020_0000;
+
+    for hard in [true, false] {
+        let data = Data::new(if hard { "held-hard" } else { "held-symbolic" });
+        let outside = data.0.join("outside");
+        std::fs::write(&outside, "kept").unwrap();
+        if hard {
+            std::fs::hard_link(&outside, data.number()).unwrap();
+        } else if symlink_file(&outside, data.number()).is_err() {
+            continue;
+        }
+        let held = std::fs::File::options()
+            .read(true)
+            .share_mode(NO_DELETE)
+            .custom_flags(THE_LINK)
+            .open(data.number())
+            .unwrap();
+        assert!(std::fs::remove_file(data.number()).is_err(), "it is held");
+        let claimed = claim_within(&data.folder(), QUIET);
+        drop(held);
+        assert!(matches!(claimed, Ok(Claim::First(_))), "{claimed:?}");
+        let found = std::fs::read_to_string(&outside).unwrap();
+        assert_eq!(found, "kept", "hard link: {hard}");
+    }
 }

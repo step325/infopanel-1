@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::error::io_error;
-use crate::first_copy::copy_original;
+use crate::first_copy::{copy_original, is_there};
 use crate::{DataDir, StoreError};
 
 /// What [`first_run`] did.
@@ -20,7 +20,8 @@ pub enum FirstRun {
         files: usize,
     },
     /// The folder was copied, but for what was not to be taken: under `assets`, files
-    /// that are neither images nor videos; in the strict mode, also links.
+    /// that are neither images nor videos; in the strict mode, also links, other than
+    /// those that refuse the copy.
     CopiedInPart {
         /// How many files.
         files: usize,
@@ -48,7 +49,9 @@ pub fn resolved(path: &Path) -> PathBuf {
 
 /// Creates the data folder as a copy of `original`, if it does not exist yet. To be
 /// called before anything else is written there. Under `assets` only images and videos
-/// are copied; in the strict mode no link of `original` is followed.
+/// are copied; in the strict mode no link of `original` is followed, and one in the place
+/// of the folder, of its settings or of its profiles refuses the whole copy
+/// ([`StoreError::LinkInTheOriginal`]).
 pub fn first_run(data: &DataDir, original: &Path) -> Result<FirstRun, StoreError> {
     let (own, theirs) = (resolved(data.root()), resolved(original));
     if own.starts_with(&theirs) || theirs.starts_with(&own) {
@@ -58,7 +61,7 @@ pub fn first_run(data: &DataDir, original: &Path) -> Result<FirstRun, StoreError
     if data.root().exists() {
         return Ok(FirstRun::Existing);
     }
-    if !original.is_dir() {
+    if !is_there(data, original)? {
         return Ok(FirstRun::NoOriginal);
     }
     // Copied aside and renamed at the end: a copy cut short is not a first start.
@@ -66,7 +69,7 @@ pub fn first_run(data: &DataDir, original: &Path) -> Result<FirstRun, StoreError
     if staging.root().exists() {
         staging.remove_tree(staging.root())?;
     }
-    let copied = copy_original(&staging, original).and_then(|done| {
+    let copied = copy_original(&staging, data.root(), original).and_then(|done| {
         data.check_no_link(data.root())?;
         fs::rename(staging.root(), data.root()).map_err(io_error("create", data.root()))?;
         Ok(done)

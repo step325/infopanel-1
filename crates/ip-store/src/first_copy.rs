@@ -30,11 +30,43 @@ struct Place {
     depth: usize,
     /// Under `assets`, where only images and videos go.
     assets: bool,
+    /// The folder `profiles`, of the elements of each profile.
+    profiles: bool,
+}
+
+/// Whether without this entry the user would find the program as new, or a profile empty.
+fn essential(name: &str, place: Place) -> bool {
+    let at_root = |wanted: &str| place.depth == 0 && name.eq_ignore_ascii_case(wanted);
+    let items = place.profiles && name.to_ascii_lowercase().ends_with(".xml");
+    at_root("settings.xml") || at_root("profiles.xml") || at_root("profiles") || items
+}
+
+/// The refusal for what stands at `link` in the folder of the C# program.
+fn barred_original(link: &Path, data: &Path) -> StoreError {
+    StoreError::LinkInTheOriginal {
+        link: link.to_path_buf(),
+        data: data.to_path_buf(),
+    }
+}
+
+/// Whether there is a folder of the C# program to copy. In the strict mode a link in its
+/// place, or what cannot be looked at, is a refusal and not the absence of one.
+pub(crate) fn is_there(data: &DataDir, original: &Path) -> Result<bool, StoreError> {
+    if !data.is_strict() {
+        return Ok(original.is_dir());
+    }
+    match look(original) {
+        Ok(Entry::Folder) => Ok(true),
+        Ok(Entry::Nothing | Entry::File) => Ok(false),
+        Ok(Entry::Barred) | Err(_) => Err(barred_original(original, data.root())),
+    }
 }
 
 /// The copy under way, into the folder it is made in.
 struct Copying<'a> {
     into: &'a DataDir,
+    /// The data folder the copy is for, to name in a refusal.
+    data: &'a Path,
     files: usize,
     skipped: usize,
 }
@@ -58,6 +90,9 @@ impl Copying<'_> {
                 continue;
             }
             if self.barred(&source) {
+                if essential(&name, place) {
+                    return Err(barred_original(&source, self.data));
+                }
                 self.skipped += 1;
                 continue;
             }
@@ -68,10 +103,11 @@ impl Copying<'_> {
             if found.is_file() {
                 self.file(&source, &target, place)?;
             } else if found.is_dir() && place.depth < DEEPEST {
-                let top = place.depth == 0 && name.eq_ignore_ascii_case("assets");
+                let top = |wanted| place.depth == 0 && name.eq_ignore_ascii_case(wanted);
                 let below = Place {
                     depth: place.depth + 1,
-                    assets: place.assets || top,
+                    assets: place.assets || top("assets"),
+                    profiles: top("profiles"),
                 };
                 self.tree(&source, &target, below)?;
             }
@@ -92,19 +128,20 @@ impl Copying<'_> {
     }
 }
 
-/// Copies `original` into the folder of `into`, and says what was done.
-pub(crate) fn copy_original(into: &DataDir, original: &Path) -> Result<FirstRun, StoreError> {
+/// Copies `original` into the folder of `into`, the place where the copy for `data` is
+/// made, and says what was done.
+pub(crate) fn copy_original(
+    into: &DataDir,
+    data: &Path,
+    original: &Path,
+) -> Result<FirstRun, StoreError> {
     let mut copying = Copying {
         into,
+        data,
         files: 0,
         skipped: 0,
     };
-    if copying.barred(original) {
-        into.prepare_folder(into.root())?;
-        copying.skipped = 1;
-    } else {
-        copying.tree(original, into.root(), Place::default())?;
-    }
+    copying.tree(original, into.root(), Place::default())?;
     let (files, skipped) = (copying.files, copying.skipped);
     Ok(match skipped {
         0 => FirstRun::Copied { files },

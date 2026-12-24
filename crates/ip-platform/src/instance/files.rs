@@ -2,7 +2,8 @@
 //! has asked.
 
 use std::ffi::OsString;
-use std::fs;
+use std::fs::{self, File};
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
 /// The name under which `data` is claimed: the same for every spelling of the path with
@@ -30,14 +31,22 @@ pub(super) fn beside(data: &Path, suffix: &str) -> PathBuf {
 
 /// Writes the number of this process beside the claim, for a later start to read. Best
 /// effort: without it a program that does not answer is reported with no number.
+///
+/// The program is elevated and anyone of the user can put a link at this name, and keep it
+/// from being removed: nothing already there is ever written into.
 pub(super) fn record_process(data: &Path) {
     let file = beside(data, ".pid");
     if let Some(parent) = file.parent() {
         drop(fs::create_dir_all(parent));
     }
-    // Removed first, so that a failed write does not leave the number of an older run.
-    drop(fs::remove_file(&file));
-    drop(fs::write(file, std::process::id().to_string()));
+    // What cannot be removed is left alone, with the number it has.
+    if fs::remove_file(&file).is_err_and(|error| error.kind() != ErrorKind::NotFound) {
+        return;
+    }
+    // Always a new file: whatever took the name meanwhile is not opened.
+    if let Ok(mut new) = File::create_new(file) {
+        drop(write!(new, "{}", std::process::id()));
+    }
 }
 
 pub(super) fn recorded_process(data: &Path) -> Option<u32> {

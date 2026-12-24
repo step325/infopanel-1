@@ -107,6 +107,12 @@ fn a_file_that_is_a_link_is_not_written_nor_backed_up() {
     link(scene.outside.join("secret.png"), scene.data(&name));
     let (_folder, logo) = picture();
     scene.refused(scene.store.add_asset(&guid(1), &logo), &name);
+
+    link(scene.outside.join("secret.png"), scene.data("plugins.bin"));
+    scene.refused(scene.store.save_plugin_states(b"off"), "plugins.bin");
+    std::fs::remove_file(scene.data("plugins.bin")).unwrap();
+    scene.store.save_plugin_states(b"off").unwrap();
+    assert_eq!(read(scene.data("plugins.bin")), b"off");
 }
 
 #[test]
@@ -150,6 +156,13 @@ fn a_file_planted_at_a_temporary_name_is_never_written_into() {
         std::fs::hard_link(&victim, assets.join(name)).unwrap();
     }
     assert!(scene.store.add_asset(&guid(1), &logo).is_err());
+    assert_eq!(read(&victim), SECRET);
+    // The settings, the profiles and the elements are written the same way.
+    for n in 0..3000 {
+        let name = format!("settings.xml.{}-{n}.tmp", std::process::id());
+        std::fs::hard_link(&victim, scene.data(&name)).unwrap();
+    }
+    assert!(scene.store.save_settings(&Default::default()).is_err());
     assert_eq!(read(&victim), SECRET);
 }
 

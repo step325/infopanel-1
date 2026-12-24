@@ -27,6 +27,11 @@ impl Data {
     pub fn folder(&self) -> PathBuf {
         self.0.join("data")
     }
+
+    /// The file beside the data folder with the number of the process that holds it.
+    pub fn number(&self) -> PathBuf {
+        self.0.join("data.pid")
+    }
 }
 
 impl Drop for Data {

@@ -98,6 +98,13 @@ pub fn load_settings(store: &Store, mode: Mode, log: &Log) -> Result<Settings, A
         let path = path.display();
         log.warning(SOURCE, &format!("left as it was by the upgrade: {path}"));
     }
+    if upgrade.skipped > 0 {
+        let count = upgrade.skipped;
+        let why = "neither an image nor a video, or reached through a link or by a path \
+                   that is not plain";
+        let told = format!("{count} pictures refused by the upgrade, not missing: {why}");
+        log.warning(SOURCE, &told);
+    }
     Ok(settings)
 }
 
