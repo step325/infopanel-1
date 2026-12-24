@@ -209,6 +209,14 @@ Lacune emerse abbinando l'inventario al codice della fase 1 (24/12/2026). I crat
 - **Salvataggio ritardato delle impostazioni**: 500 ms dopo l'ultima modifica, come nell'originale (CFG-03, CFG-56). Assegnato a `ip-app`.
 - **Copia condivisa e immutabile degli elementi** per chi disegna: `ip-app` la pubblica al caricamento (fase 3), `ip-editor` ne pubblica una nuova a ogni modifica (fase 7) (01-56, CFG-35).
 
+Emerse dalla corsia della logica indipendente (`ip-editor`, 24/12/2026):
+
+- **Nomi dei gruppi di HWiNFO**: l'albero dei sensori dell'editor (`hwinfo_rows`) lavora su `hwinfo::Layout`, ma `SensorStore` e `HwInfoService` di `ip-sensors` pubblicano solo le letture. Prima di collegare l'editor va esteso `ip-sensors` perché pubblichi anche i nomi dei gruppi.
+- **Una `EditSession` per profilo**, tenuta viva dall'applicazione: altrimenti si perdono la storia di annulla e ripeti per profilo e la domanda di ripristino fatta una sola volta per esecuzione.
+- **Copia automatica**: `EditSession::tick` scrive sul thread che la chiama, con sincronizzazione su disco; l'interfaccia la deve chiamare fuori dal thread che disegna.
+- **Misure per il ridimensionamento**: la misura passata dall'interfaccia parte dalla X e Y dell'elemento e, per i testi, comprende il bagliore come `EvaluateBounds`; `ip-render` deve fornirla così.
+- **Tasti del mouse sulle due superfici** (scelta da confermare quando c'è l'interfaccia): sulla tela interna seleziona il sinistro e il centrale non fa nulla; sull'overlay vale il centrale come nell'originale.
+
 ## Come si verifica senza hardware
 
 - **XML**: ogni file letto e riscritto deve tornare identico; i file scritti dal Rust vanno riaperti dal C# su una copia della cartella, mai sull'originale.
