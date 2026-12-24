@@ -1,0 +1,135 @@
+//! Whether only administrators and the system can change what an elevated start runs.
+
+use std::path::{Path, PathBuf};
+
+use crate::PlatformError;
+
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod windows;
+
+/// An entry of a permission list that grants.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Grant {
+    /// Who is granted, as `S-1-...`.
+    pub sid: String,
+    /// What is granted: the access mask of Windows.
+    pub mask: u32,
+    /// Only for what is created inside, not for the object itself.
+    pub inherit_only: bool,
+}
+
+/// Who owns a file or a folder and who is granted what on it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Security {
+    /// The owner, as `S-1-...`.
+    pub owner: String,
+    /// The granting entries; `None` with no permission list, which grants everything.
+    pub grants: Option<Vec<Grant>>,
+}
+
+/// Administrators, the system and the installer of Windows.
+const TRUSTED: [&str; 3] = [
+    "S-1-5-32-544",
+    "S-1-5-18",
+    "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+];
+
+const ADD_FILE: u32 = 0x2;
+const ADD_FOLDER: u32 = 0x4;
+const WRITE_EA: u32 = 0x10;
+const DELETE_CHILD: u32 = 0x40;
+const DELETE: u32 = 0x1_0000;
+const WRITE_DAC: u32 = 0x4_0000;
+const WRITE_OWNER: u32 = 0x8_0000;
+const GENERIC_ALL: u32 = 0x1000_0000;
+const GENERIC_WRITE: u32 = 0x4000_0000;
+
+/// What lets one take over an object, whatever it is.
+const TAKE: u32 = WRITE_DAC | WRITE_OWNER | GENERIC_ALL;
+/// On the executable: writing it or removing it. On a file `ADD_FILE` and `ADD_FOLDER`
+/// are the rights to write and to append; writing the attributes alone is harmless.
+const ON_PROGRAM: u32 = TAKE | ADD_FILE | ADD_FOLDER | WRITE_EA | DELETE | GENERIC_WRITE;
+/// On its folder, where Windows looks for libraries too.
+const ON_FOLDER: u32 = TAKE | ADD_FILE | ADD_FOLDER | DELETE_CHILD | DELETE | GENERIC_WRITE;
+/// On the folders above: moving away what leads to the program. Creating beside is
+/// allowed, as Windows does at the root of the disk.
+const ON_ABOVE: u32 = TAKE | DELETE_CHILD | DELETE;
+/// The root of a disk cannot be renamed.
+const ON_ROOT: u32 = TAKE | DELETE_CHILD;
+
+fn trusted(sid: &str) -> bool {
+    TRUSTED.contains(&sid)
+}
+
+fn holds(security: &Security, forbidden: u32) -> bool {
+    let refused =
+        |grant: &Grant| !grant.inherit_only && !trusted(&grant.sid) && grant.mask & forbidden != 0;
+    trusted(&security.owner)
+        && (security.grants.as_ref()).is_some_and(|grants| !grants.iter().any(refused))
+}
+
+/// The first of `program`, its folder and the folders above, up to the root of the disk,
+/// that others than administrators and the system could change. `read` gives `None` for
+/// what cannot be read, which counts as unprotected. `program` must be resolved.
+pub fn first_unprotected(
+    program: &Path,
+    read: impl Fn(&Path) -> Option<Security>,
+) -> Option<PathBuf> {
+    let chain: Vec<&Path> = program.ancestors().collect();
+    if chain.len() < 2 {
+        return Some(program.to_path_buf());
+    }
+    let root = chain.len() - 1;
+    let unprotected = |&(depth, path): &(usize, &&Path)| {
+        let forbidden = match depth {
+            0 => ON_PROGRAM,
+            1 => ON_FOLDER,
+            _ if depth == root => ON_ROOT,
+            _ => ON_ABOVE,
+        };
+        !read(path).is_some_and(|security| holds(&security, forbidden))
+    };
+    let found = chain.iter().enumerate().find(unprotected);
+    found.map(|(_, path)| path.to_path_buf())
+}
+
+/// The plain form of a resolved path of a drive of this computer: without the prefix
+/// `\\?\`, and `None` for a server, a device or a volume without a letter. A name ending
+/// with a dot or a space is refused too: without the prefix it would read as another one.
+pub fn local_path(resolved: &str) -> Option<PathBuf> {
+    let plain = resolved.strip_prefix(r"\\?\").unwrap_or(resolved);
+    let mut letters = plain.chars();
+    let drive = letters.next()?.is_ascii_alphabetic() && letters.as_str().starts_with(r":\");
+    let odd = plain.split('\\').any(|name| name.ends_with(['.', ' ']));
+    (drive && !odd).then(|| PathBuf::from(plain))
+}
+
+/// The owner and the granting entries of a file or a folder, as Windows has them.
+pub fn read_security(path: &Path) -> Result<Security, PlatformError> {
+    #[cfg(windows)]
+    {
+        windows::read(path)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        Err(PlatformError::Unsupported("reading permissions"))
+    }
+}
+
+/// The resolved path of `program`, if only administrators and the system can change it
+/// and what leads to it: the only case in which it may be started with their rights
+/// unasked. Otherwise [`PlatformError::UnprotectedProgram`] names the first element that
+/// others could change, or that cannot be judged.
+pub fn check_protected(program: &Path) -> Result<PathBuf, PlatformError> {
+    #[cfg(windows)]
+    {
+        windows::check(program)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = program;
+        Err(PlatformError::Unsupported("judging permissions"))
+    }
+}

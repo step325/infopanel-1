@@ -1,6 +1,7 @@
 //! Opening a folder, a file or an address with the program the system associates. The
 //! program has the rights of an administrator and the paths may come from a plugin, so
-//! only folders and text files of this computer, and a fixed list of addresses, pass.
+//! only folders and text files of this computer, and a fixed list of addresses, pass,
+//! and on Windows they are opened by Explorer with the rights of the user.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -127,7 +128,8 @@ pub fn judge_target(target: &str) -> Result<OpenTarget, OpenRefusal> {
 
 /// Opens what [`judge_target`] accepts: a folder in the file manager, a file in the
 /// program associated with it, an address in the browser. It may wait for the system,
-/// so it is not to be called from a thread that draws.
+/// so it is not to be called from a thread that draws. When Explorer cannot be asked,
+/// [`PlatformError::NotOpened`] carries what was to be opened, to be shown.
 pub fn open_in_system(target: &str) -> Result<(), PlatformError> {
     let target = judge_target(target)?;
     #[cfg(windows)]

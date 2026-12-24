@@ -191,9 +191,25 @@ controlli_piattaforma() {
     fi
     timeout 900 cargo xwin test "${windows[@]}"
     wineserver -k >/dev/null 2>&1 || true
+    if [ "$crate" = ip-platform ]; then
+      apertura_sotto_wine
+    fi
   )
   saltato+=" (prove Windows di $crate eseguite SOLO SOTTO WINE)"
   prove_con_finestre "$crate"
+}
+
+# L'apertura tramite la shell, una prova alla volta: con l'Esplora file di Wine, poi
+# impedendogli di partire. Nella sotto-shell che ha già scelto il prefisso.
+apertura_sotto_wine() {
+  local prova=(--target x86_64-pc-windows-msvc -p ip-platform -j 4 --test open_windows
+    -- --ignored --exact)
+  echo "== apertura sotto Wine, con e senza Esplora file"
+  timeout 600 cargo xwin test "${prova[@]}" wine_explorer_takes_the_request_and_starts_nothing
+  wineserver -k >/dev/null 2>&1 || true
+  WINEDLLOVERRIDES="explorer.exe=d" timeout 600 cargo xwin test "${prova[@]}" \
+    without_the_shell_of_the_user_nothing_is_opened
+  wineserver -k >/dev/null 2>&1 || true
 }
 
 # Le prove che aprono finestre vere e muovono il mouse sono #[ignore]: il runner non le

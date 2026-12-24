@@ -15,6 +15,9 @@ use windows::Win32::System::Variant::VARIANT;
 use windows::core::{BSTR, HRESULT, Result};
 use windows_sys::Win32::Security::Authentication::Identity::{GetUserNameExW, NameSamCompatible};
 
+#[cfg(test)]
+mod tests;
+
 use super::task_xml;
 use crate::PlatformError;
 use crate::error::system;

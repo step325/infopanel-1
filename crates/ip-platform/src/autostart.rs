@@ -6,6 +6,8 @@
 use std::path::Path;
 
 use crate::PlatformError;
+#[cfg(windows)]
+use crate::check_protected;
 
 #[cfg(windows)]
 #[allow(unsafe_code)]
@@ -86,10 +88,15 @@ impl Autostart {
     /// `delay_seconds` after it. Needs the rights of an administrator. To be called, as
     /// the original does, when the settings are loaded and when `AutoStart` or
     /// `AutoStartDelay` change.
+    ///
+    /// The task is written only if [`check_protected`] accepts `program`, and with the
+    /// path it gives: the task runs it with the rights of an administrator unasked. When
+    /// it refuses, a task written before stays as it is.
     pub fn enable(&self, program: &Path, delay_seconds: i32) -> Result<(), PlatformError> {
         #[cfg(windows)]
         {
-            windows::register(&self.name, program, delay_seconds)
+            let program = check_protected(program)?;
+            windows::register(&self.name, &program, delay_seconds)
         }
         #[cfg(not(windows))]
         {

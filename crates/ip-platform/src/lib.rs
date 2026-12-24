@@ -23,6 +23,7 @@ mod names;
 mod open;
 mod placement;
 mod privilege;
+mod protection;
 mod router;
 mod service;
 mod startup;
@@ -48,6 +49,9 @@ pub use placement::{
     Placement, assign, choose, current_entry, fill, monitor_at, pick, place, primary, remember,
 };
 pub use privilege::is_elevated;
+pub use protection::{
+    Grant, Security, check_protected, first_unprotected, local_path, read_security,
+};
 pub use router::{Effect, RESUME_DELAY, Router, Signal};
 pub use service::{
     Refused, SystemCommand, SystemEvent, SystemListener, SystemOptions, SystemReady, SystemThread,
