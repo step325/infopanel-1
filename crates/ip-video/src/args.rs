@@ -61,9 +61,23 @@ pub(crate) fn encoders() -> Vec<OsString> {
 /// What `ffprobe` is asked.
 pub(crate) fn report(file: &Path) -> Vec<OsString> {
     let entries = "stream=width,height,color_space,avg_frame_rate,r_frame_rate,duration\
-                   :stream_side_data=rotation:format=duration";
+                   :stream_tags=DURATION:stream_side_data=rotation:format=duration";
+    query("V:0", entries, file)
+}
+
+/// The question whether there is a stream of sound.
+pub(crate) fn sound(file: &Path) -> Vec<OsString> {
+    query("a:0", "stream=index", file)
+}
+
+fn query(stream: &str, entries: &str, file: &Path) -> Vec<OsString> {
     words(&["-v", "error", "-protocol_whitelist", PROTOCOLS])
-        .chain(words(&["-select_streams", "V:0", "-show_entries", entries]))
+        .chain(words(&[
+            "-select_streams",
+            stream,
+            "-show_entries",
+            entries,
+        ]))
         .chain(words(&["-of", "default"]))
         .chain([input(file)])
         .collect()

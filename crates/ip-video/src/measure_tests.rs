@@ -17,7 +17,7 @@ fn file_of(seconds: Option<f64>) -> VideoInfo {
 fn counted(info: &VideoInfo, passes: &[(u64, u32)]) -> Option<u64> {
     let mut measure = Measure::default();
     for &(frames, repetitions) in passes {
-        measure.count(info, frames, repetitions);
+        measure.count(info, frames, repetitions, true);
     }
     measure.length()
 }
@@ -55,4 +55,15 @@ fn a_pass_of_several_plays_checks_the_count() {
     assert_eq!(counted(&info, &[(20, 2)]), None);
     // Four frames were counted of a video that plays 75.
     assert_eq!(counted(&file_of(None), &[(4, 1), (975, 13)]), None);
+}
+
+/// Errors written by a pass that ended well: a damaged file, or a read that broke.
+#[test]
+fn a_count_of_a_pass_with_errors_is_believed_the_second_time() {
+    let info = file_of(Some(1.0));
+    let mut measure = Measure::default();
+    measure.count(&info, 10, 1, false);
+    assert_eq!(measure.length(), None);
+    measure.count(&info, 10, 1, false);
+    assert_eq!(measure.length(), Some(10));
 }

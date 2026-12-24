@@ -25,13 +25,15 @@ impl Measure {
         self.length
     }
 
-    /// Takes in a complete pass, one that `ffmpeg` ended well and with no error, that
-    /// sent `frames` while playing the video `repetitions` times. A count short of the
-    /// file is believed when the pass before gave the same.
-    pub(crate) fn count(&mut self, info: &VideoInfo, frames: u64, repetitions: u32) {
+    /// Takes in a pass that `ffmpeg` ended well and that sent `frames` while playing the
+    /// video `repetitions` times. A count is believed at once if the pass was `clean`, with
+    /// no error written, and it is as long as the file; otherwise when the pass before gave
+    /// the same: a damaged file writes the same error at every pass and can still be
+    /// counted.
+    pub(crate) fn count(&mut self, info: &VideoInfo, frames: u64, repetitions: u32, clean: bool) {
         if repetitions == 1 {
             let seen_before = self.last.replace(frames) == Some(frames);
-            let believed = seen_before || reaches_the_file(info, frames);
+            let believed = seen_before || (clean && reaches_the_file(info, frames));
             self.length = believed.then_some(frames);
             return;
         }

@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use super::parse;
+use super::{in_doubt, parse};
 use crate::info::Matrix;
 use crate::{Rate, Size};
 
@@ -96,4 +96,28 @@ fn rates_that_make_no_sense_fall_back() {
     );
     let time_base = PLAIN.replace("=10/1", "=90000/1");
     assert_eq!(parse(&time_base).map(|i| i.frame_rate), Some(Rate::DEFAULT));
+}
+
+/// Printed for an MKV of 3 frames with 0.45 seconds of sound.
+const SHORT_MKV: &str = "[STREAM]\nwidth=64\nheight=48\nr_frame_rate=25/1\n\
+avg_frame_rate=25/1\nduration=0.458000\nTAG:DURATION=00:00:00.120000000\n[/STREAM]\n\
+[FORMAT]\nduration=0.458000\n[/FORMAT]\n";
+
+#[test]
+fn a_stream_as_long_as_the_file_goes_by_its_tag() {
+    let info = parse(SHORT_MKV);
+    let length = Some(Duration::from_millis(120));
+    assert_eq!(info.and_then(|i| i.video_length), length);
+    assert!(!in_doubt(SHORT_MKV));
+}
+
+/// Without the tag only the sound can tell whether the length is the one of the video.
+#[test]
+fn a_stream_as_long_as_the_file_with_no_tag_is_in_doubt() {
+    let untagged = SHORT_MKV.replace("TAG:DURATION=00:00:00.120000000\n", "");
+    assert!(in_doubt(&untagged));
+    assert!(!in_doubt(
+        &untagged.replace("=0.458000\n[/STREAM]", "=0.120000\n[/STREAM]")
+    ));
+    assert!(!in_doubt(&PLAIN.replace("=1.000000", "=N/A")));
 }

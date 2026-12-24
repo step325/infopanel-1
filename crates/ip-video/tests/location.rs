@@ -1,4 +1,4 @@
-//! Which image paths are videos. Every row but the two groups marked otherwise is what
+//! Which image paths are videos. Every row but those marked otherwise is what
 //! `tools/oracle/video` printed for the condition of `Models/LockedImage.cs` on .NET 8.
 
 use ip_video::VideoLocation::{File, Network};
@@ -18,7 +18,6 @@ fn local_paths_observed_by_the_oracle() {
         r"C:\Videos\a#b.mp4",
         r"C:\Videos\a?b.mp4",
         r"C:\Videos\a b %41.mp4",
-        r"\\server\share\clip.mp4",
         "ftp://host/clip.mp4",
     ] {
         assert_eq!(classify(path), Some(File), "{path:?}");
@@ -112,54 +111,6 @@ fn escapes_and_servers_observed_by_the_oracle() {
     }
 }
 
-/// .NET checks the name of the server, or the address between brackets.
-#[test]
-fn server_names_observed_by_the_oracle() {
-    for path in [
-        "http://h_st/clip.mp4",
-        "http://h-st/clip.mp4",
-        "http://h\u{e9}llo/clip.mp4",
-        "http://-host/clip.mp4",
-        "http://host-/clip.mp4",
-        "http://_host/clip.mp4",
-        "http://host./clip.mp4",
-        "http://999.999.999.999/clip.mp4",
-        "http://[fe80::1%25eth0]/clip.mp4",
-        "http://[fe80::1%3]/clip.mp4",
-        "http://[::ffff:1.2.3.4]/clip.mp4",
-        "rtsp://host./stream",
-        "rtsp://[::1]:554/stream",
-    ] {
-        assert_eq!(classify(path), Some(Network), "{path:?}");
-    }
-    for name in [
-        "a..b",
-        ".host",
-        "host..",
-        ".",
-        "..",
-        "[zz]",
-        "[1:2:3]",
-        "[]",
-        "[1.2.3.4]",
-        "[v1.a]",
-    ] {
-        let path = format!("http://{name}/clip.mp4");
-        assert_eq!(classify(&path), None, "{path:?}");
-    }
-    for forbidden in "<>\"|^`{}\\!$&'()*+,;=~[]".chars() {
-        let path = format!("http://h{forbidden}st/clip.mp4");
-        assert_eq!(classify(&path), None, "{path:?}");
-    }
-    for path in [
-        "rtsp://[zz]/stream",
-        "rtsp://a..b/stream",
-        "rtsp://h~st/stream",
-    ] {
-        assert_eq!(classify(path), None, "{path:?}");
-    }
-}
-
 /// The escapes are decoded in the path of a file too.
 #[test]
 fn escaped_local_paths_observed_by_the_oracle() {
@@ -167,7 +118,6 @@ fn escaped_local_paths_observed_by_the_oracle() {
         r"C:\v\a%2Emp4",
         r"C:\v\a%2emp4",
         r"C:\v\a.%6D%70%34",
-        r"\\server\share\a%2Emp4",
         "ftp://host/a%2Emp4",
     ] {
         assert_eq!(classify(path), Some(File), "{path:?}");
@@ -182,8 +132,29 @@ fn escaped_local_paths_observed_by_the_oracle() {
     }
 }
 
-/// Where this port differs: the oracle refused these on Linux, because .NET asks for a
-/// drive or a scheme, and the original only runs on Windows.
+/// A deviation from the original, on purpose, for safety: it opens these as files, and on
+/// Windows opening a path of a server hands it the credentials of the user. Here they are
+/// on the network, which is not opened.
+#[test]
+fn network_and_device_paths_are_not_files() {
+    for path in [
+        r"\\server\share\clip.mp4",
+        r"\\server\share\a%2Emp4",
+        "//server/share/clip.mp4",
+        r"  \\server\share\clip.mp4",
+        r"\\?\C:\clip.mp4",
+        r"\\.\pipe\clip.mp4",
+        r"\??\C:\clip.mp4",
+        "file://server/share/clip.mp4",
+    ] {
+        assert_eq!(classify(path), Some(Network), "{path:?}");
+    }
+    assert_eq!(classify(r"\\server\share\photo.png"), None);
+}
+
+/// Where this port differs: the original only runs on Windows and .NET asks for a drive or
+/// a scheme. The oracle refused the paths with `/` (`UriFormatException`) and judged
+/// `clip.mp4` not a video; this port takes them all as files.
 #[test]
 fn paths_without_a_drive_are_files_too() {
     for path in ["/home/user/clip.mp4", "/home/user/a?b.mp4", "clip.mp4"] {

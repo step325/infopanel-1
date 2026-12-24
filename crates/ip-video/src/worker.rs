@@ -91,11 +91,15 @@ impl Worker {
                 self.failures = 0;
             }
             Outcome::Ended {
-                frames, complete, ..
+                frames,
+                success,
+                clean,
+                ..
             } if frames > 0 => {
-                // A process that died or complained may have stopped anywhere.
-                if complete {
-                    self.measure.count(&self.job.info, frames, repetitions);
+                // A process that died may have stopped anywhere.
+                if success {
+                    self.measure
+                        .count(&self.job.info, frames, repetitions, clean);
                 }
                 self.failures = 0;
             }

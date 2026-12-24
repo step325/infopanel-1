@@ -2,15 +2,23 @@
 
 use std::net::Ipv6Addr;
 
+use ip_paths::is_remote_or_device;
+
 const EXTENSIONS: [&str; 7] = [".mp4", ".mkv", ".webm", ".avi", ".mov", ".m3u", ".m3u8"];
+/// What `.NET` takes off the ends of an address; the spaces of Unicode stay.
+const BLANKS: [char; 4] = [' ', '\t', '\r', '\n'];
+/// What splits the labels of a server name: the dot, and the ideographic one.
+const DOTS: [char; 2] = ['.', '\u{3002}'];
 
 /// Where a video is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VideoLocation {
-    /// A file of this computer or of a share: what this crate plays. A list (`.m3u`,
-    /// `.m3u8`) that leads to the network is refused when it is opened.
+    /// A file of this computer or of a mapped drive: what this crate plays. A list
+    /// (`.m3u`, `.m3u8`) that leads to the network is refused when it is opened.
     File,
-    /// An `rtsp` or `http` stream. The original plays it; this crate does not yet.
+    /// An `rtsp` or `http` stream, or a path of another computer or of a device (see
+    /// [`ip_paths::is_remote_or_device`]). The original plays them; this crate does not:
+    /// the streams not yet, the paths on purpose.
     Network,
 }
 
@@ -33,10 +41,11 @@ fn port_reads(port: &str) -> bool {
 }
 
 /// A name of a server as `.NET` reads it: letters, digits, `-`, `_` and what is not
-/// ASCII, in labels split by dots, none of them empty but one after a final dot.
+/// ASCII, in labels split by dots, U+3002 included, none of them empty but one after a
+/// final dot.
 fn name_reads(host: &str) -> bool {
     let plain = |c: char| c.is_ascii_alphanumeric() || !c.is_ascii() || "-_".contains(c);
-    let mut labels = host.strip_suffix('.').unwrap_or(host).split('.');
+    let mut labels = host.strip_suffix(DOTS).unwrap_or(host).split(DOTS);
     labels.all(|label| !label.is_empty() && label.chars().all(plain))
 }
 
@@ -98,12 +107,16 @@ fn web_video(rest: &str) -> bool {
 
 /// Whether the image at `path` is a video, and where it is.
 pub fn classify(path: &str) -> Option<VideoLocation> {
-    let path = path.trim();
+    let path = path.trim_matches(BLANKS);
     if let Some(rest) = after(path, "rtsp://").or_else(|| after(path, "rtsps://")) {
         return server_reads(rest).then_some(VideoLocation::Network);
     }
     if let Some(rest) = after(path, "http://").or_else(|| after(path, "https://")) {
         return web_video(rest).then_some(VideoLocation::Network);
     }
-    has_video_extension(&unescaped(path)).then_some(VideoLocation::File)
+    let location = match is_remote_or_device(path) {
+        true => VideoLocation::Network,
+        false => VideoLocation::File,
+    };
+    has_video_extension(&unescaped(path)).then_some(location)
 }

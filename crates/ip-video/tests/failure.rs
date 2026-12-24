@@ -108,3 +108,16 @@ fn a_process_that_stops_sending_is_killed_and_started_again() -> TestResult {
     assert_eq!(player.state(), PlayerState::Playing);
     Ok(())
 }
+
+#[test]
+fn a_drop_does_not_wait_for_a_process_that_closed_its_output_and_stays() -> TestResult {
+    let (player, _) = open("lingers")?;
+    frames(&player, 0, 1)?;
+    // Time for the worker to meet the closed output.
+    thread::sleep(100 * MS);
+    let started = Instant::now();
+    drop(player);
+    let took = started.elapsed();
+    assert!(took < 200 * MS, "{took:?}");
+    Ok(())
+}

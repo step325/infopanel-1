@@ -13,4 +13,5 @@ workspace = true
 
 [dependencies]
 ip-frame.workspace = true
+ip-paths.workspace = true
 thiserror.workspace = true

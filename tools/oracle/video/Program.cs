@@ -1,6 +1,7 @@
 // Which image paths the original treats as video, and which of those it opens without
 // asking the disk for them. Usage: dotnet run -c Release
 using System;
+using System.Linq;
 
 string[] paths =
 [
@@ -53,6 +54,16 @@ string[] paths =
     @"C:\v\a%2Emp4", @"C:\v\a%2emp4", @"C:\v\a.%6D%70%34", @"C:\v\a.mp4%20",
     @"C:\v\a%252Emp4", @"C:\v\a.mp4%3Fx", @"C:\v\a.mp4%23a", @"\\server\share\a%2Emp4",
     "ftp://host/a%2Emp4", "/home/user/a%2Emp4", "a%2Emp4",
+    "clip.mp4.txt",
+    // What is taken off the ends (spaces of Unicode are not), and U+3002 as a dot between
+    // the labels of a server.
+    " \t\r\nhttp://host/clip.mp4 \t\r\n", "\u00a0http://host/clip.mp4",
+    "\u3000http://host/clip.mp4", "http://host/clip.mp4\u00a0", "http://host/clip.mp4\u3000",
+    "\u000chttp://host/clip.mp4", "http://host/clip.mp4\u000b", "\u00a0rtsp://host/stream",
+    "C:\\v\\a.mp4\u00a0", "C:\\v\\a.mp4\u3000", "C:\\v\\a.mp4\u000c", "\u00a0C:\\v\\a.mp4",
+    "http://a\u3002b/clip.mp4", "http://a\u3002\u3002b/clip.mp4", "http://a.\u3002b/clip.mp4",
+    "http://\u3002host/clip.mp4", "http://host\u3002/clip.mp4",
+    "http://host\u3002\u3002/clip.mp4", "http://\u3002/clip.mp4",
 ];
 
 foreach (var path in paths)
@@ -60,7 +71,8 @@ foreach (var path in paths)
     string verdict;
     try { verdict = Classify(path); }
     catch (Exception e) { verdict = "error " + e.GetType().Name; }
-    Console.WriteLine($"{verdict}\t{path}");
+    var shown = string.Concat(path.Select(c => c is >= ' ' and < '\u007f' ? c.ToString() : $"\\u{(int)c:x4}"));
+    Console.WriteLine($"{verdict}\t{shown}");
 }
 
 // InfoPanel/Models/LockedImage.cs, constructor: the condition and the two nested ones as

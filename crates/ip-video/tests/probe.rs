@@ -79,3 +79,21 @@ fn a_size_that_cannot_be_made_is_refused_at_once() -> TestResult {
     }
     Ok(())
 }
+
+/// In a very short MKV `ffprobe` gives the video stream the length of the whole file,
+/// sound included.
+#[test]
+fn a_short_video_with_a_longer_sound_does_not_take_its_length() -> TestResult {
+    let Some(ffmpeg) = ffmpeg() else {
+        return Ok(());
+    };
+    let file = scratch("probe-short-mkv")?.join("short.mkv");
+    let picture = "testsrc=size=64x48:rate=25:duration=0.12";
+    let sources = ["-f", "lavfi", "-i", picture, "-f", "lavfi", "-i"];
+    let sound = ["sine=duration=0.45", "-c:v", "libx264", "-c:a", "aac"];
+    make(&ffmpeg, &file, &[sources.as_slice(), &sound].concat())?;
+    let info = ffmpeg.probe(&file)?;
+    let length = info.duration.ok_or("no duration")?;
+    assert!(length < Duration::from_millis(200), "{length:?}");
+    Ok(())
+}

@@ -13,6 +13,11 @@ use crate::{Ffmpeg, VideoError, VideoInfo, args, playlist, process};
 /// Longest a program may take to describe a file, on a slow disk too.
 const LIMIT: Duration = Duration::from_secs(20);
 
+fn has_sound(ffprobe: &Path, file: &Path) -> bool {
+    let answer = process::run(ffprobe, &args::sound(file), LIMIT);
+    answer.is_ok_and(|output| output.stdout.contains("[STREAM]"))
+}
+
 impl Ffmpeg {
     /// Reads the video without playing it. Blocks while a program looks at the file.
     /// For an `.m3u` list, reads its first entry.
@@ -35,9 +40,17 @@ impl Ffmpeg {
     fn ask_ffprobe(&self, file: &Path) -> Option<Result<VideoInfo, VideoError>> {
         let program = self.ffprobe()?;
         let output = process::run(program, &args::report(file), LIMIT).ok()?;
-        output.success.then(|| {
-            report::parse(&output.stdout).ok_or_else(|| VideoError::NoVideo(file.to_owned()))
-        })
+        if !output.success {
+            return None;
+        }
+        let Some(mut info) = report::parse(&output.stdout) else {
+            return Some(Err(VideoError::NoVideo(file.to_owned())));
+        };
+        // Then the passes count the frames of the video.
+        if report::in_doubt(&output.stdout) && has_sound(program, file) {
+            info.video_length = None;
+        }
+        Some(Ok(info))
     }
 
     fn ask_ffmpeg(&self, file: &Path) -> Result<VideoInfo, VideoError> {

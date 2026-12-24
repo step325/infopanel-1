@@ -57,7 +57,7 @@ fn reduced(rate: Rate) -> Rate {
 }
 
 /// `00:00:02.02` in seconds.
-fn seconds(clock: &str) -> Option<f64> {
+pub(super) fn seconds(clock: &str) -> Option<f64> {
     clock.split(':').try_fold(0.0, |total, part| {
         Some(total * 60.0 + part.parse::<f64>().ok()?)
     })

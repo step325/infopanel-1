@@ -6,7 +6,7 @@ mod common;
 
 use std::fs;
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use common::{TestResult, ffmpeg, frames, make, scratch};
 use ip_video::{Ffmpeg, PlayerOptions, VideoPlayer};
@@ -53,4 +53,23 @@ fn a_process_that_ends_with_errors_does_not_set_the_length() -> TestResult {
 #[test]
 fn a_read_that_stops_in_silence_does_not_set_the_length() -> TestResult {
     after_a_broken_pass("silent")
+}
+
+/// Two frames at 10 a second, and the same error at every pass: the count is believed all
+/// the same, or the processes would be spaced apart and leave a hole at every loop.
+#[test]
+fn a_video_that_complains_at_every_pass_keeps_its_pace() -> TestResult {
+    let video = scratch("broken")?.join("moans.mp4");
+    fs::write(&video, "")?;
+    // The script adds a line at every run.
+    fs::write(format!("{}.runs", video.display()), "")?;
+    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/fake-ffmpeg.sh");
+    let player = VideoPlayer::open(&Ffmpeg::new(script, None), &video, PlayerOptions::default())?;
+    let first = frames(&player, 0, 8)?;
+    let started = Instant::now();
+    frames(&player, first[7].sequence, 30)?;
+    // Three seconds of video; half a second for each pair of frames would be over seven.
+    let took = started.elapsed();
+    assert!(took < Duration::from_secs(5), "{took:?}");
+    Ok(())
 }

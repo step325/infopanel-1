@@ -25,8 +25,15 @@ pub enum VideoError {
     /// The file holds no video stream.
     #[error("{} has no video in it", .0.display())]
     NoVideo(PathBuf),
-    /// A list whose videos are on the network.
-    #[error("{} lists network streams, which are not supported yet", .0.display())]
+    /// A path of another computer or of a device.
+    #[error(
+        "{} is a network or device path, which is not opened: map the share to a drive \
+         letter and use that",
+        .0.display()
+    )]
+    NetworkPath(PathBuf),
+    /// A list that leads to the network or to a device.
+    #[error("{} lists network streams or network paths, which are not opened", .0.display())]
     NetworkList(PathBuf),
     /// FFmpeg cannot make sense of the file.
     #[error("{} cannot be read as a video: {reason}", .file.display())]

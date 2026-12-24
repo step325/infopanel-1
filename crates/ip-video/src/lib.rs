@@ -10,6 +10,11 @@
 //! - **Files only.** `rtsp` and `http` videos are recognised and not played, and neither
 //!   is a list that leads to them: an `.m3u` whose first entry is an address, or an
 //!   `.m3u8` with segments on the network, is refused.
+//! - **No network paths.** `\\server\share\…`, `\\?\…`, `\\.\…` and `file:` addresses of
+//!   another computer are not opened, as a file or as an entry of a list, because opening
+//!   one on Windows hands the server the credentials of the user; a share mapped to a
+//!   drive letter is. The original opens them. Lists are followed; other formats that
+//!   name files of their own (DASH, for one) are not checked.
 //! - **No video bar.** The progress line and the times that the original draws over a
 //!   video (`Drawing/PanelDraw.cs`) are deferred.
 //! - **No HDR.** PQ and HLG videos are not tone mapped (the original applies Hable):
@@ -38,6 +43,7 @@ mod capability;
 mod decoder;
 mod error;
 mod frame;
+mod hls;
 mod info;
 mod location;
 mod measure;

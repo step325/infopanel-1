@@ -1,7 +1,10 @@
 #!/bin/sh
 # Stands for ffmpeg in tests/failure.rs. It does what the name of the video asks, and
 # writes one line beside the video every time it is run to play it.
+loops=0
 for arg; do
+    [ "$previous" = -stream_loop ] && loops=$arg
+    previous=$arg
     case "$arg" in
         -encoders) echo " VF...D rawvideo             raw video"; exit 0 ;;
         file:*) video=${arg#file:} ;;
@@ -21,6 +24,10 @@ case "$video" in
     *silent*) exec sleep 60 ;;
     # One frame of 4 by 2, then nothing.
     *stalls*) head -c 32 /dev/zero; exec sleep 60 ;;
+    # One frame, then it closes its output and stays.
+    *lingers*) head -c 32 /dev/zero; exec sleep 60 >&- ;;
+    # Two frames for each play and a complaint, as with a damaged file that ends well.
+    *moans*) head -c $((64 * (loops + 1))) /dev/zero; echo "bad packet" >&2 ;;
     # One frame, then gone for the next four runs, as a share that drops and comes back.
     *gap*)
         run=$(wc -l < "$video.runs")

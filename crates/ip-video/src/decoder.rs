@@ -19,11 +19,13 @@ const LINES: usize = 5;
 
 /// Longest a process that has closed its output may take to leave.
 const LEAVING: Duration = Duration::from_secs(2);
+/// Pause between two looks at whether it has left.
+const LOOK: Duration = Duration::from_millis(5);
 
 /// How a process that closed its output ended.
 pub(crate) struct Ending {
-    /// It reported success and no error.
-    pub(crate) complete: bool,
+    /// It reported success.
+    pub(crate) success: bool,
     /// The last lines of its error output.
     pub(crate) said: String,
 }
@@ -116,18 +118,26 @@ impl Decoder {
     }
 
     /// Waits for a process that has closed its output, killing it if it stays, and tells
-    /// how it ended.
-    pub(crate) fn finish(mut self) -> Ending {
+    /// how it ended. `pause` sleeps for the time given and says whether the process is
+    /// still wanted: if it is not, it is killed at once and there is nothing to tell.
+    pub(crate) fn finish(mut self, pause: impl Fn(Duration) -> bool) -> Option<Ending> {
         let deadline = Instant::now() + LEAVING;
-        let success = process::wait_until(&mut self.child, deadline).unwrap_or(false);
-        // For the process that could not be waited for.
+        let success = loop {
+            match self.child.try_wait() {
+                Ok(Some(status)) => break status.success(),
+                Ok(None) if Instant::now() < deadline => {
+                    if !pause(LOOK) {
+                        return None;
+                    }
+                }
+                _ => break false,
+            }
+        };
+        // For the process that stays or could not be waited for.
         self.end();
         let errors = self.errors.take();
         let said = errors.and_then(|t| t.join().ok()).unwrap_or_default();
-        Ending {
-            complete: success && said.trim().is_empty(),
-            said,
-        }
+        Some(Ending { success, said })
     }
 }
 

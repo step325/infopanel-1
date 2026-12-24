@@ -16,10 +16,12 @@ const SLICE: Duration = Duration::from_millis(100);
 pub(crate) enum Outcome {
     /// The player was stopped, or wants another size.
     Interrupted,
-    /// The process closed its output; `complete` if it ended well and with no error.
+    /// The process closed its output; `success` if it ended well, `clean` if it also wrote
+    /// no error.
     Ended {
         frames: u64,
-        complete: bool,
+        success: bool,
+        clean: bool,
         reason: String,
     },
     /// The process went silent and was killed.
@@ -31,23 +33,10 @@ impl Outcome {
     pub(crate) fn failed(reason: String) -> Self {
         Self::Ended {
             frames: 0,
-            complete: false,
+            success: false,
+            clean: false,
             reason,
         }
-    }
-}
-
-/// The outcome of a process that closed its output.
-fn ended(decoder: Decoder, frames: u64) -> Outcome {
-    let Ending { complete, said } = decoder.finish();
-    let reason = match said.is_empty() {
-        true => "ffmpeg ended with no frame".to_owned(),
-        false => said,
-    };
-    Outcome::Ended {
-        frames,
-        complete,
-        reason,
     }
 }
 
@@ -79,10 +68,29 @@ impl Worker {
                         return Outcome::Stalled { frames, reason };
                     }
                 }
-                Next::Ended => return ended(decoder, frames),
+                Next::Ended => return self.ended(decoder, frames, generation),
             }
         }
         Outcome::Interrupted
+    }
+
+    /// The outcome of a process that closed its output.
+    fn ended(&self, decoder: Decoder, frames: u64, generation: u64) -> Outcome {
+        let pause = |time| self.shared.sleep(time, generation);
+        let Some(Ending { success, said }) = decoder.finish(pause) else {
+            return Outcome::Interrupted;
+        };
+        let clean = success && said.trim().is_empty();
+        let reason = match said.is_empty() {
+            true => "ffmpeg ended with no frame".to_owned(),
+            false => said,
+        };
+        Outcome::Ended {
+            frames,
+            success,
+            clean,
+            reason,
+        }
     }
 
     /// The first frame of a process waits for the file to be opened too.
