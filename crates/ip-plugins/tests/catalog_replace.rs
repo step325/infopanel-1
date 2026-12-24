@@ -7,7 +7,7 @@ mod files_common;
 
 use catalog_common::{ASSET, answer, catalog, entry, release};
 use files_common::{TempDir, zip_of};
-use ip_plugins::{Catalog, CatalogError, Installed, Release};
+use ip_plugins::{Catalog, CatalogError, InstallError, Installed, Release};
 
 /// A catalogue whose plugin `owner/InfoPanel.A` downloads these entries.
 struct Rig {
@@ -97,4 +97,28 @@ fn the_mark_of_what_an_interrupted_update_left_still_counts() {
     let (folder, _) = asked(rig.install());
     assert_eq!(folder, "InfoPanel.A");
     assert_eq!(rig.root.names("plugins"), [".old.InfoPanel.A"]);
+}
+
+/// What a download would install is told before anything is written, and it installs
+/// no other folder than those judged, though the user was not to be asked about it.
+#[test]
+fn a_downloaded_archive_installs_only_a_folder_that_was_judged() {
+    let rig = Rig::new(&[("InfoPanel.B/InfoPanel.B.dll", "new")]);
+    let external = rig.root.path().join("plugins");
+    rig.root
+        .write("plugins/InfoPanel.B/.hub", "owner/InfoPanel.A");
+    let downloaded = || rig.catalog.download(&entry(), &rig.release).unwrap();
+    assert_eq!(downloaded().folder_name(), "InfoPanel.B");
+    let refused = downloaded().install(&entry(), &external, None, &["InfoPanel.A"]);
+    let other = matches!(
+        refused,
+        Err(CatalogError::Install(InstallError::OtherFolder(_)))
+    );
+    assert!(other, "{refused:?}");
+    assert_eq!(rig.root.names("plugins/InfoPanel.B"), [".hub"]);
+    let judged = ["InfoPanel.A", "infopanel.b"];
+    downloaded()
+        .install(&entry(), &external, None, &judged)
+        .unwrap();
+    assert_eq!(rig.root.read("plugins/InfoPanel.B/InfoPanel.B.dll"), "new");
 }

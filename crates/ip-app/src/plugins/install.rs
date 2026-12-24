@@ -64,7 +64,7 @@ fn imported(shared: &Shared, zip: &Path) -> Result<Installed, String> {
     let name = archive.folder_name().to_owned();
     shared.places.may_write(&[&name])?;
     take(shared, &added(shared, &[&name]))?;
-    let done = archive.install(&shared.places.external, &name);
+    let done = archive.install(&shared.places.external, &[&name]);
     done.map_err(|error| error.to_string())
 }
 
@@ -89,25 +89,23 @@ fn targets(shared: &Shared, entry: &RegistryEntry, replace: Option<&str>) -> Vec
     names
 }
 
+/// Downloads first: the folder the archive installs is judged, and its host stopped,
+/// with those the plugin of the registry has here.
 fn downloaded(
     shared: &Shared,
     entry: &RegistryEntry,
     release: &Release,
     replace: Option<&str>,
 ) -> Result<Installed, CatalogError> {
-    let names = targets(shared, entry, replace);
+    let download = shared.catalog.download(entry, release)?;
+    let mut names = targets(shared, entry, replace);
+    names.push(download.folder_name().to_owned());
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
     let refused =
         |why: String| CatalogError::from(ip_plugins::InstallError::Io(std::io::Error::other(why)));
     shared.places.may_write(&names).map_err(refused)?;
     take(shared, &added(shared, &names)).map_err(refused)?;
-    let external = &shared.places.external;
-    match replace {
-        Some(agreed) => shared
-            .catalog
-            .install_over(entry, release, external, agreed),
-        None => shared.catalog.install(entry, release, external),
-    }
+    download.install(entry, &shared.places.external, replace, &names)
 }
 
 /// Installs a release of the catalogue, or asks before writing over another plugin.

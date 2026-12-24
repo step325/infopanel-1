@@ -15,6 +15,7 @@ mod status;
 mod version;
 
 pub use client::{Catalog, REGISTRY_URL};
+pub use download::Download;
 pub use error::CatalogError;
 pub use fetch::{Fetch, FetchError, Response};
 pub use http::HttpFetch;

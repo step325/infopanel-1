@@ -56,10 +56,11 @@ impl<R: Read + Seek> OpenedArchive<R> {
         &self.plan.folder_name
     }
 
-    /// Like [`install_archive`], only if its folder is `judged`, the one that was found
-    /// fit to be written in; the case of the letters aside, as Windows does.
-    pub fn install(self, external: &Path, judged: &str) -> Result<Installed, InstallError> {
-        if !self.plan.folder_name.eq_ignore_ascii_case(judged) {
+    /// Like [`install_archive`], only if its folder is one of `judged`, those that were
+    /// found fit to be written in; the case of the letters aside, as Windows does.
+    pub fn install(self, external: &Path, judged: &[&str]) -> Result<Installed, InstallError> {
+        let found = |name: &&str| name.eq_ignore_ascii_case(&self.plan.folder_name);
+        if !judged.iter().any(found) {
             return Err(InstallError::OtherFolder(self.plan.folder_name));
         }
         self.apply(external)

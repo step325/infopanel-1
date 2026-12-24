@@ -36,7 +36,7 @@ mod state;
 
 pub use bridge::{PluginSensors, SensorBridge, SensorContainer, SensorEntry};
 pub use catalog::{
-    Asset, Catalog, CatalogError, Category, DotNetVersion, Fetch, FetchError, HttpFetch,
+    Asset, Catalog, CatalogError, Category, DotNetVersion, Download, Fetch, FetchError, HttpFetch,
     REGISTRY_URL, Registry, RegistryEntry, Release, Response, Status, installed_package, is_update,
     latest_release, parse_releases, status_of,
 };

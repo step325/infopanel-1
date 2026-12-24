@@ -7,7 +7,7 @@ use std::path::Path;
 use super::client::body_of;
 use super::{Catalog, CatalogError, RegistryEntry, Release};
 use crate::install::installed_folder;
-use crate::{InstallError, Installed, Limits, inspect_archive, install_archive, write_hub};
+use crate::{InstallError, Installed, OpenedArchive, write_hub};
 
 const MAX_DOWNLOAD: u64 = 200 * 1024 * 1024;
 
@@ -45,6 +45,18 @@ impl Catalog {
         external: &Path,
         agreed: Option<&str>,
     ) -> Result<Installed, CatalogError> {
+        let download = self.download(entry, release)?;
+        let folder = download.folder_name().to_owned();
+        download.install(entry, external, agreed, &[&folder])
+    }
+
+    /// Downloads the archive of `release` and reads it, without writing anything: the
+    /// folder it would install can be judged before [`Download::install`].
+    pub fn download(
+        &self,
+        entry: &RegistryEntry,
+        release: &Release,
+    ) -> Result<Download, CatalogError> {
         let asset = release.asset.as_ref().ok_or(CatalogError::NoDownload)?;
         if !asset.url.starts_with("https://github.com/") {
             return Err(CatalogError::UntrustedUrl);
@@ -57,9 +69,34 @@ impl Catalog {
             return Err(CatalogError::Incomplete);
         }
         let repo_name = Some(entry.repo_name());
-        let plan = inspect_archive(Cursor::new(&body), repo_name, Limits::default())?;
-        guard_others(entry, &plan.folder_name, external, agreed)?;
-        let done = install_archive(external, Cursor::new(body), repo_name)?;
+        let archive = OpenedArchive::new(Cursor::new(body), repo_name)?;
+        Ok(Download { archive })
+    }
+}
+
+/// An archive of the catalogue, downloaded and not installed.
+pub struct Download {
+    archive: OpenedArchive<Cursor<Vec<u8>>>,
+}
+
+impl Download {
+    /// The name of the folder it installs.
+    pub fn folder_name(&self) -> &str {
+        self.archive.folder_name()
+    }
+
+    /// Installs it as [`Catalog::install_over`] does, or [`Catalog::install`] without
+    /// `agreed`, only if its folder is one of `judged`
+    /// ([`crate::OpenedArchive::install`]).
+    pub fn install(
+        self,
+        entry: &RegistryEntry,
+        external: &Path,
+        agreed: Option<&str>,
+        judged: &[&str],
+    ) -> Result<Installed, CatalogError> {
+        guard_others(entry, self.folder_name(), external, agreed)?;
+        let done = self.archive.install(external, judged)?;
         write_hub(&done.folder, &entry.repo).map_err(InstallError::from)?;
         Ok(done)
     }
