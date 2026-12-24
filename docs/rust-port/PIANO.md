@@ -34,6 +34,9 @@ Sono le mie proposte, prese per non fermare il lavoro. Il titolare può ribaltar
 | Difetti del C# | corretti quelli che perdono dati o bloccano; lasciati uguali quelli che cambierebbero l'aspetto dei profili esistenti | un profilo deve apparire come prima |
 | Rimandati | video con audio, gestione memoria dei Turing, XuanFang 3,5", importazione AIDA64, modalità OpenGL | oggi irraggiungibili o secondari |
 | Prima consegna | zip portatile, con `--dump-sensors` e `--render-once` | l'installatore viene dopo |
+| SVG (deciso il 24/12) | gli SVG si leggono in un processo aiutante separato (`infopanel-svg`, crate `ip-svg`, senza Skia), con tetto di memoria e di tempo; il programma riceve solo il documento già risolto. Tolto il controllo dei riferimenti fatto a mano | tre giri di revisione hanno mostrato che un file di 1 KB costruito apposta esaurisce lo stack o la memoria dentro `usvg` e chiude tutto il programma; rifare a mano le regole di `usvg` lasciava sempre un buco. Un processo che muore si perde solo l'immagine |
+| Percorsi (deciso il 24/12) | percorsi di rete e di dispositivo di Windows (`\\server\…`, `\\?\`, `\\.\`, nomi come `COM3`) rifiutati per immagini e video; regola unica nel crate `ip-paths` | aprirli fa partire un'autenticazione verso il server, e i profili si scambiano tra utenti. Deviazione dall'originale; un disco di rete con lettera di unità resta ammesso |
+| Video (deciso il 24/12) | ffmpeg apre solo MP4/MOV, MKV/WebM e AVI (`-format_whitelist`); le liste HLS `.m3u8` non si riproducono, di un `.m3u` si legge la prima voce | un file che ffmpeg riconosce come lista (HLS, DASH, concat) gli fa aprire altri file, anche di rete: provato con ffmpeg 9.1 |
 
 ## Struttura
 
@@ -250,6 +253,8 @@ Emerse abbinando al codice le zone 04 (sensori) e 08 (plugin) del registro, a co
 - **Riaggancio dei sensori HWiNFO** dopo un'importazione: la regola esiste due volte (`ip-store` e `ip-sensors`, due tipi `HwInfoKey`); va tenuta una sola e chiamata quando arrivano le letture.
 - **Nomi commerciali dei monitor** (04-41): nessun codice, va in `ip-platform`.
 - **Campione di diagnosi di HWiNFO**: `save_sample` esiste ma nessun comando lo offre; serve un'opzione dell'eseguibile perché l'amico possa mandarlo (mostrando prima all'utente i testi non ripuliti).
+
+- **Aiutante degli SVG**: `infopanel-svg.exe` va nello zip accanto all'eseguibile; `ip-app` passa il suo percorso al disegno (`Renderer::set_svg_reader`). Senza, gli SVG non si vedono e l'errore finisce nel log.
 
 ## Da provare sul PC Windows per `ip-render`
 
