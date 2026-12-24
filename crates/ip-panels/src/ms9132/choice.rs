@@ -21,6 +21,8 @@ struct Survey {
     driverless: bool,
     /// All those left are saved by other drivers.
     reserved: bool,
+    /// One is in use by a driver of the other panel.
+    lent: bool,
 }
 
 impl Survey {
@@ -44,7 +46,7 @@ impl Survey {
         if fitting.len() > 1 {
             return Err(PanelError::Ambiguous);
         }
-        fitting.pop().ok_or(if self.reserved {
+        fitting.pop().ok_or(if self.reserved || self.lent {
             PanelError::Busy
         } else if self.driverless {
             PanelError::NoVideoInterface
@@ -68,14 +70,18 @@ impl Survey {
             Some(Ok(Opened::Unknown(taken))) => self.unknown.push(taken),
             Some(Ok(Opened::Foreign)) => self.foreign = true,
             Some(Ok(Opened::Held)) => self.held = true,
+            Some(Ok(Opened::Lent)) => self.lent = true,
             Some(Err(error)) => self.failed = Some(error),
         }
     }
 }
 
 /// Opens the bridges that bear the saved name. First left out are those no one
-/// can drive for lack of video and those of the other panel; then, if more than
-/// one is left, those another driver saved by one of their interfaces.
+/// can drive for lack of video, those of the other panel and those its driver
+/// has in use; then, if more than one is left, those another driver saved by one
+/// of their interfaces. The one left is not taken either if a driver of the same
+/// panel saved it so: that driver's own may be unplugged, or be this very one
+/// saved more precisely.
 fn survey(
     links: &mut Ms9132Links,
     kind: Ms9132Kind,
@@ -97,12 +103,20 @@ fn survey(
         match judged {
             Some(Err(PanelError::Stopped)) => return Err(PanelError::Stopped),
             Some(Ok(Opened::Foreign)) => survey.foreign = true,
+            Some(Ok(Opened::Lent)) => survey.lent = true,
             judged => left.push((candidate, judged)),
         }
     }
     if left.len() > 1 {
         left.retain(|(candidate, _)| !candidate.is_saved_by_another(&links.claims, saved));
         survey.reserved = left.is_empty();
+    }
+    // One not surely put together is `Ambiguous` whoever saved it.
+    if let [(candidate, Some(_))] = left.as_slice()
+        && candidate.is_saved_by_a_peer(&links.claims, saved, kind)
+    {
+        survey.reserved = true;
+        left.clear();
     }
     for (_, judged) in left {
         survey.note(judged);
@@ -130,7 +144,7 @@ fn only(
     match open(links, kind, candidate, context)? {
         Opened::Mine(taken) | Opened::Unknown(taken) => Ok(taken),
         Opened::Foreign => Err(PanelError::OtherFamily),
-        Opened::Held => Err(PanelError::NotFound),
+        Opened::Held | Opened::Lent => Err(PanelError::NotFound),
     }
 }
 

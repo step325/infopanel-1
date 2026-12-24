@@ -128,7 +128,13 @@ fn the_serial_number_of_the_video_interface_hides_nothing() {
     beside.edids = ["ds339", "vmax"];
     beside.untouched = Some(2);
     let one = single("SER1", "SER1");
-    let mut own = row("reserved by its own second entry", one, name("SER1"), Ok(1));
+    let wanted = Err(Busy);
+    let mut own = row(
+        "reserved by its own second entry",
+        one,
+        name("SER1"),
+        wanted,
+    );
     own.reserved = vec![format!(r"{BARE}SER1\usb-1")];
     check(vec![bare, alone, beside, own]);
 }

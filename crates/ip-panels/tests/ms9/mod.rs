@@ -7,6 +7,7 @@
 mod bridges;
 mod journal;
 mod oracle;
+pub mod replies;
 pub mod table;
 
 use std::sync::Arc;

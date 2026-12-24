@@ -41,7 +41,7 @@ fn a_bridge_without_serial_number_answers_to_the_name_of_the_c_sharp() {
         "beside the driver of the list entry",
         single("", "p1", "p1"),
         name(""),
-        Ok(1),
+        Err(Busy),
     );
     listed.reserved = vec![id("", "usb-1")];
     let mut second = row(

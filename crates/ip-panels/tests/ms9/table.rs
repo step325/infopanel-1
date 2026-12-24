@@ -2,11 +2,10 @@
 
 use ip_panels::ms9132::{Ms9132Config, Ms9132Driver, Ms9132Kind};
 use ip_panels::{PanelError, PanelSession};
-use ip_transport::{
-    DeviceInfo, DeviceOpener, FakeDevice, ReportId, Timeout, TransportError, TransportKind,
-};
+use ip_transport::{DeviceInfo, FakeDevice, TransportError, TransportKind};
 
-use super::{Bench, at, case, edid, queue, queue_startup, second_fake};
+use super::replies::{drain, only_probed, replies};
+use super::{Bench, at, second_fake};
 
 /// The name the C# saves for a bridge without serial number.
 pub const BARE: &str = r"USB\VID_345F&PID_9132\";
@@ -36,6 +35,8 @@ pub struct Row {
     pub edids: [&'static str; 2],
     /// Names other drivers are saved with.
     pub reserved: Vec<String>,
+    /// The panel of those drivers, if not that of the row.
+    pub reserved_as: Option<Ms9132Kind>,
     /// Name of a driver whose session is open before.
     pub held: Option<String>,
     /// The panel of that driver, if not that of the row.
@@ -60,60 +61,11 @@ pub fn row(
         kind: Ms9132Kind::Ds339,
         edids: ["ds339", "ds339"],
         reserved: Vec::new(),
+        reserved_as: None,
         held: None,
         held_as: None,
         broken: false,
         untouched: None,
-    }
-}
-
-/// The block of the oracle, or for `WxH` that of the DS339 with that size.
-pub fn block_of(name: &str) -> Vec<u8> {
-    let sized = name
-        .split_once('x')
-        .filter(|_| name.starts_with(char::is_numeric));
-    let Some((width, height)) = sized else {
-        return edid(name);
-    };
-    let mut block = edid("ds339");
-    for (at, side) in [(0x38, width), (0x3b, height)] {
-        let side: u32 = side.parse().unwrap();
-        block[at] = side as u8;
-        block[at + 2] = block[at + 2] & 0x0f | (side >> 4) as u8 & 0xf0;
-    }
-    block
-}
-
-/// Queues what the fake with this EDID answers to a driver of `kind`.
-fn replies(fake: &FakeDevice, block: &str, kind: Ms9132Kind) {
-    // The startup of the panel the block is of, else of the driver.
-    let startup = startup_of(match block {
-        "ds339" => Ms9132Kind::Ds339,
-        "vmax" => Ms9132Kind::Vmax46,
-        _ => kind,
-    });
-    // A probe that gets no reply, the startup then reading a DS339.
-    if block == "silent" {
-        fake.push_read_error(TransportError::Timeout { transferred: 0 });
-        queue_startup(fake, &edid("ds339"), &startup);
-    } else {
-        queue(fake, &block_of(block), &startup);
-    }
-}
-
-fn drain(bench: &Bench, n: usize, fake: &FakeDevice) {
-    let info = hid(n as u8, "", "-");
-    let timeout = Timeout::from_millis(1);
-    let mut channel = bench.opener.clone().open_hid(&info, timeout).unwrap();
-    while fake.remaining_replies() > 0 {
-        let _ = channel.get_feature(ReportId::Unnumbered, &mut [0; 8], timeout);
-    }
-}
-
-fn startup_of(kind: Ms9132Kind) -> Vec<String> {
-    match kind {
-        Ms9132Kind::Ds339 => case("ds339.txt", "native"),
-        Ms9132Kind::Vmax46 => case("vmax.txt", "default"),
     }
 }
 
@@ -127,7 +79,7 @@ impl Row {
     /// queued anew for the driver of the row.
     fn queue_again(&self, bench: &Bench, fakes: &[FakeDevice; 2]) {
         for (n, (fake, block)) in fakes.iter().zip(self.edids).enumerate() {
-            if fake.sent().len() <= 5 {
+            if only_probed(fake, 0) {
                 drain(bench, n + 1, fake);
                 replies(fake, block, self.kind);
             }
@@ -144,7 +96,8 @@ impl Row {
             replies(fake, block, holder);
         }
         let saved = self.reserved.iter();
-        let _reserved: Vec<_> = saved.map(|id| driver(&bench, self.kind, id)).collect();
+        let other = self.reserved_as.unwrap_or(self.kind);
+        let _reserved: Vec<_> = saved.map(|id| driver(&bench, other, id)).collect();
         let _held: Option<Box<dyn PanelSession>> = self.held.as_ref().map(|id| {
             let opened = bench.open_with(driver(&bench, holder, id), 100);
             let session = opened.ok().unwrap();
@@ -160,7 +113,7 @@ impl Row {
             assert_eq!(fakes[n - 1].sent().len(), before[n - 1], "{}", self.what);
         }
         let started: Vec<usize> = (0..2)
-            .filter(|&at| fakes[at].sent().len() - before[at] > 5)
+            .filter(|&at| !only_probed(&fakes[at], before[at]))
             .map(|at| at + 1)
             .collect();
         match opened {

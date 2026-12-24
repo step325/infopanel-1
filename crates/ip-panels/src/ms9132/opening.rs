@@ -59,6 +59,8 @@ pub(super) fn note_size(claims: &[Claim], size: (u32, u32)) {
 pub(super) enum Opened {
     /// Another driver holds it.
     Held,
+    /// A driver of the other panel has it in use.
+    Lent,
     Foreign,
     Mine(Taken),
     Unknown(Taken),
@@ -76,8 +78,10 @@ pub(super) fn open(
     let Some(claims) = candidate.hold(&links.claims) else {
         // Who holds it has told whose panel it is, or it may be this one.
         let noted = candidate.noted_size(&links.claims);
+        let lent = candidate.is_used_by_another_panel(&links.claims, kind);
         return Ok(match edid_of(kind, noted) {
             Edid::Foreign => Opened::Foreign,
+            _ if lent => Opened::Lent,
             _ => Opened::Held,
         });
     };

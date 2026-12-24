@@ -42,6 +42,7 @@ fn a_ds339_and_a_vmax_without_serial_numbers_stay_apart() {
     // driver, which saved the DS339, has nothing to choose between.
     let mut ds339 = mixed(row("bare name", serialless(), name(""), Ok(1)));
     ds339.reserved = vec![id("", "usb-1")];
+    ds339.reserved_as = Some(Ms9132Kind::Vmax46);
     let wanted = Err(OtherFamily);
     let mut vmax = mixed(row(
         "VMAX saved with the DS339",

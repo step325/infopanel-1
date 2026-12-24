@@ -2,6 +2,7 @@
 
 use ip_transport::{DeviceInfo, TransportKind};
 
+use super::Ms9132Kind;
 use crate::claims::{Claim, Claims};
 use crate::siblings::{location, serial};
 
@@ -59,13 +60,34 @@ impl Candidate {
         paths.collect()
     }
 
-    /// Whether another driver is saved with one of its interfaces, a name no
-    /// other bridge has. An identifier equal to `own`, the name of the driver
-    /// asking, is not another's.
+    /// Whether `id` is the identifier of one of its interfaces.
+    pub fn has_interface(&self, id: &str) -> bool {
+        let mut interfaces = self.interfaces();
+        interfaces.any(|info| info.instance_id.eq_ignore_ascii_case(id))
+    }
+
+    /// The identifiers of its interfaces, names no other bridge has, but for one
+    /// equal to `own`, the name of the driver asking: a driver saved with that
+    /// one is not another's.
+    fn of_others<'a>(&'a self, own: &'a str) -> impl Iterator<Item = &'a str> {
+        let ids = self.interfaces().map(|info| info.instance_id.as_str());
+        ids.filter(move |id| !id.eq_ignore_ascii_case(own))
+    }
+
+    /// Whether another driver is saved with one of its interfaces.
     pub fn is_saved_by_another(&self, claims: &Claims, own: &str) -> bool {
-        let others = self.interfaces().map(|info| &info.instance_id);
-        let mut others = others.filter(|id| !id.eq_ignore_ascii_case(own));
-        others.any(|id| claims.is_saved(id))
+        self.of_others(own).any(|id| claims.is_saved(id))
+    }
+
+    /// The same, of a driver of the panel of `kind` alone.
+    pub fn is_saved_by_a_peer(&self, claims: &Claims, own: &str, kind: Ms9132Kind) -> bool {
+        self.of_others(own).any(|id| claims.is_saved_as(id, kind))
+    }
+
+    /// Whether the session that has it in use is of another panel than `kind`.
+    pub fn is_used_by_another_panel(&self, claims: &Claims, kind: Ms9132Kind) -> bool {
+        let mut interfaces = self.interfaces();
+        interfaces.any(|info| claims.is_used_by_another_panel(&info.path, kind))
     }
 
     /// The panel size noted by the session that holds the bridge.

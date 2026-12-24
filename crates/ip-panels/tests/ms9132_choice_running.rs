@@ -90,6 +90,56 @@ fn a_ds339_and_a_vmax_of_one_name_run_together() {
 }
 
 #[test]
+fn a_bridge_another_driver_saved_is_not_taken_when_its_twin_is_gone() {
+    // The first DS339 is unplugged: the one left is that of the second driver.
+    let left = || {
+        let mut listed = by_parent();
+        listed.drain(..2);
+        listed
+    };
+    let wanted = Err(Busy);
+    let mut unplugged = row(
+        "the twin of an unplugged panel",
+        left(),
+        name("SAME"),
+        wanted,
+    );
+    unplugged.reserved = vec![SECOND.into()];
+    let mut other = row(
+        "saved by a driver of the other panel",
+        left(),
+        name("SAME"),
+        Ok(2),
+    );
+    other.reserved = vec![SECOND.into()];
+    other.reserved_as = Some(VMAX);
+    let one = || vec![hid(1, "SER1", "p1"), video(1, "SER1", "p1")];
+    let exact = format!(r"{BARE}SER1\usb-1");
+    let mut precise = row("the more precise of two entries", one(), exact, Ok(1));
+    precise.reserved = vec![name("SER1")];
+    check(vec![unplugged, other, precise]);
+}
+
+#[test]
+fn a_bridge_in_use_by_the_other_panel_is_left_out() {
+    let sizes = ["480x480", "vmax"];
+    check(vec![
+        beside(
+            "the VMAX after a DS339 of a third size",
+            [VMAX, DS339],
+            sizes,
+            2,
+        ),
+        beside(
+            "a DS339 of a third size after the VMAX",
+            [DS339, VMAX],
+            sizes,
+            1,
+        ),
+    ]);
+}
+
+#[test]
 fn every_homonym_is_judged() {
     let orphan = vec![
         hid(1, "SAME", "p1"),

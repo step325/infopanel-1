@@ -5,6 +5,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 #[cfg(any(feature = "thermalright", feature = "thermaltake"))]
 use ip_transport::DeviceInfo;
 
+#[cfg(feature = "ms9132")]
+use crate::ms9132::Ms9132Kind;
+
 #[derive(Debug, Default)]
 struct Paths {
     /// Saved by a driver, open or not.
@@ -14,6 +17,9 @@ struct Paths {
     /// The panel size read on a held path.
     #[cfg(feature = "ms9132")]
     sizes: Vec<(String, (u32, u32))>,
+    /// The panel of the driver that claims a path, and whether it is in use.
+    #[cfg(feature = "ms9132")]
+    kinds: Vec<(String, bool, Ms9132Kind)>,
 }
 
 /// Shared by every driver of a family: one clone in each of their links.
@@ -26,6 +32,8 @@ pub(crate) struct Claim {
     claims: Claims,
     path: String,
     open: bool,
+    #[cfg(feature = "ms9132")]
+    kind: Option<Ms9132Kind>,
 }
 
 #[cfg(feature = "ms9132")]
@@ -36,9 +44,33 @@ impl Claim {
         paths.sizes.retain(|(path, _)| *path != self.path);
         paths.sizes.push((self.path.clone(), size));
     }
+
+    /// Notes the panel of the driver that saved the path or has it in use.
+    pub(crate) fn note_kind(&mut self, kind: Ms9132Kind) {
+        self.kind = Some(kind);
+        let noted = (self.path.clone(), self.open, kind);
+        self.claims.paths().kinds.push(noted);
+    }
 }
 
 impl Claims {
+    /// Whether a driver of the panel of `kind` is saved with the path.
+    #[cfg(feature = "ms9132")]
+    pub(crate) fn is_saved_as(&self, path: &str, kind: Ms9132Kind) -> bool {
+        let noted = (path.to_ascii_lowercase(), false, kind);
+        self.paths().kinds.contains(&noted)
+    }
+
+    /// Whether the path is in use by a driver of another panel than `kind`.
+    #[cfg(feature = "ms9132")]
+    pub(crate) fn is_used_by_another_panel(&self, path: &str, kind: Ms9132Kind) -> bool {
+        let path = path.to_ascii_lowercase();
+        let paths = self.paths();
+        let other =
+            |(held, open, by): &(String, bool, Ms9132Kind)| *open && *held == path && *by != kind;
+        paths.kinds.iter().any(other)
+    }
+
     /// The size noted by who holds the path.
     #[cfg(feature = "ms9132")]
     pub(crate) fn noted_size(&self, path: &str) -> Option<(u32, u32)> {
@@ -58,6 +90,8 @@ impl Claims {
             // Windows paths do not care about case.
             path: path.to_ascii_lowercase(),
             open,
+            #[cfg(feature = "ms9132")]
+            kind: None,
         }
     }
 
@@ -125,6 +159,13 @@ impl Drop for Claim {
         #[cfg(feature = "ms9132")]
         if self.open {
             paths.sizes.retain(|(path, _)| *path != self.path);
+        }
+        #[cfg(feature = "ms9132")]
+        if let Some(kind) = self.kind {
+            let noted = (self.path.clone(), self.open, kind);
+            if let Some(at) = paths.kinds.iter().position(|other| *other == noted) {
+                paths.kinds.remove(at);
+            }
         }
         let list = match self.open {
             true => &mut paths.open,

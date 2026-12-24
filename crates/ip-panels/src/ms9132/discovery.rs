@@ -91,7 +91,8 @@ pub struct Ms9132Found {
 impl Ms9132Found {
     /// Whether the panel saved as `saved` is this bridge. Use this and not the
     /// equality with `device_id`: without serial numbers the name changes when
-    /// the video driver is installed.
+    /// the video driver is installed. A name that is the identifier of an
+    /// interface of one listed bridge is of that bridge alone.
     #[must_use]
     pub fn is(&self, saved: &str) -> bool {
         is_one_of(&self.names, saved)
@@ -119,6 +120,16 @@ fn proposed(candidate: &Candidate, list: &[Candidate]) -> String {
     }
 }
 
+/// Every name `candidate` may have been saved by, but those that are the
+/// identifier of an interface of another bridge and of none of its own.
+fn own_names(candidate: &Candidate, list: &[Candidate]) -> Vec<String> {
+    let mut names = candidate.ids();
+    names.retain(|name| {
+        candidate.has_interface(name) || !list.iter().any(|other| other.has_interface(name))
+    });
+    names
+}
+
 /// Lists the bridges not held by a running driver, each with the panel its EDID
 /// names, those of which only the HID interface is seen included
 /// (`JonsboPanelHelper.cs:67-91`). Nothing is programmed.
@@ -140,7 +151,7 @@ pub fn discover(
         found.push(Ms9132Found {
             location: candidate.location(),
             size,
-            names: candidate.ids(),
+            names: own_names(candidate, &list),
             device_id: proposed(candidate, &list),
             kind: kind_of(size),
         });

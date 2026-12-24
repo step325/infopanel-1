@@ -58,7 +58,8 @@ impl Ms9132Driver {
     /// The driver of the panel saved in `config`, following Windows.
     #[must_use]
     pub fn new(config: Ms9132Config, links: Ms9132Links) -> Self {
-        let saved = links.claims.reserve(&config.device_id);
+        let mut saved = links.claims.reserve(&config.device_id);
+        saved.note_kind(config.kind);
         Self {
             config,
             variant: Ms9132Variant::WINDOWS,
@@ -133,6 +134,10 @@ impl PanelDriver for Ms9132Driver {
         }
         let kind = self.config.kind;
         let mut taken = take(&mut self.links, kind, &self.config.device_id, context)?;
+        // From here the bridge is in use, not only being looked at.
+        for claim in &mut taken.claims {
+            claim.note_kind(kind);
+        }
         let started = start(
             &mut taken.control,
             kind,
