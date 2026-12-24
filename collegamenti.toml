@@ -97,3 +97,39 @@ regex = 'DOWNLOAD_PAGE: &str = "([^"]+)"'
 nome = "Apertura con il programma associato"
 file = "crates/ip-platform/src/open.rs"
 cerca = '"{valore}"'
+
+# Le estensioni di immagini e video stanno in due elenchi: la fonte è ip-store (che cosa
+# entra tra le risorse di un profilo), l'interfaccia le offre nella finestra di scelta. Il
+# secondo concetto fa il controllo al contrario.
+[[concetto]]
+id = "estensioni_delle_risorse"
+descrizione = "Estensioni di immagini e video che entrano tra le risorse di un profilo"
+quando = "Aggiungi o togli un formato di immagine o di video"
+
+[concetto.fonte]
+file = "crates/ip-store/src/media.rs"
+inizio = '^pub const MEDIA_EXTENSIONS'
+fine = '^\];'
+regex = '"([a-z0-9]+)"'
+
+[[concetto.consumatore]]
+nome = "Interfaccia: cosa offre la finestra di scelta di un'immagine"
+file = "crates/ip-ui/src/pages/design/properties/pick.rs"
+cerca = 'const MEDIA: \[&str; \d+\] = \[[^\]]*"{valore}"'
+regex = true
+
+[[concetto]]
+id = "estensioni_offerte_dall_interfaccia"
+descrizione = "Estensioni che la finestra di scelta offre: ip-store deve accettarle"
+quando = "Cambi le estensioni offerte dall'interfaccia"
+
+[concetto.fonte]
+file = "crates/ip-ui/src/pages/design/properties/pick.rs"
+inizio = '^pub\(super\) const MEDIA'
+fine = '^\];'
+regex = '"([a-z0-9]+)"'
+
+[[concetto.consumatore]]
+nome = "Archivio: estensioni accettate tra le risorse"
+file = "crates/ip-store/src/media.rs"
+cerca = '"{valore}"'

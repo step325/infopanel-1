@@ -32,14 +32,17 @@ fn items(bytes: &[u8]) -> Result<DisplayItems, Damage> {
 /// Saves, unless the present file is damaged: it is then set aside first, so that it
 /// does not take the place of a good backup.
 pub(crate) fn save_over<T>(
+    dir: &DataDir,
     path: &Path,
     bytes: &[u8],
     parse: impl Fn(&[u8]) -> Result<T, Damage>,
 ) -> Result<(), StoreError> {
+    // Before the present content is read, which would be copied into the backup.
+    dir.prepare_write(path)?;
     if read_optional(path)?.is_some_and(|present| parse(&present).is_err()) {
-        set_aside(path)?;
+        set_aside(dir, path)?;
     }
-    save(path, bytes)
+    save(dir, path, bytes)
 }
 
 /// The files of a data folder. Reading is faithful: the `normalize` methods of the
@@ -62,7 +65,7 @@ impl Store {
 
     /// Reads `settings.xml`.
     pub fn load_settings(&self) -> Result<Loaded<Settings>, StoreError> {
-        load(&self.dir.settings(), settings)
+        load(&self.dir, &self.dir.settings(), settings)
     }
 
     /// Reads `settings.xml`, moving nothing.
@@ -72,12 +75,17 @@ impl Store {
 
     /// Writes `settings.xml`.
     pub fn save_settings(&self, value: &Settings) -> Result<(), StoreError> {
-        save_over(&self.dir.settings(), &write_settings(value), settings)
+        save_over(
+            &self.dir,
+            &self.dir.settings(),
+            &write_settings(value),
+            settings,
+        )
     }
 
     /// Reads `profiles.xml`.
     pub fn load_profiles(&self) -> Result<Loaded<Profiles>, StoreError> {
-        load(&self.dir.profile_list(), profile_list)
+        load(&self.dir, &self.dir.profile_list(), profile_list)
     }
 
     /// Reads `profiles.xml`, moving nothing.
@@ -92,12 +100,12 @@ impl Store {
         }
         mark_lost_list(&self.dir, list)?;
         let bytes = write_profiles(list);
-        save_over(&self.dir.profile_list(), &bytes, profile_list)
+        save_over(&self.dir, &self.dir.profile_list(), &bytes, profile_list)
     }
 
     /// Reads the display items of a profile.
     pub fn load_items(&self, profile: &Guid) -> Result<Loaded<DisplayItems>, StoreError> {
-        load(&self.dir.items(profile), items)
+        load(&self.dir, &self.dir.items(profile), items)
     }
 
     /// Reads the display items of a profile, moving nothing.
@@ -108,6 +116,6 @@ impl Store {
     /// Writes the display items of a profile.
     pub fn save_items(&self, profile: &Guid, list: &DisplayItems) -> Result<(), StoreError> {
         let bytes = write_display_items(list);
-        save_over(&self.dir.items(profile), &bytes, items)
+        save_over(&self.dir, &self.dir.items(profile), &bytes, items)
     }
 }

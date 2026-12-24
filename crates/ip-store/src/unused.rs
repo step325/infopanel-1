@@ -54,7 +54,7 @@ fn mentioned(text: &str, name: &str) -> bool {
 pub(crate) fn unused_assets(
     dir: &DataDir,
     profile: &Guid,
-    trash: &Trash,
+    trash: &Trash<'_>,
     report: &mut PruneReport,
 ) -> Result<(), StoreError> {
     let folder = dir.assets(profile);

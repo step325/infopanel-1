@@ -5,8 +5,8 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::StoreError;
 use crate::error::io_error;
+use crate::{DataDir, StoreError};
 
 /// The content of a file; `None` when there is no file.
 pub(crate) fn read_optional(path: &Path) -> Result<Option<Vec<u8>>, StoreError> {
@@ -39,17 +39,17 @@ pub(crate) fn temporary_of(path: &Path) -> PathBuf {
 
 /// Replaces the content of `path`, keeping the previous one in [`backup_of`]. Content
 /// that does not change is not written, so that the backup stays an older version.
-pub(crate) fn save(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
+pub(crate) fn save(dir: &DataDir, path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
     let previous = read_optional(path)?;
     if previous.as_deref() == Some(bytes) {
         return Ok(());
     }
     if let Some(previous) = previous {
         let backup = backup_of(path);
-        replace(&backup, &previous)?;
+        replace(dir, &backup, &previous)?;
         keep_date(path, &backup);
     }
-    replace(path, bytes)
+    replace(dir, path, bytes)
 }
 
 /// Gives `copy` the date of the file it was copied from: its content is no newer, and
@@ -66,20 +66,37 @@ pub(crate) fn keep_date(source: &Path, copy: &Path) {
         .and_then(|file| file.set_modified(written));
 }
 
-/// Replaces the content of `path` through a temporary file in the same folder.
-pub(crate) fn replace(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
+/// Writes `target` as a new file with the content, permissions and date of `source`.
+/// Nothing already there is written into, whatever it is or points to.
+pub(crate) fn copy_new(source: &Path, target: &Path) -> io::Result<()> {
+    let mut from = File::open(source)?;
+    let about = from.metadata()?;
+    let mut to = File::create_new(target)?;
+    io::copy(&mut from, &mut to)?;
+    to.set_permissions(about.permissions())?;
+    // A date that cannot be set is no reason to fail a copy, as in `keep_date`.
+    if let Ok(written) = about.modified() {
+        drop(to.set_modified(written));
+    }
+    Ok(())
+}
+
+/// Replaces the content of `path`, in the data folder, through a temporary file beside
+/// it.
+pub(crate) fn replace(dir: &DataDir, path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
+    dir.prepare_write(path)?;
     write_through(path, |file| {
         file.write_all(bytes).map_err(io_error("write", path))
     })
 }
 
-/// Lets `fill` write a temporary file, then puts it in the place of `path`.
+/// Lets `fill` write a temporary file, then puts it in the place of `path`, whose folder
+/// is there already.
 pub(crate) fn write_through(
     path: &Path,
     fill: impl FnOnce(&mut File) -> Result<(), StoreError>,
 ) -> Result<(), StoreError> {
     let folder = path.parent().unwrap_or(Path::new("."));
-    fs::create_dir_all(folder).map_err(io_error("create", folder))?;
     let temporary = temporary_of(path);
     let mut file = File::create_new(&temporary).map_err(io_error("create", &temporary))?;
     let written = fill(&mut file)

@@ -6,8 +6,9 @@ use ip_model::{DisplayItem, Guid, ImageProperties, Settings, read_display_items}
 
 use crate::assets::add_file;
 use crate::atomic::read_optional;
+use crate::guard::no_link_anywhere;
 use crate::prune::entries;
-use crate::{Store, StoreError, migrate_settings};
+use crate::{DataDir, Store, StoreError, migrate_settings};
 
 /// The last version that kept absolute paths.
 const ABSOLUTE_PATHS: i32 = 114;
@@ -21,40 +22,64 @@ pub struct Upgrade {
     pub unread: Vec<PathBuf>,
     /// Images that could not be copied; their items still hold the old path.
     pub missing_images: Vec<PathBuf>,
+    /// How many of those were refused rather than not found or not read: neither an
+    /// image nor a video, or, in the strict mode, reached through a link or by a path
+    /// that is not plain and absolute.
+    pub skipped: usize,
 }
 
-/// Makes this image a file of `assets`, if it is named by an absolute path.
-fn take_in(image: &mut ImageProperties, assets: &Path, missing: &mut Vec<PathBuf>) -> bool {
-    // An empty path names no image: there is nothing to copy, and nothing is missing.
-    let path = image.file_path.as_ref().filter(|path| !path.is_empty());
-    let path = path.map(PathBuf::from);
-    let Some(path) = path.filter(|_| !image.relative_path) else {
-        return false;
-    };
-    match add_file(assets, &path) {
-        Ok(name) => {
-            image.file_path = Some(name);
-            image.relative_path = true;
-            true
-        }
-        Err(_) => {
-            missing.push(path);
-            false
-        }
-    }
+/// Where the images of one profile are taken in.
+struct Intake<'a> {
+    dir: &'a DataDir,
+    assets: PathBuf,
+    done: &'a mut Upgrade,
 }
 
-/// [`take_in`] on every image, groups included; says whether any changed.
-fn relativize(items: &mut [DisplayItem], assets: &Path, missing: &mut Vec<PathBuf>) -> bool {
-    let mut changed = false;
-    for item in items {
-        changed |= match item {
-            DisplayItem::Group(group) => relativize(&mut group.items, assets, missing),
-            DisplayItem::Image(it) => take_in(&mut it.image, assets, missing),
-            _ => false,
+impl Intake<'_> {
+    /// Makes this image a file of the assets, if it is named by an absolute path.
+    fn take(&mut self, image: &mut ImageProperties) -> Result<bool, StoreError> {
+        // An empty path names no image: there is nothing to copy, and nothing is missing.
+        let path = image.file_path.as_ref().filter(|path| !path.is_empty());
+        let path = path.map(PathBuf::from);
+        let Some(path) = path.filter(|_| !image.relative_path) else {
+            return Ok(false);
         };
+        // The profile may have been written by who cannot read what it names.
+        if self.dir.is_strict() && no_link_anywhere(&path).is_err() {
+            self.done.skipped += 1;
+            self.done.missing_images.push(path);
+            return Ok(false);
+        }
+        match add_file(self.dir, &self.assets, &path) {
+            Ok(name) => {
+                image.file_path = Some(name);
+                image.relative_path = true;
+                Ok(true)
+            }
+            // The assets themselves lead elsewhere: the upgrade stops, to be done again.
+            Err(refused @ StoreError::LinkInTheWay(_)) => Err(refused),
+            Err(error) => {
+                let refused =
+                    matches!(error, StoreError::NotAnImage(_) | StoreError::UnsafeName(_));
+                self.done.skipped += usize::from(refused);
+                self.done.missing_images.push(path);
+                Ok(false)
+            }
+        }
     }
-    changed
+
+    /// [`Intake::take`] on every image, groups included; says whether any changed.
+    fn relativize(&mut self, items: &mut [DisplayItem]) -> Result<bool, StoreError> {
+        let mut changed = false;
+        for item in items {
+            changed |= match item {
+                DisplayItem::Group(group) => self.relativize(&mut group.items)?,
+                DisplayItem::Image(it) => self.take(&mut it.image)?,
+                _ => false,
+            };
+        }
+        Ok(changed)
+    }
 }
 
 /// The profile an items file belongs to.
@@ -76,8 +101,12 @@ impl Store {
                 done.unread.push(path);
                 continue;
             };
-            let assets = self.dir().assets(&profile);
-            if relativize(&mut list.items, &assets, &mut done.missing_images) {
+            let mut intake = Intake {
+                dir: self.dir(),
+                assets: self.dir().assets(&profile),
+                done,
+            };
+            if intake.relativize(&mut list.items)? {
                 self.save_items(&profile, &list)?;
             }
         }

@@ -95,7 +95,7 @@ pub(crate) fn mark_lost_list(dir: &DataDir, list: &Profiles) -> Result<(), Store
     let known: Vec<Guid> = known.map(|profile| profile.guid).collect();
     let items = entries(&dir.profiles())?;
     if items.iter().any(|path| orphan(path, &known)) {
-        replace(&aside_name(&path), b"")?;
+        replace(dir, &aside_name(&path), b"")?;
     }
     Ok(())
 }
@@ -109,7 +109,7 @@ impl Store {
             Ok(listed) => listed,
             Err(why) => return Ok(Prune::Skipped(why)),
         };
-        let trash = Trash::new(self.dir().root());
+        let trash = Trash::new(self.dir());
         let mut report = PruneReport::default();
         let items = entries(&self.dir().profiles())?.into_iter();
         for path in items.filter(|path| path.is_file() && orphan(path, &listed)) {

@@ -26,19 +26,19 @@ fn another_file_with_the_same_name_does_not_replace_the_first() {
     let (_folder, store) = store();
     let pictures = TempDir::new();
     let (one, two, three) = (
-        pictures.join("a/clip"),
-        pictures.join("b/clip"),
-        pictures.join("c/clip"),
+        pictures.join("a/clip.mp4"),
+        pictures.join("b/clip.mp4"),
+        pictures.join("c/clip.mp4"),
     );
     put(&one, "one");
     put(&two, "two");
     put(&three, "six");
 
-    assert_eq!(store.add_asset(&guid(1), &one).unwrap(), "clip");
-    assert_eq!(store.add_asset(&guid(1), &two).unwrap(), "clip (2)");
-    assert_eq!(store.add_asset(&guid(1), &three).unwrap(), "clip (3)");
-    assert_eq!(store.add_asset(&guid(1), &two).unwrap(), "clip (2)");
-    assert_eq!(read(store.dir().assets(&guid(1)).join("clip")), b"one");
+    assert_eq!(store.add_asset(&guid(1), &one).unwrap(), "clip.mp4");
+    assert_eq!(store.add_asset(&guid(1), &two).unwrap(), "clip (2).mp4");
+    assert_eq!(store.add_asset(&guid(1), &three).unwrap(), "clip (3).mp4");
+    assert_eq!(store.add_asset(&guid(1), &two).unwrap(), "clip (2).mp4");
+    assert_eq!(read(store.dir().assets(&guid(1)).join("clip.mp4")), b"one");
 }
 
 #[test]

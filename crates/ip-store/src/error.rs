@@ -30,6 +30,21 @@ pub enum StoreError {
     /// cannot hold.
     #[error("unsafe file name: {0:?}")]
     UnsafeName(String),
+    /// In the strict mode, what would lead a write, a removal or a copy elsewhere: a
+    /// link or junction, something that is not a real folder where one is needed, or a
+    /// path that is not plainly in the data folder.
+    #[error(
+        "{} is a link, a junction or not a real folder, and nothing is done through it: \
+         remove the link or use another data folder",
+        .0.display()
+    )]
+    LinkInTheWay(PathBuf),
+    /// A file whose extension is none of [`crate::MEDIA_EXTENSIONS`].
+    #[error(
+        "{0:?} is not an image or a video: choose a file ending in {accepted}",
+        accepted = crate::MEDIA_EXTENSIONS.join(", ")
+    )]
+    NotAnImage(String),
     /// The system gave no random bytes.
     #[error("no random numbers: {0}")]
     Random(getrandom::Error),

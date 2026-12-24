@@ -6,11 +6,12 @@ use std::path::Path;
 
 use ip_model::Guid;
 
-use crate::atomic::temporary_of;
+use crate::atomic::{copy_new, temporary_of};
 use crate::error::io_error;
+use crate::media::is_media;
 use crate::name::is_safe;
 use crate::prune::entries;
-use crate::{Store, StoreError};
+use crate::{DataDir, Store, StoreError};
 
 fn same_content(one: &Path, two: &Path) -> io::Result<bool> {
     if fs::metadata(one)?.len() != fs::metadata(two)?.len() {
@@ -33,9 +34,10 @@ fn same_content(one: &Path, two: &Path) -> io::Result<bool> {
 }
 
 /// Copies `source` over `target`, which is never seen half written.
-fn copy_file(source: &Path, target: &Path) -> Result<(), StoreError> {
+fn copy_file(dir: &DataDir, source: &Path, target: &Path) -> Result<(), StoreError> {
+    dir.prepare_write(target)?;
     let temporary = temporary_of(target);
-    let copied = fs::copy(source, &temporary).and_then(|_| fs::rename(&temporary, target));
+    let copied = copy_new(source, &temporary).and_then(|()| fs::rename(&temporary, target));
     if copied.is_err() {
         // The error of the copy matters more than that of the tidying up.
         drop(fs::remove_file(&temporary));
@@ -54,9 +56,9 @@ fn numbered(name: &str, number: u32) -> String {
     }
 }
 
-/// Copies `source` into `folder` and gives the name it has there. A different file of
-/// the same name is left alone.
-pub(crate) fn add_file(folder: &Path, source: &Path) -> Result<String, StoreError> {
+/// Copies `source`, an image or a video, into `folder` of the data folder and gives the
+/// name it has there. A different file of the same name is left alone.
+pub(crate) fn add_file(dir: &DataDir, folder: &Path, source: &Path) -> Result<String, StoreError> {
     let name = source.file_name().unwrap_or_default().to_string_lossy();
     if source.file_name().and_then(|name| name.to_str()).is_none() || !is_safe(&name) {
         return Err(StoreError::UnsafeName(name.into_owned()));
@@ -65,13 +67,17 @@ pub(crate) fn add_file(folder: &Path, source: &Path) -> Result<String, StoreErro
         let absent = io::Error::from(io::ErrorKind::NotFound);
         return Err(io_error("copy", source)(absent));
     }
-    fs::create_dir_all(folder).map_err(io_error("create", folder))?;
+    if !is_media(&name) {
+        return Err(StoreError::NotAnImage(name.into_owned()));
+    }
+    dir.prepare_folder(folder)?;
     let mut number = 1;
     loop {
         let candidate = numbered(&name, number);
         let target = folder.join(&candidate);
+        dir.check_no_link(&target)?;
         if !target.exists() {
-            copy_file(source, &target)?;
+            copy_file(dir, source, &target)?;
             return Ok(candidate);
         }
         if same_content(source, &target).map_err(io_error("compare", source))? {
@@ -82,24 +88,34 @@ pub(crate) fn add_file(folder: &Path, source: &Path) -> Result<String, StoreErro
 }
 
 impl Store {
-    /// Brings a file chosen by the user into the assets of a profile, and gives the
-    /// name the item has to hold.
+    /// Brings an image or a video chosen by the user into the assets of a profile, and
+    /// gives the name the item has to hold. Any other file is refused.
     pub fn add_asset(&self, profile: &Guid, source: &Path) -> Result<String, StoreError> {
-        add_file(&self.dir().assets(profile), source)
+        // One of the data folder itself, as a paste between profiles gives.
+        if source.starts_with(self.dir().root()) {
+            self.dir().check_no_link(source)?;
+        }
+        add_file(self.dir(), &self.dir().assets(profile), source)
     }
 
-    /// Copies the assets of a profile to another one, such as its duplicate, and says
-    /// how many.
+    /// Copies the images and videos of a profile to another one, such as its duplicate,
+    /// and says how many.
     pub fn copy_assets(&self, from: &Guid, to: &Guid) -> Result<usize, StoreError> {
-        let target = self.dir().assets(to);
-        let files = entries(&self.dir().assets(from))?;
-        let files: Vec<_> = files.into_iter().filter(|path| path.is_file()).collect();
+        let dir = self.dir();
+        let (source, target) = (dir.assets(from), dir.assets(to));
+        dir.check_no_link(&source)?;
+        let mut files = entries(&source)?;
+        files.retain(|path| {
+            let name = path.file_name().and_then(|name| name.to_str());
+            path.is_file() && name.is_some_and(is_media)
+        });
         if !files.is_empty() {
-            fs::create_dir_all(&target).map_err(io_error("create", &target))?;
+            dir.prepare_folder(&target)?;
         }
         for file in &files {
+            dir.check_no_link(file)?;
             let name = file.file_name().unwrap_or_default();
-            copy_file(file, &target.join(name))?;
+            copy_file(dir, file, &target.join(name))?;
         }
         Ok(files.len())
     }

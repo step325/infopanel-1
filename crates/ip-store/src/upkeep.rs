@@ -10,7 +10,7 @@ use ip_model::Guid;
 use crate::aside::{all_aside, now};
 use crate::prune::entries;
 use crate::trash::{PruneReport, Trash};
-use crate::{Store, StoreError};
+use crate::{DataDir, Store, StoreError};
 
 /// Whether the text is a number and nothing else.
 fn is_number(text: &str) -> bool {
@@ -40,7 +40,8 @@ fn is_staging(name: &str) -> bool {
 
 /// Removes the temporary files directly in `folder`; links are not followed. One the
 /// system holds on to is tried again at the next start.
-fn sweep(folder: &Path) -> Result<usize, StoreError> {
+fn sweep(dir: &DataDir, folder: &Path) -> Result<usize, StoreError> {
+    dir.check_no_link(folder)?;
     let mut removed = 0;
     for path in entries(folder)? {
         let name = path.file_name().and_then(|name| name.to_str());
@@ -49,9 +50,9 @@ fn sweep(folder: &Path) -> Result<usize, StoreError> {
             continue;
         };
         let gone = if found.is_file() && is_temporary(name) {
-            fs::remove_file(&path).is_ok()
+            dir.remove_file(&path).is_ok()
         } else {
-            found.is_dir() && is_staging(name) && fs::remove_dir_all(&path).is_ok()
+            found.is_dir() && is_staging(name) && dir.remove_tree(&path).is_ok()
         };
         removed += usize::from(gone);
     }
@@ -63,7 +64,7 @@ impl Store {
     /// again. Only after the user has been told: what those lists alone name is then
     /// swept by the next [`Store::prune`].
     pub fn dismiss_damaged_list(&self) -> Result<PruneReport, StoreError> {
-        let trash = Trash::new(self.dir().root());
+        let trash = Trash::new(self.dir());
         let mut report = PruneReport::default();
         for copy in all_aside(&self.dir().profile_list())? {
             trash.take(&copy, &mut report);
@@ -75,11 +76,13 @@ impl Store {
     pub fn empty_trash(&self, age: Duration) -> Result<usize, StoreError> {
         let limit = now().saturating_sub(age.as_secs());
         let mut removed = 0;
-        for path in entries(&self.dir().root().join("trash"))? {
+        let trash = self.dir().root().join("trash");
+        self.dir().check_no_link(&trash)?;
+        for path in entries(&trash)? {
             let old = made_at(&path).is_some_and(|made| made < limit);
             let folder = fs::symlink_metadata(&path).is_ok_and(|found| found.is_dir());
             if old && folder {
-                removed += usize::from(fs::remove_dir_all(&path).is_ok());
+                removed += usize::from(self.dir().remove_tree(&path).is_ok());
             }
         }
         Ok(removed)
@@ -89,12 +92,11 @@ impl Store {
     /// called at start, by the only instance, before anything is written.
     pub fn remove_leftovers(&self) -> Result<usize, StoreError> {
         let dir = self.dir();
-        let drafts = dir.root().join("autosave").join("profiles");
-        let mut folders = vec![dir.root().to_path_buf(), dir.profiles(), drafts];
+        let mut folders = vec![dir.root().to_path_buf(), dir.profiles(), dir.autosaves()];
         folders.extend(entries(&dir.assets_root())?);
         let mut removed = 0;
         for folder in folders {
-            removed += sweep(&folder)?;
+            removed += sweep(dir, &folder)?;
         }
         Ok(removed)
     }

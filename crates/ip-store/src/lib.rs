@@ -2,19 +2,29 @@
 //! kept, and reading that never takes a damaged file for an absent one.
 //!
 //! The folder of the C# program is never written.
+//!
+//! A program that runs as administrator uses [`DataDir::strict`]: nothing is then written,
+//! moved or removed through a link. Who writes in the data folder beside this crate asks
+//! [`DataDir::prepare_write`] before writing and [`DataDir::check_no_link`] before
+//! removing.
 
 mod archive;
 mod aside;
 mod assets;
 mod atomic;
+mod autosave;
 mod error;
 mod export;
+mod first_copy;
 mod first_run;
+mod guard;
+mod guarded;
 mod guid;
 mod import;
 mod layout;
 mod load;
 mod locate;
+mod media;
 mod migrate;
 mod name;
 mod prune;
@@ -33,6 +43,7 @@ pub use import::{ImportLimits, Imported};
 pub use layout::DataDir;
 pub use load::{Damage, Loaded, Peeked};
 pub use locate::{Folders, Platform};
+pub use media::MEDIA_EXTENSIONS;
 pub use migrate::{CURRENT_VERSION, fresh_settings, migrate_settings};
 pub use prune::{Prune, PruneSkip};
 pub use rebind::{HwInfoKey, HwInfoSensors, rebind_hwinfo};

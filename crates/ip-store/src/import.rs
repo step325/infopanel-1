@@ -1,7 +1,7 @@
 //! Reading an `.infopanel` archive (`SharedModel.ImportProfile`) as a new profile.
 //! Nothing stays behind when it fails.
 
-use std::fs::{self, File};
+use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,8 @@ use zip::ZipArchive;
 use crate::archive::{ITEMS, PROFILE, Plan, plan};
 use crate::atomic::replace;
 use crate::error::io_error;
-use crate::{Store, StoreError, new_guid};
+use crate::media::is_media;
+use crate::{DataDir, Store, StoreError, new_guid};
 
 /// Far larger than any document of the program.
 const LARGEST_DOCUMENT: u64 = 16 * 1024 * 1024;
@@ -43,6 +44,8 @@ pub struct Imported {
     /// computer: [`crate::rebind_hwinfo`] is still to be applied, once the sensors have
     /// been read, and the items saved again.
     pub items: DisplayItems,
+    /// How many assets of the archive were left out, being neither images nor videos.
+    pub skipped: usize,
 }
 
 type Archive = ZipArchive<File>;
@@ -80,15 +83,19 @@ fn document<T>(
 }
 
 fn assets_into(
+    dir: &DataDir,
     zip: &mut Archive,
     assets: &[(usize, String)],
     folder: &Path,
     left: &mut u64,
 ) -> Result<(), StoreError> {
-    fs::create_dir_all(folder).map_err(io_error("create", folder))?;
+    dir.prepare_folder(folder)?;
     for (index, name) in assets {
         let target = folder.join(name);
-        let mut file = File::create(&target).map_err(io_error("create", &target))?;
+        dir.prepare_write(&target)?;
+        // A name met twice: the later entry wins, in a file of its own.
+        dir.remove_file(&target)?;
+        let mut file = File::create_new(&target).map_err(io_error("create", &target))?;
         extract(zip, *index, &mut file, &target, left)?;
     }
     Ok(())
@@ -104,23 +111,21 @@ impl Store {
         items: &[u8],
         left: &mut u64,
     ) -> Result<(), StoreError> {
-        let target = self.dir().assets(profile);
+        let dir = self.dir();
+        let target = dir.assets(profile);
         if !plan.assets.is_empty() {
-            let staging: PathBuf = self.dir().root().join(format!("import-{profile}.tmp"));
-            let root = self.dir().assets_root();
-            let moved = assets_into(zip, &plan.assets, &staging, left).and_then(|()| {
-                fs::create_dir_all(&root).map_err(io_error("create", &root))?;
-                fs::rename(&staging, &target).map_err(io_error("create", &target))
-            });
+            let staging: PathBuf = dir.root().join(format!("import-{profile}.tmp"));
+            let moved = assets_into(dir, zip, &plan.assets, &staging, left)
+                .and_then(|()| dir.rename(&staging, &target));
             if moved.is_err() {
                 // The error of the import matters more than that of the tidying up.
-                drop(fs::remove_dir_all(&staging));
+                drop(dir.remove_tree(&staging));
                 return moved;
             }
         }
-        let written = replace(&self.dir().items(profile), items);
+        let written = replace(dir, &dir.items(profile), items);
         if written.is_err() {
-            drop(fs::remove_dir_all(&target));
+            drop(dir.remove_tree(&target));
         }
         written
     }
@@ -146,7 +151,10 @@ impl Store {
         for index in 0..zip.len() {
             names.push(zip.by_index(index)?.name()?.into_owned());
         }
-        let plan = plan(&names)?;
+        let mut plan = plan(&names)?;
+        let listed = plan.assets.len();
+        plan.assets.retain(|(_, name)| is_media(name));
+        let skipped = listed - plan.assets.len();
         let mut left = limits.bytes;
         let (_, (mut profile, _)) =
             document(&mut zip, plan.profile, PROFILE, read_profile, &mut left)?;
@@ -155,6 +163,10 @@ impl Store {
         profile.name = format!("[Import] {}", profile.name);
         profile.normalize();
         self.unpack(&mut zip, &plan, &profile.guid, &bytes, &mut left)?;
-        Ok(Imported { profile, items })
+        Ok(Imported {
+            profile,
+            items,
+            skipped,
+        })
     }
 }

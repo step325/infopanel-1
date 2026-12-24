@@ -29,15 +29,6 @@ fn failed(action: &'static str, path: &Path, source: io::Error) -> EditorError {
     .into()
 }
 
-fn remove(path: &Path) -> Result<(), EditorError> {
-    match std::fs::remove_file(path) {
-        Err(source) if source.kind() != io::ErrorKind::NotFound => {
-            Err(failed("remove", path, source))
-        }
-        _ => Ok(()),
-    }
-}
-
 /// The list in a copy; `None` when there is no file.
 fn read_copy(path: &Path) -> Result<Option<DisplayItems>, EditorError> {
     let bytes = match std::fs::read(path) {
@@ -148,20 +139,12 @@ impl EditSession {
 
     /// Deletes the copy, with the damaged ones set aside while writing it.
     pub fn discard_autosave(&mut self, store: &Store) -> Result<(), EditorError> {
-        let removed = self.remove_copies(store);
+        let removed = store.remove_autosaves(&self.profile.guid);
         // An answer that had no effect leaves the question to be asked again.
         self.autosave.offered &= removed.is_ok() || !self.autosave.unexamined;
         removed?;
         self.autosave.unanswered = false;
         self.autosave.unexamined = false;
-        Ok(())
-    }
-
-    fn remove_copies(&self, store: &Store) -> Result<(), EditorError> {
-        let path = self.copy_path(store);
-        remove(&path)?;
-        remove(&previous_of(&path))?;
-        store.remove_damaged_autosaves(&self.profile.guid)?;
         Ok(())
     }
 }

@@ -77,11 +77,11 @@ fn an_archive_that_grows_too_large_is_refused() {
         bytes: 500_000,
         ..ImportLimits::default()
     };
-    let error = refused(&[("assets/bomb", &zeros)], limits);
+    let error = refused(&[("assets/bomb.png", &zeros)], limits);
     assert!(matches!(error, StoreError::TooLarge));
     // The limit is on the whole, not on each file.
     let half = vec![0_u8; 300_000];
-    let error = refused(&[("assets/a", &half), ("assets/b", &half)], limits);
+    let error = refused(&[("assets/a.png", &half), ("assets/b.png", &half)], limits);
     assert!(matches!(error, StoreError::TooLarge));
 }
 
@@ -91,14 +91,14 @@ fn an_archive_with_too_many_entries_is_refused() {
         entries: 3,
         ..ImportLimits::default()
     };
-    let error = refused(&[("assets/a", b"a"), ("assets/b", b"b")], limits);
+    let error = refused(&[("assets/a.png", b"a"), ("assets/b.png", b"b")], limits);
     assert!(matches!(error, StoreError::TooLarge));
 }
 
 /// A failure half way removes what was already extracted.
 #[test]
 fn a_file_that_cannot_be_written_leaves_nothing() {
-    let long = format!("assets/{}", "n".repeat(300));
+    let long = format!("assets/{}.png", "n".repeat(300));
     let good: (&str, &[u8]) = ("assets/good.png", b"good");
     let error = refused(&[good, (&long, b"x")], ImportLimits::default());
     assert!(matches!(error, StoreError::Io { .. }), "{error}");

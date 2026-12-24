@@ -3,15 +3,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::atomic::sibling;
 use crate::error::io_error;
+use crate::first_copy::copy_original;
 use crate::{DataDir, StoreError};
-
-/// What the C# program and its Linux port keep that this program must not take over:
-/// logs, downloaded installers, the account token and the files of a running instance.
-const LEFT_BEHIND: [&str; 5] = ["logs", "updates", "auth.bin", ".lock", ".show-request"];
-/// Far deeper than the program goes; stops a loop of symbolic links.
-const DEEPEST: usize = 16;
 
 /// What [`first_run`] did.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +18,14 @@ pub enum FirstRun {
     Copied {
         /// How many files.
         files: usize,
+    },
+    /// The folder was copied, but for what was not to be taken: under `assets`, files
+    /// that are neither images nor videos; in the strict mode, also links.
+    CopiedInPart {
+        /// How many files.
+        files: usize,
+        /// How many entries were left out, a folder counting as one.
+        skipped: usize,
     },
 }
 
@@ -45,12 +47,14 @@ pub fn resolved(path: &Path) -> PathBuf {
 }
 
 /// Creates the data folder as a copy of `original`, if it does not exist yet. To be
-/// called before anything else is written there.
+/// called before anything else is written there. Under `assets` only images and videos
+/// are copied; in the strict mode no link of `original` is followed.
 pub fn first_run(data: &DataDir, original: &Path) -> Result<FirstRun, StoreError> {
     let (own, theirs) = (resolved(data.root()), resolved(original));
     if own.starts_with(&theirs) || theirs.starts_with(&own) {
         return Err(StoreError::OverlapsOriginal(data.root().to_path_buf()));
     }
+    data.check_no_link(data.root())?;
     if data.root().exists() {
         return Ok(FirstRun::Existing);
     }
@@ -58,51 +62,18 @@ pub fn first_run(data: &DataDir, original: &Path) -> Result<FirstRun, StoreError
         return Ok(FirstRun::NoOriginal);
     }
     // Copied aside and renamed at the end: a copy cut short is not a first start.
-    let staging = sibling(data.root(), "first-run");
-    if staging.exists() {
-        fs::remove_dir_all(&staging).map_err(io_error("remove", &staging))?;
+    let staging = data.beside("first-run");
+    if staging.root().exists() {
+        staging.remove_tree(staging.root())?;
     }
-    let copied = copy_tree(original, &staging, 0).and_then(|files| {
-        fs::rename(&staging, data.root()).map_err(io_error("create", data.root()))?;
-        Ok(FirstRun::Copied { files })
+    let copied = copy_original(&staging, original).and_then(|done| {
+        data.check_no_link(data.root())?;
+        fs::rename(staging.root(), data.root()).map_err(io_error("create", data.root()))?;
+        Ok(done)
     });
     if copied.is_err() {
         // The error of the copy matters more than that of the tidying up.
-        drop(fs::remove_dir_all(&staging));
+        drop(staging.remove_tree(staging.root()));
     }
     copied
-}
-
-/// Whether an entry of the original folder is left where it is.
-fn left_behind(name: &str, depth: usize) -> bool {
-    let at_root = depth == 0
-        && LEFT_BEHIND
-            .iter()
-            .any(|left| name.eq_ignore_ascii_case(left));
-    at_root || name.to_ascii_lowercase().ends_with(".tmp")
-}
-
-/// Copies what a folder holds, links followed, and counts the files.
-fn copy_tree(from: &Path, to: &Path, depth: usize) -> Result<usize, StoreError> {
-    fs::create_dir_all(to).map_err(io_error("create", to))?;
-    let mut files = 0;
-    for entry in fs::read_dir(from).map_err(io_error("list", from))? {
-        let entry = entry.map_err(io_error("list", from))?;
-        let source = entry.path();
-        if left_behind(&entry.file_name().to_string_lossy(), depth) {
-            continue;
-        }
-        let target = to.join(entry.file_name());
-        // A link that leads nowhere has nothing to copy.
-        let Ok(found) = fs::metadata(&source) else {
-            continue;
-        };
-        if found.is_file() {
-            fs::copy(&source, &target).map_err(io_error("copy", &source))?;
-            files += 1;
-        } else if found.is_dir() && depth < DEEPEST {
-            files += copy_tree(&source, &target, depth + 1)?;
-        }
-    }
-    Ok(files)
 }

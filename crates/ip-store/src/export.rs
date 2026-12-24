@@ -16,7 +16,7 @@ use crate::atomic::{backup_of, read_optional, write_through};
 use crate::error::io_error;
 use crate::name::sanitize;
 use crate::prune::entries;
-use crate::{Store, StoreError, new_guid};
+use crate::{DataDir, Store, StoreError, new_guid};
 
 /// Extension of a profile archive.
 const EXTENSION: &str = "infopanel";
@@ -59,7 +59,11 @@ fn free_archive(folder: &Path, stem: &str) -> PathBuf {
 }
 
 /// Adds the files of a folder under `assets/`, in the order of their names.
-fn add_assets(zip: &mut ZipWriter<&mut File>, folder: &Path) -> Result<(), StoreError> {
+fn add_assets(
+    dir: &DataDir,
+    zip: &mut ZipWriter<&mut File>,
+    folder: &Path,
+) -> Result<(), StoreError> {
     let mut files = entries(folder)?;
     files.retain(|path| path.is_file());
     files.sort();
@@ -68,6 +72,7 @@ fn add_assets(zip: &mut ZipWriter<&mut File>, folder: &Path) -> Result<(), Store
         let Some(name) = name else {
             return Err(StoreError::UnsafeName(path.to_string_lossy().into_owned()));
         };
+        dir.check_no_link(&path)?;
         let size = fs::metadata(&path).map_err(io_error("read", &path))?.len();
         let options = SimpleFileOptions::default().large_file(size >= u64::from(u32::MAX));
         zip.start_file(format!("assets/{name}"), options)?;
@@ -78,13 +83,18 @@ fn add_assets(zip: &mut ZipWriter<&mut File>, folder: &Path) -> Result<(), Store
 }
 
 /// Writes the whole archive into `file`.
-fn fill(file: &mut File, documents: [(&str, &[u8]); 2], assets: &Path) -> Result<(), StoreError> {
+fn fill(
+    dir: &DataDir,
+    file: &mut File,
+    documents: [(&str, &[u8]); 2],
+    assets: &Path,
+) -> Result<(), StoreError> {
     let mut zip = ZipWriter::new(file);
     for (name, bytes) in documents {
         zip.start_file(name, SimpleFileOptions::default())?;
         zip.write_all(bytes).map_err(io_error("export", assets))?;
     }
-    add_assets(&mut zip, assets)?;
+    add_assets(dir, &mut zip, assets)?;
     zip.finish()?;
     Ok(())
 }
@@ -94,6 +104,8 @@ impl Store {
     /// is restored or moved: that is for [`Store::load_items`], which says so.
     fn exported_items(&self, profile: &Profile) -> Result<Vec<u8>, StoreError> {
         let path = self.dir().items(&profile.guid);
+        // What the archive takes is read for the user.
+        self.dir().check_no_link(&path)?;
         if let Some(saved) = read_optional(&path)? {
             return match read_display_items(&saved) {
                 Ok(_) => Ok(saved),
@@ -127,7 +139,7 @@ impl Store {
                 ("Profile.xml", document.as_slice()),
                 ("DisplayItems.xml", items.as_slice()),
             ];
-            fill(file, documents, &assets)
+            fill(self.dir(), file, documents, &assets)
         })?;
         Ok(target)
     }

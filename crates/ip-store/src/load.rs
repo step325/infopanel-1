@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 
 use ip_model::ModelError;
 
-use crate::StoreError;
 use crate::aside::{aside_name, kept_aside, set_aside};
 use crate::atomic::{backup_of, keep_date, read_optional, replace};
+use crate::{DataDir, StoreError};
 
 /// Why a file cannot be used.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,10 +91,13 @@ pub(crate) fn peek<T>(
 /// The backup, if it is usable, once copied over the file. A file that was `gone` leaves
 /// no damaged copy of itself, so an empty one is made, which stops the pruning.
 fn restore<T>(
+    dir: &DataDir,
     path: &Path,
     gone: bool,
     parse: &impl Fn(&[u8]) -> Result<T, Damage>,
 ) -> Result<Option<T>, StoreError> {
+    // A backup that leads elsewhere would be copied from there.
+    dir.check_no_link(&backup_of(path))?;
     let Some(bytes) = read_optional(&backup_of(path))? else {
         return Ok(None);
     };
@@ -103,15 +106,16 @@ fn restore<T>(
     };
     // Before the file is back, so that a stop between the two leaves no trusted file.
     if gone {
-        replace(&aside_name(path), b"")?;
+        replace(dir, &aside_name(path), b"")?;
     }
-    replace(path, &bytes)?;
+    replace(dir, path, &bytes)?;
     keep_date(&backup_of(path), path);
     Ok(Some(value))
 }
 
 /// Reads `path`. An error means the system failed, and nothing has been moved.
 pub(crate) fn load<T>(
+    dir: &DataDir,
     path: &Path,
     parse: impl Fn(&[u8]) -> Result<T, Damage>,
 ) -> Result<Loaded<T>, StoreError> {
@@ -123,10 +127,10 @@ pub(crate) fn load<T>(
         None => None,
     };
     let aside = match &damage {
-        Some(_) => Some(set_aside(path)?),
+        Some(_) => Some(set_aside(dir, path)?),
         None => None,
     };
-    if let Some(value) = restore(path, damage.is_none(), &parse)? {
+    if let Some(value) = restore(dir, path, damage.is_none(), &parse)? {
         return Ok(Loaded::Restored {
             value,
             damaged: aside,

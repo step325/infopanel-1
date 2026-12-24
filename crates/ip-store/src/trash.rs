@@ -1,10 +1,10 @@
 //! Where orphan files go: `trash/<seconds since 1970>/`, with their relative paths.
 
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use ip_model::Guid;
 
+use crate::DataDir;
 use crate::aside::{free_name, now};
 
 /// What a pruning did.
@@ -19,27 +19,22 @@ pub struct PruneReport {
 }
 
 /// The folder one pruning moves into.
-pub(crate) struct Trash {
-    root: PathBuf,
+pub(crate) struct Trash<'a> {
+    dir: &'a DataDir,
     folder: PathBuf,
 }
 
-impl Trash {
-    pub(crate) fn new(root: &Path) -> Self {
-        let folder = free_name(root.join("trash").join(now().to_string()));
-        Self {
-            root: root.to_path_buf(),
-            folder,
-        }
+impl<'a> Trash<'a> {
+    pub(crate) fn new(dir: &'a DataDir) -> Self {
+        let folder = free_name(dir.root().join("trash").join(now().to_string()));
+        Self { dir, folder }
     }
 
     /// Moves `path`, which is under the data folder.
     pub(crate) fn take(&self, path: &Path, report: &mut PruneReport) {
-        let relative = path.strip_prefix(&self.root).unwrap_or(path);
+        let relative = path.strip_prefix(self.dir.root()).unwrap_or(path);
         let target = free_name(self.folder.join(relative));
-        let parent = target.parent().unwrap_or(&self.folder);
-        let moved = fs::create_dir_all(parent).and_then(|()| fs::rename(path, &target));
-        match moved {
+        match self.dir.rename(path, &target) {
             Ok(()) => report.moved.push(target),
             Err(_) => report.failed.push(path.to_path_buf()),
         }
