@@ -24,7 +24,7 @@ pub use apply::{Installed, install_archive, install_pending_zips, install_zip};
 pub use error::InstallError;
 pub use plan::{ArchivePlan, HOST_RUNTIME, Limits, inspect_archive};
 pub use remove::{recover_installs, uninstall_plugin};
-pub(crate) use swap::existing_folder;
+pub(crate) use swap::installed_folder;
 
 /// Folder an archive is extracted into before it takes its place.
 const STAGING: &str = ".staging.";

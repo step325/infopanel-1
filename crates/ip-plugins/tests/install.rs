@@ -95,6 +95,24 @@ fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
 }
 
 #[test]
+fn only_the_ini_files_of_the_plugin_folder_itself_are_taken_for_configurations() {
+    let root = TempDir::new();
+    for (file, content) in [
+        ("InfoPanel.A.dll", "old"),
+        ("lang/it.ini", "v1 strings"),
+        ("lang/mine.ini", "added by the user"),
+    ] {
+        root.write(&format!("plugins/InfoPanel.A/{file}"), content);
+    }
+    // Translations, themes and tables are of the version.
+    let zip = zip_of(&[(DLL, "new"), ("InfoPanel.A/lang/it.ini", "v2 strings")]);
+    install_archive(&root.path().join("plugins"), zip, None).unwrap();
+    assert_eq!(root.read("plugins/InfoPanel.A/lang/it.ini"), "v2 strings");
+    let names = root.names("plugins/InfoPanel.A/lang");
+    assert_eq!(names, ["it.ini", "mine.ini"]);
+}
+
+#[test]
 fn an_update_keeps_the_case_of_the_folder_so_that_its_saved_path_does_not_change() {
     let root = TempDir::new();
     root.write("plugins/InfoPanel.Abc/InfoPanel.Abc.dll", "old");

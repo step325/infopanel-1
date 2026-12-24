@@ -49,7 +49,8 @@ pub fn recover_installs(external: &Path) -> Vec<Problem> {
     problems
 }
 
-/// The folders an install has left, with their names.
+/// The folders an install has left, with their names. A link counts, as a plugin folder
+/// may be one; deleting it takes away the link only.
 fn leftovers(external: &Path, problems: &mut Vec<Problem>) -> Vec<(String, PathBuf)> {
     let listed = fs::read_dir(external).and_then(|entries| entries.collect::<io::Result<Vec<_>>>());
     let entries = listed.unwrap_or_else(|error| {
@@ -60,7 +61,10 @@ fn leftovers(external: &Path, problems: &mut Vec<Problem>) -> Vec<(String, PathB
     });
     entries
         .into_iter()
-        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .filter(|entry| {
+            let kind = entry.file_type();
+            kind.is_ok_and(|kind| kind.is_dir() || kind.is_symlink())
+        })
         .map(|entry| {
             let name = entry.file_name().to_string_lossy().into_owned();
             (name, entry.path())

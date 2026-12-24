@@ -37,11 +37,11 @@ impl SensorBridge {
         }
     }
 
-    /// The loaded plugins with their containers and entries, by plugin id. The values are
-    /// in the store.
+    /// The loaded plugins that have entries, with their containers, by plugin id. The values
+    /// are in the store.
     pub fn catalog(&self) -> Vec<PluginSensors> {
-        let plugins = self.plugins.iter();
-        plugins.map(|(id, block)| block.tree(id)).collect()
+        let trees = self.plugins.iter().map(|(id, block)| block.tree(id));
+        trees.filter(|tree| !tree.containers.is_empty()).collect()
     }
 
     /// Publishes and removes plugin readings as `event` says; other events change nothing.

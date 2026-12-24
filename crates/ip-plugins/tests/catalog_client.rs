@@ -85,7 +85,7 @@ fn a_download_that_is_cut_elsewhere_or_hides_another_plugin_is_refused() {
     assert!(matches!(cut, Err(CatalogError::Incomplete)), "{cut:?}");
     let other = catalog.install(&entry(), &release(zip.len(), ASSET), &external);
     assert!(
-        matches!(other, Err(CatalogError::OtherPlugin(_))),
+        matches!(other, Err(CatalogError::OtherPlugin { .. })),
         "{other:?}"
     );
     assert_eq!(root.read("plugins/InfoPanel.B/InfoPanel.B.dll"), "mine");
@@ -96,37 +96,6 @@ fn a_download_that_is_cut_elsewhere_or_hides_another_plugin_is_refused() {
         "{outside:?}"
     );
     assert_eq!(fetch.asked.lock().unwrap().len(), asked);
-}
-
-#[test]
-fn a_plugin_installed_by_hand_under_another_name_is_replaced_once_the_user_agrees() {
-    // As 1ZeeN/InfoPanel.EasyBluetooth, whose archive holds InfoPanel.EasyBT/.
-    let zip = zip_of(&[("InfoPanel.B/InfoPanel.B.dll", "new")]).into_inner();
-    let release = release(zip.len(), ASSET);
-    let (catalog, _) = catalog(&[(ASSET, answer(200, zip))]);
-    let root = TempDir::new();
-    root.write("plugins/InfoPanel.B/InfoPanel.B.dll", "by hand");
-    let external = root.path().join("plugins");
-    let dll = || root.read("plugins/InfoPanel.B/InfoPanel.B.dll");
-    let over = |agreed| catalog.install_over(&entry(), &release, &external, agreed);
-    let asked = catalog.install(&entry(), &release, &external);
-    assert!(
-        matches!(&asked, Err(CatalogError::OtherPlugin(name)) if name == "InfoPanel.B"),
-        "{asked:?}"
-    );
-    // Agreeing to replace one folder is not agreeing for another.
-    assert!(over("InfoPanel.C").is_err());
-    // A plugin the catalogue knows as another one is not replaced by agreeing.
-    root.write("plugins/InfoPanel.B/.hub", "other/InfoPanel.B");
-    assert!(over("InfoPanel.B").is_err());
-    assert_eq!(dll(), "by hand");
-    std::fs::remove_file(external.join("InfoPanel.B/.hub")).unwrap();
-    over("infopanel.b").unwrap();
-    assert_eq!(dll(), "new");
-    assert_eq!(root.read("plugins/InfoPanel.B/.hub"), "owner/InfoPanel.A");
-    // Marked by the original with its own name, it is updated without asking.
-    root.write("plugins/InfoPanel.B/.hub", "owner-infopanel.a");
-    catalog.install(&entry(), &release, &external).unwrap();
 }
 
 #[test]

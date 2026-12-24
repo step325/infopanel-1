@@ -33,9 +33,16 @@ pub enum CatalogError {
     /// The download is not as long as the release says.
     #[error("the download is incomplete")]
     Incomplete,
-    /// The archive would replace a plugin that did not come from this repository.
-    #[error("the archive would replace another plugin, {0}")]
-    OtherPlugin(String),
+    /// The archive would replace a plugin that nothing says came from this repository. The
+    /// user can be asked, and [`Catalog::install_over`](super::Catalog::install_over) called
+    /// with `folder` if they agree.
+    #[error("the archive would replace another plugin, {folder}")]
+    OtherPlugin {
+        /// The folder that would be written over.
+        folder: String,
+        /// What its `.hub` says it is, to be shown to the user.
+        hub: Option<String>,
+    },
     /// The archive was refused or could not be written.
     #[error(transparent)]
     Install(#[from] InstallError),

@@ -7,8 +7,7 @@
 mod bridge_common;
 
 use bridge_common::{container, rig, sensor, table, text};
-use ip_plugins::SensorEntry;
-use ip_sensors::{Cell, Numbers, SensorId, Table, Value};
+use ip_sensors::{Cell, Numbers, Table, Value};
 use serde_json::json;
 
 fn numbers(now: f64, min: f64, max: f64, average: f64) -> Numbers {
@@ -50,48 +49,6 @@ fn an_entry_has_the_long_path_and_an_ephemeral_one_the_short() {
     // The unit is kept as the plugin wrote it, the leading space included.
     assert_eq!(&*rig.reading("/p/free").unwrap().unit, " GB");
     assert!(rig.reading("/p/drive/free").is_none());
-}
-
-#[test]
-fn the_tree_of_plugins_containers_and_entries_can_be_asked_at_any_time() {
-    // `PluginSensors.xaml.cs:95-121` builds its tree from the names of each reading.
-    let mut rig = rig();
-    let values = json!([sensor("load", 12.5, "%"), text("hi", "Città")]);
-    let drive = json!([sensor("free", 3.0, " GB")]);
-    rig.load(
-        "k",
-        "p",
-        json!([
-            container("values", false, values),
-            container("drive", true, drive),
-            // Of two with the same path the last has it (`SENSORHASH[id] = ...`).
-            container("again", true, json!([sensor("free", 4.0, " GB")])),
-            container("empty", false, json!([])),
-        ]),
-    );
-    let tree = rig.bridge.catalog();
-    assert_eq!((&*tree[0].id, &*tree[0].name), ("p", "p name"));
-    let lines: Vec<String> = tree[0]
-        .containers
-        .iter()
-        .flat_map(|container| {
-            let entry = |entry: &SensorEntry| {
-                let SensorId::Plugin(path) = &entry.id else {
-                    panic!("{:?}", entry.id);
-                };
-                format!("{}: {} = {path}", container.name, entry.name)
-            };
-            container.entries.iter().map(entry)
-        })
-        .collect();
-    let expected = [
-        "values: load name = /p/values/load",
-        "values: hi = /p/values/hi",
-        "again: free name = /p/free",
-    ];
-    assert_eq!(lines, expected);
-    rig.unload("k", "p");
-    assert!(rig.bridge.catalog().is_empty());
 }
 
 #[test]

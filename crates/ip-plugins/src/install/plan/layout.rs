@@ -9,29 +9,38 @@ fn is_plugin_name(name: &str) -> bool {
     rest.is_some_and(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_alphanumeric()))
 }
 
+/// Whether `entry` is the DLL of the plugin `folder`, directly in it.
+fn is_main_dll(entry: &Entry, folder: &str) -> bool {
+    let dll = format!("{folder}.dll");
+    !entry.is_dir && entry.parts.len() == 1 && entry.parts[0].eq_ignore_ascii_case(&dll)
+}
+
+/// The plugin folder inside the archive, if its files are not at the root: with the DLL of
+/// `fallback` there, a folder of such a name is only a part of that plugin.
+fn inner_folder(entries: &[Entry], fallback: Option<&str>) -> Option<String> {
+    let flat = fallback
+        .is_some_and(|name| is_plugin_name(name) && entries.iter().any(|e| is_main_dll(e, name)));
+    let inside = |entry: &&Entry| entry.is_dir || entry.parts.len() > 1;
+    let folders = entries.iter().filter(inside).map(|entry| &entry.parts[0]);
+    let mut folders = folders.filter(|first| !flat && is_plugin_name(first));
+    folders.next().cloned()
+}
+
 /// Decides the layout, leaves the paths relative to the plugin folder and looks for the DLL.
 pub(super) fn place(
     mut entries: Vec<Entry>,
     fallback: Option<&str>,
 ) -> Result<(ArchivePlan, Entry), InstallError> {
-    let inside = |entry: &&Entry| entry.is_dir || entry.parts.len() > 1;
-    let folder = entries
-        .iter()
-        .filter(inside)
-        .map(|entry| entry.parts[0].clone())
-        .find(|first| is_plugin_name(first));
     let mut skipped = Vec::new();
-    let folder_name = match folder {
+    let folder_name = match inner_folder(&entries, fallback) {
         Some(folder) => {
             skipped = strip(&mut entries, &folder)?;
             folder
         }
         None => flat_name(fallback)?,
     };
-    let dll = format!("{folder_name}.dll");
-    let is_dll =
-        |e: &Entry| !e.is_dir && e.parts.len() == 1 && e.parts[0].eq_ignore_ascii_case(&dll);
-    let Some(main) = entries.iter().find(|entry| is_dll(entry)).cloned() else {
+    let main = entries.iter().find(|e| is_main_dll(e, &folder_name));
+    let Some(main) = main.cloned() else {
         return Err(InstallError::MissingDll(folder_name));
     };
     let plan = ArchivePlan {

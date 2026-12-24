@@ -33,7 +33,7 @@ fn data_folder() -> PathBuf {
 }
 
 fn host() -> HostProgram {
-    HostProgram::beside(&dist(), data_folder())
+    HostProgram::beside(&dist(), data_folder()).unwrap()
 }
 
 fn bundled() -> Vec<PluginPackage> {

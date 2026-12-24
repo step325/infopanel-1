@@ -1,14 +1,14 @@
 //! Installing an archive, from the catalogue, chosen by hand or left in the folder.
 
 use std::fs::{self, File};
-use std::io::{BufReader, Read, Seek};
+use std::io::{self, BufReader, Read, Seek};
 use std::path::{Path, PathBuf};
 
 use zip::ZipArchive;
 
 use super::plan::plan;
-use super::swap::{existing_folder, keep_user_files, swap};
-use super::{ArchivePlan, InstallError, Limits, STAGING, extract::extract, unused_folder};
+use super::swap::{installed_folder, keep_user_files, swap};
+use super::{ArchivePlan, InstallError, Limits, STAGING, discard, extract::extract, unused_folder};
 
 /// A plugin that has just been installed. It keeps its line of `plugins.bin`: one that was
 /// off stays off.
@@ -37,9 +37,12 @@ pub fn install_archive<R: Read + Seek>(
     let mut archive = ZipArchive::new(archive)?;
     let plan = plan(&mut archive, fallback, limits)?;
     fs::create_dir_all(external)?;
-    let existing = existing_folder(external, &plan.folder_name)?;
-    let replaced = existing.is_some();
-    let folder_name = existing.unwrap_or_else(|| plan.folder_name.clone());
+    let previous = previous_version(external, &plan.folder_name)?;
+    let replaced = previous.is_some();
+    let (folder_name, previous) = match previous {
+        Some((name, files)) => (name, Some(files)),
+        None => (plan.folder_name.clone(), None),
+    };
     let staging = unused_folder(external, STAGING, &folder_name);
     let done = build(
         &mut archive,
@@ -47,7 +50,7 @@ pub fn install_archive<R: Read + Seek>(
         external,
         &folder_name,
         &staging,
-        replaced,
+        previous.as_deref(),
     );
     if done.is_err() {
         // A leftover is deleted by `recover_installs` if it cannot be now.
@@ -63,19 +66,35 @@ pub fn install_archive<R: Read + Seek>(
     })
 }
 
+/// The installed version, put back in its place if an interrupted update left it aside.
+/// Should the renaming fail, its files are read from where they are.
+fn previous_version(external: &Path, name: &str) -> io::Result<Option<(String, PathBuf)>> {
+    let Some((name, files)) = installed_folder(external, name)? else {
+        return Ok(None);
+    };
+    let folder = external.join(&name);
+    let restored = files != folder && fs::rename(&files, &folder).is_ok();
+    Ok(Some((name, if restored { folder } else { files })))
+}
+
 fn build<R: Read + Seek>(
     archive: &mut ZipArchive<R>,
     plan: &ArchivePlan,
     external: &Path,
     name: &str,
     staging: &Path,
-    replaced: bool,
+    previous: Option<&Path>,
 ) -> Result<(), InstallError> {
     extract(archive, plan, staging, Limits::default().bytes)?;
-    if replaced {
-        keep_user_files(&external.join(name), staging)?;
+    if let Some(files) = previous {
+        keep_user_files(files, staging)?;
     }
     swap(external, name, staging)?;
+    // Files read from where they were set aside are dropped only now that they are in place.
+    if let Some(files) = previous.filter(|files| *files != external.join(name)) {
+        // Left behind, `recover_installs` deletes it.
+        let _ = discard(external, files, name);
+    }
     Ok(())
 }
 

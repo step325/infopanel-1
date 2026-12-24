@@ -8,6 +8,19 @@ use ip_sensors::{Reading, SensorId};
 use super::{PluginSensors, SensorContainer, SensorEntry, convert};
 use crate::{Container, EntryUpdate, PluginMetadata};
 
+/// `containers[containerDto.Id] = ...` (`PluginHostConnection.cs:342`): of two with the same
+/// id the last stays, in the place of the first.
+fn last_of_each(containers: &[Container]) -> Vec<&Container> {
+    let mut kept: Vec<&Container> = Vec::new();
+    for container in containers {
+        match kept.iter_mut().find(|held| held.id == container.id) {
+            Some(held) => *held = container,
+            None => kept.push(container),
+        }
+    }
+    kept
+}
+
 pub(super) struct Block {
     /// The plugin folder whose host has it.
     owner: String,
@@ -27,7 +40,8 @@ impl Block {
     /// path the last is kept, and only its updates are seen (`SENSORHASH[id] = ...`).
     pub(super) fn new(owner: &str, plugin: &PluginMetadata, containers: &[Container]) -> Self {
         let plugin_id = &plugin.id;
-        let names = |c: &Container| (c.id.clone(), c.name.clone());
+        let containers = last_of_each(containers);
+        let names = |c: &&Container| (c.id.clone(), c.name.clone());
         let mut block = Self {
             owner: owner.to_owned(),
             entries: Vec::new(),

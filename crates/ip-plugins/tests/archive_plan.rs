@@ -111,6 +111,15 @@ fn an_entry_of_another_plugin_folder_refuses_the_archive() {
     );
 }
 
+/// The original looks at the first entry only (`PluginMonitor.cs:109-131`).
+#[test]
+fn an_archive_with_its_dll_at_the_root_is_flat_whatever_its_folders_are_called() {
+    for folder in ["InfoPanel.A/asset.png", "InfoPanel.B/asset.png"] {
+        let name = plan(&["InfoPanel.a.dll", folder], Some("InfoPanel.A"));
+        assert_eq!(name.ok().as_deref(), Some("InfoPanel.A"), "{folder}");
+    }
+}
+
 #[test]
 fn a_symbolic_link_is_refused() {
     use std::io::Cursor;

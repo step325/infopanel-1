@@ -6,7 +6,7 @@ use std::path::Path;
 
 use super::client::body_of;
 use super::{Catalog, CatalogError, RegistryEntry, Release};
-use crate::install::existing_folder;
+use crate::install::installed_folder;
 use crate::{InstallError, Installed, Limits, inspect_archive, install_archive, write_hub};
 
 const MAX_DOWNLOAD: u64 = 200 * 1024 * 1024;
@@ -15,8 +15,8 @@ impl Catalog {
     /// Downloads the archive of `release` and installs it into `external`, then marks the
     /// folder with the repository. The host of the plugin must have been stopped.
     ///
-    /// [`CatalogError::OtherPlugin`] names a folder that holds something else: the user can
-    /// be asked, and [`Catalog::install_over`] called if they agree.
+    /// [`CatalogError::OtherPlugin`] names a folder that may hold something else: the user
+    /// can be asked, and [`Catalog::install_over`] called if they agree.
     pub fn install(
         &self,
         entry: &RegistryEntry,
@@ -26,8 +26,8 @@ impl Catalog {
         self.install_agreed(entry, release, external, None)
     }
 
-    /// Like [`Catalog::install`], once the user has agreed to replace the folder `agreed`,
-    /// which nothing says came from the catalogue: a plugin installed by hand.
+    /// Like [`Catalog::install`], once the user has agreed to replace the folder `agreed`:
+    /// a plugin installed by hand, or marked as coming from another repository.
     pub fn install_over(
         &self,
         entry: &RegistryEntry,
@@ -65,29 +65,31 @@ impl Catalog {
     }
 }
 
-/// A plugin installs under the name of its repository (`PLUGIN-REGISTRY.md`). Another
-/// name is accepted, but to write over a folder that is there its `.hub` must name this
-/// plugin, or, having none, the user must have agreed.
+/// A plugin installs under the name of its repository (`PLUGIN-REGISTRY.md`); another name
+/// is accepted. A folder that is there is written over without asking when its `.hub` names
+/// this plugin, or when it has none and is named after the repository. Otherwise the user
+/// must have agreed.
 fn guard_others(
     entry: &RegistryEntry,
     folder: &str,
     external: &Path,
     agreed: Option<&str>,
 ) -> Result<(), CatalogError> {
-    if folder.eq_ignore_ascii_case(entry.repo_name()) {
-        return Ok(());
-    }
-    let Some(existing) = existing_folder(external, folder).map_err(InstallError::from)? else {
+    let installed = installed_folder(external, folder).map_err(InstallError::from)?;
+    let Some((existing, files)) = installed else {
         return Ok(());
     };
-    let hub = fs::read_to_string(external.join(&existing).join(".hub")).unwrap_or_default();
-    let accepted = match hub.trim() {
-        "" => agreed.is_some_and(|agreed| agreed.eq_ignore_ascii_case(&existing)),
+    let hub = fs::read_to_string(files.join(".hub")).unwrap_or_default();
+    let hub = hub.trim();
+    let own = match hub {
+        "" => existing.eq_ignore_ascii_case(entry.repo_name()),
         mark => entry.is_marked_by(mark),
     };
-    if accepted {
-        Ok(())
-    } else {
-        Err(CatalogError::OtherPlugin(existing))
+    if own || agreed.is_some_and(|agreed| agreed.eq_ignore_ascii_case(&existing)) {
+        return Ok(());
     }
+    Err(CatalogError::OtherPlugin {
+        folder: existing,
+        hub: (!hub.is_empty()).then(|| hub.to_owned()),
+    })
 }

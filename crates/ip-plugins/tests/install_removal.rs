@@ -5,14 +5,21 @@
 
 mod files_common;
 
-use files_common::TempDir;
-#[cfg(unix)]
-use files_common::zip_of;
-#[cfg(unix)]
-use ip_plugins::install_archive;
+use std::io::Cursor;
+
+use files_common::{TempDir, zip_of};
 use ip_plugins::{
-    InstallError, Origin, PluginFolders, discover_plugins, recover_installs, uninstall_plugin,
+    InstallError, Origin, PluginFolders, discover_plugins, install_archive, recover_installs,
+    uninstall_plugin,
 };
+
+/// A new version that brings its own default configuration.
+fn with_default() -> Cursor<Vec<u8>> {
+    zip_of(&[
+        ("InfoPanel.A/InfoPanel.A.dll", "new"),
+        ("InfoPanel.A/config.ini", "default"),
+    ])
+}
 
 fn folders(root: &TempDir) -> PluginFolders {
     PluginFolders {
@@ -128,4 +135,48 @@ fn the_previous_folder_left_by_an_update_is_not_taken_for_one_to_restore() {
     done.unwrap();
     assert_eq!(names.len(), 2, "{names:?}");
     assert!(names[0].starts_with(".removed.InfoPanel.A"), "{names:?}");
+}
+
+/// The start could not put it back, or the second rename of the swap failed: the user sees
+/// the plugin gone and installs it again.
+#[test]
+fn installing_over_what_an_interrupted_update_left_keeps_the_user_files() {
+    let root = TempDir::new();
+    root.write("plugins/.old.InfoPanel.a/config.ini", "mine");
+    let external = root.path().join("plugins");
+    let done = install_archive(&external, with_default(), None).unwrap();
+    assert!(done.replaced);
+    assert_eq!(done.folder_name, "InfoPanel.a");
+    assert!(recover_installs(&external).is_empty());
+    assert_eq!(root.read("plugins/InfoPanel.a/config.ini"), "mine");
+    assert_eq!(root.names("plugins"), ["InfoPanel.a"]);
+}
+
+#[test]
+fn a_previous_folder_that_cannot_be_put_back_still_gives_the_user_files() {
+    let root = TempDir::new();
+    root.write("plugins/.old.InfoPanel.A/config.ini", "mine");
+    // A file in the way stands for a rename Windows refuses, as with a locked file.
+    root.write("plugins/InfoPanel.A", "in the way");
+    let done = install_archive(&root.path().join("plugins"), with_default(), None).unwrap();
+    assert!(done.replaced);
+    assert_eq!(root.read("plugins/InfoPanel.A/config.ini"), "mine");
+}
+
+/// A plugin folder may be a link (a junction on Windows) to where it is built.
+#[cfg(unix)]
+#[test]
+fn a_linked_folder_is_put_back_and_only_the_link_of_a_leftover_is_deleted() {
+    use std::os::unix::fs::symlink;
+    let root = TempDir::new();
+    root.write("build/InfoPanel.A.dll", "built");
+    let external = root.path().join("plugins");
+    std::fs::create_dir_all(&external).unwrap();
+    for name in [".old.InfoPanel.A", ".removed.InfoPanel.B"] {
+        symlink(root.path().join("build"), external.join(name)).unwrap();
+    }
+    assert!(recover_installs(&external).is_empty());
+    assert_eq!(root.names("plugins"), ["InfoPanel.A"]);
+    assert!(external.join("InfoPanel.A").is_symlink());
+    assert_eq!(root.read("build/InfoPanel.A.dll"), "built");
 }

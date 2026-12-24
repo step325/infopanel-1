@@ -41,7 +41,7 @@ fn the_installed_app_used_as_a_host_wants_its_switch_first() {
 #[test]
 fn the_host_shipped_with_the_program_is_in_its_dotnet_folder() {
     // The layout `packaging/windows/build-dotnet.sh` writes; `dist.rs` checks its output.
-    let program = HostProgram::beside(Path::new("app"), "data");
+    let program = HostProgram::beside(Path::new("app"), "data").unwrap();
     let expected = Path::new("app")
         .join("dotnet")
         .join("host")
@@ -58,15 +58,26 @@ fn the_host_shipped_with_the_program_is_in_its_dotnet_folder() {
 fn the_shipped_host_is_told_to_keep_its_files_in_our_data_folder() {
     // The sources of the original write under %LOCALAPPDATA%\InfoPanel, the folder of the
     // original program; `dotnet/InfoPanel.Plugins.Host.Rs` reads this variable instead.
-    let program = HostProgram::beside(Path::new("app"), "data");
+    let data = std::env::current_dir().unwrap().join("data");
+    let program = HostProgram::beside(Path::new("app"), &data).unwrap();
     let told: Vec<_> = program.environment().collect();
-    assert_eq!(told, [(HOST_DATA_VARIABLE, Path::new("data").as_os_str())]);
+    assert_eq!(told, [(HOST_DATA_VARIABLE, data.as_os_str())]);
     // The sources still add their own two folders to the one they are given.
-    let settings = Path::new("data").join("InfoPanel").join("plugins");
-    assert_eq!(host_settings_folder(Path::new("data")), settings);
+    let settings = data.join("InfoPanel").join("plugins");
+    assert_eq!(host_settings_folder(&data), settings);
     // Another host, and the installed original, keep their own places.
     let installed = HostProgram::installed_app("InfoPanel.exe");
     assert_eq!(installed.environment().count(), 0);
+}
+
+/// The host ignores a path that is not fully qualified (`HostEnvironment.cs`).
+#[test]
+fn a_relative_data_folder_is_given_to_the_host_as_an_absolute_one() {
+    let program = HostProgram::beside(Path::new("app"), "data").unwrap();
+    let told: Vec<_> = program.environment().collect();
+    let data = std::env::current_dir().unwrap().join("data");
+    assert_eq!(told, [(HOST_DATA_VARIABLE, data.as_os_str())]);
+    assert!(HostProgram::beside(Path::new("app"), "").is_err());
 }
 
 #[test]

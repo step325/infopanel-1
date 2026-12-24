@@ -3,6 +3,7 @@
 use std::collections::hash_map::RandomState;
 use std::ffi::{OsStr, OsString};
 use std::hash::{BuildHasher, Hasher};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -65,14 +66,17 @@ impl HostProgram {
     }
 
     /// The host shipped with the program installed in `app_folder`. It writes the settings
-    /// and the logs of the plugins under `data_folder`, the data folder of this program,
-    /// which must be absolute: never in the one of the original.
-    pub fn beside(app_folder: &Path, data_folder: impl Into<PathBuf>) -> Self {
+    /// and the logs of the plugins under `data_folder`, the data folder of this program:
+    /// never in the one of the original.
+    ///
+    /// A relative `data_folder` is resolved from the current folder, because the host
+    /// ignores a path that is not fully qualified. An empty one is an error.
+    pub fn beside(app_folder: &Path, data_folder: impl Into<PathBuf>) -> io::Result<Self> {
         let folder = app_folder.join(DOTNET_FOLDER).join(HOST_FOLDER);
-        Self {
-            data_folder: Some(data_folder.into()),
+        Ok(Self {
+            data_folder: Some(std::path::absolute(data_folder.into())?),
             ..Self::new(folder.join(HOST_FILE_NAME))
-        }
+        })
     }
 
     /// The `InfoPanel.exe` of an installation of the original, the emergency way: its host
