@@ -67,7 +67,7 @@ impl Program {
             self.leave_error(error.into());
         }
         if self.places.due.pending() {
-            match self.places.write(&state.store) {
+            match self.places.write(&state.store, &state.profiles) {
                 Ok(None) => {}
                 // Nobody is left to tell but the log.
                 Ok(Some(warning)) => {

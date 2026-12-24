@@ -1,9 +1,10 @@
 //! A window thread that takes the pictures of the profiles and lets a test play the
 //! user.
 
-#![allow(dead_code, unused_imports, clippy::unwrap_used)]
+#![allow(dead_code, unused_imports, clippy::unwrap_used, clippy::panic)]
 
 mod headless;
+mod places;
 mod play;
 mod thread_body;
 
@@ -18,6 +19,7 @@ use ip_model::{Guid, Profile};
 use ip_overlay::{FrameSource, Listener, OverlayError, OverlayEvent, Overlays, Response};
 
 pub use headless::{Window, frame, headless, to_the_end, until, window};
+pub use places::{moved_to, written};
 pub use play::{demo, play, wait};
 use thread_body::{Asked, body};
 

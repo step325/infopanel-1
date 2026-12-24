@@ -20,11 +20,14 @@ use crate::startup::{self, Mode};
 
 const SOURCE: &str = "startup";
 
+/// The elements of a file as read in a mode; `None` where they cannot be read.
+type FromFile = (Mode, Option<Arc<[DisplayItem]>>);
+
 /// The publisher of the scenes.
 pub(crate) struct Publisher {
     pub(crate) scenes: Scenes,
-    /// The elements of the profiles without a session; `None` where they cannot be read.
-    loaded: HashMap<Guid, Option<Arc<[DisplayItem]>>>,
+    /// The elements of the profiles without a session.
+    loaded: HashMap<Guid, FromFile>,
     /// The `assets` folder of the data folder.
     assets: PathBuf,
     log: Log,
@@ -92,6 +95,25 @@ impl Publisher {
         found.inspect_err(failed).ok().map(|scene| scene.items)
     }
 
+    /// The elements of the file of `profile`, read once. A window reads them again
+    /// after a reading that only looked, which neither restores a damaged file nor
+    /// tells the user of it.
+    fn file_items(
+        &mut self,
+        store: &Store,
+        profile: &Profile,
+        mode: Mode,
+    ) -> Option<Arc<[DisplayItem]>> {
+        if let Some((read_as, items)) = self.loaded.get(&profile.guid)
+            && (*read_as == Mode::Run || mode == Mode::Tool)
+        {
+            return items.clone();
+        }
+        let items = Self::read(store, profile, mode, &self.log, &mut self.warnings);
+        self.loaded.insert(profile.guid, (mode, items.clone()));
+        items
+    }
+
     /// Publishes `profile` if it or its elements changed. Gives the pictures that the
     /// new list names and the old one did not: a file taken before under the same name
     /// is to be read again (03-54). `mode` says what may be done to a damaged file.
@@ -108,11 +130,7 @@ impl Publisher {
                 self.loaded.remove(&guid);
                 Some(session.items())
             }
-            None => {
-                let (log, warnings) = (&self.log, &mut self.warnings);
-                let read = || Self::read(store, profile, mode, log, warnings);
-                self.loaded.entry(guid).or_insert_with(read).clone()
-            }
+            None => self.file_items(store, profile, mode),
         };
         let Some(items) = items else {
             return Vec::new();

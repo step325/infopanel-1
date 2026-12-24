@@ -73,7 +73,7 @@ impl Program {
     }
 
     fn save_places(&mut self, state: &mut AppState) {
-        match self.places.write(&state.store) {
+        match self.places.write(&state.store, &state.profiles) {
             Ok(warning) => warning.into_iter().for_each(|warning| state.warn(warning)),
             Err(error) => {
                 self.places.due.failed(Instant::now());

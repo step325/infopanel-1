@@ -1,13 +1,14 @@
 //! Where the user put the overlay windows (CFG-29). A drag is written into the list of
 //! profiles as it was last saved: the one in memory also holds what the pages have not
-//! confirmed, which only "Save" writes.
+//! confirmed, which only "Save" writes. It is written whole only when the saved one
+//! can no longer be read.
 
 use std::mem::discriminant;
 use std::time::Instant;
 
-use ip_model::{Guid, Listed, Profile};
+use ip_model::{Guid, Listed, Profile, Profiles};
 use ip_overlay::Placed;
-use ip_store::{Store, StoreError};
+use ip_store::{Loaded, Store, StoreError};
 use ip_ui::{LIST_FILE, Warning};
 
 use crate::saving::Debounce;
@@ -32,6 +33,18 @@ impl Placing {
             &Self::Sized { width, height } => (profile.width, profile.height) = (width, height),
         }
     }
+
+    /// Whether the window of the profile is still where, or as large as, this says.
+    fn holds(&self, profile: &Profile) -> bool {
+        match self {
+            Self::At(placed) => {
+                let at = (profile.window_x, profile.window_y);
+                profile.target_window == placed.target_window
+                    && at == (placed.window_x, placed.window_y)
+            }
+            &Self::Sized { width, height } => (profile.width, profile.height) == (width, height),
+        }
+    }
 }
 
 /// What is not written yet: the last of each kind for each profile.
@@ -52,24 +65,43 @@ impl Places {
         self.due.touch(now);
     }
 
-    /// Writes them. A saved list that cannot be read takes none; gives what the user is
-    /// then to be told.
-    pub(super) fn write(&mut self, store: &Store) -> Result<Option<Warning>, StoreError> {
+    /// Writes them into the saved list. A place its profile in `current`, the list the
+    /// program holds, has since left is dropped: the user has saved, reverted or typed
+    /// another one. A saved list that cannot be read is written again from `current`;
+    /// gives what the user is then to be told.
+    pub(super) fn write(
+        &mut self,
+        store: &Store,
+        current: &Profiles,
+    ) -> Result<Option<Warning>, StoreError> {
+        self.waiting.retain(|(of, placing)| {
+            let mut known = current.profiles.iter().filter_map(Listed::known);
+            let found = known.find(|profile| profile.guid == *of);
+            found.is_some_and(|profile| placing.holds(profile))
+        });
         let loaded = store.load_profiles()?;
         let warning = Warning::from_loaded(LIST_FILE, &loaded);
-        if let Some(mut list) = loaded.value() {
-            for listed in &mut list.profiles {
-                let Listed::Known(profile) = listed else {
-                    continue;
-                };
-                let guid = profile.guid;
-                let of_it = self.waiting.iter().filter(|(of, _)| *of == guid);
-                of_it.for_each(|(_, placing)| placing.apply(profile));
+        match loaded {
+            Loaded::Read(mut list) => {
+                self.put(&mut list);
+                store.save_profiles(&list)?;
             }
-            store.save_profiles(&list)?;
+            _ => store.save_profiles(current)?,
         }
         self.waiting.clear();
         self.due.saved();
         Ok(warning)
+    }
+
+    /// Puts what waits into the profiles of `list`.
+    fn put(&self, list: &mut Profiles) {
+        for listed in &mut list.profiles {
+            let Listed::Known(profile) = listed else {
+                continue;
+            };
+            let guid = profile.guid;
+            let of_it = self.waiting.iter().filter(|(of, _)| *of == guid);
+            of_it.for_each(|(_, placing)| placing.apply(profile));
+        }
     }
 }

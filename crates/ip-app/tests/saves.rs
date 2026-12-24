@@ -10,34 +10,17 @@ mod windows_fake;
 use std::fs;
 
 use common::{OTHER, Scratch, add_profile, wiring};
-use ip_model::{DisplayItem, DisplayItems, Guid, Listed, Profile, SensorItem};
-use ip_overlay::{OverlayEvent, Placed};
-use ip_store::{DataDir, Peeked, Store};
+use ip_model::{DisplayItem, DisplayItems, Guid, SensorItem};
+use ip_overlay::OverlayEvent;
+use ip_store::{DataDir, Store};
 use ip_ui::AppState;
-use windows_fake::{demo, play, until};
-
-/// A profile as `profiles.xml` holds it now.
-fn written(store: &Store, guid: Guid) -> Profile {
-    let Peeked::Read(list) = store.peek_profiles().unwrap() else {
-        panic!("no list of profiles");
-    };
-    let mut known = list.profiles.iter().filter_map(Listed::known);
-    known.find(|p| p.guid == guid).unwrap().clone()
-}
+use windows_fake::{demo, moved_to, play, until, written};
 
 /// A change on the properties of a profile that nobody has confirmed with "Save".
 fn typed(state: &mut AppState, guid: Guid, name: &str) {
     let mut profile = state.profile(&guid).unwrap().clone();
     name.clone_into(&mut profile.name);
     state.apply_profile(profile);
-}
-
-fn moved_to(window_x: i32, window_y: i32) -> OverlayEvent {
-    OverlayEvent::Moved(Placed {
-        target_window: None,
-        window_x,
-        window_y,
-    })
 }
 
 /// CFG-29: a window the user moves or resizes writes its place into the list as last
