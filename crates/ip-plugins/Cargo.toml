@@ -1,0 +1,19 @@
+[package]
+name = "ip-plugins"
+description = "Plugin di InfoPanel: protocollo JSON-RPC con l'host .NET dei plugin."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+# `raw_value`: params and results are decoded once their method or request is known, and a
+# `float` of the host is rounded once, straight to `f32`.
+serde_json = { workspace = true, features = ["raw_value"] }
+thiserror.workspace = true

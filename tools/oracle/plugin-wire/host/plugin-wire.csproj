@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Records the bytes exchanged by the app and the plugin host, both built from the original
+       sources. From the workspace root:
+         dotnet build -c Release tools/oracle/plugin-wire/host
+         dotnet tools/oracle/plugin-wire/host/bin/Release/net8.0/plugin-wire.dll \
+           crates/ip-plugins/tests/data \
+           tools/oracle/plugin-wire/plugin/bin/Release/net8.0/WirePlugin.dll <scratch dir>
+       The app side is PluginHostConnection reduced to its JSON-RPC calls; the host side is the
+       original HostService, DTOs and loader. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PluginWireOracle</RootNamespace>
+    <AssemblyName>plugin-wire</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../../InfoPanel.Plugins.Host/HostService.cs" />
+    <Compile Include="../../../../InfoPanel.Plugins.Host/SensorSnapshotManager.cs" />
+    <Compile Include="../../../../InfoPanel.Plugins.Host/TableDtoConverter.cs" />
+    <Compile Include="../../../../InfoPanel.Plugins.Ipc/*.cs" />
+    <Compile Include="../../../../InfoPanel.Plugins.Loader/*.cs" />
+  </ItemGroup>
+  <!-- The versions of the original projects. -->
+  <ItemGroup>
+    <PackageReference Include="StreamJsonRpc" Version="2.24.84" />
+    <PackageReference Include="Serilog" Version="4.3.1" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageReference Include="AsyncKeyedLock" Version="8.0.2" />
+    <PackageReference Include="ini-parser-netstandard" Version="2.5.3" />
+  </ItemGroup>
+  <!-- Pulled in by StreamJsonRpc but unused by its JSON formatter: raised over the versions
+       with known vulnerabilities. -->
+  <ItemGroup>
+    <PackageReference Include="MessagePack" Version="2.5.315" />
+    <PackageReference Include="Nerdbank.MessagePack" Version="1.4.108" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../api/InfoPanel.Plugins.csproj" />
+    <ProjectReference Include="../graphics/InfoPanel.Plugins.Graphics.csproj" />
+    <ProjectReference Include="../plugin/WirePlugin.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

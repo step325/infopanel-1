@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The original plugin interfaces, compiled as they are. -->
+  <ItemGroup>
+    <Compile Include="../../../../InfoPanel.Plugins/*.cs" />
+  </ItemGroup>
+</Project>
