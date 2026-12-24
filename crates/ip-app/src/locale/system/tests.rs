@@ -1,6 +1,64 @@
 use ip_eval::Locale;
 
-use super::{Field, group_sizes, locale};
+use ip_dotnet::Calendar;
+
+use super::{Field, FromSystem, Named, group_sizes};
+
+fn locale(name: &str, read: &dyn Fn(Field) -> Option<String>) -> Locale {
+    super::locale(name, read).locale
+}
+
+/// A system with the Persian calendar, whose names are told apart by their calendar.
+fn persian(field: Field) -> Option<String> {
+    Some(match field {
+        Field::Calendar => "22".to_owned(),
+        Field::Month(month) => format!("locale {month}"),
+        Field::Of(calendar, Named::Month(month)) => format!("{calendar} month {month}"),
+        Field::Of(calendar, Named::ShortMonth(month)) => format!("{calendar} short {month}"),
+        Field::Of(calendar, Named::GenitiveMonth(month)) => format!("{calendar} of {month}"),
+        Field::Of(calendar, Named::Era) => format!("{calendar} era"),
+        _ => return None,
+    })
+}
+
+fn found_without(missing: Named, name: &str) -> FromSystem {
+    super::locale(name, &|field| match field {
+        Field::Of(22, part) if part == missing => Some(String::new()),
+        _ => persian(field),
+    })
+}
+
+/// Deduced: the values are made up.
+#[test]
+fn the_names_are_those_of_the_calendar_in_use_even_for_a_held_language() {
+    for name in ["fa-IR", "it-IT"] {
+        let found = super::locale(name, &persian);
+        assert_eq!(found.calendar_given_up, None);
+        let dates = found.locale.dates;
+        assert_eq!(dates.calendar, Calendar::Persian);
+        assert_eq!(dates.month_names[0], "22 month 0");
+        assert_eq!(dates.month_genitive_names[0], "22 of 0");
+        assert_eq!(dates.abbreviated_month_names[0], "22 short 0");
+        // Without a genitive of its own, the name of the same calendar.
+        assert_eq!(dates.abbreviated_month_genitive_names[0], "22 short 0");
+        assert_eq!(dates.era_name, "22 era");
+    }
+}
+
+#[test]
+fn a_calendar_with_a_name_missing_is_given_up_for_the_gregorian_one_whole() {
+    for missing in [Named::Month(11), Named::ShortMonth(0), Named::Era] {
+        let found = found_without(missing, "fa-IR");
+        assert_eq!(found.calendar_given_up, Some(22), "{missing:?}");
+        let dates = found.locale.dates;
+        assert_eq!(dates.calendar, Calendar::Gregorian);
+        assert_eq!(dates.month_names[11], "1 month 11");
+        assert_eq!(dates.era_name, "1 era");
+        let italian = found_without(missing, "it-IT").locale.dates;
+        assert_eq!(italian.month_names, Locale::IT_IT.dates.month_names);
+        assert_eq!(italian.era_name, Locale::IT_IT.dates.era_name);
+    }
+}
 
 /// Values as Windows would give them for `es-ES`: deduced, not observed.
 fn spanish(field: Field) -> Option<String> {

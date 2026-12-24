@@ -49,7 +49,7 @@ impl OtherProgram for ThisProgram {
 /// The locale of the user with the choices made in the settings of Windows; `None` if
 /// the system does not tell it.
 #[cfg(windows)]
-pub(crate) fn user_locale(name: &str) -> Option<ip_eval::Locale> {
+pub(crate) fn user_locale(name: &str) -> Option<crate::locale::system::FromSystem> {
     windows::locale::of_user(name)
 }
 

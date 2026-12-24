@@ -1,17 +1,19 @@
 //! The locale of the user read from the system field by field, as .NET 8 does for the
 //! culture of the user: numbers, AM and PM, date and time patterns and the calendar come
-//! from Windows whether the user changed them or not; the names of days and months, and
-//! the patterns of a month with a day or a year, come from ICU. Observed under Wine with
+//! from Windows whether the user changed them or not; .NET takes from ICU the names of
+//! days and months, and the patterns of a month with a day or a year, and here they are
+//! those of the system for a language that is not held. Observed under Wine with
 //! `tools/oracle/user-locale-windows`, not on Windows.
 
 use std::borrow::Cow;
 
-use ip_dotnet::{Calendar, Culture, DateTimeCulture};
+use ip_dotnet::{Culture, DateTimeCulture};
 use ip_eval::Locale;
 
 use self::pattern::{reescape, separator};
 use super::{plain, preset};
 
+mod calendar;
 mod pattern;
 #[cfg(test)]
 mod tests;
@@ -40,6 +42,26 @@ pub(crate) enum Field {
     MonthDay,
     YearMonth,
     Calendar,
+    /// A name in the calendar of that number.
+    Of(u32, Named),
+}
+
+/// What is named differently from a calendar to another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Named {
+    Month(u32),
+    GenitiveMonth(u32),
+    ShortMonth(u32),
+    ShortGenitiveMonth(u32),
+    Era,
+}
+
+/// The locale read from the system.
+pub(crate) struct FromSystem {
+    pub(crate) locale: Locale,
+    /// The calendar of the user, when the system has no names for it and dates are
+    /// written in the Gregorian one.
+    pub(crate) calendar_given_up: Option<u32>,
 }
 
 type Read<'a> = dyn Fn(Field) -> Option<String> + 'a;
@@ -121,20 +143,12 @@ fn patterns(culture: &mut DateTimeCulture, read: &Read<'_>) {
     }
     let (date, time) = (&culture.long_date_pattern, &culture.long_time_pattern);
     culture.full_date_time_pattern = Cow::Owned(format!("{date} {time}"));
-    // `CAL_THAI`, `CAL_PERSIAN` and `CAL_UMALQURA`.
-    culture.calendar = match read(Field::Calendar).as_deref() {
-        Some("7") => Calendar::ThaiBuddhist,
-        Some("22") => Calendar::Persian,
-        Some("23") => Calendar::UmAlQura,
-        Some(_) => Calendar::Gregorian,
-        None => culture.calendar,
-    };
 }
 
 /// The locale of the language the system calls `name`. `read` gives a field as the user
 /// has it. A language held as .NET reports it keeps its names; another takes them from
 /// the system too.
-pub(crate) fn locale(name: &str, read: &Read<'_>) -> Locale {
+pub(crate) fn locale(name: &str, read: &Read<'_>) -> FromSystem {
     let name = plain(name);
     let held = preset(&name);
     let covered = held.is_some();
@@ -144,13 +158,18 @@ pub(crate) fn locale(name: &str, read: &Read<'_>) -> Locale {
         names(&mut dates, read);
     }
     patterns(&mut dates, read);
+    let calendar_given_up = calendar::set_calendar(&mut dates, covered, read);
     // .NET does not read it from the pattern of French Canada.
     if name == "fr-CA" {
         dates.time_separator = Cow::Borrowed(":");
     }
-    Locale {
+    let locale = Locale {
         name: Cow::Owned(name),
         numbers,
         dates,
+    };
+    FromSystem {
+        locale,
+        calendar_given_up,
     }
 }

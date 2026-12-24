@@ -25,12 +25,16 @@ fn log_of(wiring: &Wiring) -> Log {
     }
 }
 
-/// The language of the user, telling the log when it is not reproduced.
+/// The language of the user, telling the log when it or its calendar is not reproduced.
 pub(crate) fn locale(log: &Log) -> Locale {
     let name = crate::locale::system_name();
     #[cfg(windows)]
-    if let Some(locale) = crate::system::user_locale(&name) {
-        return locale;
+    if let Some(found) = crate::system::user_locale(&name) {
+        if let Some(calendar) = found.calendar_given_up {
+            let why = format!("no names for calendar {calendar}: dates are Gregorian");
+            log.warning("locale", &format!("language {name:?}: {why}"));
+        }
+        return found.locale;
     }
     let (locale, reproduced) = crate::locale::for_name(&name);
     if !reproduced {

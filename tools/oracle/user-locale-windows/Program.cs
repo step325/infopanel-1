@@ -36,6 +36,11 @@ static void Print(string title, CultureInfo culture)
     Say("calendar", d.Calendar.GetType().Name);
     Say("days", string.Join(',', d.DayNames));
     Say("months", string.Join(',', d.MonthNames));
+    Say("genitiveMonths", string.Join(',', d.MonthGenitiveNames));
+    Say("shortMonths", string.Join(',', d.AbbreviatedMonthNames));
+    Say("shortGenitiveMonths", string.Join(',', d.AbbreviatedMonthGenitiveNames));
+    Say("era", d.GetEraName(d.Calendar.GetEra(new DateTime(2026, 12, 24))));
+    Say("date", new DateTime(2026, 12, 24).ToString("d MMMM yyyy g | MMMM yyyy | d MMM", culture));
 }
 
 // The version of the collation tells ICU from NLS: NLS has no version 153.
