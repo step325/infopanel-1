@@ -29,7 +29,7 @@ pub(super) struct Ms9132Session {
     pub video: Video,
     /// The first failure: nothing more is written.
     pub broken: Option<PanelError>,
-    pub _claim: Claim,
+    pub _claims: Vec<Claim>,
 }
 
 pub(super) fn describe(kind: Ms9132Kind, mode: Mode) -> PanelDescription {

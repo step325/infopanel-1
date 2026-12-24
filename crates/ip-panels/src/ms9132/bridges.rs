@@ -4,7 +4,10 @@
 
 use ip_transport::DeviceInfo;
 
+use crate::claims::{Claim, Claims};
 use crate::siblings::{at_place, location, of_serial, serial};
+
+const NAME: &str = r"USB\VID_345F&PID_9132\";
 
 /// One bridge: its video interface and the HID interfaces that go with it.
 pub(super) struct Candidate {
@@ -44,18 +47,24 @@ impl Candidate {
     /// Every name the bridge may have been saved by, whichever of its
     /// interfaces were listed then.
     pub fn ids(&self) -> Vec<String> {
-        let serials = self.interfaces().filter_map(serial_id);
-        let instances = self.interfaces().map(|info| info.instance_id.clone());
-        serials.chain(instances).collect()
+        names(&self.interfaces().collect::<Vec<_>>())
     }
 
     pub fn is(&self, saved: &str) -> bool {
         is_one_of(&self.ids(), saved)
     }
 
-    /// What no other listed bridge has, unlike a serial number.
-    pub fn key(&self) -> &str {
-        self.interfaces().next().map_or("", |info| &info.path)
+    /// Claims every interface: any of them may be the only one listed later.
+    /// None if one is held.
+    pub fn hold(&self, claims: &Claims) -> Option<Vec<Claim>> {
+        let paths = self.interfaces().map(|info| claims.hold(&info.path));
+        paths.collect()
+    }
+
+    /// The identifier of one interface, which no other bridge has.
+    pub fn instance_id(&self) -> Option<&str> {
+        let first = self.interfaces().next();
+        first.map(|info| info.instance_id.as_str())
     }
 
     pub fn location(&self) -> Option<String> {
@@ -70,7 +79,18 @@ pub(super) fn is_one_of(ids: &[String], saved: &str) -> bool {
 
 /// The `DeviceId` the C# builds from the serial number.
 fn serial_id(interface: &DeviceInfo) -> Option<String> {
-    serial(interface).map(|serial| format!(r"USB\VID_345F&PID_9132\{serial}"))
+    serial(interface).map(|serial| format!("{NAME}{serial}"))
+}
+
+/// Every name the device of these interfaces may have been saved by.
+fn names(interfaces: &[&DeviceInfo]) -> Vec<String> {
+    let ids = interfaces.iter().copied();
+    let serials: Vec<String> = ids.clone().filter_map(serial_id).collect();
+    // What the C# saves for a device without serial number
+    // (`JonsboPanelHelper.cs:74-85`).
+    let bare = serials.is_empty().then(|| NAME.to_owned());
+    let instances = ids.map(|info| info.instance_id.clone());
+    serials.into_iter().chain(bare).chain(instances).collect()
 }
 
 /// Whether the two say they are of different devices.
@@ -136,19 +156,44 @@ fn silent(hids: Vec<DeviceInfo>) -> Vec<Candidate> {
     bridges.into_iter().map(alone).collect()
 }
 
+/// The listed bridges, and the HID interfaces that could be of more than one.
+pub(super) struct Bridges {
+    pub list: Vec<Candidate>,
+    orphans: Vec<DeviceInfo>,
+}
+
+impl Bridges {
+    /// Whether `saved` may name an interface that no bridge surely has.
+    pub fn orphan_is(&self, saved: &str) -> bool {
+        let named = |hid| is_one_of(&names(&[hid]), saved);
+        self.orphans.iter().any(named)
+    }
+
+    /// The bridge, if nothing listed says there is more than one.
+    pub fn only(&self) -> Option<&Candidate> {
+        let [bridge] = self.list.as_slice() else {
+            return None;
+        };
+        let all: Vec<&DeviceInfo> = bridge.interfaces().chain(&self.orphans).collect();
+        of_one_device(&all).then_some(bridge)
+    }
+}
+
 /// The bridges of the listed interfaces, those with video first. An interface
 /// that could be of two bridges is given to neither: a command never goes to
 /// one bridge and the pictures to another.
-pub(super) fn group(bulks: Vec<DeviceInfo>, hids: Vec<DeviceInfo>) -> Vec<Candidate> {
-    let (own, mut left) = share(&bulks, hids);
+pub(super) fn group(bulks: Vec<DeviceInfo>, hids: Vec<DeviceInfo>) -> Bridges {
+    let (own, left) = share(&bulks, hids);
     let could_own = |bulk: &DeviceInfo| left.iter().any(|hid| !apart(hid, bulk));
     let unsure: Vec<bool> = bulks.iter().map(could_own).collect();
     // What could be of a listed bridge is not another one.
-    left.retain(|hid| bulks.iter().all(|bulk| apart(hid, bulk)));
+    let listed = |hid: &DeviceInfo| bulks.iter().any(|bulk| !apart(hid, bulk));
+    let (orphans, apart_from_all): (Vec<_>, Vec<_>) = left.into_iter().partition(listed);
     let shown = bulks.into_iter().zip(own).zip(unsure);
     let shown = shown.map(|((bulk, hids), unsure)| Candidate {
         unsure: unsure && hids.is_empty(),
         ..Candidate::new(Some(bulk), hids)
     });
-    shown.chain(silent(left)).collect()
+    let list = shown.chain(silent(apart_from_all)).collect();
+    Bridges { list, orphans }
 }

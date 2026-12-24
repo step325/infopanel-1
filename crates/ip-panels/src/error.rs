@@ -17,6 +17,9 @@ pub enum PanelError {
     /// none is opened on a guess.
     #[error("several panels could be this one and cannot be told apart")]
     Ambiguous,
+    /// The panel is there, but another session of the application holds it.
+    #[error("panel in use by another session")]
+    Busy,
     /// The transport failed.
     #[error("transport: {0}")]
     Transport(#[from] TransportError),

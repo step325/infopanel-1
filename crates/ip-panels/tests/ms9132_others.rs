@@ -8,17 +8,17 @@ mod ms9;
 
 use ip_panels::ms9132::Ms9132Kind;
 use ip_transport::{TransportError, TransportKind};
-use ms9::{Bench, case, listed, queue};
+use ms9::{Bench, at, case, queue};
 
 #[test]
 fn a_bridge_that_does_not_open_is_passed_over() {
     let bench = Bench::new(Ms9132Kind::Vmax46);
-    // Neither has the saved name; the first one refuses to open.
+    // Both have the saved name; the first one refuses to open.
     bench.enumerator.set_devices(vec![
-        listed(TransportKind::Hid, "SER8", "hid-8"),
-        listed(TransportKind::Bulk, "SER8", "usb-8"),
-        listed(TransportKind::Hid, "SER9", "hid-1"),
-        listed(TransportKind::Bulk, "SER9", "usb-1"),
+        at(TransportKind::Hid, "SER1", "hid-8", Some("port-8")),
+        at(TransportKind::Bulk, "SER1", "usb-8", Some("port-8")),
+        at(TransportKind::Hid, "SER1", "hid-1", Some("port-1")),
+        at(TransportKind::Bulk, "SER1", "usb-1", Some("port-1")),
     ]);
     bench.opener.fail_next(TransportError::AccessDenied);
     queue(&bench.panel, &bench.edid, &case("vmax.txt", "default"));

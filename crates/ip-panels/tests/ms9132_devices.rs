@@ -33,23 +33,16 @@ fn opened_paths(bench: &Bench) -> Vec<String> {
 }
 
 #[test]
-fn each_driver_takes_the_bridge_whose_edid_is_its_own() {
-    // SER1, which both have saved, is a DS339; SER2 a VMAX.
-    let mut bench = Bench::new(Ms9132Kind::Vmax46);
+fn a_saved_bridge_of_another_family_is_not_replaced_by_the_other_one() {
+    // SER1, which the driver has saved, is a DS339; SER2 a VMAX.
+    let bench = Bench::new(Ms9132Kind::Vmax46);
     let other = second(&bench, "SER1");
     queue(&bench.panel, &edid("ds339"), &[]);
     queue(&other, &edid("vmax"), &case("vmax.txt", "default"));
-    let _session = bench.open_with(bench.driver(), 100).ok().unwrap();
-    assert_eq!(opened_paths(&bench).last().unwrap(), "hid-2");
+    let opened = bench.open_with(bench.driver(), 100);
+    assert_eq!(opened.err(), Some(PanelError::NotFound));
     // Nothing but the probe reached the DS339.
-    assert_eq!(bench.panel.sent().len(), 5);
-
-    bench = Bench::new(Ms9132Kind::Ds339);
-    let other = second(&bench, "SER1");
-    queue(&bench.panel, &edid("ds339"), &case("ds339.txt", "native"));
-    queue(&other, &edid("vmax"), &[]);
-    let _session = bench.open_with(bench.driver(), 100).ok().unwrap();
-    assert!(!opened_paths(&bench).contains(&"usb-2".to_owned()));
+    assert_eq!((bench.panel.sent().len(), other.sent().len()), (5, 0));
 }
 
 #[test]
@@ -57,7 +50,7 @@ fn a_bridge_held_by_one_driver_is_not_taken_by_another() {
     let bench = Bench::new(Ms9132Kind::Ds339);
     let _session = bench.open(100);
     let again = bench.open_with(bench.driver(), 100);
-    assert_eq!(again.err(), Some(PanelError::NotFound));
+    assert_eq!(again.err(), Some(PanelError::Busy));
 }
 
 #[test]

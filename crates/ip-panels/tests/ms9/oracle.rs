@@ -71,8 +71,13 @@ pub const PROBE: [u8; 5] = [0x00, 0x04, 0x34, 0x38, 0x3c];
 /// Queues the answers to the probe and to every report of `lines` that is read
 /// back.
 pub fn queue(panel: &FakeDevice, edid: &[u8], lines: &[String]) {
+    queue_as(panel, edid, edid, lines);
+}
+
+/// The same, the probe reading another block than the startup.
+pub fn queue_as(panel: &FakeDevice, probed: &[u8], edid: &[u8], lines: &[String]) {
     for offset in PROBE {
-        panel.push_read(&reply(&[0xb5, 0xc0, offset], edid));
+        panel.push_read(&reply(&[0xb5, 0xc0, offset], probed));
     }
     for pair in lines.windows(2) {
         if let (Some(report), "get") = (pair[0].strip_prefix("set 00"), pair[1].as_str()) {

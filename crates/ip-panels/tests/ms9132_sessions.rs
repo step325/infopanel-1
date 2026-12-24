@@ -9,11 +9,16 @@ mod ms9;
 use ip_panels::ms9132::Ms9132Kind;
 use ip_panels::{ExitBudget, PanelSession, RepeatPolicy};
 use ip_transport::{FakeDevice, TransportKind};
-use ms9::{Bench, case, fitting, journal, queue, without_probe};
+use ms9::{Bench, case, fitting, journal, queue, queue_as, without_probe};
 
 /// Opens with the replies of one case, sends `frames` pictures and closes.
 fn run(bench: &Bench, file: &str, name: &str, brightness: u8, frames: usize) -> Vec<String> {
-    queue(&bench.panel, &bench.edid, &case(file, name));
+    // The probe must see the panel of the driver, or the bridge is not taken.
+    let probed = match bench.kind {
+        Ms9132Kind::Ds339 => ms9::edid("ds339"),
+        Ms9132Kind::Vmax46 => bench.edid.clone(),
+    };
+    queue_as(&bench.panel, &probed, &bench.edid, &case(file, name));
     let driver = bench.driver();
     driver.screen_switch().set(name != "half-off");
     let mut session = bench.open_with(driver, brightness).ok().unwrap();
@@ -52,7 +57,7 @@ fn the_ds339_dims_by_truncating_a_float() {
 }
 
 #[test]
-fn the_edid_chooses_the_mode_of_the_ds339_driver() {
+fn the_edid_read_at_startup_chooses_the_mode_of_the_ds339_driver() {
     for (name, block) in [("vmax-edid", "vmax"), ("no-edid", "zeros")] {
         let mut bench = Bench::new(Ms9132Kind::Ds339);
         bench.edid = ms9::edid(block);

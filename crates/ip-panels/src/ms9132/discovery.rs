@@ -4,7 +4,7 @@ use ip_transport::{
     DeviceEnumerator, DeviceInfo, DeviceOpener, Timeout, TransportError, TransportKind,
 };
 
-use super::bridges::{Candidate, group, is_one_of};
+use super::bridges::{Bridges, Candidate, group, is_one_of};
 use super::control::Control;
 use super::edid::family;
 use super::{EdidFamily, MS9132_USB_ID, Ms9132Kind, probe};
@@ -32,7 +32,7 @@ impl Ms9132Links {
     }
 
     /// The connected bridges, with their interfaces.
-    pub(super) fn candidates(&mut self) -> Result<Vec<Candidate>, TransportError> {
+    pub(super) fn bridges(&mut self) -> Result<Bridges, TransportError> {
         let bulks = self.listed(TransportKind::Bulk)?;
         let hids = self.listed(TransportKind::Hid)?;
         Ok(group(bulks, hids))
@@ -96,6 +96,17 @@ fn kind_of(size: Option<(u32, u32)>) -> Option<Ms9132Kind> {
     }
 }
 
+/// The name to save `candidate` by: that of an interface if another bridge
+/// bears the same one, so that the two can be chosen apart.
+fn proposed(candidate: &Candidate, list: &[Candidate]) -> String {
+    let name = &candidate.device_id;
+    let shared = list.iter().filter(|other| other.is(name)).count() > 1;
+    match candidate.instance_id().filter(|_| shared) {
+        Some(id) => id.to_owned(),
+        None => name.clone(),
+    }
+}
+
 /// Lists the bridges not held by a running driver, each with the panel its EDID
 /// names, those of which only the HID interface is seen included
 /// (`JonsboPanelHelper.cs:67-91`). Nothing is programmed.
@@ -104,11 +115,12 @@ pub fn discover(
     context: RunContext<'_>,
 ) -> Result<Vec<Ms9132Found>, PanelError> {
     let mut found = Vec::new();
-    for candidate in links.candidates()? {
-        let Some(_claim) = links.claims.hold(candidate.key()) else {
+    let list = links.bridges()?.list;
+    for candidate in &list {
+        let Some(_claims) = candidate.hold(&links.claims) else {
             continue;
         };
-        let size = match links.control(&candidate, context) {
+        let size = match links.control(candidate, context) {
             Ok((_, size)) => size,
             Err(PanelError::Stopped) => return Err(PanelError::Stopped),
             Err(_) => None,
@@ -116,7 +128,7 @@ pub fn discover(
         found.push(Ms9132Found {
             location: candidate.location(),
             names: candidate.ids(),
-            device_id: candidate.device_id,
+            device_id: proposed(candidate, &list),
             kind: kind_of(size),
         });
     }

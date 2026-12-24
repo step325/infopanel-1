@@ -111,7 +111,7 @@ impl Ms9132Driver {
             brightness,
             video: Video::new(kind, startup, self.switch.clone()),
             broken: None,
-            _claim: taken.claim,
+            _claims: taken.claims,
         }
     }
 }

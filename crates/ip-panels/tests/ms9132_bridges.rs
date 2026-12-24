@@ -66,7 +66,7 @@ fn hid_interfaces_of_two_devices_are_not_given_to_one_video_interface() {
         listed(TransportKind::Hid, "SER2", "hid-2"),
         listed(TransportKind::Bulk, "", "usb-1"),
     ]);
-    let driver = driver_of(&bench, "SER2", "");
+    let driver = saved_as(&bench, r"USB\VID_345F&PID_9132\SER2");
     let opened = bench.open_with(driver, 100);
     assert_eq!(opened.err(), Some(PanelError::Ambiguous));
     assert!(bench.panel.sent().is_empty() && other.sent().is_empty());
@@ -106,11 +106,11 @@ fn a_bridge_saved_before_its_video_driver_is_the_same_after() {
     let other = two(&bench, "", places);
     queue(&other, &edid("ds339"), &case("ds339.txt", "native"));
     let held = saved_as(&bench, &saved);
-    // Another panel, whose own bridge is gone, does not take the saved one.
-    queue(&bench.panel, &edid("ds339"), &case("ds339.txt", "native"));
+    // Another panel, whose own bridge is gone, takes neither of the two.
     let gone = driver_of(&bench, "gone", "usb-9");
-    drop(bench.open_with(gone, 100).ok().unwrap());
-    assert!(opened_paths(&bench).ends_with(&["usb-1".into(), "hid-1".into()]));
+    let opened = bench.open_with(gone, 100);
+    assert_eq!(opened.err(), Some(PanelError::NotFound));
+    assert!(opened_paths(&bench).iter().all(|path| path != "usb-1"));
     let _session = bench.open_with(held, 100).ok().unwrap();
     assert!(opened_paths(&bench).ends_with(&["usb-2".into(), "hid-2".into()]));
 }
