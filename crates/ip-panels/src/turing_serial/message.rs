@@ -33,8 +33,8 @@ impl Talk<'_> {
     /// Sends `writes` as one message. A stop seen once it has begun does not cut
     /// it: each write keeps its own deadline, so that a panel that takes nothing
     /// is given up, and all of them have [`STOP_CEILING`]. A message partly
-    /// gone ends the session: with [`PanelError::Unfinished`], or with the
-    /// error of the transport if that does not tell how much left.
+    /// gone ends the session with [`PanelError::Unfinished`]; so does a failure
+    /// that does not tell how much left, reported as the transport gave it.
     pub fn message(&mut self, writes: &[&[u8]]) -> Result<(), PanelError> {
         self.port.intact()?;
         let mut sent = 0;
@@ -65,8 +65,9 @@ impl Talk<'_> {
     fn failed(&mut self, error: TransportError, sent: usize, left: usize) -> PanelError {
         match taken_before(&error) {
             Some(part) if sent + part > 0 && part < left => self.cut(left - part),
-            // At most `left`: how much of this write left is not known.
-            None if sent > 0 => {
+            // How much of this write left is not known, and with grouped blocks
+            // the first one is already a lot: `left` is the most.
+            None => {
                 self.port.unfinished = Some(left);
                 error.into()
             }

@@ -140,3 +140,18 @@ fn a_session_cut_short_does_not_empty_the_buffers() {
     assert!(session.close(&bench.context().farewell()).is_err());
     assert_eq!(discards(&bench), before);
 }
+
+// With blocks grouped the first write is already up to 64 KiB of the message.
+#[test]
+fn a_first_write_that_does_not_tell_what_left_ends_the_writes() {
+    let error = TransportError::System("EIO".to_owned());
+    let bench = Bench::new(C);
+    let mut session = bench.open();
+    bench.port.fail_write(0, error.clone());
+    let failed = Err(PanelError::Transport(error));
+    assert_eq!(send_black(&bench, session.as_mut()), failed);
+    let before = bench.port.sent().len();
+    let unfinished = Err(PanelError::Unfinished(WHOLE_C));
+    assert_eq!(session.close(&bench.context().farewell()), unfinished);
+    assert_eq!(bench.port.sent().len(), before);
+}
