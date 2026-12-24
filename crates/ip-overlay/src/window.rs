@@ -28,8 +28,11 @@ pub(crate) struct Drag {
     pub told: (i32, i32),
     /// When the size last changed.
     pub changed: Duration,
-    /// A new place or size of the profile arrived meanwhile and waits for the end.
+    /// A new place or size of the profile, or other monitors, arrived meanwhile: the
+    /// window is placed at the end.
     pub deferred: bool,
+    /// The monitors changed and the pointer has not moved the window since.
+    pub rearranged: bool,
 }
 
 impl Drag {
@@ -40,6 +43,7 @@ impl Drag {
             told: (start.width, start.height),
             changed: now,
             deferred: false,
+            rearranged: false,
         }
     }
 }

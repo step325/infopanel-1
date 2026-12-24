@@ -62,13 +62,18 @@ fn side(from: i32, length: i32, at: i32, border: i32) -> Option<bool> {
     }
 }
 
-/// The part of the window `rect` under `at`, with a border `border` pixels wide. A point
-/// outside the window is on no side.
-pub fn zone_at(rect: Rect, at: Point, border: i32) -> Zone {
+/// Whether `at` is in `rect`: the right and bottom edges are outside.
+pub(crate) fn holds(rect: Rect, at: Point) -> bool {
     let within = |from: i32, length: i32, at: i32| {
         at >= from && i64::from(at) < i64::from(from) + i64::from(length)
     };
-    if !within(rect.x, rect.width, at.x) || !within(rect.y, rect.height, at.y) {
+    within(rect.x, rect.width, at.x) && within(rect.y, rect.height, at.y)
+}
+
+/// The part of the window `rect` under `at`, with a border `border` pixels wide. A point
+/// outside the window is on no side.
+pub fn zone_at(rect: Rect, at: Point, border: i32) -> Zone {
+    if !holds(rect, at) {
         return Zone::Inside;
     }
     let across = side(rect.x, rect.width, at.x, border);

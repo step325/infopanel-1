@@ -3,10 +3,11 @@
 
 use std::time::Duration;
 
-use ip_model::Guid;
-use ip_platform::{Rect, remember};
+use ip_model::{Guid, Profile};
+use ip_platform::{Monitor, Placement, Rect, place, remember};
 
 use super::Engine;
+use crate::geometry::holds;
 use crate::window::Drag;
 use crate::{Desktop, Gesture, OverlayEvent, Placed, Point};
 
@@ -29,6 +30,7 @@ impl<D: Desktop> Engine<D> {
         if rect == window.rect {
             return;
         }
+        drag.rearranged = false;
         if (rect.width, rect.height) != (window.rect.width, window.rect.height) {
             drag.changed = now;
         }
@@ -50,43 +52,39 @@ impl<D: Desktop> Engine<D> {
 
     /// Ends the drag of a window and tells what is to be saved.
     pub(super) fn end(&mut self, id: Guid) {
+        self.look_again(id);
         let Some(window) = self.windows.get_mut(&id) else {
             return;
         };
         let Some(drag) = window.drag.take() else {
             return;
         };
-        let rect = window.rect;
-        let mut events = Vec::new();
-        // A size told on the way may be in the profile already, also when the window is
-        // back to the one it began with.
-        let began = (drag.start.width, drag.start.height);
-        if (rect.width, rect.height) != began || drag.told != began {
-            window.profile.width = rect.width;
-            window.profile.height = rect.height;
-        }
-        if (rect.width, rect.height) != drag.told {
-            events.push(OverlayEvent::Resized {
-                width: rect.width,
-                height: rect.height,
-            });
-        }
-        // A click that moves nothing saves nothing: the original would give the profile
-        // the monitor it had only fallen back to.
-        let moved = (rect.x, rect.y) != (drag.start.x, drag.start.y);
-        if moved && remember(&mut window.profile, &self.monitors, rect.x, rect.y) {
-            events.push(OverlayEvent::Moved(Placed {
-                target_window: window.profile.target_window.clone(),
-                window_x: window.profile.window_x,
-                window_y: window.profile.window_y,
-            }));
-        }
-        for event in events {
+        let resized = new_size(&mut window.profile, &drag, window.rect);
+        let moved = new_place(&mut window.profile, &self.monitors, &drag, window.rect);
+        for event in resized.into_iter().chain(moved) {
             self.tell(id, event);
         }
         // Where the pointer moved the window, the profile now says so too.
         if drag.deferred {
             self.relocate(id);
+        }
+    }
+
+    /// Before a drag with something to save or to place ends, the monitors are listed
+    /// again: a change of them may not have been told.
+    fn look_again(&mut self, id: Guid) {
+        let due = self.windows.get(&id).is_some_and(|window| {
+            window.drag.as_ref().is_some_and(|drag| {
+                drag.deferred || (window.rect.x, window.rect.y) != (drag.start.x, drag.start.y)
+            })
+        });
+        if !due {
+            return;
+        }
+        let before = self.monitors.clone();
+        self.list_monitors_for(id);
+        if self.monitors != before {
+            self.rearranged(id);
         }
     }
 
@@ -105,4 +103,44 @@ impl<D: Desktop> Engine<D> {
         // Back where it began, the drag ends as one that did nothing.
         self.end(id);
     }
+}
+
+/// Gives the profile the size the drag left, and says it when the program has another.
+fn new_size(profile: &mut Profile, drag: &Drag, rect: Rect) -> Option<OverlayEvent> {
+    let size = (rect.width, rect.height);
+    // A size told on the way may be in the profile already, also when the window is back
+    // to the one it began with.
+    let began = (drag.start.width, drag.start.height);
+    if size != began || drag.told != began {
+        (profile.width, profile.height) = size;
+    }
+    let (width, height) = size;
+    (size != drag.told).then_some(OverlayEvent::Resized { width, height })
+}
+
+/// Gives the profile the place the drag left, and says it. Nothing is saved of a click
+/// that moves nothing, where the original would give the profile the monitor it had only
+/// fallen back to; nor when the monitor of the profile is gone; nor of a position that is
+/// on no monitor because they changed and the pointer has not moved the window since.
+fn new_place(
+    profile: &mut Profile,
+    monitors: &[Monitor],
+    drag: &Drag,
+    rect: Rect,
+) -> Option<OverlayEvent> {
+    let corner = Point {
+        x: rect.x,
+        y: rect.y,
+    };
+    let still = (rect.x, rect.y) == (drag.start.x, drag.start.y);
+    let gone = place(monitors, profile) == Placement::Hidden;
+    let lost = drag.rearranged && !monitors.iter().any(|m| holds(m.bounds, corner));
+    if still || gone || lost || !remember(profile, monitors, rect.x, rect.y) {
+        return None;
+    }
+    Some(OverlayEvent::Moved(Placed {
+        target_window: profile.target_window.clone(),
+        window_x: profile.window_x,
+        window_y: profile.window_y,
+    }))
 }

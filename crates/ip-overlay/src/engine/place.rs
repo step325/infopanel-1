@@ -20,12 +20,31 @@ impl<D: Desktop> Engine<D> {
         }
     }
 
-    /// Applies a changed profile to its window. While the user drags it, the pointer
-    /// decides where it is and how large: a new place or size waits for the release.
+    /// Lists the monitors again for one window, telling it when they cannot be had.
+    pub(super) fn list_monitors_for(&mut self, id: Guid) {
+        if let Some(why) = self.list_monitors() {
+            self.tell(id, OverlayEvent::Failed(why));
+        }
+    }
+
+    /// Applies a changed profile to its window, with the monitors there are now when it
+    /// is to be placed (`DisplayWindow.xaml.cs:838-840`). While the user drags it, the
+    /// pointer decides where it is and how large: a new place or size waits for the
+    /// release.
     pub fn update(&mut self, profile: Profile) {
         let id = profile.guid;
+        if self.take_profile(profile) {
+            self.list_monitors_for(id);
+            self.relocate(id);
+        }
+    }
+
+    /// Takes a changed profile into its window, all but where it goes: true when the
+    /// window is to be placed, for a new place or to try again for one that is waiting.
+    pub(super) fn take_profile(&mut self, profile: Profile) -> bool {
+        let id = profile.guid;
         let Some(window) = self.windows.get_mut(&id) else {
-            return;
+            return false;
         };
         let topmost = (window.profile.topmost != profile.topmost).then_some(profile.topmost);
         let moved = placed_anew(&window.profile, &profile);
@@ -37,11 +56,10 @@ impl<D: Desktop> Engine<D> {
         }
         if let Some(drag) = window.drag.as_mut() {
             drag.deferred |= moved || resized;
-            return;
+            return false;
         }
-        if moved {
-            self.relocate(id);
-            return;
+        if moved || window.presence != Presence::Shown {
+            return true;
         }
         let rect = Rect {
             width: side(window.profile.width),
@@ -51,10 +69,11 @@ impl<D: Desktop> Engine<D> {
         if rect != window.rect {
             self.settle(id, rect);
         }
+        false
     }
 
     /// Lists the monitors again and puts each window where its profile says, showing it
-    /// again when its monitor is back.
+    /// again when its monitor is back. A window being dragged waits for the release.
     pub fn monitors_changed(&mut self) {
         let failure = self.list_monitors();
         let all: Vec<Guid> = self.windows.keys().copied().collect();
@@ -62,17 +81,26 @@ impl<D: Desktop> Engine<D> {
             if let Some(why) = &failure {
                 self.tell(id, OverlayEvent::Failed(why.clone()));
             }
-            self.relocate(id);
+            if self.windows.get(&id).is_some_and(|w| w.drag.is_some()) {
+                self.rearranged(id);
+            } else {
+                self.relocate(id);
+            }
         }
     }
 
-    /// Places again a window that is not on the screen and is not being dragged.
-    pub(super) fn show_if_waiting(&mut self, id: Guid) {
-        let waiting = self
-            .windows
-            .get(&id)
-            .is_some_and(|w| w.presence != Presence::Shown && w.drag.is_none());
-        if waiting {
+    /// The monitors changed under a drag: the pointer keeps the window until the
+    /// release, unless its profile has no monitor to be on, and then it is hidden.
+    pub(super) fn rearranged(&mut self, id: Guid) {
+        let Some(window) = self.windows.get_mut(&id) else {
+            return;
+        };
+        let Some(drag) = window.drag.as_mut() else {
+            return;
+        };
+        drag.deferred = true;
+        drag.rearranged = true;
+        if place(&self.monitors, &window.profile) == Placement::Hidden {
             self.relocate(id);
         }
     }
