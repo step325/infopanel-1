@@ -5,6 +5,8 @@ use std::net::TcpStream;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use crate::limits::deadline;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Status {
     Ok,
@@ -85,7 +87,7 @@ impl Response {
         close: bool,
         timeout: Duration,
     ) -> io::Result<()> {
-        let deadline = Instant::now() + timeout;
+        let deadline = deadline(timeout);
         write_before(stream, self.head(close).as_bytes(), deadline)?;
         if head_only {
             return Ok(());

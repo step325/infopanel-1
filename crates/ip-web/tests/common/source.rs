@@ -1,4 +1,5 @@
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
+use std::error::Error;
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -16,6 +17,10 @@ pub struct Source {
     pub frames: Mutex<Vec<Option<Arc<Frame>>>>,
     pub rate: AtomicI32,
     pub asked: AtomicUsize,
+    /// What the server said it could not encode.
+    pub failures: Mutex<Vec<(usize, String)>>,
+    /// How long `frame` takes.
+    pub delay_ms: AtomicU64,
 }
 
 impl Source {
@@ -47,7 +52,14 @@ impl PanelSource for Source {
 
     fn frame(&self, index: usize) -> Option<Arc<Frame>> {
         self.asked.fetch_add(1, Ordering::SeqCst);
+        let delay = self.delay_ms.load(Ordering::SeqCst);
+        thread::sleep(Duration::from_millis(delay));
         self.frames.lock().unwrap().get(index)?.clone()
+    }
+
+    fn failed(&self, index: usize, error: &dyn Error) {
+        let told = (index, error.to_string());
+        self.failures.lock().unwrap().push(told);
     }
 
     fn refresh_rate_ms(&self) -> i32 {

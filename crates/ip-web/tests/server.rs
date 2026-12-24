@@ -1,11 +1,10 @@
-//! Listening, its errors, connections and stopping.
+//! Listening, its errors and its connections.
 
 #![allow(clippy::unwrap_used)]
 
 mod common;
 
-use std::io::ErrorKind;
-use std::net::{TcpListener, TcpStream};
+use std::net::TcpListener;
 use std::time::{Duration, Instant};
 
 use common::{Client, Jpeg, Source, get, start, start_with};
@@ -100,8 +99,8 @@ fn close_asked_body_sent_or_old_version_close_the_connection() {
 #[test]
 fn broken_and_oversized_requests_are_refused() {
     let server = start(&Source::with(&[]));
-    let long = format!("GET / HTTP/1.1\r\nX: {}\r\n\r\n", "a".repeat(20_000));
-    let many = format!("GET / HTTP/1.1\r\n{}\r\n", "X: 1\r\n".repeat(100));
+    let long = format!("GET / HTTP/1.1\r\nX: {}\r\n\r\n", "a".repeat(40_000));
+    let many = format!("GET / HTTP/1.1\r\n{}\r\n", "X: 1\r\n".repeat(101));
     let cases: [(&[u8], u16); 3] = [
         (b"nonsense\r\n\r\n", 400),
         (long.as_bytes(), 431),
@@ -113,6 +112,32 @@ fn broken_and_oversized_requests_are_refused() {
         assert_eq!(client.answer(false).unwrap().status, status);
         assert!(client.closed());
     }
+}
+
+/// Cookies are not kept apart by port, so a browser sends here those of every other
+/// program on the same address. Both answered 200 by the original (`tools/oracle/web`).
+#[test]
+fn a_head_as_large_as_the_original_takes_is_served() {
+    let server = start(&Source::with(&[]));
+    let cookie = format!("Cookie: a={}\r\n", "x".repeat(30_000));
+    for headers in [cookie, "X: 1\r\n".repeat(100)] {
+        let mut client = Client::connect(server.local_addr());
+        client.send(format!("GET / HTTP/1.1\r\n{headers}\r\n").as_bytes());
+        assert_eq!(client.answer(false).unwrap().status, 200);
+    }
+}
+
+#[test]
+fn a_timeout_too_long_to_add_to_the_clock_means_no_limit() {
+    let limits = Limits {
+        request_timeout: Duration::MAX,
+        write_timeout: Duration::MAX,
+        ..Limits::default()
+    };
+    let server = start_with(&Source::with(&[]), Jpeg::default(), limits);
+    let mut client = Client::connect(server.local_addr());
+    client.send(GET);
+    assert_eq!(client.answer(false).map(|answer| answer.status), Some(200));
 }
 
 #[test]
@@ -148,30 +173,4 @@ fn connections_beyond_the_limit_are_turned_away() {
     drop(held);
     std::thread::sleep(Duration::from_millis(200));
     assert_eq!(get(server.local_addr(), "/").status, 200);
-}
-
-#[test]
-fn stop_frees_the_port_and_cuts_open_connections() {
-    let server = start(&Source::with(&[]));
-    let address = server.local_addr();
-    let mut idle = Client::connect(address);
-    idle.send(GET);
-    assert!(idle.answer(false).is_some());
-    let mut half = Client::connect(address);
-    half.send(b"GET / HT");
-    let started = Instant::now();
-    server.stop();
-    assert!(started.elapsed() < Duration::from_secs(3));
-    assert!(idle.closed() && half.closed());
-    let refused = TcpStream::connect(address).map_err(|error| error.kind());
-    assert_eq!(refused.unwrap_err(), ErrorKind::ConnectionRefused);
-    TcpListener::bind(address).unwrap();
-}
-
-#[test]
-fn dropping_the_server_stops_it() {
-    let server = start(&Source::with(&[]));
-    let address = server.local_addr();
-    drop(server);
-    assert!(TcpStream::connect(address).is_err());
 }

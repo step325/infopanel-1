@@ -11,8 +11,14 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Version of the frame and the file made of it.
-pub(crate) type Kept = Option<(u64, Arc<Vec<u8>>)>;
+/// What is known of the last frames of a slot.
+#[derive(Default)]
+pub(crate) struct Kept {
+    /// Version of a frame and the file made of it.
+    pub(crate) file: Option<(u64, Arc<Vec<u8>>)>,
+    /// Version of the frame whose failure has been told.
+    pub(crate) failed: Option<u64>,
+}
 
 /// Whoever holds the lock of a slot encodes; the others wait and take the result.
 pub(crate) type Slot = Arc<Mutex<Kept>>;

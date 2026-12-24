@@ -12,6 +12,7 @@
 //! reads a file of the disk. The server listens on the one address of the settings and
 //! has no authentication, like the original (`Services/WebServerTask.cs`).
 
+mod accept;
 mod cache;
 mod connection;
 mod error;
@@ -29,5 +30,5 @@ mod source;
 
 pub use error::WebError;
 pub use limits::Limits;
-pub use server::Server;
+pub use server::{Server, StopOutcome};
 pub use source::{PanelSource, ProfileSummary};

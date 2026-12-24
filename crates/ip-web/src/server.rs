@@ -1,25 +1,39 @@
-//! The listening thread.
+//! Starting and stopping.
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream};
 use std::sync::Arc;
-use std::thread::{self, JoinHandle, Scope};
+use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use ip_frame::JpegEncoder;
 use ip_model::WebServerSettings;
 
-use crate::connection::serve;
+use crate::accept::accept;
+use crate::limits::deadline;
 use crate::listen::listen;
-use crate::registry::{Admission, Connections};
-use crate::response::{Response, Status};
+use crate::registry::Connections;
 use crate::site::Site;
 use crate::{Limits, PanelSource, WebError};
+
+/// How [`Server::stop`] ended. The port is free and the connections are cut either
+/// way, unless the address has gone with its network.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StopOutcome {
+    /// Every call has returned and the server holds the source no more.
+    Stopped,
+    /// Something outlasted [`Limits::stop_grace`], a call to the source or to the
+    /// encoder as a rule. Its thread is left behind: it ends once the call returns,
+    /// and asks nothing more. Also when the listening thread could not be woken.
+    Abandoned,
+}
 
 /// A running server. It stops when stopped or dropped.
 #[derive(Debug)]
 pub struct Server {
     address: SocketAddr,
     connections: Arc<Connections>,
+    stop_grace: Duration,
+    /// None once stopped.
     thread: Option<JoinHandle<()>>,
 }
 
@@ -45,14 +59,15 @@ impl Server {
         let address = listener.local_addr().map_err(WebError::Thread)?;
         let connections = Arc::new(Connections::default());
         let shared = connections.clone();
-        let site = Site::new(source, jpeg);
+        let site = Arc::new(Site::new(source, jpeg, connections.clone()));
         let thread = thread::Builder::new()
             .name("web-server".to_owned())
-            .spawn(move || accept(listener, &site, &shared, &limits))
+            .spawn(move || accept(listener, &site, &shared, limits))
             .map_err(WebError::Thread)?;
         Ok(Self {
             address,
             connections,
+            stop_grace: limits.stop_grace,
             thread: Some(thread),
         })
     }
@@ -62,9 +77,30 @@ impl Server {
         self.address
     }
 
-    /// Cuts the connections, waits for their threads and frees the port.
-    pub fn stop(self) {
-        drop(self);
+    /// Cuts the connections, frees the port and waits for the calls in progress, no
+    /// longer than [`Limits::stop_grace`].
+    pub fn stop(mut self) -> StopOutcome {
+        self.shut_down()
+    }
+
+    fn shut_down(&mut self) -> StopOutcome {
+        let Some(thread) = self.thread.take() else {
+            return StopOutcome::Stopped;
+        };
+        let deadline = deadline(self.stop_grace);
+        self.connections.cut();
+        // If the address has gone with its network the thread cannot be woken: it
+        // is left behind rather than hanging the program.
+        let woken = self.wake();
+        if woken {
+            // A panic has already been reported by the panic hook.
+            let _ = thread.join();
+        }
+        if self.connections.wait_until_ended(deadline) && woken {
+            StopOutcome::Stopped
+        } else {
+            StopOutcome::Abandoned
+        }
     }
 
     /// Unblocks the listening thread with a connection of our own.
@@ -82,60 +118,7 @@ impl Server {
 
 impl Drop for Server {
     fn drop(&mut self) {
-        self.connections.cut();
-        // If the address has gone with its network the thread cannot be woken: it
-        // is left behind rather than hanging the program.
-        if let Some(thread) = self.thread.take()
-            && self.wake()
-        {
-            // A panic of the source has already been reported by the panic hook.
-            let _ = thread.join();
-        }
-    }
-}
-
-fn accept(listener: TcpListener, site: &Site, connections: &Connections, limits: &Limits) {
-    thread::scope(|scope| {
-        for stream in listener.incoming() {
-            if connections.stopping() {
-                break;
-            }
-            let Ok(stream) = stream else {
-                // Out of handles, for one: do not spin on it.
-                thread::sleep(Duration::from_millis(50));
-                continue;
-            };
-            dispatch(scope, stream, site, connections, limits);
-        }
-        // Free the port before waiting for the connections.
-        drop(listener);
-    });
-}
-
-/// Serves a connection on a thread of its own, or turns it away.
-fn dispatch<'scope>(
-    scope: &'scope Scope<'scope, '_>,
-    mut stream: TcpStream,
-    site: &'scope Site,
-    connections: &'scope Connections,
-    limits: &'scope Limits,
-) {
-    match connections.admit(&stream, limits.max_connections) {
-        Admission::Admitted(ticket) => {
-            // Without a thread the closure is dropped: connection and place with it.
-            let _ = thread::Builder::new()
-                .name("web-connection".to_owned())
-                .spawn_scoped(scope, move || {
-                    serve(stream, site, limits);
-                    drop(ticket);
-                });
-        }
-        Admission::Full => {
-            let refusal = Response::empty(Status::Unavailable);
-            // A new socket takes these few bytes at once; a failure changes nothing.
-            let _ = refusal.send(&mut stream, false, true, Duration::from_millis(100));
-            let _ = stream.shutdown(Shutdown::Write);
-        }
-        Admission::Refused => {}
+        // Nobody to tell how it ended.
+        let _ = self.shut_down();
     }
 }

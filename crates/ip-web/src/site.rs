@@ -2,9 +2,10 @@
 
 use std::sync::Arc;
 
-use ip_frame::JpegEncoder;
+use ip_frame::{Frame, JpegEncoder};
 
-use crate::cache::{Pictures, lock};
+use crate::cache::{Kept, Pictures, lock};
+use crate::registry::Connections;
 use crate::response::{Response, Status};
 use crate::route::{ImageFormat, Route, route};
 use crate::{PanelSource, pages, picture};
@@ -13,22 +14,29 @@ pub(crate) struct Site {
     source: Arc<dyn PanelSource>,
     jpeg: Box<dyn JpegEncoder + Send + Sync>,
     pictures: Pictures,
+    connections: Arc<Connections>,
 }
 
 impl Site {
     pub(crate) fn new(
         source: Arc<dyn PanelSource>,
         jpeg: Box<dyn JpegEncoder + Send + Sync>,
+        connections: Arc<Connections>,
     ) -> Self {
         let pictures = Pictures::default();
         Self {
             source,
             jpeg,
             pictures,
+            connections,
         }
     }
 
     pub(crate) fn answer(&self, method: &str, target: &str) -> Response {
+        // Once stopping, the source is not called again.
+        if self.connections.stopping() {
+            return Response::empty(Status::Unavailable);
+        }
         let route = route(target);
         if route == Route::NotFound {
             return Response::empty(Status::NotFound);
@@ -58,25 +66,50 @@ impl Site {
         }
         let slot = self.pictures.slot(index, format, count);
         // The frame is asked under the lock, so that a late request cannot put an
-        // older picture back.
+        // older picture back. The server may have been stopped while waiting for it.
         let mut kept = lock(&slot);
-        let Some(frame) = self.source.frame(index) else {
+        if self.connections.stopping() {
+            return Response::empty(Status::Unavailable);
+        }
+        let frame = self.source.frame(index);
+        // Nor is anything encoded for a client already cut.
+        let Some(frame) = frame.filter(|_| !self.connections.stopping()) else {
             return Response::empty(Status::Unavailable);
         };
-        let content_type = match format {
-            ImageFormat::Png => "image/png",
-            ImageFormat::Jpeg => "image/jpeg",
-        };
-        if let Some((version, file)) = kept.as_ref()
+        match self.file(&mut kept, &frame, format) {
+            Ok(file) => Response::shared(content_type(format), file),
+            Err(error) => {
+                let told = kept.failed.replace(frame.version()) == Some(frame.version());
+                drop(kept);
+                if !told {
+                    self.source.failed(index, &error);
+                }
+                Response::empty(Status::Failed)
+            }
+        }
+    }
+
+    /// The file of this frame: the one kept, or a new one that is then kept.
+    fn file(
+        &self,
+        kept: &mut Kept,
+        frame: &Frame,
+        format: ImageFormat,
+    ) -> Result<Arc<Vec<u8>>, picture::PictureError> {
+        if let Some((version, file)) = kept.file.as_ref()
             && *version == frame.version()
         {
-            return Response::shared(content_type, file.clone());
+            return Ok(file.clone());
         }
-        let Ok(file) = picture::encode(&frame, format, self.jpeg.as_ref()) else {
-            return Response::empty(Status::Failed);
-        };
-        let file = Arc::new(file);
-        *kept = Some((frame.version(), file.clone()));
-        Response::shared(content_type, file)
+        let file = Arc::new(picture::encode(frame, format, self.jpeg.as_ref())?);
+        kept.file = Some((frame.version(), file.clone()));
+        Ok(file)
+    }
+}
+
+const fn content_type(format: ImageFormat) -> &'static str {
+    match format {
+        ImageFormat::Png => "image/png",
+        ImageFormat::Jpeg => "image/jpeg",
     }
 }

@@ -2,7 +2,8 @@
 
 use std::collections::HashMap;
 use std::net::{Shutdown, TcpStream};
-use std::sync::Mutex;
+use std::sync::{Arc, Condvar, Mutex, PoisonError};
+use std::time::Instant;
 
 use crate::cache::lock;
 
@@ -17,29 +18,32 @@ struct State {
 #[derive(Debug, Default)]
 pub(crate) struct Connections {
     state: Mutex<State>,
+    /// Told each time a connection ends.
+    ended: Condvar,
 }
 
 /// The place of one connection, given back when dropped, a panic included.
-pub(crate) struct Ticket<'a> {
-    connections: &'a Connections,
+pub(crate) struct Ticket {
+    connections: Arc<Connections>,
     id: u64,
 }
 
-impl Drop for Ticket<'_> {
+impl Drop for Ticket {
     fn drop(&mut self) {
         lock(&self.connections.state).open.remove(&self.id);
+        self.connections.ended.notify_all();
     }
 }
 
-pub(crate) enum Admission<'a> {
-    Admitted(Ticket<'a>),
+pub(crate) enum Admission {
+    Admitted(Ticket),
     Full,
     /// The server is stopping, or the socket is already unusable.
     Refused,
 }
 
 impl Connections {
-    pub(crate) fn admit(&self, stream: &TcpStream, max: usize) -> Admission<'_> {
+    pub(crate) fn admit(self: &Arc<Self>, stream: &TcpStream, max: usize) -> Admission {
         let mut state = lock(&self.state);
         if state.stopping {
             return Admission::Refused;
@@ -54,13 +58,25 @@ impl Connections {
         state.next = id.wrapping_add(1);
         state.open.insert(id, handle);
         Admission::Admitted(Ticket {
-            connections: self,
+            connections: self.clone(),
             id,
         })
     }
 
     pub(crate) fn stopping(&self) -> bool {
         lock(&self.state).stopping
+    }
+
+    /// Waits for the threads of the connections to give their places back: false if
+    /// some are still there at the deadline.
+    pub(crate) fn wait_until_ended(&self, deadline: Instant) -> bool {
+        let left = deadline.saturating_duration_since(Instant::now());
+        let open = |state: &mut State| !state.open.is_empty();
+        let (state, _) = self
+            .ended
+            .wait_timeout_while(lock(&self.state), left, open)
+            .unwrap_or_else(PoisonError::into_inner);
+        state.open.is_empty()
     }
 
     /// Admits nobody else and closes what is open.

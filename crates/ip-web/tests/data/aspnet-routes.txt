@@ -33,3 +33,15 @@ POST / 405 0
 POST /0 405 0
 POST /0/image 405 0
 POST /nothing/here 404 0
+GET http://127.0.0.1 200 7474
+GET http://127.0.0.1/ 200 7474
+GET HTTP://127.0.0.1/0 400 0
+GET http://127.0.0.1/0/image 200 4785
+GET http://127.0.0.1/0/image?format=xyz 200 4785
+GET https://127.0.0.1/0 200 1135
+GET http://other/0 400 0
+GET /0/%69mage 200 4785
+GET /0/../1/image 200 94
+POST /abc 405 0
+POST /-1/image 405 0
+POST http://127.0.0.1/0 405 0

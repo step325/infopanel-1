@@ -25,6 +25,17 @@ const DIFFERENT: &[(&str, &str, u16)] = &[
     ("HEAD", "/0", 200),
     ("HEAD", "/0/image", 200),
     ("HEAD", "/99/image", 404),
+    // The scheme of the absolute form in lower case only; the Host header, which the
+    // original compares with its authority, is not looked at.
+    ("GET", "HTTP://127.0.0.1/0", 404),
+    ("GET", "http://other/0", 200),
+    ("GET", "http://127.0.0.1/0/image?format=xyz", 400),
+    // Paths are taken as written: the original decodes them and resolves dots.
+    ("GET", "/0/%69mage", 404),
+    ("GET", "/0/../1/image", 404),
+    // A word that is no position leads nowhere with any method.
+    ("POST", "/abc", 404),
+    ("POST", "/-1/image", 404),
 ];
 
 fn two_profiles() -> std::sync::Arc<Source> {
@@ -49,7 +60,7 @@ fn every_observed_request_gets_the_original_status_or_a_listed_one() {
         assert_eq!(answer.status, wanted, "{method} {path}");
         rows += 1;
     }
-    assert_eq!(rows, 34);
+    assert_eq!(rows, 46);
 }
 
 #[test]
@@ -118,7 +129,9 @@ fn no_path_reaches_a_file() {
         "/0/../../etc/passwd",
         "/..%2f..%2fetc%2fpasswd",
         "/index.html",
-        "http://x/0",
+        "http://x/../Cargo.toml",
+        "http://x/index.html",
+        "http:///0",
         "*",
     ];
     for path in paths {

@@ -36,6 +36,15 @@ string[] paths =
 foreach (var path in paths) Record("GET", path);
 foreach (var path in new[] { "/", "/0", "/0/image", "/99/image" }) Record("HEAD", path);
 foreach (var path in new[] { "/", "/0", "/0/image", "/nothing/here" }) Record("POST", path);
+// The absolute form a client behind an HTTP proxy sends, then paths ASP.NET Core rewrites.
+string[] others =
+[
+    "http://127.0.0.1", "http://127.0.0.1/", "HTTP://127.0.0.1/0", "http://127.0.0.1/0/image",
+    "http://127.0.0.1/0/image?format=xyz", "https://127.0.0.1/0", "http://other/0",
+    "/0/%69mage", "/0/../1/image",
+];
+foreach (var path in others) Record("GET", path);
+foreach (var path in new[] { "/abc", "/-1/image", "http://127.0.0.1/0" }) Record("POST", path);
 File.WriteAllText(Path.Combine(output, "aspnet-routes.txt"), table.ToString());
 Console.Write(table);
 
@@ -47,6 +56,7 @@ config.Settings.WebServerRefreshRate = 200;
 var viewer = Encoding.UTF8.GetString(Http.Send(Port, "GET", "/0").Body);
 Console.WriteLine($"--- rate read at each request: {viewer.Contains("setTimeout(loadImage, 200)")}");
 
+Heads.Probe(Port);
 Pixels.Write(output);
 await WebServerTask.Instance.StopAsync();
 

@@ -164,8 +164,16 @@ fn a_profile_not_drawn_yet_and_a_failing_encoder_are_errors_without_body() {
     assert_eq!((waiting.status, waiting.body.len()), (503, 0));
     source.show(0, frame(4, 2, 1));
     jpeg.fail.store(true, Ordering::SeqCst);
-    let failed = get(server.local_addr(), "/0/image?format=jpg");
-    assert_eq!((failed.status, failed.body.len()), (500, 0));
+    for _ in 0..2 {
+        let failed = get(server.local_addr(), "/0/image?format=jpg");
+        assert_eq!((failed.status, failed.body.len()), (500, 0));
+    }
+    // The reason is told once for a frame, not at every request of the page.
+    let told = [(0, "JPEG encoder: broken".to_owned())];
+    assert_eq!(*source.failures.lock().unwrap(), told);
+    source.show(0, frame(4, 2, 2));
+    get(server.local_addr(), "/0/image?format=jpg");
+    assert_eq!(source.failures.lock().unwrap().len(), 2);
     jpeg.fail.store(false, Ordering::SeqCst);
     assert_eq!(get(server.local_addr(), "/0/image?format=jpg").status, 200);
 }

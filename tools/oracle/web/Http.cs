@@ -10,11 +10,11 @@ internal sealed record Answer(int Status, string Headers, byte[] Body);
 
 internal static class Http
 {
-    public static Answer Send(int port, string method, string path)
+    public static Answer Send(int port, string method, string path, string extra = "")
     {
         using var client = new TcpClient("127.0.0.1", port);
         using var stream = client.GetStream();
-        var request = $"{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+        var request = $"{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nContent-Length: 0\r\n{extra}\r\n";
         stream.Write(Encoding.ASCII.GetBytes(request));
         var all = new MemoryStream();
         stream.CopyTo(all);

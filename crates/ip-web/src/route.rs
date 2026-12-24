@@ -40,9 +40,27 @@ fn format(query: &str) -> Option<ImageFormat> {
     }
 }
 
+/// Path and query, without the `http://authority` that a client set up with an HTTP
+/// proxy puts in front of them. None when the authority is empty.
+fn split(target: &str) -> Option<(&str, &str)> {
+    let absolute = target
+        .strip_prefix("http://")
+        .or_else(|| target.strip_prefix("https://"));
+    let Some(rest) = absolute else {
+        return Some(target.split_once('?').unwrap_or((target, "")));
+    };
+    let end = rest.find(['/', '?']).unwrap_or(rest.len());
+    let after = &rest[end..];
+    let (path, query) = after.split_once('?').unwrap_or((after, ""));
+    let path = if path.is_empty() { "/" } else { path };
+    (end > 0).then_some((path, query))
+}
+
 /// Like ASP.NET Core, one trailing slash and the case of `image` do not matter.
 pub(crate) fn route(target: &str) -> Route {
-    let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let Some((path, query)) = split(target) else {
+        return Route::NotFound;
+    };
     let Some(rest) = path.strip_prefix('/') else {
         return Route::NotFound;
     };

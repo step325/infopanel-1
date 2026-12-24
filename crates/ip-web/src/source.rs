@@ -1,5 +1,6 @@
 //! What the server shows, supplied by the program.
 
+use std::error::Error;
 use std::sync::Arc;
 
 use ip_frame::Frame;
@@ -32,6 +33,13 @@ pub trait PanelSource: Send + Sync {
     /// The frame has one byte per color channel (RGB, BGR, RGBA or BGRA). Frames with
     /// the same [`Frame::version`] are encoded once.
     fn frame(&self, index: usize) -> Option<Arc<Frame>>;
+
+    /// A picture of the profile at this position could not be made, so the clients
+    /// get an empty 500: this is the only place where the reason can be read. Called
+    /// once for each frame version and picture format. Nothing is done by default.
+    fn failed(&self, index: usize, error: &dyn Error) {
+        let _ = (index, error);
+    }
 
     /// The `WebServerRefreshRate` setting: milliseconds a page waits before the next
     /// picture. Read at every request of a page, like the original.

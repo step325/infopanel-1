@@ -4,11 +4,14 @@ use std::io::Read;
 use std::net::TcpStream;
 use std::time::{Duration, Instant};
 
+use crate::limits::deadline;
 use crate::response::Status;
 
-/// A browser sends well under this to a server that sets no cookie.
-const MAX_HEAD: usize = 8 * 1024;
-const MAX_HEADERS: usize = 64;
+/// The bounds of the original, observed with `tools/oracle/web`. A browser can send
+/// much: cookies are not kept apart by port, so those of every other program on the
+/// same address arrive here too.
+const MAX_HEAD: usize = 32 * 1024;
+const MAX_HEADERS: usize = 100;
 
 pub(crate) struct Request {
     pub(crate) method: String,
@@ -28,7 +31,7 @@ pub(crate) enum Incoming {
 
 /// The next request of the connection. `buffer` keeps what arrived after it.
 pub(crate) fn read(stream: &mut TcpStream, buffer: &mut Vec<u8>, timeout: Duration) -> Incoming {
-    let deadline = Instant::now() + timeout;
+    let deadline = deadline(timeout);
     loop {
         match parse(buffer) {
             Ok(Some((request, used))) if used <= MAX_HEAD => {
