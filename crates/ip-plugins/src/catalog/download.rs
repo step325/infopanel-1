@@ -85,6 +85,18 @@ impl Download {
         self.archive.folder_name()
     }
 
+    /// Whether it may be installed without asking the user, or with the folder `agreed`:
+    /// [`CatalogError::OtherPlugin`] if not. Nothing is written, so that it can be asked
+    /// before any host is stopped.
+    pub fn check_others(
+        &self,
+        entry: &RegistryEntry,
+        external: &Path,
+        agreed: Option<&str>,
+    ) -> Result<(), CatalogError> {
+        guard_others(entry, self.folder_name(), external, agreed)
+    }
+
     /// Installs it as [`Catalog::install_over`] does, or [`Catalog::install`] without
     /// `agreed`, only if its folder is one of `judged`
     /// ([`crate::OpenedArchive::install`]).
@@ -95,7 +107,7 @@ impl Download {
         agreed: Option<&str>,
         judged: &[&str],
     ) -> Result<Installed, CatalogError> {
-        guard_others(entry, self.folder_name(), external, agreed)?;
+        self.check_others(entry, external, agreed)?;
         let done = self.archive.install(external, judged)?;
         write_hub(&done.folder, &entry.repo).map_err(InstallError::from)?;
         Ok(done)
