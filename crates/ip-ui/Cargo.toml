@@ -1,0 +1,31 @@
+[package]
+name = "ip-ui"
+description = "Interfaccia di InfoPanel con eframe/egui: finestra principale, navigazione e pagine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eframe.workspace = true
+ip-dotnet.workspace = true
+ip-editor.workspace = true
+ip-eval.workspace = true
+ip-frame.workspace = true
+ip-model.workspace = true
+ip-paths.workspace = true
+ip-platform.workspace = true
+ip-plugins.workspace = true
+ip-sensors.workspace = true
+ip-store.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true
+zip.workspace = true

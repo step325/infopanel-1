@@ -2,6 +2,7 @@
 
 use ip_model::DisplayItem;
 
+use crate::item::same_value;
 use crate::node::{ItemId, Node};
 
 /// The whole list. A container is named by its group, `None` for the top level.
@@ -64,9 +65,9 @@ fn same_item(one: &DisplayItem, other: &DisplayItem) -> bool {
         (DisplayItem::Group(one), DisplayItem::Group(other)) => {
             let mut one = one.clone();
             one.is_expanded = other.is_expanded;
-            one == *other
+            same_value(&one, other)
         }
-        _ => one == other,
+        _ => same_value(one, other),
     }
 }
 

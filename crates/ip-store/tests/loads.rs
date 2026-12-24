@@ -1,6 +1,8 @@
 //! Reading: absent, read, recovered and damaged are different things.
 mod common;
 
+use std::time::{Duration, SystemTime};
+
 use common::{guid, model_data, profiles, put, read, starting, store};
 use ip_store::{Damage, Loaded, Peeked};
 
@@ -19,6 +21,11 @@ fn a_damaged_file_is_replaced_by_its_backup() {
     let (folder, store) = store();
     put(folder.join("settings.xml"), BROKEN);
     put(folder.join("settings.xml.bak"), model_data("settings.xml"));
+    let written = SystemTime::now() - Duration::from_secs(3600);
+    let backup = std::fs::File::options()
+        .write(true)
+        .open(folder.join("settings.xml.bak"));
+    backup.unwrap().set_modified(written).unwrap();
     let loaded = store.load_settings().unwrap();
     let Loaded::Restored { value, damaged } = loaded else {
         panic!("not restored: {loaded:?}");
@@ -29,6 +36,9 @@ fn a_damaged_file_is_replaced_by_its_backup() {
         read(folder.join("settings.xml")),
         model_data("settings.xml")
     );
+    // The file is as old as what it holds.
+    let restored = std::fs::metadata(folder.join("settings.xml")).unwrap();
+    assert_eq!(restored.modified().unwrap(), written);
 }
 
 #[test]

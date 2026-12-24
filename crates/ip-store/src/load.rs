@@ -6,7 +6,7 @@ use ip_model::ModelError;
 
 use crate::StoreError;
 use crate::aside::{aside_name, kept_aside, set_aside};
-use crate::atomic::{backup_of, read_optional, replace};
+use crate::atomic::{backup_of, keep_date, read_optional, replace};
 
 /// Why a file cannot be used.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -106,6 +106,7 @@ fn restore<T>(
         replace(&aside_name(path), b"")?;
     }
     replace(path, &bytes)?;
+    keep_date(&backup_of(path), path);
     Ok(Some(value))
 }
 

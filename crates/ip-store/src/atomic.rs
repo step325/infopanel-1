@@ -45,9 +45,25 @@ pub(crate) fn save(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
         return Ok(());
     }
     if let Some(previous) = previous {
-        replace(&backup_of(path), &previous)?;
+        let backup = backup_of(path);
+        replace(&backup, &previous)?;
+        keep_date(path, &backup);
     }
     replace(path, bytes)
+}
+
+/// Gives `copy` the date of the file it was copied from: its content is no newer, and
+/// whoever compares dates must not think so. A date that cannot be set is no reason to
+/// fail a copy that has been written.
+pub(crate) fn keep_date(source: &Path, copy: &Path) {
+    let Ok(written) = fs::metadata(source).and_then(|data| data.modified()) else {
+        return;
+    };
+    // Ignored on purpose, see above.
+    let _ = File::options()
+        .write(true)
+        .open(copy)
+        .and_then(|file| file.set_modified(written));
 }
 
 /// Replaces the content of `path` through a temporary file in the same folder.

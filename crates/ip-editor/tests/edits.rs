@@ -36,6 +36,18 @@ fn arrows_move_the_selected_visible_items_that_are_not_locked() {
         editor.nudge(arrow, MoveStep::default(), Instant::now());
     }
     assert_eq!(tree(&editor), "a@-10,5 b! c~ d");
+    // The buttons of the panel move the hidden one too.
+    assert!(editor.panel_can_move());
+    editor.nudge_from_panel(Arrow::Left, MoveStep::default(), Instant::now());
+    let items = editor.items();
+    let x: Vec<i32> = items
+        .iter()
+        .filter_map(|it| it.base())
+        .map(|it| it.x)
+        .collect();
+    assert_eq!(x, [-15, 0, -5, 0]);
+    select(&mut editor, "b");
+    assert!(!editor.panel_can_move(), "locked");
 }
 
 #[test]
@@ -110,4 +122,31 @@ fn every_item_has_the_kind_of_the_original() {
         assert_eq!(kind(&item(&format!("x:{class}"), false)), expected);
     }
     assert_eq!(kind(&item("G", true)), "Group");
+}
+
+/// The renderer keeps the animation of a chart by the identity of the model.
+#[test]
+fn a_duplicate_has_identities_of_its_own() {
+    let mut editor = session("a:graph G[b:bar]");
+    let ids = |editor: &ip_editor::EditSession| {
+        let mut all: Vec<_> = editor
+            .items()
+            .iter()
+            .flat_map(|item| match item {
+                ip_model::DisplayItem::Group(group) => group.items.clone(),
+                other => vec![other.clone()],
+            })
+            .filter_map(|item| item.base().map(|base| base.id))
+            .collect();
+        let count = all.len();
+        all.dedup();
+        all.sort_by_key(|id| format!("{id:?}"));
+        all.dedup();
+        (count, all.len())
+    };
+    let rows: Vec<_> = editor.nodes().iter().map(ip_editor::Node::id).collect();
+    editor.select(rows[0]);
+    editor.add_to_selection(rows[1]);
+    editor.duplicate_selected();
+    assert_eq!(ids(&editor), (4, 4));
 }

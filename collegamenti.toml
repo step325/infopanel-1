@@ -27,6 +27,11 @@ file = "crates/ip-editor/src/item.rs"
 cerca = "DisplayItem::{valore}"
 
 [[concetto.consumatore]]
+nome = "Interfaccia: pannello delle proprietà per tipo"
+file = "crates/ip-ui/src/pages/design/properties.rs"
+cerca = "DisplayItem::{valore}"
+
+[[concetto.consumatore]]
 nome = "Modello: normalizzazione alla lettura"
 file = "crates/ip-model/src/item/normalize.rs"
 cerca = "{valore}"
@@ -44,6 +49,37 @@ regex = '^name = "(ip-[a-z-]+)"'
 nome = "Piano: struttura dei crate"
 file = "docs/rust-port/PIANO.md"
 cerca = "  {valore}/ "
+
+[[concetto]]
+id = "famiglie_di_pannelli"
+descrizione = "Famiglie di pannelli USB (una lista di dispositivi per ciascuna)"
+quando = "Aggiungi, togli o rinomini una famiglia di pannelli"
+
+[concetto.fonte]
+file = "crates/ip-model/src/panel/families.rs"
+inizio = '^families! \{'
+fine = '^\}'
+regex = '^\s+(\w+)PanelModel\('
+
+[[concetto.consumatore]]
+nome = "Interfaccia: cosa distingue le famiglie nel componente unico"
+file = "crates/ip-ui/src/panels/family.rs"
+cerca = "{valore}PanelModel = "
+
+[[concetto.consumatore]]
+nome = "Interfaccia: sezioni della pagina USB"
+file = "crates/ip-ui/src/pages/panels.rs"
+cerca = "PanelFamily::{valore},"
+
+[[concetto.consumatore]]
+nome = "Interfaccia: DeviceType dei tasti globali"
+file = "crates/ip-ui/src/hotkeys.rs"
+cerca = "PanelFamily::{valore} =>"
+
+[[concetto.consumatore]]
+nome = "Interfaccia: titoli e testi delle famiglie"
+file = "crates/ip-ui/src/text/panels.rs"
+cerca = "PanelFamily::{valore} =>"
 
 [[concetto]]
 id = "indirizzi_apribili"

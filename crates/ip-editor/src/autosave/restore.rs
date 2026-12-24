@@ -81,18 +81,36 @@ impl EditSession {
     /// Whether to ask the user to restore a copy, and which one: once for a session, and
     /// not over changes already in memory. A copy with nothing readable before it is an
     /// error, given once too; after a failure of the disk the question can be asked
-    /// again.
+    /// again, also over changes made meanwhile. Until a copy offered, or not read, has
+    /// its answer, the automatic copy is not written.
     pub fn offers_restore(&mut self, store: &Store) -> Result<Option<CopyOffered>, EditorError> {
         if self.autosave.offered {
             return Ok(None);
         }
-        if self.dirty {
+        if self.dirty && !self.autosave.unexamined {
             self.autosave.offered = true;
             return Ok(None);
         }
         let found = left_behind(&self.copy_path(store));
         self.autosave.offered = matches!(found, Ok(Some(_)) | Err(EditorError::DamagedCopy { .. }));
+        self.autosave.unexamined = matches!(found, Ok(Some(_)) | Err(EditorError::Store(_)));
         Ok(found?.map(|(_, which)| which))
+    }
+
+    /// Whether the list on disk was written after the copy offered, which would then
+    /// replace newer work with older. Read from the dates of the two files, so that it
+    /// holds also after a restart, also for a file put back from its backup, which keeps
+    /// the date of that. While a copy could not be compared, it is not counted as old.
+    pub fn saved_after_copy(&self, store: &Store, which: CopyOffered) -> bool {
+        let copy = self.copy_path(store);
+        let copy = match which {
+            CopyOffered::Latest => copy,
+            CopyOffered::Previous => previous_of(&copy),
+        };
+        let written = |path: &Path| std::fs::metadata(path).and_then(|file| file.modified());
+        let list = store.dir().items(&self.profile.guid);
+        let dates = written(&list).ok().zip(written(&copy).ok());
+        !self.autosave.unanswered && dates.is_some_and(|(list, copy)| list > copy)
     }
 
     /// Notes that the file was replaced by its backup: a copy there may be newer.
@@ -108,7 +126,13 @@ impl EditSession {
     /// Takes the copy in the place of the list, as an unsaved change without history;
     /// false if there is nothing to take.
     pub fn restore_autosave(&mut self, store: &Store) -> Result<bool, EditorError> {
-        let found = left_behind(&self.copy_path(store))?;
+        let found = left_behind(&self.copy_path(store));
+        // After a failure of the disk the copy waits still, and the question is asked
+        // again.
+        let failed = matches!(found, Err(EditorError::Store(_)));
+        self.autosave.unexamined = failed;
+        self.autosave.offered &= !failed;
+        let found = found?;
         self.autosave.unanswered = false;
         let Some((list, which)) = found else {
             return Ok(false);
@@ -124,11 +148,20 @@ impl EditSession {
 
     /// Deletes the copy, with the damaged ones set aside while writing it.
     pub fn discard_autosave(&mut self, store: &Store) -> Result<(), EditorError> {
+        let removed = self.remove_copies(store);
+        // An answer that had no effect leaves the question to be asked again.
+        self.autosave.offered &= removed.is_ok() || !self.autosave.unexamined;
+        removed?;
+        self.autosave.unanswered = false;
+        self.autosave.unexamined = false;
+        Ok(())
+    }
+
+    fn remove_copies(&self, store: &Store) -> Result<(), EditorError> {
         let path = self.copy_path(store);
         remove(&path)?;
         remove(&previous_of(&path))?;
         store.remove_damaged_autosaves(&self.profile.guid)?;
-        self.autosave.unanswered = false;
         Ok(())
     }
 }

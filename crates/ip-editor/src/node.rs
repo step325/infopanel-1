@@ -71,9 +71,9 @@ impl Node {
         self.children.iter().for_each(|child| child.walk(out));
     }
 
-    /// A copy with identifiers of its own.
+    /// A copy with identities of its own, those of the model included.
     pub(crate) fn copy(&self, ids: &mut IdSource) -> Self {
-        Self::new(self.to_item(), ids)
+        Self::new(self.to_item().duplicate(), ids)
     }
 
     pub(crate) fn is_group(&self) -> bool {

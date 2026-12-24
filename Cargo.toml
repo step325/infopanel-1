@@ -22,11 +22,13 @@ ip-overlay = { path = "crates/ip-overlay" }
 ip-panels = { path = "crates/ip-panels" }
 ip-paths = { path = "crates/ip-paths" }
 ip-platform = { path = "crates/ip-platform" }
+ip-plugins = { path = "crates/ip-plugins" }
 ip-render = { path = "crates/ip-render" }
 ip-sensors = { path = "crates/ip-sensors" }
 ip-store = { path = "crates/ip-store" }
 ip-svg = { path = "crates/ip-svg" }
 ip-transport = { path = "crates/ip-transport" }
+ip-ui = { path = "crates/ip-ui" }
 ip-video = { path = "crates/ip-video" }
 ip-web = { path = "crates/ip-web" }
 # L'ora locale fuori da Windows (su Windows la dà il sistema, come a .NET).
@@ -66,6 +68,9 @@ nusb = "0.2.10"
 hidapi = { version = "2.6.7", default-features = false }
 serialport = { version = "4.10.1", default-features = false }
 libc = "0.2.186"
+# egui solo in ip-ui. Versione bloccata: egui rompe spesso tra una minore e l'altra.
+eframe = { version = "=0.38.1", default-features = false, features = ["glow", "default_fonts", "clipboard", "x11", "wayland"] }
+egui_kittest = "=0.38.1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -10,7 +10,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use common::{dump, id, item, select, session, tree};
-use ip_editor::{Arrow, DropAt, MoveStep};
+use ip_editor::{Arrow, DropAt, EditSession, MoveStep};
+use ip_model::{DisplayItem, DisplayItems, GaugeItem, Profile};
 
 fn after(start: Instant, milliseconds: u64) -> Instant {
     start + Duration::from_millis(milliseconds)
@@ -77,6 +78,20 @@ fn an_edit_that_changes_nothing_is_not_a_step() {
     editor.set_hidden(a, false, Instant::now());
     editor.select(a);
     editor.shift_selected(ip_editor::ListStep::Up);
+    assert!(!editor.can_undo() && !editor.is_dirty());
+
+    // A NaN read from a file is not equal to itself, yet nothing changed.
+    let gauge = GaugeItem {
+        min_value: f64::NAN,
+        ..GaugeItem::default()
+    };
+    let list = DisplayItems {
+        items: vec![DisplayItem::Gauge(gauge)],
+        ..DisplayItems::default()
+    };
+    let mut editor = EditSession::new(Profile::default(), list);
+    let only = editor.nodes()[0].id();
+    assert!(!editor.update_item(only, Instant::now(), |_| {}));
     assert!(!editor.can_undo() && !editor.is_dirty());
 }
 
