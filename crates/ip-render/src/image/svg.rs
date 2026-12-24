@@ -1,71 +1,9 @@
-//! SVG files, drawn as vectors at every frame (`CanvasExtensions.DrawPicture`). The C#
-//! reads them with `Svg.Skia`. The SVG module of Skia covers much less, so `usvg` first
-//! resolves what it lacks (style sheets, `use`, symbols, markers, entities, units, text
-//! turned into outlines) and hands it a plain document. No file or address named inside
-//! an SVG is ever opened.
-//!
-//! What `usvg` reads and `Svg.Skia` does not (the baselines of a text, the origin of a
-//! transform) is hidden from it, and patterns are moved where Skia draws them.
-//!
-//! A profile may come from somebody else, so these are refused: a document over 16 MiB,
-//! one whose references go round in a circle or make more than a million elements of it,
-//! one that draws more than 16 MiB once they are resolved, and one nested too deeply.
-//! The original draws some of them, such as a long chain of masks.
-//!
-//! Known to differ, all observed: an SVG used as the picture of an `<image>` inside an
-//! SVG is left out. A color with its alpha in eight hex digits is drawn translucent,
-//! where the original does not read it and draws black. An `feFlood` merged by a filter
-//! that names no color space comes out lighter. The constant column of an
-//! `feColorMatrix` weighs less than in the original. A span with `baseline-shift="sub"`
-//! goes down less.
+//! SVG files, drawn as vectors at every frame (`CanvasExtensions.DrawPicture`). What is
+//! drawn is the plain document of `ip_svg`, which reads the file in a process of its own
+//! and says what differs from the `Svg.Skia` of the C#.
 
-mod encoding;
-mod expansion;
-mod fonts;
-mod ignored;
-mod normalize;
-mod patterns;
-mod references;
-mod root;
-mod size;
-
-use std::borrow::Cow;
-use std::ops::Range;
-
-pub(crate) use normalize::Plain;
-
+use ip_svg::Plain;
 use skia_safe::{Canvas, FontMgr, Point, Size, svg};
-
-/// No picture comes close; a larger document is not parsed.
-const LARGEST: usize = 16 * 1024 * 1024;
-
-/// Replaces ranges of `text` that do not overlap.
-fn splice(text: &str, mut changes: Vec<(Range<usize>, String)>) -> Cow<'_, str> {
-    if changes.is_empty() {
-        return Cow::Borrowed(text);
-    }
-    // From the start, copying what lies between them.
-    changes.sort_by_key(|(place, _)| (place.start, place.end));
-    let mut changed = String::with_capacity(text.len());
-    let mut done = 0;
-    for (place, new) in changes {
-        changed.push_str(&text[done..place.start]);
-        changed.push_str(&new);
-        done = place.end;
-    }
-    changed.push_str(&text[done..]);
-    Cow::Owned(changed)
-}
-
-impl Plain {
-    /// Reads the file, which may take long: not for the drawing thread.
-    pub(crate) fn read(bytes: &[u8]) -> Result<Self, String> {
-        if bytes.len() > LARGEST {
-            return Err("the SVG is too large".to_owned());
-        }
-        normalize::normalize(bytes)
-    }
-}
 
 /// A parsed SVG and its natural size.
 pub(crate) struct Drawing {
@@ -82,11 +20,6 @@ impl Drawing {
             dom,
             size: plain.size,
         })
-    }
-
-    #[cfg(test)]
-    fn load(bytes: &[u8]) -> Result<Self, String> {
-        Self::new(&Plain::read(bytes)?)
     }
 
     /// The size an element without one of its own takes: that of the `CullRect`.
@@ -115,6 +48,3 @@ impl Drawing {
         canvas.restore();
     }
 }
-
-#[cfg(test)]
-mod tests;

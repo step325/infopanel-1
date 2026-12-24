@@ -1,13 +1,18 @@
 //! The natural size against the `CullRect` that `tools/oracle/images` reads from
 //! `Svg.Skia` for every SVG of the test assets.
 
+#![allow(clippy::unwrap_used)]
+
+mod common;
+
 use std::fs;
 use std::path::PathBuf;
 
-use super::Drawing;
+use common::reader;
 
+/// The data of the oracle, shared with the drawing tests of `ip-render`.
 fn images() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/images")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ip-render/tests/data/images")
 }
 
 #[test]
@@ -21,17 +26,10 @@ fn the_natural_size_is_that_of_svg_skia_observed() {
         let side = |text: &str| text.parse::<f32>().unwrap() as i32;
         let expected = (side(fields[3]), side(fields[4]));
         let bytes = fs::read(folder.join(fields[0])).unwrap();
-        let found = Drawing::load(&bytes).map(|drawing| drawing.size());
+        let found = reader().read(&bytes).map(|plain| plain.size);
         if found != Ok(expected) {
             wrong.push(format!("{}: {expected:?}, found {found:?}", fields[0]));
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
-}
-
-#[test]
-fn a_file_over_the_limit_is_refused() {
-    let mut bytes = b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>".to_vec();
-    bytes.resize(super::LARGEST + 1, b' ');
-    assert!(Drawing::load(&bytes).is_err());
 }

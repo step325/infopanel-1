@@ -1,0 +1,16 @@
+[package]
+name = "ip-svg"
+description = "Lettura degli SVG con usvg in un processo a parte (infopanel-svg), con tetto di memoria e di tempo, e il client che lo lancia."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cap.workspace = true
+usvg.workspace = true

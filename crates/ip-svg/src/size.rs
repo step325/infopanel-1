@@ -38,7 +38,7 @@ fn content(group: &Group, found: Option<Rect>) -> Option<Rect> {
 }
 
 /// Both sides of the picture; nothing drawn leaves it without any.
-pub(super) fn natural(tree: &Tree, sides: (Option<f32>, Option<f32>)) -> (i32, i32) {
+pub(crate) fn natural(tree: &Tree, sides: (Option<f32>, Option<f32>)) -> (i32, i32) {
     let Some(drawn) = content(tree.root(), None) else {
         return (0, 0);
     };

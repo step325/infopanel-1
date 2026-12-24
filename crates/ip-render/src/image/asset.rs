@@ -3,7 +3,9 @@
 use std::time::Duration;
 
 use super::animation::Animation;
-use super::svg::{Drawing, Plain};
+use ip_svg::{Plain, Reader};
+
+use super::svg::Drawing;
 
 /// What the C# looks at to take a file for an SVG.
 const HEAD: usize = 512;
@@ -17,9 +19,11 @@ pub(crate) enum Prepared {
 }
 
 impl Prepared {
-    pub(crate) fn new(bytes: Vec<u8>) -> Result<Self, String> {
+    /// Reading an SVG may take long: not for the drawing thread.
+    pub(crate) fn new(bytes: Vec<u8>, svg: Option<&Reader>) -> Result<Self, String> {
         if is_svg(&bytes) {
-            return Plain::read(&bytes).map(|plain| Self::Svg(Box::new(plain)));
+            let svg = svg.ok_or("no SVG reader is set")?;
+            return svg.read(&bytes).map(|plain| Self::Svg(Box::new(plain)));
         }
         Ok(Self::Raster(bytes))
     }

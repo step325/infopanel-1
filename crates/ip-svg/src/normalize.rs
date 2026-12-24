@@ -1,13 +1,14 @@
 //! From the file to the plain document Skia draws, and the size the file has.
 
 use std::borrow::Cow;
+use std::sync::Arc;
 use std::thread;
 
 use usvg::roxmltree::{Document, ParsingOptions};
-use usvg::{Group, ImageHrefResolver, Node, Options, Tree, WriteOptions};
+use usvg::{Group, ImageHrefResolver, ImageKind, Node, Options, Tree, WriteOptions};
 
 use super::root::Root;
-use super::{LARGEST, encoding, expansion, fonts, ignored, patterns, size, splice};
+use super::{LARGEST, Plain, encoding, fonts, ignored, patterns, size, splice};
 
 /// `usvg` goes down one call per level, to 1024 levels: more than the stack of the
 /// drawing thread takes, so it runs on a thread of its own.
@@ -15,27 +16,39 @@ const STACK: usize = 32 * 1024 * 1024;
 /// The deepest document handed to Skia, which draws it on the drawing thread.
 const DEEPEST: usize = 256;
 
-/// A document with nothing left to resolve.
-pub(crate) struct Plain {
-    pub(super) document: String,
-    /// Width and height of its root, against which Skia draws it.
-    pub(super) canvas: (f32, f32),
-    /// The natural size of the picture.
-    pub(super) size: (i32, i32),
+/// A raster picture carried by the document itself, by its type or by its first bytes.
+/// `usvg` would also read an SVG there, and that goes through none of what is done here.
+fn raster(mime: &str, data: Arc<Vec<u8>>) -> Option<ImageKind> {
+    let starts = |mark: &[u8]| data.starts_with(mark);
+    let mime = match mime {
+        // What an address that names no type counts as.
+        "text/plain" if starts(b"\xFF\xD8\xFF") => "image/jpeg",
+        "text/plain" if starts(b"\x89PNG\r\n\x1a\n") => "image/png",
+        "text/plain" if starts(b"GIF87a") || starts(b"GIF89a") => "image/gif",
+        "text/plain" if starts(b"RIFF") && data.get(8..12) == Some(b"WEBP") => "image/webp",
+        other => other,
+    };
+    match mime {
+        "image/jpg" | "image/jpeg" => Some(ImageKind::JPEG(data)),
+        "image/png" => Some(ImageKind::PNG(data)),
+        "image/gif" => Some(ImageKind::GIF(data)),
+        "image/webp" => Some(ImageKind::WEBP(data)),
+        _ => None,
+    }
 }
 
 /// Data carried by the document itself is read; a path or an address is not.
 fn options() -> Options<'static> {
     Options {
         image_href_resolver: ImageHrefResolver {
-            resolve_data: ImageHrefResolver::default_data_resolver(),
+            resolve_data: Box::new(|mime, data, _| raster(mime, data)),
             resolve_string: Box::new(|_, _| None),
         },
         ..Options::default()
     }
 }
 
-pub(super) fn normalize(bytes: &[u8]) -> Result<Plain, String> {
+pub(crate) fn normalize(bytes: &[u8]) -> Result<Plain, String> {
     thread::scope(|scope| {
         let thread = thread::Builder::new().stack_size(STACK);
         let reading = thread.spawn_scoped(scope, || read(bytes));
@@ -61,10 +74,9 @@ fn parse_xml(text: &str) -> Result<Document<'_>, String> {
     Document::parse_with_options(text, parsing).map_err(|error| error.to_string())
 }
 
-/// The text `usvg` is given: weighed, and without what `Svg.Skia` does not read.
+/// The text `usvg` is given, without what `Svg.Skia` does not read.
 fn prepared(text: &str) -> Result<Cow<'_, str>, String> {
     let document = parse_xml(text)?;
-    expansion::check(&document)?;
     Ok(splice(text, ignored::changes(&document)))
 }
 

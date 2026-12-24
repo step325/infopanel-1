@@ -85,11 +85,11 @@ fn side(root: Node<'_, '_>, name: &str, edge: Option<f32>) -> (Option<f32>, bool
 }
 
 /// What the root says of its size.
-pub(super) struct Root {
+pub(crate) struct Root {
     /// Width and height, when the file gives them.
-    pub(super) sides: (Option<f32>, Option<f32>),
+    pub(crate) sides: (Option<f32>, Option<f32>),
     /// Nothing of the picture is to be drawn.
-    pub(super) blank: bool,
+    pub(crate) blank: bool,
     /// Where each of `width` and `height` is written.
     places: [Option<Range<usize>>; 2],
     /// Where an attribute can be added: after the name of the root.
@@ -97,7 +97,7 @@ pub(super) struct Root {
 }
 
 impl Root {
-    pub(super) fn read(document: &Document<'_>) -> Self {
+    pub(crate) fn read(document: &Document<'_>) -> Self {
         let root = document.root_element();
         let view = root.attribute("viewBox").and_then(|view| {
             let numbers = view.split(|c: char| c == ',' || c.is_whitespace());
@@ -105,6 +105,8 @@ impl Root {
             let numbers: Vec<f32> = numbers.map_while(|part| part.parse().ok()).collect();
             <[f32; 4]>::try_from(numbers).ok()
         });
+        // A view box without a side counts as none (observed).
+        let view = view.filter(|view| view[2] != 0.0 && view[3] != 0.0);
         let width = side(root, "width", view.map(|v| v[0] + v[2]));
         let height = side(root, "height", view.map(|v| v[1] + v[3]));
         let start = root.range().start + 1;
@@ -122,7 +124,7 @@ impl Root {
     /// The document with both sides written in pixels on its root. A side without a
     /// value is one pixel: what percentages inside are then taken of, as in `Svg.Skia`
     /// while it measures, and it clips nothing.
-    pub(super) fn rewrite(&self, text: &str, sides: (Option<f32>, Option<f32>)) -> String {
+    pub(crate) fn rewrite(&self, text: &str, sides: (Option<f32>, Option<f32>)) -> String {
         let values = [sides.0, sides.1];
         let names = ["width", "height"];
         let changes = (0..names.len()).map(|i| {

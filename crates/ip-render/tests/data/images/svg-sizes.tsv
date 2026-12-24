@@ -2,6 +2,7 @@
 aligned.svg	0	0	40	30
 ascii.svg	0	0	40	30
 auto.svg	0	0	30	20
+backdrop.svg	0	0	40	30
 bezier.svg	0	0	40	30
 boxnegative.svg	0	0	20	15
 boxoffset.svg	0	0	50	40
@@ -9,9 +10,11 @@ boxpercent.svg	0	0	25	80
 boxsized.svg	0	0	80	60
 capitals.svg	0	0	60	60
 data.svg	0	0	40	30
+emptybox.svg	0	0	30	20
 ems.svg	0	0	30	20
 entity.svg	0	0	40	30
 exes.svg	0	0	30	20
+faded.svg	0	0	40	30
 fraction.svg	0	0	41	20
 half.svg	0	0	24	16
 hanging.svg	0	0	40	30
@@ -25,6 +28,8 @@ moved.svg	0	0	25	19
 negative.svg	-10	-5	47	23
 nested.svg	0	0	40	30
 nodims.svg	0	0	30	20
+nofilter.svg	0	0	40	30
+nofunction.svg	0	0	40	30
 offset.svg	0	0	40	25
 origin.svg	0	0	40	30
 originsheet.svg	0	0	40	30
@@ -34,6 +39,8 @@ quarter.svg	0	0	30	20
 raised.svg	0	0	40	30
 relative.svg	0	0	50	30
 rems.svg	0	0	30	20
+selfmask.svg	0	0	40	30
+selfuse.svg	0	0	40	30
 shape.svg	0	0	60	40
 short.svg	0	0	0	0
 stroked.svg	0	0	44	34

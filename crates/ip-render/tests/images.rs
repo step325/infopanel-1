@@ -19,7 +19,7 @@ use std::time::Duration;
 
 use chart_common::{number, snapshot};
 use common::{Budget, context, data_in, mismatch, rows_in};
-use image_common::assets;
+use image_common::{assets, svg_reader};
 use ip_eval::Locale;
 use ip_model::{Profile, read_display_items};
 use ip_render::{Pixels, PluginFrame, PluginImageSource, Renderer};
@@ -48,6 +48,18 @@ fn lit(pixels: &Pixels, i: usize) -> Option<[usize; 4]> {
         let [l, t, r, b] = found.unwrap_or([x, y, x, y]);
         Some([l.min(x), t.min(y), r.max(x), b.max(y)])
     })
+}
+
+/// How many pixels of the cell of the picture `i` are far from those of the oracle.
+fn far(reference: &Pixels, actual: &Pixels, i: usize) -> usize {
+    let (left, top) = (4 + 44 * (i % 5), 4 + 34 * (i / 5));
+    let width = reference.width() as usize;
+    let places = (top..top + 30).flat_map(|y| (left..left + 40).map(move |x| (y * width + x) * 4));
+    let apart = places.filter(|&at| {
+        let pair = |c: usize| reference.data()[at + c].abs_diff(actual.data()[at + c]);
+        (0..4).any(|c| pair(c) > 24)
+    });
+    apart.count()
 }
 
 /// The plugin of the oracle: 20 by 10 premultiplied RGBA.
@@ -99,6 +111,7 @@ fn render(row: &[String], snapshot: &Snapshot) -> Pixels {
     frame_context.scale = common::number(&row[5]);
     let mut renderer = Renderer::new();
     renderer.set_assets_folder(assets());
+    renderer.set_svg_reader(svg_reader());
     renderer.set_plugin_images(Box::new(Camera));
     let mut draw = |renderer: &mut Renderer, millis: u64| {
         frame_context.charts.now = Duration::from_millis(millis);
@@ -144,12 +157,17 @@ fn every_svg_is_where_the_original_puts_it_observed() {
     let actual = render(&row, &sensors());
     let reference = fs::read(data_in("images", "faithful.png")).unwrap();
     let reference = Pixels::from_png(&reference).unwrap();
-    for i in 0..20 {
+    for i in 0..27 {
         let near = match (lit(&reference, i), lit(&actual, i)) {
             (Some(a), Some(b)) => a.iter().zip(b).all(|(a, b)| a.abs_diff(b) <= 1),
             (a, b) => a == b,
         };
         let found = (lit(&reference, i), lit(&actual, i));
         assert!(near, "picture {i}: {found:?}");
+    }
+    // What the original leaves unread does not move anything: the colors tell it.
+    for i in 20..27 {
+        let other = far(&reference, &actual, i);
+        assert!(other <= 8, "picture {i}: {other} pixels of another color");
     }
 }

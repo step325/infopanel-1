@@ -7,6 +7,8 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use ip_svg::Reader;
+
 use super::Network;
 use super::asset::Prepared;
 use super::source::is_url;
@@ -26,6 +28,7 @@ pub(crate) struct Loader {
     sender: Sender<Loaded>,
     receiver: Receiver<Loaded>,
     pub(crate) network: Option<Arc<dyn Network>>,
+    pub(crate) svg: Option<Reader>,
     /// Arrived while waiting, not yet taken.
     ready: Vec<Loaded>,
     in_flight: usize,
@@ -39,6 +42,7 @@ impl Default for Loader {
             sender,
             receiver,
             network: None,
+            svg: None,
             ready: Vec::new(),
             in_flight: 0,
             tickets: 0,
@@ -70,11 +74,12 @@ impl Loader {
         self.tickets += 1;
         let ticket = self.tickets;
         let (sender, network) = (self.sender.clone(), self.network.clone());
-        let owned = key.to_owned();
+        let (owned, svg) = (key.to_owned(), self.svg.clone());
         let spawned = thread::Builder::new()
             .name("image-loader".to_owned())
             .spawn(move || {
-                let content = fetch(&owned, network.as_ref()).and_then(Prepared::new);
+                let content = fetch(&owned, network.as_ref())
+                    .and_then(|bytes| Prepared::new(bytes, svg.as_ref()));
                 // The renderer may be gone, and then nobody wants the answer.
                 let _ = sender.send(Loaded {
                     key: owned,

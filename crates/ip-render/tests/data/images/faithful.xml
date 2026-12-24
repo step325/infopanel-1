@@ -60,4 +60,25 @@
   <DisplayItem xsi:type="ImageDisplayItem">
     <Name>tiny.svg</Name><X>180</X><Y>106</Y><FilePath>tiny.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
   </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>backdrop.svg</Name><X>4</X><Y>140</Y><FilePath>backdrop.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>faded.svg</Name><X>48</X><Y>140</Y><FilePath>faded.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>nofilter.svg</Name><X>92</X><Y>140</Y><FilePath>nofilter.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>nofunction.svg</Name><X>136</X><Y>140</Y><FilePath>nofunction.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>selfuse.svg</Name><X>180</X><Y>140</Y><FilePath>selfuse.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>selfmask.svg</Name><X>4</X><Y>174</Y><FilePath>selfmask.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>emptybox.svg</Name><X>48</X><Y>174</Y><FilePath>emptybox.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
 </ArrayOfDisplayItem>

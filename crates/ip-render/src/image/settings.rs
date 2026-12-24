@@ -4,6 +4,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use ip_svg::Reader;
+use skia_safe::{FontMgr, FontStyle};
+
 use super::{ImageLoadError, Network, PluginImageSource};
 use crate::Renderer;
 
@@ -16,6 +19,19 @@ impl Renderer {
     /// Where web images are downloaded from; without one they fail.
     pub fn set_network(&mut self, network: Arc<dyn Network>) {
         self.images.store.loader.network = Some(network);
+    }
+
+    /// Where the `infopanel-svg` helper is, which reads the SVG files; without it they
+    /// fail to load.
+    pub fn set_svg_reader(&mut self, program: PathBuf) {
+        let mut reader = Reader::new(program);
+        // A text that names no family takes the one Skia takes, which only this side
+        // knows.
+        let face = FontMgr::new().legacy_make_typeface(None, FontStyle::normal());
+        if let Some(face) = face {
+            reader = reader.with_font_family(face.family_name());
+        }
+        self.images.store.loader.svg = Some(reader);
     }
 
     /// The images of the plugins; without a source their elements show the placeholder.

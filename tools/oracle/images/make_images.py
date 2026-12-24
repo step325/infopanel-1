@@ -190,6 +190,7 @@ SIZES = {
     "boxnegative": ('viewBox="-20 -15 40 30"', '<rect x="-20" y="-15" width="10" height="8" fill="#dd2222"/><rect x="10" y="7" width="10" height="8" fill="#2222dd"/>'),
     "boxpercent": ('width="50%" height="200%" viewBox="10 10 40 30"', OFFSET),
     "boxsized": ('width="80" height="60" viewBox="10 10 40 30"', OFFSET),
+    "emptybox": ('viewBox="0 0 0 0"', RED),
 }
 
 
@@ -220,6 +221,20 @@ FAITHFUL = {
     "origin": (SHOWN, SQUARE.format('transform="rotate(30)" transform-origin="18 16"')),
     "originsheet": (SHOWN, '<style>rect{transform-origin:18px 16px}</style>' + SQUARE.format('transform="rotate(30)"')),
     "originstyle": (SHOWN, SQUARE.format('transform="rotate(30)" style="transform-origin: 18px 16px"')),
+}
+# What the original leaves unread, and references to themselves.
+FADED = (
+    '<style>.s{stroke-opacity:50%}</style><rect x="2" y="3" width="10" height="10" fill="#dd2222" opacity="50%"/>'
+    '<rect x="15" y="3" width="10" height="10" fill="#dd2222" style="fill-opacity: 50%"/>'
+    '<rect class="s" x="29" y="4" width="8" height="8" fill="none" stroke="#dd2222" stroke-width="4"/>'
+)
+UNREAD = {
+    "backdrop": (SHOWN + ' style="background-color:#22aa44"', SQUARE.format('')),
+    "faded": (SHOWN, FADED),
+    "nofilter": (SHOWN, SQUARE.format('filter="url(#nope)"')),
+    "nofunction": (SHOWN, SQUARE.format('filter="blur(3px)"') + '<rect x="30" y="8" width="8" height="8" fill="#dd2222" style="filter:grayscale(1)"/>'),
+    "selfuse": (SHOWN, '<g id="a"><use xlink:href="#a"/>' + SQUARE.format('') + '</g>'),
+    "selfmask": (SHOWN, '<mask id="m"><rect width="40" height="30" fill="#ffffff" mask="url(#m)"/></mask><g mask="url(#m)">' + SQUARE.format('') + '</g>'),
 }
 # How the root says its size, when not with a plain number.
 SAID = {
@@ -253,7 +268,7 @@ def encoded():
 
 
 def cases():
-    for name, (attributes, body) in {**FEATURES, **SIZES, **FAITHFUL, **SAID, **BLANK}.items():
+    for name, (attributes, body) in {**FEATURES, **SIZES, **FAITHFUL, **UNREAD, **SAID, **BLANK}.items():
         head = '<!DOCTYPE svg [ <!ENTITY red "#dd2222"> ]>\n' if name == "entity" else ""
         (OUT / f"{name}.svg").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n{head}<svg {NAMESPACES} {attributes}>\n{PADDING}\n{body}\n</svg>\n')
 
@@ -327,7 +342,7 @@ def scenes():
         picture("line.svg", 130, 60, Width=74, Height=36),
         picture("relative.svg", 210, 60),
     )
-    names = [*FAITHFUL, "latin", "ascii", "styled", "half", "bezier", *BLANK]
+    names = [*FAITHFUL, "latin", "ascii", "styled", "half", "bezier", *BLANK, *UNREAD, "emptybox"]
     layout("faithful", *(picture(f"{name}.svg", 4 + 44 * (i % 5), 4 + 34 * (i // 5), Width=40, Height=30) for i, name in enumerate(names)))
     layout(
         "gauge",
@@ -353,7 +368,7 @@ def scenes():
     rows += ["svg\tsvg\t240\t140\t#FF101418\t1\t0", "gauge\tgauge\t200\t100\t#FF101418\t1\t100", "plugin\tplugin\t150\t60\t#FF101418\t1\t0"]
     rows += [f"frames{t}\tframes\t170\t90\t#FF101418\t1\t{t}" for t in (0, 100, 101, 200, 201, 300, 450, 500, 650)]
     rows += ["features\tfeatures\t200\t90\t#FF101418\t1\t0", "natural\tnatural\t270\t120\t#FF101418\t1\t0"]
-    rows += ["faithful\tfaithful\t230\t142\t#FF101418\t1\t0"]
+    rows += ["faithful\tfaithful\t230\t210\t#FF101418\t1\t0"]
     (SCENES / "scenes.tsv").write_text("\n".join(rows) + "\n")
 
 

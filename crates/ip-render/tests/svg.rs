@@ -7,10 +7,11 @@ mod common;
 mod image_common;
 
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
 
-use image_common::{BLACK, BLUE, Studio, file_image, pixel, solid};
+use image_common::{BLACK, BLUE, Studio, file_image, pixel, solid, web_image};
 use ip_model::DisplayItem;
+use ip_render::Rendered;
+use skia_safe::{FontMgr, FontStyle};
 
 /// Writes an SVG of 20 by 20, long enough to be taken for one.
 fn svg(name: &str, body: &str) -> PathBuf {
@@ -39,13 +40,18 @@ fn nested(depth: usize) -> PathBuf {
 }
 
 fn shown(file: &Path) -> ([u8; 4], usize) {
+    let (drawn, errors) = frame(file);
+    (pixel(&drawn, 10, 10), errors)
+}
+
+fn frame(file: &Path) -> (Rendered, usize) {
     let mut studio = Studio::new();
     let mut item = file_image("unused");
     item.image.relative_path = false;
     item.image.file_path = Some(file.to_string_lossy().into_owned());
     let drawn = studio.loaded(&[DisplayItem::Image(item)]);
     let errors = studio.renderer.take_image_errors().len();
-    (pixel(&drawn, 10, 10), errors)
+    (drawn, errors)
 }
 
 #[test]
@@ -80,54 +86,10 @@ fn a_file_nested_too_deeply_is_refused_and_ends_nothing() {
     assert_eq!(shown(&nested(60)).1, 0);
 }
 
-/// A square seen through `levels` masks, each used inside the next `uses` times.
-fn masked(name: &str, levels: usize, uses: usize, by_style: bool) -> PathBuf {
-    let used = |level: usize| {
-        let rect = "<rect width=\"20\" height=\"20\" fill=\"#ffffff\"";
-        if by_style {
-            format!("{rect} class=\"u{level}\"/>")
-        } else {
-            format!("{rect} mask=\"url(#m{level})\"/>")
-        }
-    };
-    let mut body = String::new();
-    for level in 0..levels {
-        if by_style {
-            body += &format!("<style>.u{level}{{mask:url(#m{level})}}</style>");
-        }
-        let inside = match level {
-            0 => "<rect width=\"20\" height=\"20\" fill=\"#ffffff\"/>".to_owned(),
-            _ => used(level - 1).repeat(uses),
-        };
-        body += &format!("<mask id=\"m{level}\">{inside}</mask>");
-    }
-    body += &used(levels - 1).replace("#ffffff", "#0000ff");
-    svg(name, &body)
-}
-
-/// `usvg` writes a mask twice for every mask that holds it, so the time doubles at each
-/// level: the drawing thread waited for it.
+/// Three masks, each inside the one before: `usvg` takes all of its stack on it.
 #[test]
-fn references_that_grow_without_end_are_refused_at_once() {
-    let files = [
-        masked("chain28.svg", 28, 1, false),
-        masked("chain900.svg", 900, 1, false),
-        masked("styled28.svg", 28, 1, true),
-        masked("fanned40.svg", 40, 2, false),
-    ];
-    for file in files {
-        let started = Instant::now();
-        assert_eq!(shown(&file), (BLACK, 1), "{file:?}");
-        let taken = started.elapsed();
-        assert!(taken < Duration::from_secs(5), "{file:?}: {taken:?}");
-    }
-    assert_eq!(shown(&masked("chain6.svg", 6, 1, false)), (BLUE, 0));
-}
-
-/// `usvg` only breaks the circles of one and two: a longer one took all of the stack.
-#[test]
-fn references_that_go_round_are_refused() {
-    let body: String = (0..3)
+fn a_file_that_ends_the_reader_costs_only_its_picture() {
+    let masks: String = (0..3)
         .map(|i| {
             let next = (i + 1) % 3;
             format!(
@@ -135,24 +97,41 @@ fn references_that_go_round_are_refused() {
             )
         })
         .collect();
-    let body = body + "<rect width=\"20\" height=\"20\" mask=\"url(#c0)\"/>";
+    let body = masks + "<rect width=\"20\" height=\"20\" mask=\"url(#c0)\"/>";
     assert_eq!(shown(&svg("round.svg", &body)), (BLACK, 1));
-    // Through the paint the content of a pattern takes from above it.
-    let body = painted("<rect width=\"1\" height=\"1\"/>");
-    assert_eq!(shown(&svg("inherited.svg", &body)), (BLACK, 1));
-    // Not when the content has a paint of its own, or is a marker, which `usvg` ends.
-    let body = painted(SQUARE);
-    assert_eq!(shown(&svg("own.svg", &body)), (BLUE, 0));
-    let marker = "<marker id=\"k\"><path d=\"M0 0H1\"/></marker>";
-    let body = format!("<g marker-end=\"url(#k)\">{marker}{SQUARE}</g>");
-    assert_eq!(shown(&svg("marked.svg", &body)), (BLUE, 0));
+    assert_eq!(shown(&svg("after.svg", SQUARE)), (BLUE, 0));
 }
 
-/// A square in a group painted with a pattern, which is written inside the group.
-fn painted(tile: &str) -> String {
-    let square = SQUARE.replace(" fill=\"#0000ff\"", "");
-    let pattern = format!("<pattern id=\"p\" width=\"1\" height=\"1\">{tile}</pattern>");
-    format!("<g fill=\"url(#p)\">{pattern}{square}</g>")
+/// The failure is kept: the address is not asked for again at every frame.
+#[test]
+fn without_a_reader_an_svg_fails_once() {
+    let url = "http://example.test/square.svg";
+    let mut studio = Studio::without_svg_reader();
+    let file = svg("unread.svg", SQUARE);
+    studio.web.serve(url, std::fs::read(file).unwrap());
+    let items = [DisplayItem::Image(web_image(url))];
+    studio.loaded(&items);
+    for second in 1..4 {
+        studio.at(second, &items);
+        studio.settle();
+    }
+    let errors = studio.renderer.take_image_errors();
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!(errors[0].reason, "no SVG reader is set");
+    assert_eq!(studio.web.calls(), 1);
+}
+
+/// A text that names no family takes the one Skia would take.
+#[test]
+fn a_text_without_a_family_takes_that_of_skia() {
+    let face = FontMgr::new().legacy_make_typeface(None, FontStyle::normal());
+    let family = face.unwrap().family_name();
+    let text = |name: &str, attribute: &str| {
+        let body = format!("<text y=\"15\" fill=\"#ffffff\" {attribute}>Ag1</text>");
+        frame(&svg(name, &body)).0.frame.data().to_vec()
+    };
+    let named = text("named.svg", &format!("font-family=\"{family}\""));
+    assert_eq!(text("unnamed.svg", ""), named, "{family}");
 }
 
 /// A big drawing whose shapes all take one paint is not mistaken for one that grows.

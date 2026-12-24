@@ -1,5 +1,7 @@
-//! The text of a file, in the encodings .NET reads without add-ons (observed with
-//! `Svg.Skia`): those of the others, windows-1252 included, are refused there too.
+//! The text of a file. The names of Latin-1 and ASCII are read as .NET reads them without
+//! add-ons (observed with `Svg.Skia`), where windows-1252 and the like are refused. Every
+//! other file is taken for UTF-8 if it is valid as such: so one of 8 bits that declares
+//! `utf-16`, which the original does not load, is shown here (observed).
 
 use std::borrow::Cow;
 
@@ -16,7 +18,7 @@ fn declared(bytes: &[u8]) -> Option<String> {
 }
 
 /// The file as UTF-8, without the mark at its start.
-pub(super) fn text(bytes: &[u8]) -> Result<Cow<'_, str>, String> {
+pub(crate) fn text(bytes: &[u8]) -> Result<Cow<'_, str>, String> {
     match declared(bytes).as_deref() {
         // Not the windows-1252 the web takes these names for.
         Some("iso-8859-1" | "iso_8859-1" | "latin1" | "l1") => {

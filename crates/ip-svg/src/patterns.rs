@@ -9,7 +9,7 @@ use usvg::roxmltree::{Document, Node};
 use super::splice;
 
 /// The document with every pattern at the origin.
-pub(super) fn anchor(document: String) -> Result<String, String> {
+pub(crate) fn anchor(document: String) -> Result<String, String> {
     if !document.contains("<pattern") {
         return Ok(document);
     }

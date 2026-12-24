@@ -182,6 +182,10 @@ for crate in "${crates[@]}"; do
   echo "== clippy $crate"
   cargo clippy -p "$crate" --all-targets -j 4 -- -D warnings
   echo "== test $crate"
+  # I test di ip-render leggono gli SVG con l'aiutante di ip-svg.
+  if [ "$crate" = ip-render ]; then
+    cargo build -p ip-svg -j 4
+  fi
   cargo test -p "$crate" -j 4
   if [ "$crate" = ip-sensors ]; then
     aiutante_libre

@@ -16,6 +16,9 @@ use ip_sensors::Snapshot;
 
 use crate::common::{context, data_in};
 
+mod helper_path;
+pub use helper_path::svg_reader;
+
 pub const BLACK: [u8; 4] = [0, 0, 0, 255];
 pub const RED: [u8; 4] = [0, 0, 255, 255];
 pub const GREEN: [u8; 4] = [0, 255, 0, 255];
@@ -94,6 +97,12 @@ pub struct Studio {
 
 impl Studio {
     pub fn new() -> Self {
+        let mut studio = Self::without_svg_reader();
+        studio.renderer.set_svg_reader(svg_reader());
+        studio
+    }
+
+    pub fn without_svg_reader() -> Self {
         let web = Arc::new(Web::default());
         let mut renderer = Renderer::new();
         renderer.set_assets_folder(assets());
