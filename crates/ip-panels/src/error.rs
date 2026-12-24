@@ -27,6 +27,11 @@ pub enum PanelError {
     /// A message cannot be built.
     #[error("invalid message: {0}")]
     Message(&'static str),
+    /// The panel answered with something no model is known by, and the
+    /// settings name none: nothing is sent to it blind. The text says what it
+    /// answered, for the user to choose the model.
+    #[error("unknown panel model ({0})")]
+    UnknownModel(String),
     /// The panel did not introduce itself as expected.
     #[error("handshake failed: {0}")]
     Handshake(&'static str),

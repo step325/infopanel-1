@@ -30,7 +30,7 @@ use std::time::Duration;
 /// [`crate::PanelSet::stop_all`]. It adds the write during which the stop may be
 /// raised, the ceiling of the message under way, then the exit budget and the
 /// last write it lets start. Not counted: the time the feed takes to draw.
-pub const STOP_LIMIT: Duration = message::STOP_CEILING
+pub const STOP_LIMIT: Duration = crate::message::STOP_CEILING
     .saturating_add(crate::context::EXIT_BUDGET)
     .saturating_add(driver::SLOW_TIMEOUT.as_duration())
     .saturating_add(driver::SLOW_TIMEOUT.as_duration());

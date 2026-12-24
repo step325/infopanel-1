@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>OracleThermalright</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Same SkiaSharp version as InfoPanel/InfoPanel.csproj, plus the Linux native library. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Original C# sources, compiled as they are (read only, linked, not copied). -->
+    <Compile Include="../../../InfoPanel/ThermalrightPanel/ThermalrightPanelModel.cs" Link="Model.cs" />
+    <Compile Include="../../../InfoPanel/ThermalrightPanel/ThermalrightPanelModelInfo.cs" Link="ModelInfo.cs" />
+    <Compile Include="../../../InfoPanel/ThermalrightPanel/ThermalrightPanelModelDatabase.cs" Link="Database.cs" />
+    <Compile Include="../../../InfoPanel/ThermalrightPanel/HidPanelDevice.cs" Link="HidPanelDevice.cs" />
+    <Compile Include="../../../InfoPanel/ThermalrightPanel/ScsiPanelDevice.cs" Link="ScsiPanelDevice.cs" />
+    <Compile Include="../../../InfoPanel/Services/ThermalrightPanelDeviceTask.cs" Link="DeviceTask.cs" />
+    <Compile Include="../../../InfoPanel/Services/BackgroundTask.cs" Link="BackgroundTask.cs" />
+    <Compile Include="../../../InfoPanel/Utils/FpsCounter.cs" Link="FpsCounter.cs" />
+    <Compile Include="../../../InfoPanel/Extensions/SKBitmapExtensions.cs" Link="SKBitmapExtensions.cs" />
+  </ItemGroup>
+</Project>

@@ -12,9 +12,10 @@ publish.workspace = true
 workspace = true
 
 [features]
-default = ["beada", "lianli", "turing-serial", "turing-usb"]
+default = ["beada", "lianli", "thermalright", "turing-serial", "turing-usb"]
 beada = []
 lianli = ["dep:cbc", "dep:des"]
+thermalright = []
 turing-serial = []
 turing-usb = ["dep:cbc", "dep:des"]
 

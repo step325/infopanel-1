@@ -10,7 +10,11 @@ mod driver;
 mod error;
 mod feed;
 mod lifecycle;
+#[cfg(any(feature = "thermalright", feature = "turing-serial"))]
+mod message;
 mod pacing;
+#[cfg(any(feature = "lianli", feature = "thermalright", feature = "turing-usb"))]
+mod prepared;
 mod threads;
 
 #[cfg(feature = "beada")]
@@ -19,6 +23,8 @@ pub mod beada;
 mod des_usb;
 #[cfg(feature = "lianli")]
 pub mod lianli;
+#[cfg(feature = "thermalright")]
+pub mod thermalright;
 #[cfg(feature = "turing-serial")]
 pub mod turing_serial;
 #[cfg(feature = "turing-usb")]
@@ -26,7 +32,7 @@ pub mod turing_usb;
 
 pub use context::{ExitBudget, RunContext};
 #[cfg(any(feature = "lianli", feature = "turing-usb"))]
-pub use des_usb::{DesUsbDriver, DesUsbModel, SharedEncoder, UsbLinks};
+pub use des_usb::{DesUsbDriver, DesUsbModel, UsbLinks};
 pub use driver::{
     FramePlan, FramePreparer, PanelDescription, PanelDriver, PanelSession, RepeatPolicy,
     SharedPreparer,
@@ -35,4 +41,6 @@ pub use error::PanelError;
 pub use feed::{PanelEvent, PanelFeed, PanelObserver, PanelSettings};
 pub use lifecycle::{LifecyclePolicy, PanelJob, run_panel};
 pub use pacing::{Cadence, FpsCounter};
+#[cfg(any(feature = "lianli", feature = "thermalright", feature = "turing-usb"))]
+pub use prepared::SharedEncoder;
 pub use threads::{PanelSet, PanelThread};
