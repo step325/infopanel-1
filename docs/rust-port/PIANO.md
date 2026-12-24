@@ -32,7 +32,7 @@ Sono le mie proposte, prese per non fermare il lavoro. Il titolare può ribaltar
 | Aggiornamenti | avviso con collegamento alle release del fork | niente eseguibili scaricati senza verifica |
 | Account e catalogo plugin | niente account; catalogo dal file pubblico `plugins.json` | l'API serve solo a voti e conteggi |
 | Difetti del C# | corretti quelli che perdono dati o bloccano; lasciati uguali quelli che cambierebbero l'aspetto dei profili esistenti | un profilo deve apparire come prima |
-| Rimandati | video con audio, gestione memoria dei Turing, XuanFang 3,5", importazione AIDA64, modalità OpenGL | oggi irraggiungibili o secondari |
+| Rimandati | video con audio, video e flussi di rete (`rtsp://`, `http://`: riconosciuti e non riprodotti, si riproducono solo file locali), gestione memoria dei Turing, XuanFang 3,5", importazione AIDA64, modalità OpenGL | oggi irraggiungibili o secondari; per i flussi di rete: ffmpeg aprirebbe indirizzi scritti in un profilo scambiato tra utenti (vedi riga «Video») |
 | Prima consegna | zip portatile, con `--dump-sensors` e `--render-once` | l'installatore viene dopo |
 | SVG (deciso il 24/12, rivisto lo stesso giorno) | gli SVG si leggono E SI DISEGNANO in un processo aiutante separato (`infopanel-svg`, crate `ip-svg`, in Rust puro con `usvg` e `resvg`, senza Skia), con tetto di memoria e di tempo; il programma riceve solo i pixel, alla misura a cui l'elemento li mostra, e li tratta come un'immagine qualunque. Nel programma non resta nessun lettore né disegno di SVG | primo tentativo: l'aiutante risolveva il documento e Skia lo disegnava nel programma a ogni fotogramma, con un controllo di costo e profondità. La revisione indipendente ha mostrato che non regge: 180 byte con un tratteggio minuscolo tengono il disegno 127 s a fotogramma, 2 KB di gruppi annidati con opacità, maschera e filtro portano il programma a 5,9 GB, un PNG incorporato di 146 KB si espande in 900 MB. Ogni peso aggiunto lasciava un altro caso scoperto. Disegnando nell'aiutante il costo è limitato per costruzione: se sfora, muore l'aiutante e si perde solo l'immagine. Prezzo: un SVG ruotato è un'immagine ruotata (bordi appena diversi dall'originale), e la resa è quella di `resvg` e non di Skia |
 | Percorsi (deciso il 24/12) | percorsi di rete e di dispositivo di Windows (`\\server\…`, `\\?\`, `\\.\`, nomi come `COM3`) rifiutati per immagini e video; regola unica nel crate `ip-paths` | aprirli fa partire un'autenticazione verso il server, e i profili si scambiano tra utenti. Deviazione dall'originale; un disco di rete con lettera di unità resta ammesso |
@@ -52,8 +52,8 @@ crates/
   ip-sensors/    HWiNFO, protocollo dell'aiutante, storico; poi Linux
   ip-plugins/    pipe, JSON-RPC, processi, memoria condivisa
   ip-paths/      giudizio sul testo di un percorso: rete, dispositivo, nome semplice
-  ip-svg/        lettura degli SVG con usvg, nel processo aiutante infopanel-svg
-  ip-render/     disegno con Skia, immagini, SVG già risolti
+  ip-svg/        lettura e disegno degli SVG con resvg, nel processo aiutante infopanel-svg
+  ip-render/     disegno con Skia, immagini; degli SVG riceve solo i pixel
   ip-video/      processo ffmpeg
   ip-transport/  bulk, HID, seriale, SCSI, versioni finte per i test
   ip-panels/     protocolli e driver, una feature per famiglia
