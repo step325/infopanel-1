@@ -8,13 +8,16 @@
 //! Limits of this first version:
 //! - **No sound.** The volume of the elements is ignored.
 //! - **Files only.** `rtsp` and `http` videos are recognised and not played, and neither
-//!   is a list that leads to them: an `.m3u` whose first entry is an address, or an
-//!   `.m3u8` with segments on the network, is refused.
+//!   is an `.m3u` whose first entry is an address.
+//! - **MP4, MOV, MKV, WebM and AVI only**, told by what is in the file: FFmpeg is not let
+//!   open anything else, because lists (HLS, DASH, concat…) name other files, under any
+//!   name. So no `.m3u8` and no `.m3u` that leads to another list, which the original
+//!   plays.
 //! - **No network paths.** `\\server\share\…`, `\\?\…`, `\\.\…` and `file:` addresses of
 //!   another computer are not opened, as a file or as an entry of a list, because opening
 //!   one on Windows hands the server the credentials of the user; a share mapped to a
-//!   drive letter is. The original opens them. Lists are followed; other formats that
-//!   name files of their own (DASH, for one) are not checked.
+//!   drive letter is. Nor is a path that ends in the name of a device (`COM3.mp4`). The
+//!   original opens them.
 //! - **No video bar.** The progress line and the times that the original draws over a
 //!   video (`Drawing/PanelDraw.cs`) are deferred.
 //! - **No HDR.** PQ and HLG videos are not tone mapped (the original applies Hable):
@@ -43,7 +46,6 @@ mod capability;
 mod decoder;
 mod error;
 mod frame;
-mod hls;
 mod info;
 mod location;
 mod measure;

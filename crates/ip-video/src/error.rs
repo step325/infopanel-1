@@ -35,6 +35,13 @@ pub enum VideoError {
     /// A list that leads to the network or to a device.
     #[error("{} lists network streams or network paths, which are not opened", .0.display())]
     NetworkList(PathBuf),
+    /// An HLS list, or an `.m3u` that leads to another list.
+    #[error(
+        "{} is an HLS list or a list of lists, which is not played: point to the video \
+         file itself",
+        .0.display()
+    )]
+    HlsList(PathBuf),
     /// FFmpeg cannot make sense of the file.
     #[error("{} cannot be read as a video: {reason}", .file.display())]
     Unreadable {

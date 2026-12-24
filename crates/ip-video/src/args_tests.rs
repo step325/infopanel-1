@@ -3,7 +3,7 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use super::playback;
+use super::{banner, playback, report, sound};
 use crate::info::Header;
 use crate::{Rate, Size, VideoInfo};
 
@@ -49,7 +49,9 @@ fn raw_bgra_frames_of_the_asked_size_on_the_pipe() {
         "error",
         "-nostdin",
         "-protocol_whitelist",
-        "file,crypto,data",
+        "file",
+        "-format_whitelist",
+        "mov,matroska,avi",
         "-threads",
         "4",
         "-i",
@@ -96,5 +98,24 @@ fn the_path_is_one_argument_and_never_an_option_or_a_protocol() {
         let after_input = args.iter().position(|a| a == "-i").map(|at| at + 1);
         let input = after_input.and_then(|at| args.get(at));
         assert_eq!(input, Some(&OsString::from(format!("file:{hostile}"))));
+    }
+}
+
+/// On every line that opens the video, ahead of it: an option after it says nothing of
+/// how it is read.
+#[test]
+fn only_videos_that_name_no_other_file_are_opened() {
+    let file = Path::new("a.mp4");
+    let lines = [built("a.mp4", 1), report(file), sound(file), banner(file)];
+    for args in lines {
+        let input = args.iter().position(|a| a == "file:a.mp4");
+        for pair in [
+            ["-format_whitelist", "mov,matroska,avi"],
+            ["-protocol_whitelist", "file"],
+        ] {
+            let pair = pair.map(OsString::from);
+            let at = args.windows(2).position(|w| w == pair);
+            assert!(at.is_some() && at < input, "{args:?}");
+        }
     }
 }

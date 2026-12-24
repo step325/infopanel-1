@@ -49,11 +49,26 @@ fn is_remote_url(rest: &str) -> bool {
     }
 }
 
+/// Whether the last part of the path is the name of a device, which Windows opens in any
+/// folder: a serial port, or a console that never answers.
+fn ends_in_device(path: &str) -> bool {
+    let trimmed = path.trim_end_matches(is_separator);
+    let last = trimmed.rsplit(is_separator).next().unwrap_or(trimmed);
+    // `C:CON` is the device too, and so is `CON:`.
+    let name = match last.as_bytes() {
+        [drive, b':', ..] if drive.is_ascii_alphabetic() => &last[2..],
+        _ => last,
+    };
+    is_device(name.split(':').next().unwrap_or(name))
+}
+
 /// Whether the path leads to another computer or to a device: a UNC path (`\\server\…`,
-/// with either separator), `\\?\…`, `\\.\…`, `\??\…`, or a `file:` address of another
-/// host. A share mapped to a drive letter is not told apart from a disk, and is allowed.
+/// with either separator), `\\?\…`, `\\.\…`, `\??\…`, a `file:` address of another
+/// host, or a path that ends in the name of a device (`CON`, `NUL.mp4`, `v\COM3`). A share mapped to a drive letter is not told apart from a disk, and is allowed.
 pub fn is_remote_or_device(path: &str) -> bool {
-    leaves_the_drives(path) || after_file_scheme(path).is_some_and(is_remote_url)
+    leaves_the_drives(path)
+        || after_file_scheme(path).is_some_and(is_remote_url)
+        || ends_in_device(path)
 }
 
 fn is_device(name: &str) -> bool {

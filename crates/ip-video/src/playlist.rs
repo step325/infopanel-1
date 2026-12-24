@@ -1,6 +1,6 @@
 //! Lists of videos, and what may be opened at all. An `.m3u` is read here, as
-//! `M3UPlaylist.Parse` of the player of the original does; an `.m3u8` is left to FFmpeg,
-//! once [`hls`] has seen that it leads nowhere else.
+//! `M3UPlaylist.Parse` of the player of the original does. An `.m3u8` is refused: FFmpeg
+//! is only let open containers (see `args`).
 
 use std::fs::File;
 use std::io::Read;
@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use ip_paths::is_remote_or_device;
 
-use crate::{VideoError, hls};
+use crate::VideoError;
 
 /// Bytes of a list that are read: the first entry is at its top.
 const MOST: u64 = 1024 * 1024;
@@ -27,11 +27,10 @@ fn is_network(entry: &str) -> bool {
     scheme.is_some_and(|scheme| !scheme.eq_ignore_ascii_case("file"))
 }
 
-/// The start of a file, up to `most` bytes.
-pub(crate) fn read(list: &Path, most: u64) -> Result<String, VideoError> {
+fn read(list: &Path) -> Result<String, VideoError> {
     let mut bytes = Vec::new();
     File::open(list)
-        .and_then(|file| file.take(most).read_to_end(&mut bytes))
+        .and_then(|file| file.take(MOST).read_to_end(&mut bytes))
         .map_err(|error| VideoError::Unreadable {
             file: list.to_owned(),
             reason: error.to_string(),
@@ -49,7 +48,7 @@ fn entry_of(list: &Path) -> Result<PathBuf, VideoError> {
     if !list.is_file() {
         return Err(VideoError::FileNotFound(list.to_owned()));
     }
-    let text = read(list, MOST)?;
+    let text = read(list)?;
     let entry = first_entry(&text).ok_or_else(|| VideoError::NoVideo(list.to_owned()))?;
     let refused = || VideoError::NetworkList(list.to_owned());
     // Before and after it is joined, and before the disk is asked about it.
@@ -64,18 +63,27 @@ fn entry_of(list: &Path) -> Result<PathBuf, VideoError> {
     }
 }
 
+/// Whether the name of the file says it is a list of this kind.
+fn is_named(file: &Path, kind: &str) -> bool {
+    let extension = file.extension();
+    extension.is_some_and(|e| e.eq_ignore_ascii_case(kind))
+}
+
 /// The video to play for `file`: the file itself, or the first entry of an `.m3u`. What
 /// is on another computer or is a device, or leads there, is refused.
 pub(crate) fn target(file: &Path) -> Result<PathBuf, VideoError> {
     if leads_away(file) {
         return Err(VideoError::NetworkPath(file.to_owned()));
     }
-    let extension = file.extension();
-    let target = match extension.is_some_and(|e| e.eq_ignore_ascii_case("m3u")) {
+    let listed = is_named(file, "m3u");
+    let target = match listed {
         true => entry_of(file)?,
         false => file.to_owned(),
     };
-    hls::check(&target, file)?;
+    // No HLS list, and no list that an `.m3u` leads to.
+    if is_named(&target, "m3u8") || (listed && is_named(&target, "m3u")) {
+        return Err(VideoError::HlsList(file.to_owned()));
+    }
     Ok(target)
 }
 

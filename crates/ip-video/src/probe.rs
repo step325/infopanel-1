@@ -62,12 +62,14 @@ impl Ffmpeg {
         match banner::parse(&output.stderr) {
             Banner::Video(info) => Ok(info),
             Banner::NoVideo => Err(VideoError::NoVideo(file.to_owned())),
-            // What FFmpeg says when a list asks for more than `file`.
-            Banner::Unreadable if output.stderr.contains("not on whitelist") => {
-                Err(VideoError::NetworkList(file.to_owned()))
-            }
             Banner::Unreadable => {
                 let said = output.stderr.lines().rev().find(|l| !l.trim().is_empty());
+                // A list or another kind of file: the last line would not say which.
+                let other = output.stderr.contains("Format not on whitelist");
+                let said = match other {
+                    true => Some("it is not an MP4, MOV, MKV, WebM or AVI file"),
+                    false => said,
+                };
                 let reason = said.unwrap_or("ffmpeg said nothing").trim().to_owned();
                 let file = file.to_owned();
                 Err(VideoError::Unreadable { file, reason })

@@ -88,3 +88,41 @@ fn a_plain_name_cannot_lead_elsewhere() {
         assert!(!is_plain_name(name), "{name:?}");
     }
 }
+
+/// Windows opens the device, a serial port or the console, whatever the folder.
+#[test]
+fn a_path_that_ends_in_the_name_of_a_device_is_one() {
+    for path in [
+        r"C:\v\COM3.mp4",
+        "nul",
+        "sub/con.mkv",
+        "CON",
+        "aux.webm",
+        r"C:\PRN",
+        "com1",
+        "Com9.avi",
+        "LPT1",
+        r"v\lpt9.mov",
+        "con ",
+        "NUL .txt",
+        "C:con",
+        "COM1:",
+        r"sub\nul\",
+        "file:///C:/v/con.mp4",
+    ] {
+        assert!(is_remote_or_device(path), "{path:?}");
+    }
+    for path in [
+        "console.mp4",
+        "com10.mp4",
+        "nullo.mp4",
+        "COM0.mp4",
+        "LPT.mp4",
+        r"C:\con\a.mp4",
+        "a.con",
+        "a.mp4:nul",
+        " con",
+    ] {
+        assert!(!is_remote_or_device(path), "{path:?}");
+    }
+}

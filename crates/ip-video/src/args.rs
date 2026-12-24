@@ -5,8 +5,23 @@ use std::path::Path;
 
 use crate::{Size, VideoInfo};
 
-/// A video, or a playlist inside one, may only open what is on this computer.
-const PROTOCOLS: &str = "file,crypto,data";
+/// A video may only open what is on this computer.
+const PROTOCOLS: &str = "file";
+
+/// The demuxers allowed: containers that name no other file (`mov` is MP4 too, `matroska`
+/// is WebM too). `ffmpeg` tells a list by what is in it, whatever its name, so without
+/// this an HLS, DASH, concat or IMF list called `.mp4` would open what it names, on
+/// Windows a path of a server too. The external references of a MOV file (`dref`) are
+/// off unless `enable_drefs` is given, and it is not.
+const FORMATS: &str = "mov,matroska,avi";
+
+/// What goes ahead of every input: what it may be, and what it may reach.
+const ALLOWED: [&str; 4] = [
+    "-protocol_whitelist",
+    PROTOCOLS,
+    "-format_whitelist",
+    FORMATS,
+];
 
 /// The path as an input of FFmpeg: `file:` keeps a name such as `concat:x` or `-x` from
 /// being read as a protocol or an option.
@@ -29,7 +44,7 @@ pub(crate) fn playback(
     repetitions: u32,
 ) -> Vec<OsString> {
     let mut args: Vec<OsString> = words(&["-hide_banner", "-loglevel", "error", "-nostdin"])
-        .chain(words(&["-protocol_whitelist", PROTOCOLS]))
+        .chain(words(&ALLOWED))
         .collect();
     if repetitions > 1 {
         args.extend(words(&["-stream_loop"]));
@@ -71,7 +86,8 @@ pub(crate) fn sound(file: &Path) -> Vec<OsString> {
 }
 
 fn query(stream: &str, entries: &str, file: &Path) -> Vec<OsString> {
-    words(&["-v", "error", "-protocol_whitelist", PROTOCOLS])
+    words(&["-v", "error"])
+        .chain(words(&ALLOWED))
         .chain(words(&[
             "-select_streams",
             stream,
@@ -85,15 +101,11 @@ fn query(stream: &str, entries: &str, file: &Path) -> Vec<OsString> {
 
 /// What `ffmpeg` is asked when there is no `ffprobe`: it describes the input and stops.
 pub(crate) fn banner(file: &Path) -> Vec<OsString> {
-    words(&[
-        "-hide_banner",
-        "-nostdin",
-        "-protocol_whitelist",
-        PROTOCOLS,
-        "-i",
-    ])
-    .chain([input(file)])
-    .collect()
+    words(&["-hide_banner", "-nostdin"])
+        .chain(words(&ALLOWED))
+        .chain(words(&["-i"]))
+        .chain([input(file)])
+        .collect()
 }
 
 #[cfg(test)]

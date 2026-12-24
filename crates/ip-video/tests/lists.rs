@@ -1,13 +1,14 @@
 //! Lists of videos: an `.m3u` plays its first entry, as the original does
-//! (`M3UPlaylist.Parse` of FlyleafLib, observed by `tools/oracle/video-player`); an
-//! `.m3u8` is read by FFmpeg.
+//! (`M3UPlaylist.Parse` of FlyleafLib, observed by `tools/oracle/video-player`). An
+//! `.m3u8` is not played, on purpose: the original gives it to FFmpeg, but HLS lists are
+//! for streams of the network, which are not played yet, and they name other files.
 
 mod common;
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use common::{TestResult, ffmpeg, frames, make, moving, scratch};
+use common::{TestResult, ffmpeg, frames, moving, scratch};
 use ip_video::{Ffmpeg, PlayerOptions, Size, VideoError, VideoPlayer};
 
 fn list(video: &Path, name: &str, text: &str) -> std::io::Result<PathBuf> {
@@ -58,33 +59,7 @@ fn what_a_list_cannot_play_is_said_in_words() -> TestResult {
     let far = "#EXTM3U\n#EXTINF:-1,x\nhttp://127.0.0.1:9/live.ts\n";
     let message = refused(&ffmpeg, &list(&video, "far.m3u", far)?);
     assert!(message.contains("network"), "{message}");
-    // Refused before any connection is tried: only `file` is allowed to FFmpeg.
-    let segments = "#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1.0,\n\
-                    http://127.0.0.1:9/seg0.ts\n#EXT-X-ENDLIST\n";
-    let segments = list(&video, "segments.m3u8", segments)?;
-    for programs in [&ffmpeg, &Ffmpeg::new(ffmpeg.program().to_owned(), None)] {
-        let message = refused(programs, &segments);
-        assert!(message.contains("network"), "{message}");
-    }
     Ok(())
-}
-
-#[test]
-fn an_m3u8_of_local_segments_plays() -> TestResult {
-    let Some(ffmpeg) = ffmpeg() else {
-        return Ok(());
-    };
-    // MPEG-2 segments: FFmpeg reads no size from MPEG-4 ones.
-    let playlist = scratch("lists-m3u8")?.join("local.m3u8");
-    let picture = "testsrc=size=64x48:rate=10:duration=3";
-    let as_segments = ["-f", "lavfi", "-i", picture, "-c:v", "mpeg2video"];
-    let whole_list = ["-hls_time", "1", "-hls_playlist_type", "vod", "-f", "hls"];
-    make(
-        &ffmpeg,
-        &playlist,
-        &[as_segments.as_slice(), &whole_list].concat(),
-    )?;
-    plays(&ffmpeg, &playlist)
 }
 
 /// Programs that are not there: whatever gets as far as running one says `Run`.
@@ -122,41 +97,50 @@ fn a_path_of_a_server_or_a_device_is_not_opened() {
 fn a_list_that_leads_to_a_server_or_a_device_is_not_opened() -> TestResult {
     let folder = scratch("lists-far")?;
     let m3u = |entry: &str| format!("#EXTM3U\n#EXTINF:1,x\n{entry}\n");
-    let hls = |lines: &str| format!("#EXTM3U\n#EXT-X-TARGETDURATION:1\n{lines}\n");
-    fs::write(folder.join("variant.m3u8"), hls(r"\\server\share\a.ts"))?;
-    let lists = [
-        ("a.m3u", m3u(r"\\server\share\a.mp4")),
-        ("b.m3u", m3u("//server/share/a.mp4")),
-        ("c.m3u", m3u(r"\\.\pipe\x")),
-        ("d.m3u", m3u("file://server/share/a.mp4")),
-        ("e.m3u", m3u("variant.m3u8")),
-        // What FFmpeg would read by itself, whatever the name of the file.
-        ("f.m3u8", hls("#EXTINF:1,\n\\\\server\\share\\a.ts")),
-        ("g.m3u8", hls("#EXTINF:1,\nseg.ts\r//server/share/a.ts")),
-        (
-            "h.m3u8",
-            hls("#EXT-X-KEY:METHOD=AES-128,URI=\"\\\\server\\k\""),
-        ),
-        ("i.m3u8", hls(r"#EXT-X-MAP:URI=\\server\init.mp4")),
-        ("j.m3u8", hls(r"crypto:\\server\share\a.ts")),
-        ("k.m3u8", hls("http://127.0.0.1:9/a.ts")),
-        ("l.m3u8", hls("variant.m3u8")),
-        ("m.m3u8", hls("file:variant.m3u8")),
-        ("n.mp4", hls(r"\\server\share\a.ts")),
-    ];
-    for (name, text) in lists {
+    for (name, entry) in [
+        ("a.m3u", r"\\server\share\a.mp4"),
+        ("b.m3u", "//server/share/a.mp4"),
+        ("c.m3u", r"\\.\pipe\x"),
+        ("d.m3u", "file://server/share/a.mp4"),
+        ("e.m3u", "http://host/live.m3u8"),
+        ("f.m3u", "sub/COM3.mp4"),
+    ] {
         let list = folder.join(name);
-        fs::write(&list, text)?;
+        fs::write(&list, m3u(entry))?;
         let answer = no_programs().probe(&list);
         assert!(
             matches!(answer, Err(VideoError::NetworkList(_))),
             "{name}: {answer:?}"
         );
     }
-    // Local entries, one of them the list itself, get as far as running a program.
-    let local = hls("#EXT-X-KEY:METHOD=AES-128,URI=\"data:,x\"\nlocal.m3u8\nfile:seg.ts\nseg.ts");
-    fs::write(folder.join("local.m3u8"), local)?;
-    let answer = no_programs().probe(&folder.join("local.m3u8"));
-    assert!(matches!(answer, Err(VideoError::Run { .. })), "{answer:?}");
+    Ok(())
+}
+
+/// No HLS list and no chain of lists: refused before anything is run.
+#[test]
+fn an_hls_list_or_a_list_of_lists_is_not_played() -> TestResult {
+    let folder = scratch("lists-hls")?;
+    let hls = "#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1.0,\nseg.ts\n#EXT-X-ENDLIST\n";
+    fs::write(folder.join("local.m3u8"), hls)?;
+    fs::write(
+        folder.join("other.m3u"),
+        "#EXTM3U\n#EXTINF:1,x\nmoving.mp4\n",
+    )?;
+    fs::write(folder.join("to-hls.m3u"), "#EXTINF:1,x\nlocal.M3U8\n")?;
+    fs::write(folder.join("to-list.m3u"), "#EXTINF:1,x\nother.m3u\n")?;
+    for name in ["local.m3u8", "to-hls.m3u", "to-list.m3u"] {
+        let list = folder.join(name);
+        let options = PlayerOptions::default();
+        let opened = VideoPlayer::open(&no_programs(), &list, options).err();
+        let probed = no_programs().probe(&list).err();
+        for answer in [opened, probed] {
+            assert!(
+                matches!(answer, Some(VideoError::HlsList(_))),
+                "{name}: {answer:?}"
+            );
+            let message = answer.map(|e| e.to_string()).unwrap_or_default();
+            assert!(message.contains("video file itself"), "{message}");
+        }
+    }
     Ok(())
 }

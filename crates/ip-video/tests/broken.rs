@@ -33,7 +33,10 @@ fn after_a_broken_pass(how: &str) -> TestResult {
     let player = VideoPlayer::open(&Ffmpeg::new(script, None), &video, PlayerOptions::default())?;
     let got = frames(&player, 0, 84)?;
     assert!(Path::new(&marker).exists(), "no pass was broken");
-    for (n, frame) in (0u32..).zip(&got[4..]) {
+    // Counted by the sequence, after the four of the broken pass: a reader that falls
+    // behind on a busy machine misses a frame.
+    for frame in &got[4..] {
+        let n = u32::try_from(frame.sequence - 5)?;
         assert_eq!(frame.position, FRAME * (n % 75), "{how}: frame {n}");
     }
     Ok(())

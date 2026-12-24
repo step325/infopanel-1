@@ -13,8 +13,10 @@ const DOTS: [char; 2] = ['.', '\u{3002}'];
 /// Where a video is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VideoLocation {
-    /// A file of this computer or of a mapped drive: what this crate plays. A list
-    /// (`.m3u`, `.m3u8`) that leads to the network is refused when it is opened.
+    /// A file of this computer or of a mapped drive: what this crate plays. An `.m3u`
+    /// that leads to the network is refused when it is opened. So is an `.m3u8`, on
+    /// purpose, unlike the original: it is called a video all the same, so that nobody
+    /// takes it for a picture, and opening it says why it is not played.
     File,
     /// An `rtsp` or `http` stream, or a path of another computer or of a device (see
     /// [`ip_paths::is_remote_or_device`]). The original plays them; this crate does not:
