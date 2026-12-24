@@ -9,7 +9,7 @@ mod fake_tray;
 
 use std::panic;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -21,6 +21,8 @@ use windows_sys::Win32::UI::Shell::{NIM_ADD, NIM_DELETE, NIM_MODIFY};
 const SOON: Duration = Duration::from_secs(20);
 /// Longer than `SystemThread::start` waits for its thread.
 const STALL: Duration = Duration::from_secs(8);
+/// Longer than the wait before the icon is tried again.
+const AFTER_A_RETRY: Duration = Duration::from_secs(3);
 const ADD: usize = NIM_ADD as usize;
 const DELETE: usize = NIM_DELETE as usize;
 const MODIFY: usize = NIM_MODIFY as usize;
@@ -60,6 +62,8 @@ fn a_slow_or_restarting_taskbar_is_survived() {
         action: HotkeyAction::Stopwatch(StopwatchAction::Start),
     };
     system.set_hotkeys(vec![hotkey]).unwrap();
+    let shown = SystemEvent::IconShown(true);
+    assert_eq!(events.recv_timeout(SOON).unwrap(), shown);
     let registered = SystemEvent::HotkeysRegistered(Vec::new());
     assert_eq!(events.recv_timeout(SOON).unwrap(), registered);
     assert!(wait_for(|| system.has_icon()), "the icon comes after");
@@ -84,5 +88,39 @@ fn a_slow_or_restarting_taskbar_is_survived() {
     assert_eq!(PANICS.load(Ordering::SeqCst), 0);
     assert!(system.has_icon());
 
+    assert!(events.try_recv().is_err(), "the icon never went away");
+    the_older_of_two_additions_does_not_count(&system, &events);
     system.shutdown().unwrap();
+}
+
+/// The taskbar starts anew during an addition, so a second one is made within the first:
+/// only the answer to the second says whether the icon is there.
+fn the_older_of_two_additions_does_not_count(
+    system: &SystemThread,
+    events: &Receiver<SystemEvent>,
+) {
+    // Refused, then taken: there is nothing to try again.
+    nest(&[false, true]);
+    assert!(system.has_icon(), "the newer addition was taken");
+    thread::sleep(AFTER_A_RETRY);
+    assert_eq!(fake_tray::seen(), [DELETE, ADD, DELETE, ADD]);
+    assert!(events.try_recv().is_err(), "no change to tell");
+
+    // Taken, then refused: the icon is not there, and it is tried again.
+    nest(&[true, false]);
+    assert!(!system.has_icon(), "the newer addition was refused");
+    assert!(wait_for(|| system.has_icon()), "tried again");
+    assert_eq!(fake_tray::seen(), [DELETE, ADD, DELETE, ADD, DELETE, ADD]);
+    for now in [false, true] {
+        let change = SystemEvent::IconShown(now);
+        assert_eq!(events.recv_timeout(SOON).unwrap(), change);
+    }
+    assert_eq!(PANICS.load(Ordering::SeqCst), 0);
+}
+
+fn nest(answers: &[bool]) {
+    fake_tray::forget();
+    fake_tray::answer_additions(answers);
+    fake_tray::restart_during(NIM_ADD);
+    fake_tray::announce();
 }

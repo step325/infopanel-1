@@ -24,6 +24,9 @@ pub enum SystemEvent {
     Hotkey(HotkeyAction),
     /// The answer to [`SystemThread::set_hotkeys`], with those refused.
     HotkeysRegistered(Vec<Refused>),
+    /// The icon appeared (`true`) or went away (`false`), as
+    /// [`SystemThread::has_icon`] now says. Not told when the thread ends.
+    IconShown(bool),
     /// The user clicked a notification.
     NotificationClicked,
     /// The computer is about to sleep: stop the panels before returning.

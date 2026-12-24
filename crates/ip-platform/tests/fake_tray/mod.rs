@@ -2,6 +2,7 @@
 //! sent what `Shell_NotifyIconW` asks. Observed under Wine: a `WM_COPYDATA` whose first
 //! field is the `NIM_` message.
 
+use std::collections::VecDeque;
 use std::ptr;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::channel;
@@ -10,6 +11,7 @@ use std::thread;
 use std::time::Duration;
 
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows_sys::Win32::UI::Shell::NIM_ADD;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DispatchMessageW, FindWindowW, GetMessageW, MSG,
     RegisterClassExW, RegisterWindowMessageW, SendMessageW, WM_COPYDATA, WNDCLASSEXW, WS_POPUP,
@@ -21,6 +23,7 @@ const NONE: usize = usize::MAX;
 static SEEN: Mutex<Vec<usize>> = Mutex::new(Vec::new());
 static STALL: AtomicU64 = AtomicU64::new(0);
 static RESTART_DURING: AtomicUsize = AtomicUsize::new(NONE);
+static ADD_ANSWERS: Mutex<VecDeque<bool>> = Mutex::new(VecDeque::new());
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
@@ -43,6 +46,18 @@ pub fn stall_next(time: Duration) {
 /// The taskbar starts anew while it answers the next message of this kind.
 pub fn restart_during(asked: u32) {
     RESTART_DURING.store(asked as usize, Ordering::SeqCst);
+}
+
+/// The answers to the next additions, in the order they arrive; then all are taken.
+pub fn answer_additions(answers: &[bool]) {
+    let mut queue = ADD_ANSWERS.lock().unwrap_or_else(PoisonError::into_inner);
+    queue.extend(answers);
+}
+
+fn answer(asked: usize) -> bool {
+    let mut queue = ADD_ANSWERS.lock().unwrap_or_else(PoisonError::into_inner);
+    let next = (asked == NIM_ADD as usize).then(|| queue.pop_front());
+    next.flatten().unwrap_or(true)
 }
 
 /// Sends `TaskbarCreated` to the system window and waits for it to be handled.
@@ -70,12 +85,14 @@ unsafe extern "system" fn procedure(
     SEEN.lock()
         .unwrap_or_else(PoisonError::into_inner)
         .push(asked);
+    // Chosen on arrival, so that an addition made meanwhile gets the one after.
+    let taken = answer(asked);
     thread::sleep(Duration::from_millis(STALL.swap(0, Ordering::SeqCst)));
     let wanted = RESTART_DURING.compare_exchange(asked, NONE, Ordering::SeqCst, Ordering::SeqCst);
     if wanted.is_ok() {
         announce();
     }
-    1
+    LRESULT::from(taken)
 }
 
 /// Starts the taskbar, which lasts as long as the tests.

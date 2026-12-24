@@ -25,16 +25,15 @@ pub(super) struct Icon {
     /// The handle made here, to be destroyed; null for that of the system.
     own: HICON,
     shown: Arc<AtomicBool>,
-    /// Whether the shell has been asked to show it.
-    asked: bool,
+    /// How many times the shell has been asked to show it.
+    asked: u64,
 }
 
 /// One addition of the icon. The shell may have this thread handle a message while it
 /// answers, so it is asked with a copy and nothing stays lent meanwhile.
 pub(super) struct Addition {
     data: NOTIFYICONDATAW,
-    shown: Arc<AtomicBool>,
-    anew: bool,
+    number: u64,
 }
 
 fn send(message: u32, data: &NOTIFYICONDATAW) -> bool {
@@ -47,12 +46,15 @@ impl Addition {
     pub(super) fn send(self) -> bool {
         // A try that seemed to fail may have left an icon, which would refuse this one.
         // The first time there is nothing to delete: one call less to a slow shell.
-        if self.anew {
+        if self.number > 1 {
             send(NIM_DELETE, &self.data);
         }
-        let added = send(NIM_ADD, &self.data);
-        self.shown.store(added, Ordering::SeqCst);
-        added
+        send(NIM_ADD, &self.data)
+    }
+
+    /// Which addition this is, for [`Icon::settle`].
+    pub(super) fn number(&self) -> u64 {
+        self.number
     }
 }
 
@@ -105,17 +107,24 @@ impl Icon {
             data,
             own,
             shown,
-            asked: false,
+            asked: 0,
         }
     }
 
     /// What shows the icon, anew if it was asked before.
     pub(super) fn addition(&mut self) -> Addition {
+        self.asked += 1;
         Addition {
             data: self.data,
-            shown: Arc::clone(&self.shown),
-            anew: std::mem::replace(&mut self.asked, true),
+            number: self.asked,
         }
+    }
+
+    /// Notes what the shell answered to the addition `number` and says whether that
+    /// changes what was shown. `None` if another was made meanwhile, whose answer is
+    /// the one that counts.
+    pub(super) fn settle(&self, number: u64, added: bool) -> Option<bool> {
+        (number == self.asked).then(|| self.shown.swap(added, Ordering::SeqCst) != added)
     }
 
     pub(super) fn notification(&self, title: &str, text: &str) -> NOTIFYICONDATAW {
@@ -130,7 +139,7 @@ impl Icon {
 
 impl Drop for Icon {
     fn drop(&mut self) {
-        if self.asked {
+        if self.asked > 0 {
             send(NIM_DELETE, &self.data);
         }
         self.shown.store(false, Ordering::SeqCst);

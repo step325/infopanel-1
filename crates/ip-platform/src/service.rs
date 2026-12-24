@@ -40,7 +40,8 @@ pub struct SystemThread {
 
 impl SystemThread {
     /// Starts the system thread of this system. Only Windows has one for now. It does not
-    /// wait for the icon, which is shown when the shell takes it; hotkeys asked
+    /// wait for the icon, which is shown when the shell takes it, as
+    /// [`SystemEvent::IconShown`] tells; hotkeys asked
     /// meanwhile are registered when the shell has answered or given up.
     pub fn start(options: SystemOptions, listener: SystemListener) -> Result<Self, PlatformError> {
         #[cfg(windows)]
@@ -113,7 +114,7 @@ impl SystemThread {
 
     /// Whether the icon is shown. Without it the window must not be hidden: nothing
     /// would bring it back. It is `false` right after the start, until the shell takes
-    /// the icon.
+    /// the icon. [`SystemEvent::IconShown`] tells of each change while the thread runs.
     pub fn has_icon(&self) -> bool {
         self.icon.load(Ordering::SeqCst)
     }

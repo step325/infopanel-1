@@ -57,6 +57,10 @@ fn start() -> (SystemThread, Receiver<SystemEvent>, Arc<AtomicUsize>) {
     let finished = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&finished);
     let listener = Box::new(move |event| {
+        // Whether this Wine takes the icon, and when, is not what is tried here.
+        if matches!(event, SystemEvent::IconShown(_)) {
+            return;
+        }
         thread::sleep(Duration::from_millis(100));
         count.fetch_add(1, Ordering::SeqCst);
         sender.send(event).unwrap();

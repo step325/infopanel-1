@@ -8,7 +8,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WM_HOTKEY, WM_POWERBROADCAST, WM_QUERYENDSESSION, WM_TIMER,
 };
 
-use super::icon::{self, Addition, Icon};
+use super::icon::{self, Icon};
 use super::{COMMANDS, ICON, ROUTER, TASKBAR_CREATED, hotkeys, menu, tell};
 use crate::service::SystemCommand;
 use crate::{Effect, RESUME_DELAY, Signal, SystemEvent};
@@ -28,16 +28,26 @@ const ICON_RETRY_MILLISECONDS: u32 = 2000;
 /// Adds the icon, or tries again later if the shell does not take it.
 pub(super) fn show_icon(window: HWND) {
     // The borrow ends here: a `TaskbarCreated` handled during the call asks again.
-    let addition = ICON.with(|icon| icon.borrow_mut().as_mut().map(Icon::addition));
-    match addition.map(Addition::send) {
-        // SAFETY: a window of this thread.
-        Some(false) => unsafe {
-            SetTimer(window, ICON_TIMER, ICON_RETRY_MILLISECONDS, None);
-        },
-        // SAFETY: a window of this thread; a timer that is not there only fails.
-        _ => unsafe {
+    let Some(addition) = ICON.with(|icon| icon.borrow_mut().as_mut().map(Icon::addition)) else {
+        return;
+    };
+    let number = addition.number();
+    let added = addition.send();
+    let settle = |icon: &Icon| icon.settle(number, added);
+    // A newer addition made during the call has set the flag and the timer already.
+    let Some(changed) = ICON.with(|icon| icon.borrow().as_ref().and_then(settle)) else {
+        return;
+    };
+    // SAFETY: a window of this thread; a timer that is not there only fails.
+    unsafe {
+        if added {
             KillTimer(window, ICON_TIMER);
-        },
+        } else {
+            SetTimer(window, ICON_TIMER, ICON_RETRY_MILLISECONDS, None);
+        }
+    }
+    if changed {
+        tell(SystemEvent::IconShown(added));
     }
 }
 
