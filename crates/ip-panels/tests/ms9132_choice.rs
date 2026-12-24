@@ -38,10 +38,9 @@ fn serialless() -> Vec<DeviceInfo> {
 
 #[test]
 fn a_ds339_and_a_vmax_without_serial_numbers_stay_apart() {
-    // The DS339 is saved by the other driver with its own identifier, and the
-    // name is of two bridges: it is left to that driver.
-    let wanted = Err(OtherFamily);
-    let mut ds339 = mixed(row("bare name", serialless(), name(""), wanted));
+    // The VMAX beside is left out first, so the reservation of the other
+    // driver, which saved the DS339, has nothing to choose between.
+    let mut ds339 = mixed(row("bare name", serialless(), name(""), Ok(1)));
     ds339.reserved = vec![id("", "usb-1")];
     let wanted = Err(OtherFamily);
     let mut vmax = mixed(row(

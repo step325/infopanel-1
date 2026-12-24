@@ -64,7 +64,19 @@ fn a_homonym_in_use_is_not_passed_over() {
     );
     foreign.edids = ["vmax", "ds339"];
     foreign.broken = true;
-    check(vec![mute, unsaved, foreign]);
+    // accepted: nobody else claims it, as the C# does. The busy DS339 is saved
+    // by its own interface, and the mute homonym is the one bridge left.
+    let both = twins("SAME");
+    let mut left = row(
+        "the mute homonym of a claimed one",
+        both,
+        name("SAME"),
+        Ok(2),
+    );
+    left.edids = ["ds339", "silent"];
+    left.held = Some(format!(r"{BARE}SAME\usb-1"));
+    left.reserved = vec![format!(r"{BARE}SAME\usb-1")];
+    check(vec![mute, unsaved, foreign, left]);
 }
 
 #[test]

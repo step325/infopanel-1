@@ -63,7 +63,7 @@ pub fn row(
 }
 
 /// The block of the oracle, or for `WxH` that of the DS339 with that size.
-fn block_of(name: &str) -> Vec<u8> {
+pub fn block_of(name: &str) -> Vec<u8> {
     let sized = name
         .split_once('x')
         .filter(|_| name.starts_with(char::is_numeric));

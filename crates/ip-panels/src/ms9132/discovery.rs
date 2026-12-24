@@ -79,10 +79,12 @@ pub struct Ms9132Found {
     pub device_id: String,
     /// Every name the bridge may have been saved by.
     names: Vec<String>,
+    /// Width and height the EDID says, if it was read.
+    pub size: Option<(u32, u32)>,
     /// Physical position.
     pub location: Option<String>,
-    /// The panel its EDID names; none if it cannot be read or is that of a
-    /// panel not driven here.
+    /// The panel its EDID names, the DS339 for a size of no other one or an
+    /// EDID not read; none for a panel not driven here.
     pub kind: Option<Ms9132Kind>,
 }
 
@@ -96,11 +98,13 @@ impl Ms9132Found {
     }
 }
 
+/// The families of the choice of the bridge: the Jonsbo one is sold behind
+/// panels of several sizes (`JonsboPanelDeviceTask.cs:320-343`).
 fn kind_of(size: Option<(u32, u32)>) -> Option<Ms9132Kind> {
-    match family(size?) {
-        EdidFamily::Ds339 => Some(Ms9132Kind::Ds339),
-        EdidFamily::Vmax => Some(Ms9132Kind::Vmax46),
-        EdidFamily::ValkyrieV360 => None,
+    match size {
+        Some((320, 960)) => Some(Ms9132Kind::Vmax46),
+        Some(size) if family(size) == EdidFamily::ValkyrieV360 => None,
+        _ => Some(Ms9132Kind::Ds339),
     }
 }
 
@@ -135,6 +139,7 @@ pub fn discover(
         };
         found.push(Ms9132Found {
             location: candidate.location(),
+            size,
             names: candidate.ids(),
             device_id: proposed(candidate, &list),
             kind: kind_of(size),

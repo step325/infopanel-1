@@ -144,8 +144,9 @@ fn the_list_tells_the_two_panels_apart() {
         .collect();
     let first = r"USB\VID_345F&PID_9132\SER1";
     let unread = r"USB\VID_345F&PID_9132\SER2";
-    // An EDID that cannot be read names no panel.
-    assert_eq!(seen, [(first, Some(Ms9132Kind::Ds339)), (unread, None)]);
+    // An EDID that cannot be read is listed as the Jonsbo panel.
+    let ds339 = Some(Ms9132Kind::Ds339);
+    assert_eq!(seen, [(first, ds339), (unread, ds339)]);
 }
 
 #[test]

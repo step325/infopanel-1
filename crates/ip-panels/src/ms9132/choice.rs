@@ -50,9 +50,26 @@ impl Survey {
     }
 }
 
-/// Opens the bridges that bear the saved name. Left out are those no one can
-/// drive for lack of video, those of the other panel and, among several, those
-/// another driver saved by one of their interfaces.
+/// What came of a bridge left to choose from; none if it is not surely put
+/// together.
+type Judged = Option<Result<Opened, PanelError>>;
+
+impl Survey {
+    fn note(&mut self, judged: Judged) {
+        match judged {
+            None => self.unsure = true,
+            Some(Ok(Opened::Mine(taken))) => self.mine.push(taken),
+            Some(Ok(Opened::Unknown(taken))) => self.unknown.push(taken),
+            Some(Ok(Opened::Foreign)) => self.foreign = true,
+            Some(Ok(Opened::Held)) => self.held = true,
+            Some(Err(error)) => self.failed = Some(error),
+        }
+    }
+}
+
+/// Opens the bridges that bear the saved name. First left out are those no one
+/// can drive for lack of video and those of the other panel; then, if more than
+/// one is left, those another driver saved by one of their interfaces.
 fn survey(
     links: &mut Ms9132Links,
     kind: Ms9132Kind,
@@ -60,22 +77,26 @@ fn survey(
     context: RunContext<'_>,
 ) -> Result<Survey, PanelError> {
     let mut survey = Survey::default();
-    for candidate in bearing {
+    let mut left = Vec::new();
+    for &candidate in bearing {
         if candidate.bulk.is_none() {
             survey.driverless = true;
-        } else if bearing.len() > 1 && candidate.is_saved_by_interface(&links.claims) {
             continue;
-        } else if candidate.unsure {
-            survey.unsure = true;
-        } else {
-            match open(links, kind, candidate, context) {
-                Ok(Opened::Mine(taken)) => survey.mine.push(taken),
-                Ok(Opened::Unknown(taken)) => survey.unknown.push(taken),
-                Ok(Opened::Foreign) => survey.foreign = true,
-                Ok(Opened::Held) => survey.held = true,
-                Err(PanelError::Stopped) => return Err(PanelError::Stopped),
-                Err(error) => survey.failed = Some(error),
-            }
+        }
+        let judged = match candidate.unsure {
+            true => None,
+            false => Some(open(links, kind, candidate, context)),
+        };
+        match judged {
+            Some(Err(PanelError::Stopped)) => return Err(PanelError::Stopped),
+            Some(Ok(Opened::Foreign)) => survey.foreign = true,
+            judged => left.push((candidate, judged)),
+        }
+    }
+    let choice = left.len() > 1;
+    for (candidate, judged) in left {
+        if !(choice && candidate.is_saved_by_interface(&links.claims)) {
+            survey.note(judged);
         }
     }
     Ok(survey)

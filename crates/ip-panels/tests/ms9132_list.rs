@@ -7,7 +7,7 @@ mod ms9;
 
 use ip_panels::ms9132::{Ms9132Found, Ms9132Kind, discover};
 use ip_transport::DeviceInfo;
-use ms9::table::{BARE, hid, name, video};
+use ms9::table::{BARE, block_of, hid, name, video};
 use ms9::{Bench, case, queue, saved_as};
 
 fn list(bench: &Bench, devices: Vec<DeviceInfo>) -> Vec<Ms9132Found> {
@@ -56,4 +56,24 @@ fn the_hid_of_a_running_panel_is_not_queried_while_its_video_is_gone() {
     let before = bench.panel.sent().len();
     let found = list(&bench, vec![hid(1, "SER1", "p1")]);
     assert_eq!((found.len(), bench.panel.sent().len() - before), (0, 0));
+}
+
+#[test]
+fn the_list_names_the_panel_by_the_families_of_the_choice() {
+    let ds339 = Some(Ms9132Kind::Ds339);
+    let cases = [
+        ("376x960", ds339, Some((376, 960))),
+        ("320x960", Some(Ms9132Kind::Vmax46), Some((320, 960))),
+        ("320x240", None, Some((320, 240))),
+        // The Jonsbo bridge is sold behind several sizes
+        // (`JonsboPanelDeviceTask.cs:320-343`).
+        ("480x1280", ds339, Some((480, 1280))),
+        ("zeros", ds339, None),
+    ];
+    for (block, kind, size) in cases {
+        let bench = Bench::new(Ms9132Kind::Ds339);
+        queue(&bench.panel, &block_of(block), &[]);
+        let found = list(&bench, vec![hid(1, "SER1", "p1"), video(1, "SER1", "p1")]);
+        assert_eq!((found[0].kind, found[0].size), (kind, size), "{block}");
+    }
 }
