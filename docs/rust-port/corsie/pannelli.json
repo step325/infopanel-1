@@ -115,6 +115,7 @@
   ],
   "accettati": [
     "ip-frame:5.1",
-    "ip-panels:5.3,5.4,5.5"
+    "ip-panels:5.3,5.4,5.5",
+    "ip-panels:5.6,5.7,5.8"
   ]
 }
