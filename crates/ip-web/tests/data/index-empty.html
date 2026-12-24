@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>InfoPanel Remote Sensor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --mica-bg: rgba(243, 243, 243, 0.9);
+            --mica-bg-dark: rgba(32, 32, 32, 0.9);
+            --surface-bg: rgba(255, 255, 255, 0.7);
+            --surface-bg-hover: rgba(255, 255, 255, 0.85);
+            --text-primary: #323232;
+            --text-secondary: #656565;
+            --accent: #0078D4;
+            --accent-hover: #106EBE;
+            --border-subtle: rgba(0, 0, 0, 0.0578);
+            --shadow-subtle: 0 2px 4px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.08);
+            --shadow-elevated: 0 8px 16px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+        }
+        body {
+            font-family: 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, #f3f3f3 0%, #e7e7e7 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            backdrop-filter: blur(60px);
+            -webkit-backdrop-filter: blur(60px);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .header {
+            background: var(--surface-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-subtle);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 24px;
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        .profile-card {
+            background: var(--surface-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            box-shadow: var(--shadow-subtle);
+        }
+        .profile-card:hover {
+            background: var(--surface-bg-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-elevated);
+            border-color: var(--accent);
+        }
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .profile-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .detail-item {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+        .detail-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .empty-state {
+            background: var(--surface-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 48px;
+            text-align: center;
+            box-shadow: var(--shadow-subtle);
+        }
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            opacity: 0.5;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --mica-bg: var(--mica-bg-dark);
+                --surface-bg: rgba(48, 48, 48, 0.7);
+                --surface-bg-hover: rgba(60, 60, 60, 0.85);
+                --text-primary: #ffffff;
+                --text-secondary: #c5c5c5;
+                --border-subtle: rgba(255, 255, 255, 0.0837);
+            }
+            body {
+                background: linear-gradient(180deg, #202020 0%, #181818 100%);
+            }
+            .detail-item {
+                background: rgba(255, 255, 255, 0.05);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>
+                    <h1>InfoPanel Remote Sensor</h1>
+                </div>
+            </div>
+        </div>
+        <div class='empty-state'>
+            <svg class='empty-icon' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
+                <path stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' />
+            </svg>
+            <h2 style='font-size: 24px; margin-bottom: 8px;'>No Profiles Available</h2>
+            <p style='color: var(--text-secondary);'>There are currently no display profiles configured.</p>
+        </div>
+    </div>
+</body>
+</html>

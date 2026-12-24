@@ -1,0 +1,22 @@
+[package]
+name = "ip-web"
+description = "Server web integrato: elenco dei profili, pagina di un profilo e la sua immagine in PNG o JPEG."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ip-frame.workspace = true
+ip-model.workspace = true
+httparse.workspace = true
+png.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+zune-jpeg.workspace = true

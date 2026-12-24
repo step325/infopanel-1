@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- The PC has only the base .NET runtime: ASP.NET Core comes with the program. -->
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <Nullable>enable</Nullable>
+    <RootNamespace>OracleWeb</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- Same versions as InfoPanel/InfoPanel.csproj, plus the Linux native library. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.2" />
+    <PackageReference Include="Serilog" Version="4.3.1" />
+    <PackageReference Include="AsyncKeyedLock" Version="8.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Original C# sources, compiled as they are (read only, linked, not copied). -->
+    <Compile Include="../../../InfoPanel/Services/WebServerTask.cs" Link="WebServerTask.cs" />
+    <Compile Include="../../../InfoPanel/Services/BackgroundTask.cs" Link="BackgroundTask.cs" />
+    <None Include="../../../InfoPanel/index.html" Link="index.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
