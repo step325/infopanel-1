@@ -9,14 +9,13 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ip_eval::{Locale, TextContext};
-use ip_model::Guid;
 use ip_overlay::{FrameSource, SourceFrame};
 use ip_render::{ChartClock, Decorations, FrameContext, Renderer, SharedFrames, Subscription};
 use ip_sensors::{History, SensorStore, Snapshot};
 
 use crate::logging::Log;
 use crate::network::HttpImages;
-use crate::scenes::Scenes;
+use crate::scenes::{Scene, Scenes};
 use crate::service::Cancel;
 use guard::Panics;
 use report::Reports;
@@ -86,10 +85,7 @@ pub(crate) struct Painting {
 }
 
 impl Painting {
-    fn draw(&self, renderer: &mut Renderer, profile: Guid, now: Duration, said: &mut Reports) {
-        let Some(scene) = self.scenes.get(profile) else {
-            return;
-        };
+    fn draw(&self, renderer: &mut Renderer, scene: &Scene, now: Duration, said: &mut Reports) {
         let snapshot = self.sensors.snapshot();
         let readings = Readings {
             snapshot: &snapshot,
@@ -100,7 +96,7 @@ impl Painting {
         match renderer.render_decorated(&scene.profile, &scene.items, &context, &DECORATIONS) {
             Ok(rendered) => {
                 said.failures(&self.log, &scene.profile.name, &rendered.failures);
-                self.frames.publish(profile, rendered.frame);
+                self.frames.publish(scene.profile.guid, rendered.frame);
             }
             Err(error) => said.frame(&self.log, &scene.profile.name, &error),
         }
@@ -116,12 +112,13 @@ impl Painting {
         while !cancel.is_cancelled() {
             let now = started.elapsed();
             for profile in self.frames.due(now) {
-                let draw = || self.draw(&mut renderer, profile, now, &mut said);
-                if let Some(why) = panics.guard(profile, draw) {
-                    let scene = self.scenes.get(profile);
-                    let name = scene.map(|scene| scene.profile.name.clone());
-                    let name = name.unwrap_or_default();
-                    self.log.error("drawing", &format!("{name:?}: {why}"));
+                let Some(scene) = self.scenes.get(profile) else {
+                    continue;
+                };
+                let draw = || self.draw(&mut renderer, &scene, now, &mut said);
+                if let Some(why) = panics.guard(profile, &scene, draw) {
+                    // Once: a profile that panics now and then would fill the log.
+                    said.panic(&self.log, &scene.profile.name, &why);
                     // The panic may have left it half changed.
                     renderer = fresh();
                 }

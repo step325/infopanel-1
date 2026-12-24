@@ -53,6 +53,31 @@ fn the_demo_profile_is_drawn_with_its_svg() {
     assert!(!said.contains("element left out"), "{said}");
 }
 
+/// The log is what a user sends to get help. The nearest test is the one above, which
+/// draws the demo as it is; this one needs an element of its own.
+#[test]
+fn the_secrets_of_an_address_are_neither_printed_nor_logged() {
+    let scratch = Scratch::new();
+    let data = scratch.path().join("data");
+    copy_tree(&demo_folder(), &data);
+    let items = data.join("profiles").join(format!("{}.xml", common::DEMO));
+    // Nobody listens on port 1.
+    let camera = "<DisplayItem xsi:type=\"ImageDisplayItem\"><Name>camera</Name>\
+        <Type>URL</Type><HttpUrl>http://admin:hunter2@127.0.0.1:1/photo.png?token=s3cret\
+        </HttpUrl></DisplayItem></ArrayOfDisplayItem>";
+    let written = fs::read_to_string(&items).unwrap();
+    fs::write(&items, written.replace("</ArrayOfDisplayItem>", camera)).unwrap();
+    let (_, said) = demo(&scratch, true);
+    let log = logged(&wiring(&scratch, true).folders.logs);
+    for text in [said, log] {
+        assert!(text.contains("127.0.0.1:1/photo.png?***"), "{text}");
+        assert!(
+            !text.contains("hunter2") && !text.contains("s3cret"),
+            "{text}"
+        );
+    }
+}
+
 #[test]
 fn the_sensors_reach_the_picture_and_the_profile_is_left_as_it_was() {
     let scratch = Scratch::new();

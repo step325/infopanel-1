@@ -28,8 +28,6 @@ fn kind(field: Field) -> u32 {
         Field::ShortGenitiveMonth(month) => (nls::LOCALE_SABBREVMONTHNAME1 + month) | genitive,
         Field::Am => nls::LOCALE_S1159,
         Field::Pm => nls::LOCALE_S2359,
-        Field::DateSeparator => nls::LOCALE_SDATE,
-        Field::TimeSeparator => nls::LOCALE_STIME,
         Field::ShortDate => nls::LOCALE_SSHORTDATE,
         Field::LongDate => nls::LOCALE_SLONGDATE,
         Field::ShortTime => nls::LOCALE_SSHORTTIME,
@@ -40,25 +38,14 @@ fn kind(field: Field) -> u32 {
     }
 }
 
-/// A field of the locale `name`, of that of the user without one; with or without the
-/// choices the user made, which only the locale of the user has.
-fn read(name: Option<&[u16]>, field: Field, overrides: bool) -> Option<String> {
+/// A field of the locale `name`, of that of the user without one, with the choices the
+/// user made, which only the locale of the user has.
+fn read(name: Option<&[u16]>, field: Field) -> Option<String> {
     let name = name.map_or(ptr::null(), <[u16]>::as_ptr);
-    let without = if overrides {
-        0
-    } else {
-        nls::LOCALE_NOUSEROVERRIDE
-    };
     let mut value = [0_u16; LENGTH];
     // SAFETY: `name` is null or ends with a zero, and the buffer is as long as said.
-    let written = unsafe {
-        nls::GetLocaleInfoEx(
-            name,
-            kind(field) | without,
-            value.as_mut_ptr(),
-            LENGTH as i32,
-        )
-    };
+    let written =
+        unsafe { nls::GetLocaleInfoEx(name, kind(field), value.as_mut_ptr(), LENGTH as i32) };
     // The count includes the closing zero.
     let length = usize::try_from(written).ok()?.checked_sub(1)?;
     Some(String::from_utf16_lossy(&value[..length.min(LENGTH)]))
@@ -66,10 +53,8 @@ fn read(name: Option<&[u16]>, field: Field, overrides: bool) -> Option<String> {
 
 /// The locale of the user, whom the system calls `name`.
 pub(in crate::system) fn of_user(name: &str) -> Option<Locale> {
-    read(None, Field::Decimal, true)?;
-    Some(locale(name, &|field, overrides| {
-        read(None, field, overrides)
-    }))
+    read(None, Field::Decimal)?;
+    Some(locale(name, &|field| read(None, field)))
 }
 
 /// What Wine says of its own tables of locales: not observed on Windows.
@@ -83,9 +68,7 @@ mod tests {
     #[test]
     fn another_language_is_read_from_the_system_under_wine() {
         let name = wide("es-ES");
-        let spanish = locale("es-ES", &|field, overrides| {
-            read(Some(&name), field, overrides)
-        });
+        let spanish = locale("es-ES", &|field| read(Some(&name), field));
         let number = format_number(27.4, &NumberFormat::Fixed(Some(1)), &spanish.numbers);
         assert_eq!(number, "27,4");
         let at = DateTimeValue {

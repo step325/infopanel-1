@@ -68,18 +68,23 @@ pub(in crate::system) fn ask(number: u32) -> bool {
     answer == IDYES
 }
 
-/// Ends the process and waits for it.
+/// Ends the process and waits for it; `true` if it is gone, however it went.
 pub(in crate::system) fn end(process: &OwnedHandle) -> bool {
+    // What it answers does not count: it is refused on a process that has ended by
+    // itself while the question was on the screen. Only the wait tells.
     // SAFETY: an open handle with the right to end its process.
-    let ended = unsafe { TerminateProcess(process.as_raw_handle(), 1) };
+    unsafe { TerminateProcess(process.as_raw_handle(), 1) };
     // SAFETY: an open handle with the right to wait for its process.
     let gone = unsafe { WaitForSingleObject(process.as_raw_handle(), END_WAIT_MILLIS) };
-    ended != 0 && gone == WAIT_OBJECT_0
+    gone == WAIT_OBJECT_0
 }
 
 #[cfg(test)]
 mod tests {
-    use std::process::{Command, Stdio};
+    use std::os::windows::io::{FromRawHandle, OwnedHandle};
+    use std::process::{Child, Command, Stdio};
+
+    use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE};
 
     use super::{end, find};
 
@@ -90,9 +95,8 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_secs(30));
     }
 
-    #[test]
-    fn another_process_of_this_program_is_found_and_ended_but_not_this_one() {
-        assert!(find(std::process::id()).is_none());
+    /// Another process of this program, asleep.
+    fn other() -> Child {
         let Ok(own) = std::env::current_exe() else {
             unreachable!("the test has a file");
         };
@@ -100,13 +104,39 @@ mod tests {
             .args(["sleeps_until_ended", "--ignored"])
             .stdout(Stdio::null())
             .spawn();
-        let Ok(mut child) = child else {
+        let Ok(child) = child else {
             unreachable!("the test can be run again");
         };
+        child
+    }
+
+    #[test]
+    fn another_process_of_this_program_is_found_and_ended_but_not_this_one() {
+        assert!(find(std::process::id()).is_none());
+        let mut child = other();
         let Some(found) = find(child.id()) else {
             unreachable!("another process of this program");
         };
         assert!(end(&found));
         assert!(child.wait().is_ok_and(|status| !status.success()));
+    }
+
+    /// While the question is on the screen the other program may end by itself, and then
+    /// Windows refuses to terminate it (access denied). Wine does not refuse, so the
+    /// refusal is also had from a handle without that right. To be tried on Windows.
+    #[test]
+    fn a_process_that_is_gone_counts_as_ended_even_if_terminating_it_is_refused() {
+        let mut child = other();
+        let Some(found) = find(child.id()) else {
+            unreachable!("another process of this program");
+        };
+        // SAFETY: takes no pointer; a failure gives a null handle.
+        let handle = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, 0, child.id()) };
+        assert!(!handle.is_null());
+        // SAFETY: a new handle that nothing else owns or closes.
+        let only_waits = unsafe { OwnedHandle::from_raw_handle(handle) };
+        assert!(child.kill().and_then(|()| child.wait()).is_ok());
+        assert!(end(&found));
+        assert!(end(&only_waits));
     }
 }

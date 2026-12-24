@@ -31,6 +31,7 @@ mod error;
 pub mod locale;
 pub mod logging;
 pub mod network;
+mod redact;
 mod scenes;
 pub mod service;
 pub mod session;

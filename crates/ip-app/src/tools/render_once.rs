@@ -16,6 +16,7 @@ use crate::AppError;
 use crate::app::Wiring;
 use crate::drawing::{DECORATIONS, Readings, context, renderer};
 use crate::logging::Log;
+use crate::redact::picture_not_loaded;
 use crate::sources::Sources;
 use crate::startup::{self, Mode, Scene};
 
@@ -142,7 +143,7 @@ pub fn render_once(
     let scene = startup::load_scene(&store, &profile, Mode::Tool, &log)?;
     let (mut renderer, failures) = draw(wiring, &scene, &settings, output, &log)?;
     let pictures = renderer.take_image_errors().into_iter();
-    let pictures = pictures.map(|e| format!("picture not loaded: {}: {}", e.source, e.reason));
+    let pictures = pictures.map(|e| picture_not_loaded(&e));
     let elements = failures.into_iter();
     let elements = elements.map(|f| format!("element left out: {}: {}", f.name, f.error));
     for line in pictures.chain(elements) {

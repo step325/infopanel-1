@@ -1,9 +1,10 @@
 //! The language of the user, for the dates and the numbers of the elements.
 //!
 //! Four languages are held by `ip-dotnet` as .NET reports them: `it-IT`, `en-US`,
-//! `de-DE` and `fr-FR`. On Windows the system gives the others, and the choices made in
-//! its settings ([`system`]). Elsewhere another language is written as the held one of
-//! the same language, else as `en-US`, keeping its own rules of upper and lower case.
+//! `de-DE` and `fr-FR`. On Windows the system gives the others and, for the user, all but
+//! the names of the held four ([`system`]). Elsewhere another language is written as the
+//! held one of the same language, else as `en-US`, keeping its own rules of upper and
+//! lower case.
 
 use std::borrow::Cow;
 
