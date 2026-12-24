@@ -25,6 +25,11 @@ zune-jpeg = "0.5.19"
 des = "0.9.0"
 cbc = { version = "0.2.1", default-features = false }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+nusb = "0.2.10"
+hidapi = { version = "2.6.7", default-features = false }
+serialport = { version = "4.10.1", default-features = false }
+windows-sys = "0.61.2"
+libc = "0.2.186"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

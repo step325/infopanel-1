@@ -29,6 +29,7 @@ fn a_new_entry_holds_only_what_every_device_has() {
         (None, None, None)
     );
     assert_eq!((info.driver, info.report_lengths), (None, None));
+    assert_eq!(info.parent_id, None);
 }
 
 #[test]

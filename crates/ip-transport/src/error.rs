@@ -56,3 +56,30 @@ pub enum TransportError {
     #[error("system error: {0}")]
     System(String),
 }
+
+/// `errno` of Linux for a device that is gone: EIO, ENXIO, ENODEV, ESHUTDOWN.
+#[cfg(not(windows))]
+const GONE: [i32; 4] = [5, 6, 19, 108];
+/// Windows: `ERROR_NO_SUCH_DEVICE` and `ERROR_DEVICE_NOT_CONNECTED`.
+#[cfg(windows)]
+const GONE: [i32; 2] = [433, 1167];
+
+impl TransportError {
+    /// What an error of the system becomes.
+    #[must_use]
+    pub fn from_io(error: &std::io::Error) -> Self {
+        use std::io::ErrorKind;
+        if error
+            .raw_os_error()
+            .is_some_and(|code| GONE.contains(&code))
+        {
+            return Self::Disconnected;
+        }
+        match error.kind() {
+            ErrorKind::PermissionDenied => Self::AccessDenied,
+            ErrorKind::TimedOut => Self::Timeout { transferred: 0 },
+            ErrorKind::BrokenPipe | ErrorKind::NotFound => Self::Disconnected,
+            _ => Self::System(error.to_string()),
+        }
+    }
+}

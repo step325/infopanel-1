@@ -56,6 +56,11 @@ pub struct DeviceInfo {
     pub instance_id: String,
     /// What to open: device path, COM name, `\\.\PhysicalDriveN`.
     pub path: String,
+    /// Identifier of the physical USB device the entry belongs to, in the form
+    /// the C# saves (`USB\VID_345F&PID_9132\<instance>`): the same for all its
+    /// interfaces and HID collections, equal to `instance_id` for a device of
+    /// one interface. None for what is on no USB device.
+    pub parent_id: Option<String>,
     /// Physical position (`LocationInformation`): that of the device, the same
     /// for all its interfaces.
     pub location: Option<String>,
@@ -80,6 +85,7 @@ impl DeviceInfo {
             usb_id: None,
             instance_id: instance_id.to_owned(),
             path: path.to_owned(),
+            parent_id: None,
             location: None,
             serial_number: None,
             manufacturer: None,
