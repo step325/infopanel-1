@@ -84,6 +84,8 @@ impl Desk {
         let mut state = self.state();
         state.order.plan = Some(*plan);
         let Some(profile) = state.order.live.profile else {
+            // The next profile does not start from the last picture of this one.
+            (state.made, state.waited) = (None, None);
             return Ok(None);
         };
         let none_yet = |state: &mut State| state.made.as_ref().is_none_or(|(of, _)| *of != profile);
@@ -95,12 +97,14 @@ impl Desk {
             state = waited.unwrap_or_else(PoisonError::into_inner).0;
         }
         match &state.made {
-            Some((of, Ok(frame))) if *of == profile => Ok(fits(frame, plan).then(|| frame.clone())),
             // Said once: the panel starts again.
             Some((of, Err(_))) if *of == profile => {
                 let failed = state.made.take().and_then(|(_, picture)| picture.err());
                 failed.map_or(Ok(None), Err)
             }
+            // Of this profile, or of the one before while the first of this one is
+            // drawn: the C# sends nothing new meanwhile.
+            Some((_, Ok(frame))) => Ok(fits(frame, plan).then(|| frame.clone())),
             _ => Ok(None),
         }
     }

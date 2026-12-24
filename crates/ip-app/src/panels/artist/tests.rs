@@ -91,8 +91,8 @@ fn the_first_picture_of_another_profile_does_not_wait_for_the_period_of_the_last
     let frames = SharedFrames::new();
     let _windows = [frames.subscribe(PROFILE, 1), frames.subscribe(OTHER, 1)];
     let (format, alpha) = (PixelFormat::Bgra8888, AlphaType::Premultiplied);
-    for profile in [PROFILE, OTHER] {
-        let still = Frame::new(1, 1, format, alpha, vec![9, 9, 9, 255]).unwrap();
+    for (profile, grey) in [(PROFILE, 9), (OTHER, 7)] {
+        let still = Frame::new(1, 1, format, alpha, vec![grey, grey, grey, 255]).unwrap();
         frames.publish(profile, still);
     }
     let live = |profile| Live {
@@ -117,11 +117,15 @@ fn the_first_picture_of_another_profile_does_not_wait_for_the_period_of_the_last
     let given = thread::scope(|scope| {
         scope.spawn(|| draw(&desk, &frames, &done));
         let mut feed = Feed(desk.clone());
-        let first = matches!(feed.frame(&plan), Ok(Some(_)));
+        let mut grey = || {
+            let taken = feed.frame(&plan).ok().flatten();
+            taken.map(|picture| picture.data()[0])
+        };
+        let first = grey();
         desk.set_live(live(OTHER));
-        let second = matches!(feed.frame(&plan), Ok(Some(_)));
+        let second = grey();
         done.store(true, Ordering::Relaxed);
         [first, second]
     });
-    assert_eq!(given, [true; 2]);
+    assert_eq!(given, [Some(9), Some(7)]);
 }

@@ -35,8 +35,9 @@ fn picture() -> Arc<Frame> {
     Arc::new(Frame::black(2, 2, PixelFormat::Rgba8888).unwrap())
 }
 
-/// 06-67: the panel takes the last picture made, the same until there is another,
-/// and none that does not fit it or is of another profile.
+/// 06-67: the panel takes the last picture made, the same until there is another and
+/// none that does not fit it. While the first one of another profile is drawn it keeps
+/// the last, as the C# sends nothing new while it draws; with no profile it has none.
 #[test]
 fn the_panel_is_given_the_last_picture_that_fits_it() {
     let desk = Arc::new(Desk::new(live(Some(PROFILE))));
@@ -48,10 +49,18 @@ fn the_panel_is_given_the_last_picture_that_fits_it() {
     assert!(Arc::ptr_eq(&feed.frame(&plan(2)).unwrap().unwrap(), &made));
     assert_eq!(desk.order().plan, Some(plan(2)), "the drawing side is told");
     assert!(feed.frame(&plan(4)).unwrap().is_none(), "another size");
-    desk.set_live(live(Some(Guid::from_bytes([2; 16]))));
-    assert!(feed.frame(&plan(2)).unwrap().is_none(), "another profile");
+    let other = Guid::from_bytes([2; 16]);
+    desk.set_live(live(Some(other)));
+    // Past the wait for the first picture, and nothing has been drawn.
+    let kept = feed.frame(&plan(2)).unwrap().unwrap();
+    assert!(Arc::ptr_eq(&kept, &made), "black while drawing");
+    let next = picture();
+    desk.put(other, Ok(next.clone()));
+    assert!(Arc::ptr_eq(&feed.frame(&plan(2)).unwrap().unwrap(), &next));
     desk.set_live(live(None));
     assert!(feed.frame(&plan(2)).unwrap().is_none(), "no profile");
+    desk.set_live(live(Some(PROFILE)));
+    assert!(feed.frame(&plan(2)).unwrap().is_none(), "back from none");
 }
 
 /// A picture that could not be made restarts the panel, once.
