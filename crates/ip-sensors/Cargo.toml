@@ -1,6 +1,6 @@
 [package]
 name = "ip-sensors"
-description = "Sensori di InfoPanel: identità, letture, storico, HWiNFO e l'aiutante LibreHardwareMonitor."
+description = "Sensori di InfoPanel: identità, letture, storico, HWiNFO e LibreHardwareMonitor (aiutante o istanza esterna)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -25,10 +25,14 @@ print_stderr = "deny"
 undocumented_unsafe_blocks = "deny"
 
 [dependencies]
+base64.workspace = true
 encoding_rs.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+# `raw_value`: the numbers of data.json are parsed once, as the `f32` .NET holds.
+serde_json = { workspace = true, features = ["raw_value"] }
 thiserror.workspace = true
+# No TLS and no compression: LibreHardwareMonitor serves plain HTTP.
+ureq.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [

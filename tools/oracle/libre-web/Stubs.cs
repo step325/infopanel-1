@@ -1,0 +1,77 @@
+// Stand-ins for the types the copied code reads. Hand written: only the members it uses.
+using LibreHardwareMonitor.Hardware;
+
+namespace LibreHardwareMonitor.Hardware
+{
+    // The two enums are copied in the order of the library: the order is what sorts.
+    public enum HardwareType
+    {
+        Motherboard, SuperIO, Cpu, Memory, GpuNvidia, GpuAmd, GpuIntel, Storage, Network,
+        Cooler, EmbeddedController, Psu, Battery, PowerMonitor,
+    }
+
+    public enum SensorType
+    {
+        Voltage, Current, Power, Clock, Temperature, Load, Frequency, Fan, Flow, Control, Level,
+        Factor, Data, SmallData, Throughput, TimeSpan, Timing, Energy, Noise, Conductivity, Humidity,
+    }
+
+    public sealed record FakeHardware(HardwareType HardwareType, Identifier Identifier, string Name);
+
+    public sealed class ISensor(FakeHardware hardware, SensorType type, int index, string name, float? value)
+    {
+        public SensorType SensorType => type;
+        public string Name => name;
+        public float? Value => value;
+        public float? Min => value - 1;
+        public float? Max => value + 1;
+
+        // As Sensor.Identifier of the library (Sensor.cs:82).
+        public Identifier Identifier => new(hardware.Identifier, SensorType.ToString().ToLowerInvariant(),
+            index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+}
+
+namespace LibreWebOracle
+{
+    internal enum TemperatureUnit { Celsius, Fahrenheit }
+
+    internal sealed class UnitManager
+    {
+        public TemperatureUnit TemperatureUnit { get; set; }
+    }
+
+    internal class Node(string text)
+    {
+        public virtual string Text => text;
+        public List<Node> Nodes { get; } = [];
+    }
+
+    internal sealed class HardwareNode(FakeHardware hardware) : Node(hardware.Name)
+    {
+        public FakeHardware Hardware => hardware;
+    }
+
+    internal sealed class TypeNode(SensorType type) : Node(type.ToString())
+    {
+        public SensorType SensorType => type;
+    }
+
+    internal sealed partial class SensorNode : Node
+    {
+        private readonly UnitManager _unitManager;
+
+        public SensorNode(ISensor sensor, UnitManager units) : base(sensor.Name)
+        {
+            Sensor = sensor;
+            _unitManager = units;
+            SetFormat(sensor);
+        }
+
+        public ISensor Sensor { get; }
+        public string Format { get; private set; } = "";
+        public string Value => ValueToString(Sensor.Value);
+        public string Min => ValueToString(Sensor.Min);
+        public string Max => ValueToString(Sensor.Max);
+    }
+}

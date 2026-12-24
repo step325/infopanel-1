@@ -1,4 +1,5 @@
-//! LibreHardwareMonitor through the .NET helper `InfoPanel.Sensors.Libre`.
+//! LibreHardwareMonitor, through the .NET helper `InfoPanel.Sensors.Libre` or, in [`web`],
+//! through a copy of the program that is already open.
 //!
 //! The helper talks JSON, one message per line, on its standard streams
 //! (`docs/rust-port/analisi/04-sensori.md`, 6.4). [`Session`] turns those lines into the
@@ -17,6 +18,7 @@ mod session;
 mod status;
 mod supervisor;
 mod units;
+pub mod web;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod windows;

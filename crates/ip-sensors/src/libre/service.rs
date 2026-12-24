@@ -133,11 +133,20 @@ impl LibreService {
             return Ok(());
         };
         let _ = self.events.send(Event::Stop);
-        match self.finished.recv_timeout(limit) {
-            Ok(()) => thread.join().map_err(|_| ServiceError::Died),
-            Err(RecvTimeoutError::Timeout) => Err(ServiceError::Timeout),
-            Err(RecvTimeoutError::Disconnected) => Err(ServiceError::Died),
-        }
+        join_within(thread, &self.finished, limit)
+    }
+}
+
+/// Joins a thread that sends on `finished` as its last act, waiting at most `limit`.
+pub(super) fn join_within(
+    thread: JoinHandle<()>,
+    finished: &Receiver<()>,
+    limit: Duration,
+) -> Result<(), ServiceError> {
+    match finished.recv_timeout(limit) {
+        Ok(()) => thread.join().map_err(|_| ServiceError::Died),
+        Err(RecvTimeoutError::Timeout) => Err(ServiceError::Timeout),
+        Err(RecvTimeoutError::Disconnected) => Err(ServiceError::Died),
     }
 }
 
