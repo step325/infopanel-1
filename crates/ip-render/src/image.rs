@@ -16,6 +16,9 @@ mod draw;
 mod element;
 mod found;
 mod gauge;
+#[cfg(test)]
+#[path = "../tests/image_common/helper_path.rs"]
+mod helper_path;
 mod loader;
 mod placeholder;
 mod plugin;

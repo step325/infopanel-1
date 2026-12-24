@@ -5,16 +5,14 @@ use std::sync::Arc;
 use std::thread;
 
 use usvg::roxmltree::{Document, ParsingOptions};
-use usvg::{Group, ImageHrefResolver, ImageKind, Node, Options, Tree, WriteOptions};
+use usvg::{ImageHrefResolver, ImageKind, Options, Tree, WriteOptions};
 
 use super::root::Root;
-use super::{LARGEST, Plain, encoding, fonts, ignored, patterns, size, splice};
+use super::{LARGEST, Plain, budget, encoding, fonts, ignored, patterns, size, splice};
 
 /// `usvg` goes down one call per level, to 1024 levels: more than the stack of the
 /// drawing thread takes, so it runs on a thread of its own.
 const STACK: usize = 32 * 1024 * 1024;
-/// The deepest document handed to Skia, which draws it on the drawing thread.
-const DEEPEST: usize = 256;
 
 /// A raster picture carried by the document itself, by its type or by its first bytes.
 /// `usvg` would also read an SVG there, and that goes through none of what is done here.
@@ -58,14 +56,6 @@ pub(crate) fn normalize(bytes: &[u8]) -> Result<Plain, String> {
     })
 }
 
-/// Whether no element is more than `left` groups down.
-fn shallow(group: &Group, left: usize) -> bool {
-    group.children().iter().all(|node| match node {
-        Node::Group(inner) => left > 0 && shallow(inner, left - 1),
-        _ => true,
-    })
-}
-
 fn parse_xml(text: &str) -> Result<Document<'_>, String> {
     let parsing = ParsingOptions {
         allow_dtd: true,
@@ -101,9 +91,7 @@ fn read(bytes: &[u8]) -> Result<Plain, String> {
     if !complete && size.0 > 0 && size.1 > 0 && text.contains('%') {
         tree = parse((Some(size.0 as f32), Some(size.1 as f32)))?;
     }
-    if !shallow(tree.root(), DEEPEST) {
-        return Err("the SVG is nested too deeply".to_owned());
-    }
+    budget::check(&tree)?;
     // References repeated in references make a small file into a huge drawing.
     let document = tree.to_string(&WriteOptions::default());
     if document.len() > LARGEST {

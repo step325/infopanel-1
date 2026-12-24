@@ -48,3 +48,6 @@ impl Drawing {
         canvas.restore();
     }
 }
+
+#[cfg(test)]
+mod tests;

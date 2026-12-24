@@ -7,9 +7,7 @@ use ip_svg::Reader;
 
 use super::Loader;
 use crate::image::asset::Prepared;
-
-#[path = "../../../tests/image_common/helper_path.rs"]
-mod helper_path;
+use crate::image::helper_path;
 
 /// Reading an SVG may take long: it is done here, as the C# does it in a task, so that
 /// the drawing thread only gets the plain document.

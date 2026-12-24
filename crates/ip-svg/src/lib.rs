@@ -11,9 +11,14 @@
 //! A profile may come from somebody else, and a small file built on purpose ends the
 //! stack or the memory inside `usvg`. So `usvg` runs in a process of its own, the
 //! `infopanel-svg` helper, with a limit on memory and on time: the program starts it
-//! through [`Reader`], and a helper that dies costs that picture only. Refused are also a
-//! file over 16 MiB, one that draws more than 16 MiB once its references are resolved,
-//! and one nested in more than 256 groups, which the parser of Skia would not stand.
+//! through [`Reader`], and a helper that dies costs that picture only. No more than two
+//! run at once.
+//!
+//! What comes out is parsed and drawn by Skia inside the program, so it has limits of its
+//! own, taken on the resolved tree (`budget`): no more than 16 MiB of document, a million
+//! elements once every use of a mask, clip path, pattern or filter picture is followed,
+//! and 256 levels of groups and references one inside the other, a pattern counting for
+//! four. A file over 16 MiB is not read.
 //!
 //! Known to differ, all observed. Geometry written in CSS (`width`, `height`, `r`, `x`,
 //! `y` in `style` or in a sheet), `!important` against `style`, `direction="rtl"`,
@@ -27,6 +32,7 @@
 //! no color space comes out lighter. The constant column of an `feColorMatrix` weighs
 //! less than in the original. A span with `baseline-shift="sub"` goes down less.
 
+mod budget;
 mod client;
 mod encoding;
 mod fonts;
