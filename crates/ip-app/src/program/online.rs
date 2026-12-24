@@ -13,16 +13,16 @@ use ip_ui::{AppState, Notice, PanelFamily, PluginRequest, Request};
 use super::Program;
 use crate::latest::Latest;
 use crate::mail::Mail;
+use crate::panels::Found;
 
 /// Where this program publishes its releases (the page is `ip_ui::RELEASES_URL`).
 const REPOSITORY: &str = "step325/infopanel-1";
-const PANELS_LATER: &str = "USB panels are not connected to the program yet.";
 const PLUGINS_LATER: &str = "Plugins are not connected to the program yet.";
 
 /// What comes back to the interface thread.
 pub(super) enum Answer {
     Releases(Result<Vec<Release>, String>),
-    Panels(PanelFamily),
+    Panels(PanelFamily, Result<Found, String>),
     Plugin(PluginRequest),
     /// Something of the system failed, with its title and why.
     Failed(&'static str, String),
@@ -104,7 +104,10 @@ impl Program {
         let reply = self.reply();
         match request {
             Request::CheckUpdates => reply.after(|| Some(Answer::Releases(releases()))),
-            Request::Discover(family) => reply.send(Answer::Panels(family)),
+            Request::Discover(family) => {
+                let search = self.panels.search();
+                reply.after(move || Some(Answer::Panels(family, search.run(family))));
+            }
             Request::Plugin(request) => reply.send(Answer::Plugin(request)),
         }
     }
@@ -113,7 +116,7 @@ impl Program {
         for answer in self.answers.1.try_iter().collect::<Vec<_>>() {
             match answer {
                 Answer::Releases(found) => state.updates_checked(found),
-                Answer::Panels(family) => state.discovery_failed(family, PANELS_LATER),
+                Answer::Panels(family, found) => self.searched(state, family, found),
                 Answer::Plugin(request) => not_yet(state, request),
                 Answer::Failed(title, why) => self.failed(state, title, &why),
             }

@@ -157,3 +157,19 @@ fn only_the_beada_identifiers_are_recognized() {
     other.usb_id = None;
     assert!(!driver.recognizes(&other));
 }
+
+/// The page shows the firmware of an open panel (`UsbPanelsPage.xaml:118-123`).
+#[test]
+fn what_the_panel_said_of_itself_is_left_for_the_application() {
+    let bench = Bench::new();
+    let mut driver = bench.driver();
+    let identity = driver.identity();
+    assert_eq!(identity.get(), None);
+    panel::queue_query(&bench.panel, &model_6());
+    panel::queue_query(&bench.panel, &model_6());
+    let settings = PanelSettings::default();
+    let session = driver.open(settings, bench.context()).ok().unwrap();
+    let said = identity.get().unwrap();
+    assert_eq!((said.model.name, said.firmware_version), ("6", 770));
+    drop(session);
+}

@@ -8,6 +8,11 @@ mod serial;
 
 use crate::{DeviceInfo, TransportError, TransportKind};
 
+/// The USB devices LibUsbDotNet would not list for want of a raw USB driver.
+pub(crate) fn without_usb_driver() -> Result<Vec<DeviceInfo>, TransportError> {
+    bulk::without_driver()
+}
+
 pub(crate) fn list(kind: TransportKind) -> Result<Vec<DeviceInfo>, TransportError> {
     match kind {
         TransportKind::Bulk => bulk::list(),

@@ -32,6 +32,14 @@ const FAMILIES: [PanelFamily; 8] = [
     PanelFamily::Vmax,
 ];
 
+/// The name of a panel: the original puts its own before that of a `BeadaPanel`.
+fn shown_name(family: PanelFamily, model: &str) -> String {
+    match family {
+        PanelFamily::Beada => format!("BeadaPanel {model}"),
+        _ => model.to_owned(),
+    }
+}
+
 /// The switch of the family, and the search while it is on.
 fn header<M: Family>(ui: &mut Ui, screen: &mut Screen<'_>) {
     let on = M::switch(&mut screen.state.settings.multi_device);

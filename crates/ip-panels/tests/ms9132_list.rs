@@ -21,6 +21,7 @@ fn a_bridge_without_serial_number_is_the_one_the_c_sharp_saved() {
     let bench = Bench::new(Ms9132Kind::Ds339);
     let found = list(&bench, vec![hid(1, "", "p1"), video(1, "", "p1")]);
     assert!(found[0].is(BARE));
+    assert!(found[0].names().iter().any(|name| name == BARE));
     let found = list(&bench, vec![hid(1, "SER1", "p1"), video(1, "", "p1")]);
     assert!(!found[0].is(BARE));
     // The C# looks at the serial number of the HID interface alone.

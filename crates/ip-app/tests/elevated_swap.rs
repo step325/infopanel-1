@@ -74,6 +74,7 @@ fn run(folders: AppFolders) -> Result<(), AppError> {
     let wiring = Wiring {
         folders,
         demo_sensors: true,
+        hardware: std::sync::Arc::new(common::Bench::default()),
         owns_process: false,
     };
     run_window(&wiring, events, windows, headless)

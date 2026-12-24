@@ -7,7 +7,7 @@ mod common;
 
 use common::{Budget, mismatch, number, rows_in};
 use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
-use ip_render::{Pixels, fit_to_panel};
+use ip_render::{Pixels, decode_picture, fit_to_panel};
 
 /// The picture of the oracle: a gradient, half of its squares translucent, with a white
 /// rim.
@@ -83,4 +83,27 @@ fn a_panel_without_pixels_and_a_frame_of_another_format_are_refused() {
     assert!(fit_to_panel(&frame, 100_000, 100_000, Rotation::None, premultiplied).is_err());
     let other = Frame::black(16, 8, PixelFormat::Rgb565Le).unwrap();
     assert!(fit_to_panel(&other, 16, 8, Rotation::None, premultiplied).is_err());
+}
+
+/// A 2 x 1 PNG: (200, 100, 50) at half alpha, then a transparent pixel.
+const TWO_PIXELS: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0xf4, 0x22, 0x7f,
+    0x8a, 0x00, 0x00, 0x00, 0x11, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0x63, 0x38, 0x91, 0x62, 0xd4,
+    0xc0, 0x25, 0x22, 0xc7, 0x00, 0x00, 0x0d, 0x51, 0x02, 0x1b, 0xcf, 0xa8, 0xbc, 0x2b, 0x00, 0x00,
+    0x00, 0x00, 0x49, 0x45, 0x4e, 0x44,
+];
+
+/// The masks of the Thermalright panels are pictures of the program, decoded as
+/// `SKBitmap.Decode` does: premultiplied.
+#[test]
+fn a_picture_of_the_program_is_decoded_premultiplied() {
+    let mut png = TWO_PIXELS.to_vec();
+    png.extend_from_slice(&[0xae, 0x42, 0x60, 0x82]);
+    let frame = decode_picture(&png).unwrap();
+    assert_eq!((frame.width(), frame.height()), (2, 1));
+    assert_eq!(frame.format(), PixelFormat::Rgba8888);
+    assert_eq!(frame.alpha(), AlphaType::Premultiplied);
+    assert_eq!(frame.data(), [100, 50, 25, 128, 0, 0, 0, 0]);
+    assert!(decode_picture(b"not a picture").is_err());
 }

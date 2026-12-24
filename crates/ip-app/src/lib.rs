@@ -40,7 +40,9 @@
 //!   else, where the original starts a drag of the selected elements if the point falls
 //!   on their rectangles; and the first press beside the selection always moves the
 //!   window, which the original does not do while its deselection is still on the way;
-//! - USB panels, plugins, the web server and the global hotkeys are not connected yet;
+//! - plugins, the web server and the global hotkeys are not connected yet; the USB
+//!   panels are, but the events of suspend, resume and end of the session do not reach
+//!   them yet ([`Program::suspend_panels`]);
 //! - nothing is sent anywhere when something fails: the report is a local file.
 
 pub mod app;
@@ -56,6 +58,7 @@ pub mod locale;
 pub mod logging;
 mod mail;
 pub mod network;
+mod panels;
 mod program;
 mod publish;
 mod redact;
@@ -73,5 +76,6 @@ pub mod tools;
 
 pub use error::AppError;
 pub use mail::{Inbox, Mail, Unheard, mailbox};
+pub use panels::{Hardware, SystemHardware};
 pub use program::Program;
 pub use relink::rebind_imported;

@@ -28,10 +28,7 @@ fn collect<M: Family>(screen: &mut Screen<'_>, targets: &mut Vec<Target>) {
         let model = device.model.name();
         let info = screen.backend.panel_model(M::FAMILY, id, model);
         let name = info.map_or_else(|| model.to_owned(), |info| info.name);
-        let label = match M::FAMILY {
-            PanelFamily::Beada => format!("BeadaPanel {name}"),
-            _ => name,
-        };
+        let label = super::shown_name(M::FAMILY, &name);
         let location = match M::FAMILY {
             PanelFamily::Turing | PanelFamily::LianLi => String::new(),
             _ => device.base.device_location.clone(),

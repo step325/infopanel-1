@@ -71,7 +71,8 @@ fn a_panel_shows_name_place_size_and_state() {
         state.settings.devices.beada.push(beada);
         state.settings.multi_device.beada = true;
     });
-    assert!(shows(&ui, "Model Model5"), "the name the program gives");
+    let name = "BeadaPanel Model Model5";
+    assert!(shows(&ui, name), "the name the program gives");
     assert!(shows(&ui, r"USB\BEADA\1 - Port_1"));
     assert!(shows(&ui, "Dimensions: 1920×480"));
     assert!(!says(&ui, "Display is not running"), "it is not enabled");
@@ -86,6 +87,7 @@ fn a_panel_shows_name_place_size_and_state() {
         frames_per_second: 29,
         frame_time_ms: 12,
         firmware: Some("7".to_owned()),
+        details: Some("answered 87AD".to_owned()),
         problem: None,
     };
     ui.state_mut()
@@ -95,6 +97,14 @@ fn a_panel_shows_name_place_size_and_state() {
         .insert(key.clone(), running);
     ui.run();
     assert!(shows(&ui, "Panel is running: 29 FPS @ 12ms"));
+    assert!(
+        !says(&ui, "answered 87AD"),
+        "not before the pointer is there"
+    );
+    ui.get_by_label(name).hover();
+    ui.run();
+    ui.run();
+    assert!(says(&ui, "answered 87AD"), "what the panel said of itself");
     assert!(shows(&ui, "Dimensions: 1920×480 | Firmware: v7"));
     let failed = PanelStatus {
         problem: Some(PanelProblem::Busy),

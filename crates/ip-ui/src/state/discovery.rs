@@ -16,11 +16,16 @@ impl AppState {
         self.panels.choices.retain(|choice| choice.family != family);
         if family == PanelFamily::Thermalright {
             for issue in found.iter().filter_map(|panel| panel.driver_issue.as_ref()) {
-                let message = text::wrong_driver(issue);
-                self.notify(Notice::error(text::WRONG_DRIVER, message));
+                self.wrong_panel_driver(issue);
             }
         }
         with_family!(family, M => self.merge_panels::<M>(found));
+    }
+
+    /// A Thermalright panel whose Windows driver is not the one that reaches it.
+    pub fn wrong_panel_driver(&mut self, driver: &str) {
+        let message = text::wrong_driver(driver);
+        self.notify(Notice::error(text::WRONG_DRIVER, message));
     }
 
     /// A search could not be done.

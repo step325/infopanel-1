@@ -62,3 +62,16 @@ fn an_unplugged_device_leaves_the_list_and_a_scan_can_fail() {
     enumerator.set_devices(vec![]);
     assert_eq!(enumerator.devices(TransportKind::Hid, SCAN), Ok(vec![]));
 }
+
+/// What a search tells a wrong driver by (UI-76): present, but in no bulk list.
+#[test]
+fn the_devices_without_a_usable_driver_are_listed_apart() {
+    let mut orphan = panel(TransportKind::Bulk, "usb-2");
+    orphan.driver = Some("libusbK".to_owned());
+    let enumerator = FakeEnumerator::new();
+    enumerator.set_without_usb_driver(vec![orphan.clone()]);
+    let mut boxed: Box<dyn DeviceEnumerator> = Box::new(enumerator.clone());
+    assert_eq!(boxed.without_usb_driver(SCAN), Ok(vec![orphan]));
+    assert_eq!(boxed.devices(TransportKind::Bulk, SCAN), Ok(vec![]));
+    assert_eq!(enumerator.listings(), 1, "only the bulk list is counted");
+}

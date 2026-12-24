@@ -36,8 +36,8 @@ ip-eval.workspace = true
 ip-frame.workspace = true
 ip-model.workspace = true
 ip-overlay.workspace = true
-# Only the counter of the frames per second, with none of the drivers.
-ip-panels = { workspace = true, default-features = false }
+# The drivers of the USB panels, all families, and the counter of the frames per second.
+ip-panels.workspace = true
 ip-paths.workspace = true
 ip-platform.workspace = true
 ip-plugins.workspace = true
@@ -45,7 +45,7 @@ ip-render.workspace = true
 ip-sensors.workspace = true
 ip-store.workspace = true
 ip-ui.workspace = true
-# Only to list the devices (`--list-devices`).
+# The devices of the panels, and `--list-devices`.
 ip-transport = { workspace = true, features = ["bulk", "hid", "serial", "scsi"] }
 thiserror.workspace = true
 # Web images, over http and https with the TLS of the system, as ip-plugins.

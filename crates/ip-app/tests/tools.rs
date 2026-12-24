@@ -15,6 +15,7 @@ fn wiring(scratch: &Scratch, demo_sensors: bool) -> Wiring {
     Wiring {
         folders: folders(scratch),
         demo_sensors,
+        hardware: std::sync::Arc::new(common::Bench::default()),
         owns_process: false,
     }
 }

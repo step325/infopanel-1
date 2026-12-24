@@ -9,6 +9,7 @@ use crate::{DeviceEnumerator, DeviceInfo, Timeout, TransportError, TransportKind
 #[derive(Debug, Default)]
 struct Listing {
     devices: Vec<DeviceInfo>,
+    orphans: Vec<DeviceInfo>,
     faults: VecDeque<TransportError>,
     count: usize,
     clock: Option<FakeClock>,
@@ -40,6 +41,11 @@ impl FakeEnumerator {
         lock(&self.listing).devices = devices;
     }
 
+    /// Replaces the devices with no usable USB driver.
+    pub fn set_without_usb_driver(&self, devices: Vec<DeviceInfo>) {
+        lock(&self.listing).orphans = devices;
+    }
+
     /// Makes the next listing fail.
     pub fn fail_next(&self, error: TransportError) {
         lock(&self.listing).faults.push_back(error);
@@ -68,5 +74,9 @@ impl DeviceEnumerator for FakeEnumerator {
         }
         let devices = listing.devices.iter().filter(|d| d.kind == kind);
         Ok(devices.cloned().collect())
+    }
+
+    fn without_usb_driver(&mut self, _timeout: Timeout) -> Result<Vec<DeviceInfo>, TransportError> {
+        Ok(lock(&self.listing).orphans.clone())
     }
 }

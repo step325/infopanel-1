@@ -109,4 +109,12 @@ pub trait DeviceEnumerator: Send {
         kind: TransportKind,
         timeout: Timeout,
     ) -> Result<Vec<DeviceInfo>, TransportError>;
+
+    /// The USB devices connected that no program reaches over bulk, each with the
+    /// driver it has, for a search to say that one needs another driver. They are
+    /// in no [`DeviceEnumerator::devices`] list. Empty where the system does not
+    /// tell, which is everywhere but on Windows.
+    fn without_usb_driver(&mut self, _timeout: Timeout) -> Result<Vec<DeviceInfo>, TransportError> {
+        Ok(Vec::new())
+    }
 }

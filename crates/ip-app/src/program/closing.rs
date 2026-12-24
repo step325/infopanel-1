@@ -91,6 +91,8 @@ impl Program {
     /// Closes the windows and stops the threads.
     pub(super) fn stop(&mut self) {
         self.inbox = None;
+        // Before the drawing, which feeds them.
+        self.panels.shutdown();
         if let Some(windows) = self.windows.take() {
             windows.shutdown();
         }

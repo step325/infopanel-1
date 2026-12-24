@@ -69,6 +69,7 @@
 mod chart;
 mod color;
 mod compare;
+mod decode;
 mod decorate;
 mod error;
 mod fit;
@@ -87,6 +88,7 @@ mod text;
 
 pub use color::parse_color;
 pub use compare::{Comparison, compare};
+pub use decode::decode_picture;
 pub use decorate::{Decorations, FpsReading, Grid, ItemBounds, Selection};
 pub use error::RenderError;
 pub use fit::fit_to_panel;

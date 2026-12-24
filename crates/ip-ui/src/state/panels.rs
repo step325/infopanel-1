@@ -96,8 +96,11 @@ pub struct PanelStatus {
     pub frames_per_second: u32,
     /// Mean time of a frame, in milliseconds.
     pub frame_time_ms: u64,
-    /// Firmware version, for the panels that tell it (`BeadaPanel`).
+    /// Firmware version, for the panels that tell it (`BeadaPanel`, Jungle Leopard).
     pub firmware: Option<String>,
+    /// What the panel said of itself, shown when the pointer is on its name (the
+    /// ChiZhu Thermalright).
+    pub details: Option<String>,
     /// Why it is not running.
     pub problem: Option<PanelProblem>,
 }

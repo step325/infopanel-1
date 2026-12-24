@@ -42,9 +42,13 @@ impl Backend for Program {
         self.ask(request);
     }
 
-    /// The panels are not connected to the program yet.
-    fn panel_model(&self, _: PanelFamily, _: &str, _: &str) -> Option<PanelModelInfo> {
-        None
+    fn panel_model(
+        &self,
+        family: PanelFamily,
+        device_id: &str,
+        model: &str,
+    ) -> Option<PanelModelInfo> {
+        self.panel_shown(family, device_id, model)
     }
 
     fn monitors(&mut self) -> Vec<Monitor> {

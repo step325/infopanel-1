@@ -12,6 +12,7 @@ mod editing;
 mod engine;
 mod online;
 mod open;
+mod panels;
 mod places;
 mod round;
 mod saves;
@@ -34,6 +35,7 @@ use crate::hook::Keyboard;
 use crate::latest::Latest;
 use crate::logging::Log;
 use crate::mail::Mail;
+use crate::panels::Panels;
 use crate::publish::Publisher;
 use crate::saving::Debounce;
 use crate::service::Service;
@@ -66,6 +68,10 @@ pub struct Program {
     feed: Feed,
     studio: Studio,
     drawing: Service,
+    /// The USB panels.
+    panels: Panels,
+    /// When their state was last put in the page.
+    panels_told: Option<Instant>,
     sources: Option<Sources>,
     sensors: Arc<SensorStore>,
     history: Arc<History>,

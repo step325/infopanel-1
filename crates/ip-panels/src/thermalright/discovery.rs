@@ -36,7 +36,7 @@ pub(super) fn is_trofeo_hid(device: &DeviceInfo) -> bool {
             .is_some_and(|lengths| lengths.output >= REPORT_LENGTH)
 }
 
-fn is_bulk_of(device: &DeviceInfo, usb_id: UsbId) -> bool {
+pub(super) fn is_bulk_of(device: &DeviceInfo, usb_id: UsbId) -> bool {
     device.kind == TransportKind::Bulk && device.usb_id == Some(usb_id)
 }
 
@@ -57,13 +57,13 @@ pub(super) fn is_usblcd(device: &DeviceInfo) -> bool {
 }
 
 /// The `DeviceId` the C# gives a disk.
-fn disk_id(device: &DeviceInfo) -> String {
+pub(super) fn disk_id(device: &DeviceInfo) -> String {
     let part = |value: &Option<String>| value.clone().unwrap_or_default();
     let (vendor, product) = (part(&device.manufacturer), part(&device.product));
     format!(r"SCSI\{vendor}_{product}")
 }
 
-fn is_ali(device: &DeviceInfo) -> bool {
+pub(super) fn is_ali(device: &DeviceInfo) -> bool {
     let storage = |driver: &String| {
         STORAGE_DRIVERS
             .iter()

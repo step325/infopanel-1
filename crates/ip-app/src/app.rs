@@ -6,6 +6,7 @@ mod window;
 
 use std::ffi::OsString;
 use std::io::Write;
+use std::sync::Arc;
 use std::time::Duration;
 
 use ip_overlay::Overlays;
@@ -14,6 +15,7 @@ use ip_ui::AppState;
 
 use crate::AppError;
 use crate::cli::{Command, Options, USAGE, parse};
+use crate::panels::{Hardware, SystemHardware};
 use crate::program::Program;
 use crate::service::Cancel;
 use crate::session::Event;
@@ -32,6 +34,8 @@ pub struct Wiring {
     pub folders: AppFolders,
     /// Invented sensors instead of HWiNFO.
     pub demo_sensors: bool,
+    /// Where the USB panels are listed and opened.
+    pub hardware: Arc<dyn Hardware>,
     /// This is the process of the program: the log also goes to the console and panics
     /// are reported.
     pub owns_process: bool,
@@ -70,6 +74,7 @@ fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
         Ok(Wiring {
             folders: startup::folders(options.data_dir.as_deref())?,
             demo_sensors: options.demo_sensors,
+            hardware: Arc::new(SystemHardware),
             owns_process,
         })
     };

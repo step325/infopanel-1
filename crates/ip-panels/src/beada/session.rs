@@ -12,7 +12,7 @@ use super::{
     format_string, panel_link, status_link,
 };
 use crate::{
-    Cadence, ExitBudget, PanelDescription, PanelError, PanelSession, RepeatPolicy, RunContext,
+    Cadence, ExitBudget, PanelDescription, PanelError, PanelSession, RepeatPolicy, RunContext, Slot,
 };
 
 const WRITE_TIMEOUT: Timeout = Timeout::from_millis(2000);
@@ -62,10 +62,12 @@ impl BeadaSession {
     pub(super) fn open(
         mut bulk: Box<dyn BulkTransport>,
         brightness: u8,
+        identity: &Slot<BeadaPanelInfo>,
         context: RunContext<'_>,
     ) -> Result<Self, PanelError> {
         let info = query(bulk.as_mut(), WRITE_TIMEOUT)?
             .ok_or(PanelError::Handshake("no description of the panel"))?;
+        identity.set(info.clone());
         let description = describe(&info)?;
         let mut session = Self {
             bulk,

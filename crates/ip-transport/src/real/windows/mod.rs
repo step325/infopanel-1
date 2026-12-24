@@ -14,6 +14,6 @@ mod registry;
 
 #[cfg(feature = "scsi")]
 pub(crate) use ioctl::{io_control, storage_descriptor};
-pub(super) use list::list;
+pub(super) use list::{list, without_usb_driver};
 #[cfg(feature = "hid")]
 pub(super) use overlapped::Deadlined;

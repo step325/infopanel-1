@@ -89,6 +89,13 @@ pub struct Ms9132Found {
 }
 
 impl Ms9132Found {
+    /// Every name the bridge may have been saved by, for a list that compares
+    /// them after the search (the rule of [`Ms9132Found::is`]).
+    #[must_use]
+    pub fn names(&self) -> &[String] {
+        &self.names
+    }
+
     /// Whether the panel saved as `saved` is this bridge. Use this and not the
     /// equality with `device_id`: without serial numbers the name changes when
     /// the video driver is installed. A name that is the identifier of an

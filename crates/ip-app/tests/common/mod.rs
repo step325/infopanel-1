@@ -4,10 +4,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use ip_app::Hardware;
 use ip_app::app::Wiring;
 use ip_platform::AppFolders;
+use ip_transport::{DeviceEnumerator, DeviceOpener, FakeEnumerator, FakeOpener};
 
 /// The profile of the demo data folder.
 pub const DEMO: &str = "5f0c2b7a-1d34-4a8e-9b61-2c7d9e0a4f15";
@@ -107,7 +110,30 @@ pub fn wiring(scratch: &Scratch) -> Wiring {
     Wiring {
         folders: folders(scratch),
         demo_sensors: true,
+        hardware: Arc::new(Bench::default()),
         owns_process: false,
+    }
+}
+
+/// The USB devices as a test says, none unless it says so: never those of this
+/// computer.
+#[derive(Debug, Clone, Default)]
+pub struct Bench {
+    pub devices: FakeEnumerator,
+    pub opener: FakeOpener,
+}
+
+impl Hardware for Bench {
+    fn enumerator(&self) -> Box<dyn DeviceEnumerator> {
+        Box::new(self.devices.clone())
+    }
+
+    fn opener(&self) -> Box<dyn DeviceOpener> {
+        Box::new(self.opener.clone())
+    }
+
+    fn judges_drivers(&self) -> bool {
+        true
     }
 }
 

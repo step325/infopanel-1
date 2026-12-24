@@ -30,6 +30,7 @@ impl Program {
         self.rebind(state);
         self.read_sensors(state, now);
         self.after_editing(state);
+        self.run_panels(state, now);
         self.sync(state);
         self.warn_of_the_reads(state);
         self.exchange(state);

@@ -62,7 +62,10 @@ fn facts<M: Family>(
     let status = screen.state.panels.status.get(&key).cloned();
     let status = status.unwrap_or_default();
     let name = info.as_ref().map_or(model, |info| info.name.as_str());
-    ui.strong(name);
+    let title = ui.strong(super::shown_name(M::FAMILY, name));
+    if let Some(details) = &status.details {
+        title.on_hover_text(details);
+    }
     ui.label(text::place(&base.device_id, &base.device_location));
     if let Some(info) = &info {
         let mut size = text::dimensions(M::FAMILY, info.width, info.height);

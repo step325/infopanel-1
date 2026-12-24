@@ -70,6 +70,11 @@ impl DeviceEnumerator for SystemEnumerator {
         }
         within(timeout, move || list(kind))
     }
+
+    #[cfg(windows)]
+    fn without_usb_driver(&mut self, timeout: Timeout) -> Result<Vec<DeviceInfo>, TransportError> {
+        within(timeout, windows::without_usb_driver)
+    }
 }
 
 /// Opens the devices a [`SystemEnumerator`] lists.

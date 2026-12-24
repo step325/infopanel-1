@@ -31,7 +31,7 @@ mod pacing;
 mod prepared;
 #[cfg(any(feature = "ms9132", feature = "thermalright"))]
 mod siblings;
-#[cfg(any(feature = "jpeg-serial", feature = "ms9132"))]
+#[cfg(any(feature = "beada", feature = "jpeg-serial", feature = "ms9132"))]
 mod slot;
 mod threads;
 
@@ -75,6 +75,6 @@ pub use pacing::{Cadence, FpsCounter};
     feature = "turing-usb"
 ))]
 pub use prepared::SharedEncoder;
-#[cfg(any(feature = "jpeg-serial", feature = "ms9132"))]
+#[cfg(any(feature = "beada", feature = "jpeg-serial", feature = "ms9132"))]
 pub use slot::Slot;
 pub use threads::{PanelSet, PanelThread};

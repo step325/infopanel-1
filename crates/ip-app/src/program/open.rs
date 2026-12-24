@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::channel;
-use std::time::SystemTime;
+use std::time::{Instant, SystemTime};
 
 use ip_eval::Locale;
 use ip_model::{Profiles, Settings};
@@ -20,6 +20,7 @@ use crate::app::Wiring;
 use crate::hook::Keyboard;
 use crate::logging::Log;
 use crate::mail::{Inbox, Mail};
+use crate::panels::Panels;
 use crate::session::{Grip, Windows};
 
 /// What the program is made of at its start.
@@ -78,6 +79,7 @@ impl Program {
         program.windows = windows;
         program.grip = grip;
         program.made_up = made_up;
+        program.run_panels(&mut state, Instant::now());
         // Before the window: the overlays do not wait for it.
         program.sync(&state);
         program.warn_of_the_reads(&mut state);
@@ -108,7 +110,11 @@ impl Program {
             answers: answers.0.clone(),
             mail: mail.clone(),
         };
+        let frames = engine.feed.frames.clone();
+        let hardware = wiring.hardware.clone();
         Self {
+            panels: Panels::new(hardware, frames, log.clone(), mail.clone()),
+            panels_told: None,
             startup: startup_task(reply),
             keyboard: Keyboard::new(state.hotkey_listening()),
             inbox: Some(inbox.events),

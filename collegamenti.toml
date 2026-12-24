@@ -81,6 +81,21 @@ nome = "Interfaccia: titoli e testi delle famiglie"
 file = "crates/ip-ui/src/text/panels.rs"
 cerca = "PanelFamily::{valore} =>"
 
+[[concetto.consumatore]]
+nome = "Programma: quali pannelli salvati avviare"
+file = "crates/ip-app/src/panels/wanted/families.rs"
+cerca = "PanelFamily::{valore}"
+
+[[concetto.consumatore]]
+nome = "Programma: ricerca dei pannelli"
+file = "crates/ip-app/src/panels/search.rs"
+cerca = "PanelFamily::{valore} =>"
+
+[[concetto.consumatore]]
+nome = "Programma: modelli mostrati nella pagina"
+file = "crates/ip-app/src/panels/models.rs"
+cerca = "PanelFamily::{valore}"
+
 [[concetto]]
 id = "indirizzi_apribili"
 descrizione = "Indirizzi https che il programma propone di aprire (elenco di ip-platform; si apre ogni https ben formato)"

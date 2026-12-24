@@ -8,9 +8,12 @@
 mod tr;
 
 use ip_panels::PanelError;
-use ip_panels::thermalright::discover;
+use ip_panels::thermalright::{discover, misdriven, saved_names};
 use ip_transport::{ReportLengths, TransportKind, UsbId};
-use tr::{Bench, bulk_at, bulk_info, connect, hid_info, open, opened_paths, saved_at};
+use tr::{
+    Bench, DISK_PATH, bulk_at, bulk_info, connect, hid_info, open, opened_paths, saved_at,
+    scsi_disk,
+};
 
 #[test]
 fn two_trofeo_alike_are_told_apart_by_their_saved_path() {
@@ -113,4 +116,61 @@ fn the_search_lists_every_panel_apart() {
         found,
         [bulk("usb-1"), bulk("usb-2"), hid("hid-1"), hid("hid-2")]
     );
+}
+
+/// What `UsbPanelsPage` saves of a panel found (`ThermalrightPanelHelper.cs`
+/// 141-189): the synthetic identifier of a HID panel and of a disk, and their
+/// path as the place; a bulk panel keeps its identifier and position.
+#[test]
+fn a_found_panel_is_saved_by_the_names_the_original_gives() {
+    let chizhu = UsbId::new(0x87ad, 0x70db);
+    let mut bulk = bulk_info(r"USB\VID_87AD&PID_70DB\A", "usb-1", chizhu);
+    bulk.location = Some("Port_#0001.Hub_#0002".to_owned());
+    let pair = |id: &str, place: &str| (id.to_owned(), place.to_owned());
+    assert_eq!(
+        saved_names(&bulk),
+        pair(r"USB\VID_87AD&PID_70DB\A", "Port_#0001.Hub_#0002")
+    );
+    assert_eq!(
+        saved_names(&hid_info("hid-7")),
+        pair(r"HID\VID_0416&PID_5302", "hid-7")
+    );
+    let disk = scsi_disk(DISK_PATH, "USBLCD", "Panel");
+    assert_eq!(saved_names(&disk), pair(r"SCSI\USBLCD_Panel", DISK_PATH));
+}
+
+/// UI-76: the C# warns of a bulk panel whose driver is not WinUSB
+/// (`CheckDriverService`); those no raw driver serves are told too.
+#[test]
+fn a_panel_with_another_driver_than_winusb_is_told() {
+    let chizhu = UsbId::new(0x87ad, 0x70db);
+    let ly = UsbId::new(0x0416, 0x5408);
+    let driven = |path: &str, id: UsbId, driver: Option<&str>| {
+        let mut info = bulk_info(path, path, id);
+        info.driver = driver.map(str::to_owned);
+        info
+    };
+    let bench = Bench::chizhu(None);
+    connect(
+        &bench,
+        vec![
+            driven("good", chizhu, Some("WINUSB")),
+            driven("libusb", chizhu, Some("libusbK")),
+            driven("unsaid", chizhu, None),
+            // Another panel of the same vendor, not one driven over bulk.
+            driven("trofeo", UsbId::new(0x0416, 0x5302), Some("libusb0")),
+        ],
+    );
+    bench.enumerator.set_without_usb_driver(vec![
+        driven("bare", ly, None),
+        driven("disk", UsbId::new(0x0416, 0x5406), Some("USBSTOR")),
+        driven("other", UsbId::new(0x1234, 0x0001), None),
+    ]);
+    let told: Vec<_> = misdriven(&mut bench.links())
+        .unwrap()
+        .into_iter()
+        .map(|(info, driver)| (info.path, driver))
+        .collect();
+    let row = |path: &str, driver: &str| (path.to_owned(), driver.to_owned());
+    assert_eq!(told, [row("libusb", "libusbK"), row("bare", "none")]);
 }

@@ -14,7 +14,7 @@ use crate::startup::Mode;
 const KEPT_PICTURES: usize = 64;
 
 impl Program {
-    /// Publishes the profiles somebody looks at and makes the overlay windows those of
+    /// Publishes the profiles somebody looks at or a panel shows, and makes the overlay windows those of
     /// the active ones (CFG-29).
     pub(super) fn sync(&mut self, state: &AppState) {
         let known: Vec<Profile> = state.known_profiles().cloned().collect();
@@ -23,6 +23,7 @@ impl Program {
         // No program is watched yet: one bound to a program is never in front.
         let rules = ProgramRules::from(&state.settings);
         let visible = visible_profiles(&known, None, rules);
+        let fed = self.panels.profiles();
         let mut shown = Vec::new();
         for profile in &known {
             let guid = profile.guid;
@@ -36,11 +37,13 @@ impl Program {
             }
             let looked_at =
                 state.wanted_canvas() == Some(guid) || state.wanted_previews().contains(&guid);
-            if !open && !looked_at {
+            // A panel shows its profile whether or not it has a window.
+            let drawn = open || fed.contains(&guid);
+            if !drawn && !looked_at {
                 continue;
             }
-            // Only the start of a window may move a damaged file aside.
-            let mode = if open { Mode::Run } else { Mode::Tool };
+            // Only the start of a window or of a panel may move a damaged file aside.
+            let mode = if drawn { Mode::Run } else { Mode::Tool };
             let session = state.sessions.get(&guid);
             let stale = self.publisher.publish(&state.store, session, profile, mode);
             self.studio.lock().stale.extend(stale);

@@ -129,6 +129,7 @@ impl Machine {
         Wiring {
             folders: self.folders.clone(),
             demo_sensors: true,
+            hardware: std::sync::Arc::new(crate::common::Bench::default()),
             owns_process: false,
         }
     }
