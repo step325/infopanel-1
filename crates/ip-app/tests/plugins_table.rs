@@ -25,7 +25,7 @@ fn inked(seen: &Seen, rows: std::ops::Range<usize>) -> bool {
     let picture = seen.picture();
     let (data, stride) = (picture.data(), picture.stride());
     let lines = rows.map(|y| &data[y * stride..y * stride + 80 * 4]);
-    let mut pixels = lines.flat_map(|line| line.chunks_exact(4));
+    let mut pixels = lines.flat_map(|line| line.as_chunks::<4>().0);
     pixels.any(|pixel| pixel[..3].iter().any(|&part| part > 100))
 }
 

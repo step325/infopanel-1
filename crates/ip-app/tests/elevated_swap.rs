@@ -67,11 +67,14 @@ fn found(root: &Path, local: &str, asked: Option<&str>) -> AppFolders {
     folders
 }
 
-/// The whole program, asked to end as soon as its windows are there.
-fn run(folders: AppFolders) -> Result<(), AppError> {
+/// The whole program, asked to end once its windows are there and `open` has run.
+fn run(folders: AppFolders, open: impl FnOnce() + Send + 'static) -> Result<(), AppError> {
     let events = mailbox();
     let quit = events.0.clone();
-    let windows = fake_windows(move |_| quit.send(Event::Quit).unwrap_or_default());
+    let windows = fake_windows(move |_| {
+        open();
+        quit.send(Event::Quit).unwrap_or_default();
+    });
     let wiring = Wiring {
         folders,
         demo_sensors: true,
@@ -104,7 +107,7 @@ fn swapped(root: &Path, folders: AppFolders, target: &str) {
         symlink(to, evil).unwrap();
         drop(held);
     });
-    let ran = run(folders);
+    let ran = run(folders, || {});
     swap.join().unwrap();
     match ran {
         Err(AppError::Store(StoreError::LinkInTheWay(at))) => assert_eq!(at, data),
@@ -136,13 +139,20 @@ fn nothing_is_made_where_the_variable_of_the_user_is_swapped_to_lead() {
 }
 
 #[test]
-fn the_number_of_the_process_is_written_beside_the_data_folder() {
+fn the_number_of_the_process_is_beside_the_data_folder_while_the_program_runs() {
     let scratch = Scratch::new();
     let root = scratch.path();
     fs::create_dir_all(root.join("user/evil/data")).unwrap();
     let folders = found(root, "local", Some("user/evil/data"));
-    fs::write(root.join("user/evil/data.pid"), "1").unwrap();
-    run(folders).unwrap();
-    let written = fs::read_to_string(root.join("user/evil/data.pid")).unwrap();
-    assert_eq!(written, std::process::id().to_string());
+    let beside = root.join("user/evil/data.pid");
+    fs::write(&beside, "1").unwrap();
+    let (tell, told) = std::sync::mpsc::channel();
+    let at = beside.clone();
+    let read = move || {
+        tell.send(fs::read_to_string(at).unwrap_or_default())
+            .unwrap_or_default()
+    };
+    run(folders, read).unwrap();
+    assert_eq!(told.recv().unwrap(), std::process::id().to_string());
+    assert!(!beside.exists());
 }
