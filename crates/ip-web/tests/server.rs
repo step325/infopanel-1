@@ -143,3 +143,19 @@ fn connections_beyond_the_limit_are_turned_away() {
     std::thread::sleep(Duration::from_millis(200));
     assert_eq!(get(server.local_addr(), "/").status, 200);
 }
+
+/// The listening thread rests between two looks: a new connection must not pay much
+/// for it. The median, so that a busy machine does not decide.
+#[test]
+fn a_new_connection_is_taken_soon() {
+    let server = start(&Source::with(&[]));
+    let mut taken: Vec<Duration> = (0..41)
+        .map(|_| {
+            let started = Instant::now();
+            assert_eq!(get(server.local_addr(), "/").status, 200);
+            started.elapsed()
+        })
+        .collect();
+    taken.sort();
+    assert!(taken[20] < Duration::from_millis(18), "{:?}", taken[20]);
+}

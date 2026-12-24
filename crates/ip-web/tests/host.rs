@@ -29,7 +29,7 @@ fn start(source: &Arc<Source>) -> Server {
         ..WebServerSettings::default()
     };
     let options = ServerOptions {
-        allowed_hosts: vec!["Panel.Home.Lan".to_owned()],
+        allowed_hosts: vec!["Panel.Home.Lan".to_owned(), "dotted.lan.".to_owned()],
         ..ServerOptions::default()
     };
     let jpeg = Box::new(Jpeg::default());
@@ -67,6 +67,9 @@ fn addresses_localhost_and_allowed_names_are_served() {
         ("LocalHost.:65535", 200),
         ("panel.home.lan", 200),
         ("PANEL.HOME.LAN:8080", 200),
+        ("panel.home.lan.", 200),
+        ("dotted.lan", 200),
+        ("Dotted.Lan.:80", 200),
     ]);
 }
 
@@ -80,6 +83,7 @@ fn other_names_are_forbidden() {
         ("localhost..", 403),
         ("127.1", 403),
         ("sub.panel.home.lan", 403),
+        ("panel.home.lan..", 403),
         ("x", 403),
     ]);
 }
@@ -140,4 +144,34 @@ fn a_refused_host_gets_a_hint_and_nothing_of_the_source() {
     assert_eq!(source.listed.load(Ordering::SeqCst), 0);
     assert_eq!(source.asked.load(Ordering::SeqCst), 0);
     assert_eq!(source.rated.load(Ordering::SeqCst), 0);
+}
+
+/// The authority of a target in absolute form is what counts for HTTP (RFC 9112,
+/// 3.2.2), and the original refuses one that `Host` does not repeat.
+#[test]
+fn an_absolute_target_must_name_the_host_it_was_sent_to() {
+    let source = one_profile();
+    let server = start(&source);
+    let cases = [
+        ("http://127.0.0.1/0/image", "127.0.0.1", 200),
+        ("http://LocalHost:80/0/image", "localhost:80", 200),
+        ("https://panel.home.lan/0", "PANEL.home.lan", 200),
+        ("http://evil.example/0/image", "127.0.0.1", 400),
+        ("http://127.0.0.1:81/0/image", "127.0.0.1", 400),
+        ("http://127.0.0.1/0/image", "127.0.0.1:80", 400),
+        ("http://u@evil.example:x/0", "127.0.0.1", 400),
+        ("http://u@127.0.0.1/0", "127.0.0.1", 400),
+        ("http://127.0.0.1/0", "evil.example", 403),
+    ];
+    for (target, host, wanted) in cases {
+        let line = format!("Host: {host}\r\n");
+        let answer = ask(server.local_addr(), target, "1.1", &line);
+        assert_eq!(answer.status, wanted, "{target} with Host: {host}");
+    }
+    let asked = source.asked.load(Ordering::SeqCst);
+    for target in ["http://127.0.0.1/0/image", "http://evil.example/0/image"] {
+        let answer = ask(server.local_addr(), target, "1.0", "");
+        assert_eq!(answer.status, 400, "HTTP/1.0 {target}");
+    }
+    assert_eq!(source.asked.load(Ordering::SeqCst), asked);
 }

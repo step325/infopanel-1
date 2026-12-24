@@ -40,20 +40,30 @@ fn format(query: &str) -> Option<ImageFormat> {
     }
 }
 
+/// The authority of a target in absolute form, and what follows it.
+fn absolute(target: &str) -> Option<(&str, &str)> {
+    let rest = target
+        .strip_prefix("http://")
+        .or_else(|| target.strip_prefix("https://"))?;
+    let end = rest.find(['/', '?']).unwrap_or(rest.len());
+    Some(rest.split_at(end))
+}
+
+/// The server a target in absolute form names; an empty one leads nowhere.
+pub(crate) fn authority(target: &str) -> Option<&str> {
+    let (authority, _) = absolute(target)?;
+    (!authority.is_empty()).then_some(authority)
+}
+
 /// Path and query, without the `http://authority` that a client set up with an HTTP
 /// proxy puts in front of them. None when the authority is empty.
 fn split(target: &str) -> Option<(&str, &str)> {
-    let absolute = target
-        .strip_prefix("http://")
-        .or_else(|| target.strip_prefix("https://"));
-    let Some(rest) = absolute else {
+    let Some((authority, after)) = absolute(target) else {
         return Some(target.split_once('?').unwrap_or((target, "")));
     };
-    let end = rest.find(['/', '?']).unwrap_or(rest.len());
-    let after = &rest[end..];
     let (path, query) = after.split_once('?').unwrap_or((after, ""));
     let path = if path.is_empty() { "/" } else { path };
-    (end > 0).then_some((path, query))
+    (!authority.is_empty()).then_some((path, query))
 }
 
 /// Like ASP.NET Core, one trailing slash and the case of `image` do not matter.

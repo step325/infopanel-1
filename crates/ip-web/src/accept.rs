@@ -13,7 +13,7 @@ use crate::site::Site;
 
 /// How long the listening thread rests when there is nobody to take: the most that a
 /// new connection, or a stop, waits for it.
-const PAUSE: Duration = Duration::from_millis(25);
+const PAUSE: Duration = Duration::from_millis(10);
 
 /// Runs until the connections are cut. The port is free when it returns; the threads
 /// of the connections may still be at work.

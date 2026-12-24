@@ -26,6 +26,12 @@ impl Host {
         }
     }
 
+    /// Whether `Host` repeats the authority of a target in absolute form, which HTTP
+    /// puts ahead of it: the two must not tell different stories.
+    pub(crate) fn repeats(&self, authority: &str) -> bool {
+        matches!(self, Self::One(value) if value.eq_ignore_ascii_case(authority.as_bytes()))
+    }
+
     /// Whether the request is to be answered. A client of HTTP/1.0 may give no `Host`:
     /// no browser is one, so rebinding does not come that way.
     pub(crate) fn check(&self, old_protocol: bool, allowed: &[String]) -> Result<(), Status> {
@@ -74,8 +80,15 @@ fn port(text: &str) -> bool {
 }
 
 fn accepted(word: &str, allowed: &[String]) -> bool {
-    let local = word.strip_suffix('.').unwrap_or(word);
+    let name = undotted(word);
     word.parse::<Ipv4Addr>().is_ok()
-        || local.eq_ignore_ascii_case("localhost")
-        || allowed.iter().any(|name| name.eq_ignore_ascii_case(word))
+        || name.eq_ignore_ascii_case("localhost")
+        || allowed
+            .iter()
+            .any(|other| undotted(other).eq_ignore_ascii_case(name))
+}
+
+/// A name with its final dot, the one of the root, is the same name.
+fn undotted(name: &str) -> &str {
+    name.strip_suffix('.').unwrap_or(name)
 }

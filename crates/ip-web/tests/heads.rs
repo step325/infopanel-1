@@ -100,3 +100,14 @@ fn too_many_blank_lines_are_refused_before_any_request() {
     assert_eq!(client.answer(false).unwrap().status, 400);
     assert!(client.closed());
 }
+
+/// The bound is in bytes: 512 empty lines are the last taken, one byte more is not.
+#[test]
+fn blank_lines_are_taken_up_to_their_bound_exactly() {
+    let server = start(&Source::with(&[]));
+    let request = lines(1);
+    let last = after_blanks(512, &request);
+    assert_eq!(status(server.local_addr(), &last), 200);
+    let first_refused = format!("\n{last}");
+    assert_eq!(status(server.local_addr(), &first_refused), 400);
+}

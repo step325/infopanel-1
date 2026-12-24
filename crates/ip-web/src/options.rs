@@ -9,6 +9,6 @@ pub struct ServerOptions {
     pub limits: Limits,
     /// Names, without a port, that a request may give in `Host` besides an IP address
     /// and `localhost`: a name of one's own, or that of a proxy. Compared without
-    /// regard to case, with no wildcards.
+    /// regard to case or to a final dot, with no wildcards.
     pub allowed_hosts: Vec<String>,
 }

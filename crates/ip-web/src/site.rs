@@ -8,7 +8,7 @@ use crate::cache::{Kept, Pictures, lock};
 use crate::registry::Connections;
 use crate::request::Request;
 use crate::response::{Response, Status};
-use crate::route::{ImageFormat, Route, route};
+use crate::route::{ImageFormat, Route, authority, route};
 use crate::{PanelSource, pages, picture};
 
 const FORBIDDEN_HOST: &str =
@@ -45,15 +45,8 @@ impl Site {
             return Response::empty(Status::Unavailable);
         }
         // Ahead of everything a request can ask for.
-        let host = request
-            .host
-            .check(request.old_protocol, &self.allowed_hosts);
-        match host {
-            Ok(()) => {}
-            Err(Status::Forbidden) => {
-                return Response::explained(Status::Forbidden, FORBIDDEN_HOST);
-            }
-            Err(status) => return Response::empty(status),
+        if let Some(refusal) = self.misdirected(request) {
+            return refusal;
         }
         let route = route(&request.target);
         if route == Route::NotFound {
@@ -72,6 +65,20 @@ impl Site {
             Route::BadFormat => Response::empty(Status::BadRequest),
             Route::Viewer(_) | Route::NotFound => Response::empty(Status::NotFound),
         }
+    }
+
+    /// The answer to a request that was not meant for this server, None if it was.
+    fn misdirected(&self, request: &Request) -> Option<Response> {
+        let host = &request.host;
+        match host.check(request.old_protocol, &self.allowed_hosts) {
+            Ok(()) => {}
+            Err(Status::Forbidden) => {
+                return Some(Response::explained(Status::Forbidden, FORBIDDEN_HOST));
+            }
+            Err(status) => return Some(Response::empty(status)),
+        }
+        let other = authority(&request.target).is_some_and(|named| !host.repeats(named));
+        other.then(|| Response::empty(Status::BadRequest))
     }
 
     fn viewer(&self) -> Response {

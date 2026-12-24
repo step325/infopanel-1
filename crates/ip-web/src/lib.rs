@@ -9,7 +9,8 @@
 //!
 //! A request is answered only if its `Host` is an IP address, `localhost` or one of
 //! [`ServerOptions::allowed_hosts`], so that a web page cannot read the panel by
-//! making a name of its own resolve to this computer.
+//! making a name of its own resolve to this computer. A target in absolute form must
+//! name that same `Host`.
 //!
 //! Nothing is drawn here: the profiles and their latest frames come from a
 //! [`PanelSource`], the JPEG encoder from whoever starts the [`Server`], and no path

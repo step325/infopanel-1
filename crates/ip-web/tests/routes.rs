@@ -29,10 +29,8 @@ const DIFFERENT: &[(&str, &str, u16)] = &[
     ("HEAD", "/0", 200),
     ("HEAD", "/0/image", 200),
     ("HEAD", "/99/image", 404),
-    // The scheme of the absolute form in lower case only. Its authority, which the
-    // original compares with the Host header, is not looked at: Host is checked alone.
+    // The scheme of the absolute form in lower case only.
     ("GET", "HTTP://127.0.0.1/0", 404),
-    ("GET", "http://other/0", 200),
     ("GET", "http://127.0.0.1/0/image?format=xyz", 400),
     // Paths are taken as written: the original decodes them and resolves dots.
     ("GET", "/0/%69mage", 404),
@@ -133,8 +131,8 @@ fn no_path_reaches_a_file() {
         "/0/../../etc/passwd",
         "/..%2f..%2fetc%2fpasswd",
         "/index.html",
-        "http://x/../Cargo.toml",
-        "http://x/index.html",
+        "http://127.0.0.1/../Cargo.toml",
+        "http://127.0.0.1/index.html",
         "http:///0",
         "*",
     ];
