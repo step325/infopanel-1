@@ -1,18 +1,127 @@
 //! A panic while a profile is drawn costs that frame, not the drawing of the others, and
-//! is told. A profile that panics at every try is given up, its window staying as it
-//! was, until something of it changes.
+//! is told. A profile that panics at every try, or often, is given up, its window staying
+//! as it was, until something of what it shows changes.
 
-use std::collections::HashMap;
-use std::panic::{self, AssertUnwindSafe};
+use std::any::Any;
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
+use std::time::Duration;
 
-use ip_model::Guid;
+use ip_model::{Guid, Profile};
+
+use crate::crash::caught;
+use crate::scenes::Scene;
 
 /// Panics in a row of one profile before it is no longer drawn.
-const TRIES: u32 = 3;
+const IN_A_ROW: u32 = 3;
+/// Panics of one profile within [`WITHIN`], good frames between them or not, before it
+/// is no longer drawn.
+const IN_ALL: usize = 10;
+const WITHIN: Duration = Duration::from_secs(600);
+/// The least time between two lines in the log about one profile.
+const TOLD_EVERY: Duration = Duration::from_secs(60);
 
-/// The panics in a row of each profile, and what it was drawn from then.
-pub(super) struct Panics<T>(HashMap<Guid, (Arc<T>, u32)>);
+pub(super) trait SameDrawing {
+    /// Whether what is drawn from `other` is what is drawn from this one.
+    fn same_drawing(&self, other: &Self) -> bool;
+}
+
+impl SameDrawing for Scene {
+    /// Where the window is does not change what is in it.
+    fn same_drawing(&self, other: &Self) -> bool {
+        let moved = Profile {
+            target_window: self.profile.target_window.clone(),
+            window_x: self.profile.window_x,
+            window_y: self.profile.window_y,
+            ..other.profile.clone()
+        };
+        Arc::ptr_eq(&self.items, &other.items) && self.profile == moved
+    }
+}
+
+/// What a try to draw came to.
+pub(super) struct Outcome {
+    /// What `draw` changed is not to be trusted.
+    pub(super) panicked: bool,
+    /// A line for the log.
+    pub(super) say: Option<String>,
+}
+
+/// The tries of one profile with what it shows now.
+#[derive(Default)]
+struct Tries {
+    in_a_row: u32,
+    /// When the latest panics were.
+    recent: VecDeque<Duration>,
+    given_up: bool,
+}
+
+impl Tries {
+    fn failed(&mut self, now: Duration) {
+        self.in_a_row += 1;
+        self.recent.push_back(now);
+        while self.recent.front().is_some_and(|&at| at + WITHIN <= now) {
+            self.recent.pop_front();
+        }
+        self.given_up = self.in_a_row >= IN_A_ROW || self.recent.len() >= IN_ALL;
+    }
+}
+
+/// What was told of one profile, whatever it showed.
+#[derive(Default)]
+struct Told {
+    panics: u64,
+    /// How many of them the latest line counted.
+    counted: u64,
+    at: Option<Duration>,
+    reported: bool,
+    /// What the latest panic said.
+    why: String,
+}
+
+impl Told {
+    fn failed(&mut self, failure: &(dyn Any + Send), report: Option<String>) {
+        self.panics += 1;
+        let said = failure.downcast_ref::<&str>().copied();
+        let said = said.or_else(|| failure.downcast_ref::<String>().map(String::as_str));
+        self.why = said.unwrap_or("no message").to_owned();
+        if let Some(report) = report {
+            self.reported = true;
+            self.why = format!("{}; {report}", self.why);
+        }
+    }
+
+    /// The line that is due: the first panic at once, then at most one a minute.
+    fn line(&mut self, now: Duration, given_up: bool) -> Option<String> {
+        let soon = self.at.is_some_and(|at| now < at + TOLD_EVERY);
+        if soon || self.panics == self.counted {
+            return None;
+        }
+        let first = self.at.is_none();
+        (self.at, self.counted) = (Some(now), self.panics);
+        let why = &self.why;
+        if first {
+            let limits = format!("{IN_A_ROW} panics in a row or {IN_ALL} in 10 minutes");
+            return Some(format!("drawing failed, given up after {limits}: {why}"));
+        }
+        let state = if given_up {
+            "given up, its window stays as it is"
+        } else {
+            "still tried"
+        };
+        let panics = self.panics;
+        Some(format!("drawing failed {panics} times, {state}: {why}"))
+    }
+}
+
+struct Watched<T> {
+    scene: Arc<T>,
+    tries: Tries,
+    told: Told,
+}
+
+/// The panics of each profile.
+pub(super) struct Panics<T>(HashMap<Guid, Watched<T>>);
 
 impl<T> Default for Panics<T> {
     fn default() -> Self {
@@ -20,95 +129,43 @@ impl<T> Default for Panics<T> {
     }
 }
 
-impl<T> Panics<T> {
-    /// Draws a profile with `draw` from `scene`, unless that was given up. After a panic
-    /// it gives what to tell, and what `draw` changed is not to be trusted.
+impl<T: SameDrawing> Panics<T> {
+    /// Draws a profile with `draw` from `scene`, unless that was given up. `now` is the
+    /// time since any fixed moment.
     pub(super) fn guard(
         &mut self,
         profile: Guid,
         scene: &Arc<T>,
+        now: Duration,
         draw: impl FnOnce(),
-    ) -> Option<String> {
-        let held = self.0.get(&profile);
-        let held = held.filter(|(of, _)| Arc::ptr_eq(of, scene));
-        let count = held.map_or(0, |&(_, count)| count);
-        if count >= TRIES {
-            return None;
+    ) -> Outcome {
+        let watched = self.0.entry(profile).or_insert_with(|| Watched {
+            scene: Arc::clone(scene),
+            tries: Tries::default(),
+            told: Told::default(),
+        });
+        if !Arc::ptr_eq(&watched.scene, scene) {
+            if !watched.scene.same_drawing(scene) {
+                watched.tries = Tries::default();
+            }
+            watched.scene = Arc::clone(scene);
         }
-        let Err(failure) = panic::catch_unwind(AssertUnwindSafe(draw)) else {
-            self.0.remove(&profile);
-            return None;
-        };
-        let count = count + 1;
-        self.0.insert(profile, (Arc::clone(scene), count));
-        let said = failure.downcast_ref::<&str>().copied();
-        let said = said.or_else(|| failure.downcast_ref::<String>().map(String::as_str));
-        let next = if count < TRIES {
-            "tried again"
-        } else {
-            "given up, its window stays as it is"
-        };
-        let said = said.unwrap_or("no message");
-        Some(format!(
-            "drawing failed ({count} of {TRIES}), {next}: {said}"
-        ))
+        let mut panicked = false;
+        if !watched.tries.given_up {
+            let (drawn, report) = caught(!watched.told.reported, draw);
+            match drawn {
+                Ok(()) => watched.tries.in_a_row = 0,
+                Err(failure) => {
+                    panicked = true;
+                    watched.tries.failed(now);
+                    watched.told.failed(failure.as_ref(), report);
+                }
+            }
+        }
+        let say = watched.told.line(now, watched.tries.given_up);
+        Outcome { panicked, say }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    #![allow(clippy::panic)]
-
-    use std::sync::Arc;
-
-    use ip_model::Guid;
-
-    use super::{Panics, TRIES};
-
-    #[test]
-    fn a_panic_is_told_and_after_a_few_the_profile_is_no_longer_drawn() {
-        let (bad, good) = (Guid::from_bytes([1; 16]), Guid::from_bytes([2; 16]));
-        let scene = Arc::new(());
-        let mut panics = Panics::default();
-        let mut drawn = 0;
-        for _ in 0..TRIES {
-            let told = panics.guard(bad, &scene, || {
-                drawn += 1;
-                panic!("boom");
-            });
-            assert!(told.is_some_and(|told| told.contains("boom")));
-        }
-        assert_eq!(panics.guard(bad, &scene, || drawn += 1), None);
-        assert_eq!(drawn, TRIES);
-        assert_eq!(panics.guard(good, &scene, || drawn += 1), None);
-        assert_eq!(drawn, TRIES + 1);
-    }
-
-    #[test]
-    fn only_panics_in_a_row_count() {
-        let profile = Guid::from_bytes([1; 16]);
-        let scene = Arc::new(());
-        let mut panics = Panics::default();
-        let mut drawn = 0;
-        for _ in 0..2 * TRIES {
-            panics.guard(profile, &scene, || panic!("boom"));
-            panics.guard(profile, &scene, || drawn += 1);
-        }
-        assert_eq!(drawn, 2 * TRIES);
-    }
-
-    #[test]
-    fn a_profile_given_up_is_drawn_again_from_a_new_scene() {
-        let profile = Guid::from_bytes([1; 16]);
-        let (old, new) = (Arc::new(0), Arc::new(0));
-        let mut panics = Panics::default();
-        for _ in 0..TRIES {
-            panics.guard(profile, &old, || panic!("boom"));
-        }
-        let mut drawn = false;
-        let told = panics.guard(profile, &new, || panic!("still"));
-        assert!(told.is_some_and(|told| told.contains("(1 of 3)")));
-        assert_eq!(panics.guard(profile, &new, || drawn = true), None);
-        assert!(drawn);
-    }
-}
+mod tests;

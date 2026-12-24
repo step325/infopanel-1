@@ -40,10 +40,6 @@ impl Reports {
         self.once(log, format!("{profile:?} cannot be drawn: {error}"));
     }
 
-    pub(super) fn panic(&mut self, log: &Log, profile: &str, why: &str) {
-        self.once(log, format!("{profile:?}: {why}"));
-    }
-
     /// The renderer tells each failed load once: all of them are written.
     pub(super) fn images(&mut self, log: &Log, errors: Vec<ImageLoadError>) {
         for error in errors {

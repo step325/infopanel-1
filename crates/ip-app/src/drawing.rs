@@ -116,9 +116,12 @@ impl Painting {
                     continue;
                 };
                 let draw = || self.draw(&mut renderer, &scene, now, &mut said);
-                if let Some(why) = panics.guard(profile, &scene, draw) {
-                    // Once: a profile that panics now and then would fill the log.
-                    said.panic(&self.log, &scene.profile.name, &why);
+                let outcome = panics.guard(profile, &scene, now, draw);
+                if let Some(why) = outcome.say {
+                    let name = &scene.profile.name;
+                    self.log.error("drawing", &format!("{name:?}: {why}"));
+                }
+                if outcome.panicked {
                     // The panic may have left it half changed.
                     renderer = fresh();
                 }
