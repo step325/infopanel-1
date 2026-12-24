@@ -1,0 +1,106 @@
+use eframe::egui::ViewportCommand as Command;
+use ip_model::InterfaceSettings;
+
+use super::{Facts, Window};
+use crate::state::WindowRequest;
+
+fn settings(to_tray: bool, close_to_minimize: bool, start_minimized: bool) -> InterfaceSettings {
+    InterfaceSettings {
+        minimize_to_tray: to_tray,
+        close_to_minimize,
+        start_minimized,
+        ..InterfaceSettings::default()
+    }
+}
+
+const MINIMIZED: Facts = Facts {
+    close_requested: false,
+    minimized: true,
+    maximized: false,
+    size: None,
+};
+
+const CLOSING: Facts = Facts {
+    close_requested: true,
+    minimized: false,
+    maximized: false,
+    size: None,
+};
+
+#[test]
+fn minimizing_hides_only_with_a_notification_icon() {
+    let settings = settings(true, false, false);
+    let mut window = Window::default();
+    assert!(window.update(MINIMIZED, &settings, false, None).is_empty());
+    let mut window = Window::default();
+    let commands = window.update(MINIMIZED, &settings, true, None);
+    assert_eq!(commands, [Command::Visible(false)]);
+    assert!(window.hidden());
+    // Once: the next frame says nothing more.
+    assert!(window.update(MINIMIZED, &settings, true, None).is_empty());
+}
+
+#[test]
+fn closing_minimizes_when_asked_to() {
+    let mut window = Window::default();
+    let commands = window.update(CLOSING, &settings(true, true, false), true, None);
+    assert_eq!(commands, [Command::CancelClose, Command::Minimized(true)]);
+    let mut window = Window::default();
+    let plain = settings(true, false, false);
+    assert!(window.update(CLOSING, &plain, true, None).is_empty());
+}
+
+#[test]
+fn exit_closes_for_good() {
+    let settings = settings(true, true, false);
+    let mut window = Window::default();
+    let exit = Some(WindowRequest::Exit);
+    let commands = window.update(Facts::default(), &settings, true, exit);
+    assert_eq!(commands, [Command::Close]);
+    assert!(window.update(CLOSING, &settings, true, None).is_empty());
+}
+
+#[test]
+fn it_starts_minimized_once() {
+    let settings = settings(true, false, true);
+    let mut window = Window::default();
+    let commands = window.update(Facts::default(), &settings, true, None);
+    assert_eq!(commands, [Command::Minimized(true)]);
+    let commands = window.update(Facts::default(), &settings, true, None);
+    assert!(commands.is_empty());
+}
+
+#[test]
+fn open_brings_a_hidden_window_back_and_it_stays() {
+    let settings = settings(true, false, false);
+    let mut window = Window::default();
+    window.update(MINIMIZED, &settings, true, None);
+    let show = Some(WindowRequest::Show);
+    let commands = window.update(MINIMIZED, &settings, true, show);
+    assert_eq!(
+        commands,
+        [
+            Command::Visible(true),
+            Command::Minimized(false),
+            Command::Focus
+        ]
+    );
+    assert!(!window.hidden());
+    assert!(window.update(MINIMIZED, &settings, true, None).is_empty());
+}
+
+#[test]
+fn only_the_size_of_a_normal_window_is_remembered() {
+    let mut settings = InterfaceSettings::default();
+    let window = Window::default();
+    let size = |width, height, maximized| Facts {
+        maximized,
+        size: Some([width, height]),
+        ..Facts::default()
+    };
+    assert!(!window.remember(size(1000.0, 500.0, false), &mut settings));
+    assert!(!window.remember(size(1000.0, 700.0, true), &mut settings));
+    assert!(!window.remember(size(1300.0, 900.0, false), &mut settings));
+    assert!(window.remember(size(1000.0, 700.0, false), &mut settings));
+    assert_eq!((settings.ui_width, settings.ui_height), (1000.0, 700.0));
+}

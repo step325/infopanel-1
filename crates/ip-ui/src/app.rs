@@ -1,0 +1,168 @@
+//! The application: one round asks the program for news, keeps the window as the
+//! settings say, draws the page and tells what changed.
+
+mod menu;
+mod view;
+
+use eframe::egui::{CentralPanel, Context, Theme, Ui};
+
+pub(crate) use view::View;
+
+use crate::pages::{self, Screen};
+use crate::state::AppState;
+use crate::text::menu::APP_NAME;
+use crate::window::{Facts, Window, viewport};
+use crate::{Backend, UiError, Waker, dialog};
+
+/// The interface over a state and a backend.
+pub struct UiApp<B> {
+    state: AppState,
+    backend: B,
+    view: View,
+    window: Window,
+    started: bool,
+}
+
+/// A scale the window stays usable at, whatever the file says.
+fn zoom(scale: f32) -> f32 {
+    if scale.is_finite() {
+        scale.clamp(0.5, 3.0)
+    } else {
+        1.0
+    }
+}
+
+fn facts(ctx: &Context) -> Facts {
+    let zoom = ctx.zoom_factor();
+    ctx.input(|input| {
+        let viewport = input.viewport();
+        Facts {
+            close_requested: viewport.close_requested(),
+            minimized: viewport.minimized == Some(true),
+            maximized: viewport.maximized == Some(true),
+            size: viewport
+                .inner_rect
+                .map(|rect| [rect.width() * zoom, rect.height() * zoom]),
+        }
+    })
+}
+
+impl<B: Backend> UiApp<B> {
+    /// The interface, not yet on a window.
+    pub fn new(state: AppState, backend: B) -> Self {
+        Self {
+            state,
+            backend,
+            view: View::default(),
+            window: Window::default(),
+            started: false,
+        }
+    }
+
+    /// The state shown.
+    pub fn state(&self) -> &AppState {
+        &self.state
+    }
+
+    /// The state, to be changed from outside.
+    pub fn state_mut(&mut self) -> &mut AppState {
+        &mut self.state
+    }
+
+    /// The backend.
+    pub fn backend(&self) -> &B {
+        &self.backend
+    }
+
+    fn window_round(&mut self, ctx: &Context) {
+        let facts = facts(ctx);
+        let request = self.state.window_request.take();
+        let tray = self.state.tray_available;
+        let settings = &mut self.state.settings;
+        for command in self.window.update(facts, &settings.ui, tray, request) {
+            ctx.send_viewport_cmd(command);
+        }
+        if self.window.remember(facts, &mut settings.ui) {
+            self.state.record(crate::Change::Settings);
+        }
+        // Nothing is on the screen: no preview is needed.
+        if facts.minimized || self.window.hidden() {
+            self.state.wanted_previews.clear();
+        }
+    }
+
+    /// Everything of a round that does not draw; it also runs while the window is
+    /// hidden.
+    pub fn logic(&mut self, ctx: &Context) {
+        if !std::mem::replace(&mut self.started, true) {
+            // The scale is the one of the settings, not of Ctrl +.
+            ctx.options_mut(|options| options.zoom_with_keyboard = false);
+            self.backend.started(Waker(ctx.clone()));
+        }
+        self.backend.poll(&mut self.state);
+        let theme = match self.state.settings.ui.app_theme {
+            1 => Theme::Dark,
+            _ => Theme::Light,
+        };
+        ctx.set_theme(theme);
+        ctx.set_zoom_factor(zoom(self.state.settings.ui.ui_scale));
+        self.window_round(ctx);
+        self.tell();
+    }
+
+    fn tell(&mut self) {
+        for change in self.state.take_changes() {
+            self.backend.changed(&self.state, change);
+        }
+    }
+
+    /// Draws the window.
+    pub fn show(&mut self, ui: &mut Ui) {
+        self.state.wanted_previews.clear();
+        menu::show(ui, &mut self.state);
+        let mut screen = Screen {
+            state: &mut self.state,
+            view: &mut self.view,
+            backend: &mut self.backend,
+        };
+        screen.view.enter(screen.state.page(), screen.backend);
+        CentralPanel::default().show(ui, |ui| pages::show(ui, &mut screen));
+        dialog::show(ui.ctx(), &mut screen);
+        let fresh = std::mem::take(&mut screen.state.notices);
+        screen.view.toasts.show(ui.ctx(), fresh);
+        // A change made while drawing shows from the next frame.
+        if !self.state.changes.is_empty() {
+            ui.ctx().request_repaint();
+        }
+        self.tell();
+    }
+}
+
+impl<B: Backend> eframe::App for UiApp<B> {
+    fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
+        UiApp::logic(self, ctx);
+    }
+
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        self.show(ui);
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.backend.closing(&self.state);
+    }
+}
+
+/// Opens the window and returns when it is closed for good.
+pub fn run<B: Backend + 'static>(state: AppState, backend: B) -> Result<(), UiError> {
+    let options = eframe::NativeOptions {
+        viewport: viewport(&state),
+        ..eframe::NativeOptions::default()
+    };
+    let app = move |_: &eframe::CreationContext<'_>| {
+        let app: Box<dyn eframe::App> = Box::new(UiApp::new(state, backend));
+        Ok(app)
+    };
+    eframe::run_native(APP_NAME, options, Box::new(app)).map_err(|error| UiError::Window {
+        reason: error.to_string(),
+    })
+}

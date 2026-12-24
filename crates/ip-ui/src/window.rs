@@ -1,0 +1,114 @@
+//! What the main window does when it is closed, minimized or called back
+//! (`MainWindow.xaml.cs:86-108`, `:150-160`, `:177-214`, `:280-318`).
+
+#[cfg(test)]
+mod tests;
+
+use eframe::egui::{ViewportBuilder, ViewportCommand};
+use ip_model::InterfaceSettings;
+
+use crate::AppState;
+use crate::state::WindowRequest;
+use crate::text::menu;
+
+/// The smallest window of the original once drawn.
+pub(crate) const MIN_SIZE: [f32; 2] = [900.0, 600.0];
+
+/// What the system says about the window.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Facts {
+    pub close_requested: bool,
+    pub minimized: bool,
+    pub maximized: bool,
+    /// Inner size at scale 1, the unit of `UiWidth` and `UiHeight`.
+    pub size: Option<[f32; 2]>,
+}
+
+/// What has been asked of the window so far.
+#[derive(Debug, Default)]
+pub(crate) struct Window {
+    started: bool,
+    was_minimized: bool,
+    hidden: bool,
+    exiting: bool,
+}
+
+impl Window {
+    /// Hidden in the notification area.
+    pub(crate) fn hidden(&self) -> bool {
+        self.hidden
+    }
+
+    /// The commands that follow from what happened. `tray` says whether there is an
+    /// icon to come back from: without one the window is never hidden.
+    pub(crate) fn update(
+        &mut self,
+        facts: Facts,
+        settings: &InterfaceSettings,
+        tray: bool,
+        request: Option<WindowRequest>,
+    ) -> Vec<ViewportCommand> {
+        let first = !std::mem::replace(&mut self.started, true);
+        match request {
+            Some(WindowRequest::Exit) => {
+                self.exiting = true;
+                return vec![ViewportCommand::Close];
+            }
+            Some(WindowRequest::Show) => {
+                self.hidden = false;
+                // The system may still say "minimized" for a frame.
+                self.was_minimized = true;
+                return vec![
+                    ViewportCommand::Visible(true),
+                    ViewportCommand::Minimized(false),
+                    ViewportCommand::Focus,
+                ];
+            }
+            None => {}
+        }
+        let mut commands = Vec::new();
+        if first && settings.start_minimized {
+            commands.push(ViewportCommand::Minimized(true));
+        }
+        if facts.close_requested && !self.exiting && settings.close_to_minimize {
+            commands.push(ViewportCommand::CancelClose);
+            commands.push(ViewportCommand::Minimized(true));
+        }
+        let just_minimized = facts.minimized && !self.was_minimized;
+        self.was_minimized = facts.minimized;
+        if just_minimized && settings.minimize_to_tray && tray {
+            self.hidden = true;
+            commands.push(ViewportCommand::Visible(false));
+        }
+        commands
+    }
+
+    /// Keeps the size of a window in its normal state, and says whether it changed.
+    pub(crate) fn remember(&self, facts: Facts, settings: &mut InterfaceSettings) -> bool {
+        let normal = !facts.minimized && !facts.maximized && !self.hidden;
+        let large = |size: &[f32; 2]| size[0] >= MIN_SIZE[0] && size[1] >= MIN_SIZE[1];
+        let Some([width, height]) = facts.size.filter(large).filter(|_| normal) else {
+            return false;
+        };
+        let moved = |old: f32, new: f32| (old - new).abs() >= 1.0;
+        let changed = moved(settings.ui_width, width) || moved(settings.ui_height, height);
+        if changed {
+            (settings.ui_width, settings.ui_height) = (width, height);
+        }
+        changed
+    }
+}
+
+/// The window as it is opened: the saved size, never below the smallest.
+pub(crate) fn viewport(state: &AppState) -> ViewportBuilder {
+    let settings = &state.settings.ui;
+    // `max` also replaces what is not a number.
+    let size = [
+        settings.ui_width.max(MIN_SIZE[0]),
+        settings.ui_height.max(MIN_SIZE[1]),
+    ];
+    ViewportBuilder::default()
+        .with_title(format!("{} - v{}", menu::APP_NAME, state.version))
+        .with_inner_size(size)
+        .with_min_inner_size(MIN_SIZE)
+}

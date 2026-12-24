@@ -1,0 +1,48 @@
+//! What only the interface knows, and what it reads from the system when a page opens.
+
+use ip_platform::Monitor;
+use ip_sensors::pawnio;
+
+use crate::dialog::Dialog;
+use crate::pages::settings_addresses;
+use crate::picture::Pictures;
+use crate::toast::Toasts;
+use crate::{Backend, Page};
+
+/// The state of the interface itself.
+#[derive(Default)]
+pub(crate) struct View {
+    pub toasts: Toasts,
+    pub dialog: Option<Dialog>,
+    pub pictures: Pictures,
+    /// The properties of the selected profile are shown.
+    pub detail_open: bool,
+    pub monitors: Vec<Monitor>,
+    pub fonts: Vec<String>,
+    /// The entries of the list of the addresses of the web server.
+    pub addresses: Vec<String>,
+    pub pawnio: Option<pawnio::Status>,
+    shown: Option<Page>,
+}
+
+impl View {
+    /// Reads again what a page shows of the system when it is entered, so that a
+    /// monitor or an adapter plugged in meanwhile appears.
+    pub(crate) fn enter(&mut self, page: Page, backend: &mut dyn Backend) {
+        if self.shown.replace(page) == Some(page) {
+            return;
+        }
+        match page {
+            Page::Profiles => {
+                self.monitors = backend.monitors();
+                if self.fonts.is_empty() {
+                    self.fonts = backend.fonts();
+                }
+            }
+            Page::Settings => {
+                self.addresses = settings_addresses(&backend.listen_addresses());
+            }
+            _ => {}
+        }
+    }
+}
