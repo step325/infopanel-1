@@ -36,17 +36,6 @@ impl Program {
         }
     }
 
-    /// Stops every plugin host and starts none until
-    /// [`resume_plugins`](Program::resume_plugins): for the suspend of the system.
-    pub fn suspend_plugins(&mut self) {
-        self.plugins.suspend();
-    }
-
-    /// Starts again the hosts of the plugins that are on.
-    pub fn resume_plugins(&mut self) {
-        self.plugins.resume();
-    }
-
     /// Presses a button of a loaded plugin, as the global shortcuts of the stopwatch do
     /// (`PluginMonitor.cs:442-471`).
     pub fn plugin_shortcut(&mut self, plugin_id: &str, method: &str) {

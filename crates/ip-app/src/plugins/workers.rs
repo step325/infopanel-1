@@ -26,8 +26,6 @@ pub(super) enum Job {
         release: Box<Release>,
         replace: Option<String>,
     },
-    /// Start again what a suspend stopped.
-    Resume,
 }
 
 pub(super) enum Call {
@@ -58,7 +56,6 @@ fn done(shared: &Shared, job: Job) {
             release,
             replace,
         } => install::install(shared, *entry, *release, replace.as_deref()),
-        Job::Resume => shared.resume(),
     }
 }
 

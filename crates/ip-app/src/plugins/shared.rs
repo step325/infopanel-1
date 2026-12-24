@@ -17,7 +17,7 @@ pub(super) struct Shared {
     /// `None` when there is nothing that runs the hosts, and then why.
     pub(super) manager: Result<HostManager, String>,
     pub(super) book: Mutex<Book>,
-    /// Set for good or for a suspend: no host is started while it is.
+    /// Set at the end of the program: no host is started once it is.
     pub(super) closing: Mutex<bool>,
     pub(super) places: Places,
     pub(super) store: Store,

@@ -100,11 +100,11 @@ impl Search {
     fn turing_usb(&self) -> Result<Vec<FoundPanel>, String> {
         let mut enumerator = self.links.hardware.enumerator();
         let usb = turing_usb::discover(enumerator.as_mut()).map_err(text)?;
-        let panels = usb.into_iter().map(|(device, model)| {
-            let location = device.location.unwrap_or_default();
-            found(&device.instance_id, &location, model.enum_name)
+        let placed = usb.into_iter().filter_map(|(device, model)| {
+            let location = device.location.filter(|place| !place.is_empty())?;
+            Some(found(&device.instance_id, &location, model.enum_name))
         });
-        Ok(panels.collect())
+        Ok(placed.collect())
     }
 
     fn turing_serial(&self) -> Result<Vec<FoundPanel>, String> {

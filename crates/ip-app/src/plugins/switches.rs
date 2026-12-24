@@ -1,7 +1,5 @@
-//! The switches of the plugins page and the resume after a suspend, during which no
-//! host is started.
-
-use ip_plugins::PluginPackage;
+//! The switches of the plugins page. At the end of the program no host is started by
+//! them.
 
 use super::shared::{Shared, lock};
 
@@ -12,7 +10,7 @@ impl Shared {
         let done = match &self.manager {
             Ok(manager) if manager.state(key).is_some() => {
                 let closing = lock(&self.closing);
-                // While suspended only the choice is kept: the resume follows it.
+                // At the end of the program only the choice is kept.
                 match *closing {
                     true => Ok(()),
                     false => manager.set_enabled(key, on),
@@ -48,34 +46,6 @@ impl Shared {
             self.book().refused.remove(key);
             self.register(&package);
         }
-        self.tell.changed();
-    }
-
-    /// Starts again the hosts a suspend stopped, those that are on, and registers the
-    /// folders installed meanwhile.
-    pub(super) fn resume(&self) {
-        let mut closing = lock(&self.closing);
-        *closing = false;
-        let Ok(manager) = &self.manager else {
-            return;
-        };
-        let (known, new): (Vec<PluginPackage>, Vec<PluginPackage>) = {
-            let book = self.book();
-            let all = book.packages.iter().cloned();
-            all.filter(|package| !book.refused.contains_key(&package.state_key))
-                .partition(|package| manager.state(&package.state_key).is_some())
-        };
-        for package in &known {
-            let key = &package.state_key;
-            if self.book().off.is_enabled(key)
-                && let Err(error) = manager.reload(key)
-            {
-                self.tell.error("Plugin not started", &error.to_string());
-            }
-        }
-        // `register` takes this lock itself.
-        drop(closing);
-        new.iter().for_each(|package| self.register(package));
         self.tell.changed();
     }
 }

@@ -42,7 +42,8 @@
 //!   window, which the original does not do while its deselection is still on the way;
 //! - the web server and the global hotkeys are not connected yet; the USB panels and
 //!   the plugins are, but the events of suspend, resume and end of the session do not
-//!   reach them yet ([`Program::suspend_panels`], [`Program::suspend_plugins`]);
+//!   reach the panels yet ([`Program::suspend_panels`]); as in the original, the plugins
+//!   are left alone by them;
 //! - a plugin the user adds is run only if nobody but administrators can change its
 //!   folder, and those of the C# program are not taken along;
 //! - a LibreHardwareMonitor already open can be read in place of the helper;

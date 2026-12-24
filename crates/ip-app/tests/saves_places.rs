@@ -104,3 +104,31 @@ fn lost_and_written_again(gone: bool) {
         assert_eq!(told, !gone);
     });
 }
+
+/// With the backup still good the list is restored from it, and the place goes into
+/// that one: what nobody confirmed is not written.
+#[test]
+fn a_list_restored_from_its_backup_takes_the_place_and_nothing_unconfirmed() {
+    let scratch = Scratch::new();
+    let wiring = wiring(&scratch);
+    let data = scratch.path().join("data");
+    add_profile(&data, "Second", "");
+    let other: Guid = OTHER.parse().unwrap();
+    play(&wiring, |window, seen| {
+        seen.opened();
+        seen.opened();
+        let list = data.join("profiles.xml");
+        fs::copy(&list, data.join("profiles.xml.bak")).unwrap();
+        let state = window.state_mut().state_mut();
+        let mut profile = state.profile(&other).unwrap().clone();
+        profile.name = "NOT CONFIRMED".to_owned();
+        state.apply_profile(profile);
+        fs::write(&list, b"<broken").unwrap();
+        dragged(window, seen, 77);
+        until(window, "the list is not written", |state| {
+            matches!(state.store.peek_profiles(), Ok(Peeked::Read(_)))
+        });
+        let found = written(&window.state().state().store, other);
+        assert_eq!((found.name.as_str(), found.window_x), ("Second", 77));
+    });
+}

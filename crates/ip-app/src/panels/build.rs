@@ -49,7 +49,7 @@ fn plain(driver: impl PanelDriver + 'static, told: Told) -> (Box<dyn PanelDriver
 }
 
 /// The families that keep a saved panel from others from the moment their driver
-/// is made, running or not.
+/// is made, running or not; one is made before the panel starts only if it is on.
 pub(super) fn claims(spec: &Spec) -> bool {
     matches!(
         spec,

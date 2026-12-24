@@ -61,8 +61,11 @@ fn a_beada_panel_is_found_with_what_it_says() {
 #[test]
 fn the_turing_panels_of_usb_and_of_the_serial_ports_are_found() {
     let bench = Bench::default();
+    let mut nowhere = bulk((0x1cbe, 0x0088), "nowhere", "");
+    nowhere.location = None;
     bench.devices.set_devices(vec![
         bulk((0x1cbe, 0x0088), "usb", "Port_1"),
+        nowhere,
         port((0x1d6b, 0x0106), "serial", "COM4"),
     ]);
     let panels = found(bench, PanelFamily::Turing);

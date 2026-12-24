@@ -94,7 +94,7 @@ impl Program {
         // Before the drawing, which feeds them.
         self.panels.shutdown();
         // Their hosts leave within a limit, and no other is started.
-        self.plugins.suspend();
+        self.plugins.close();
         if let Some(windows) = self.windows.take() {
             windows.shutdown();
         }

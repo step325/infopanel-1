@@ -80,3 +80,48 @@ fn a_panel_opened_again_is_given_the_picture_of_a_still_profile() {
     });
     assert_eq!(given, [true; 3]);
 }
+
+/// A panel given another profile does not wait for the period of the one before: at
+/// one picture a second it would be sent black meanwhile. Nearest:
+/// `a_panel_opened_again_is_given_the_picture_of_a_still_profile`, at a rate where
+/// each opening is served within that second.
+#[test]
+fn the_first_picture_of_another_profile_does_not_wait_for_the_period_of_the_last() {
+    const OTHER: Guid = Guid::from_bytes([4; 16]);
+    let frames = SharedFrames::new();
+    let _windows = [frames.subscribe(PROFILE, 1), frames.subscribe(OTHER, 1)];
+    let (format, alpha) = (PixelFormat::Bgra8888, AlphaType::Premultiplied);
+    for profile in [PROFILE, OTHER] {
+        let still = Frame::new(1, 1, format, alpha, vec![9, 9, 9, 255]).unwrap();
+        frames.publish(profile, still);
+    }
+    let live = |profile| Live {
+        profile: Some(profile),
+        settings: PanelSettings {
+            target_fps: 1,
+            ..PanelSettings::default()
+        },
+        mask: DisplayMask::None,
+        flicker_fix: false,
+        screen_on: true,
+    };
+    let desk = Arc::new(Desk::new(live(PROFILE)));
+    let plan = FramePlan {
+        width: 1,
+        height: 1,
+        format: PixelFormat::Rgba8888,
+        alpha: AlphaType::Opaque,
+        rotation: Rotation::None,
+    };
+    let done = AtomicBool::new(false);
+    let given = thread::scope(|scope| {
+        scope.spawn(|| draw(&desk, &frames, &done));
+        let mut feed = Feed(desk.clone());
+        let first = matches!(feed.frame(&plan), Ok(Some(_)));
+        desk.set_live(live(OTHER));
+        let second = matches!(feed.frame(&plan), Ok(Some(_)));
+        done.store(true, Ordering::Relaxed);
+        [first, second]
+    });
+    assert_eq!(given, [true; 2]);
+}

@@ -158,9 +158,10 @@ impl Plugins {
         self.shared.book().notes.clone()
     }
 
-    /// Stops every host and starts none until [`Plugins::resume`]: for the suspend of the
-    /// system (`MainWindow.xaml.cs:OnPowerModeChanged`) and the end of the program.
-    pub(crate) fn suspend(&self) {
+    /// Stops every host within [`CLOSING`] and starts none any more: the end of the
+    /// program. The suspend of the system leaves the plugins alone, as the original does
+    /// (`App.xaml.cs:OnPowerChange`).
+    pub(crate) fn close(&self) {
         *lock(&self.shared.closing) = true;
         if let Ok(manager) = &self.shared.manager
             && !manager.stop_all(CLOSING)
@@ -169,9 +170,5 @@ impl Plugins {
                 .tell
                 .warning("some plugin hosts are still leaving");
         }
-    }
-
-    pub(crate) fn resume(&self) {
-        self.job(Job::Resume);
     }
 }

@@ -54,7 +54,7 @@ impl Artist {
             _ => {
                 let subscription = frames.subscribe(profile, rate);
                 self.subscription = Some((profile, rate, subscription));
-                self.last = None;
+                (self.last, self.next) = (None, None);
             }
         }
     }

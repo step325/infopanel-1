@@ -1,7 +1,7 @@
 //! Where the user put the overlay windows (CFG-29). A drag is written into the list of
 //! profiles as it was last saved: the one in memory also holds what the pages have not
-//! confirmed, which only "Save" writes. It is written whole only when the saved one
-//! can no longer be read.
+//! confirmed, which only "Save" writes. It is written whole only when neither the saved
+//! one nor its backup can be read.
 
 use std::mem::discriminant;
 use std::time::Instant;
@@ -67,8 +67,8 @@ impl Places {
 
     /// Writes them into the saved list. A place its profile in `current`, the list the
     /// program holds, has since left is dropped: the user has saved, reverted or typed
-    /// another one. A saved list that cannot be read is written again from `current`;
-    /// gives what the user is then to be told.
+    /// another one. A damaged list is that of its backup where there is one, else it is
+    /// written again from `current`; gives what the user is then to be told.
     pub(super) fn write(
         &mut self,
         store: &Store,
@@ -82,7 +82,10 @@ impl Places {
         let loaded = store.load_profiles()?;
         let warning = Warning::from_loaded(LIST_FILE, &loaded);
         match loaded {
-            Loaded::Read(mut list) => {
+            Loaded::Read(mut list)
+            | Loaded::Restored {
+                value: mut list, ..
+            } => {
                 self.put(&mut list);
                 store.save_profiles(&list)?;
             }

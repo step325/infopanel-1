@@ -17,15 +17,16 @@ use crate::panels::told::Told;
 use crate::panels::wanted::{Entry, Identity};
 
 impl Panels {
-    /// Makes, before any panel starts, the drivers that keep the saved ones.
+    /// Makes, before any panel starts, the drivers that keep the panels that are on:
+    /// their own switch and that of their family.
     pub(super) fn reserve(&mut self, wanted: &HashMap<&Identity, &Entry>) {
         self.held.retain(|identity, built| {
             let asked = wanted.get(identity);
-            asked.is_some_and(|entry| entry.spec == built.spec)
+            asked.is_some_and(|entry| entry.enabled && entry.spec == built.spec)
         });
         for (identity, entry) in wanted {
             let spoken = self.running.contains_key(identity) || self.held.contains_key(identity);
-            if spoken || !claims(&entry.spec) {
+            if !entry.enabled || spoken || !claims(&entry.spec) {
                 continue;
             }
             if let Some(built) = build(&entry.spec, &entry.live, &self.links, &self.masks) {

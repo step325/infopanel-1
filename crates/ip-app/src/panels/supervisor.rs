@@ -3,6 +3,8 @@
 
 mod reports;
 mod starting;
+#[cfg(test)]
+mod tests;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -43,7 +45,7 @@ pub(crate) struct Panels {
     board: Board,
     set: PanelSet,
     running: HashMap<Identity, Running>,
-    /// Drivers of saved panels not running, which keep them from the others.
+    /// Drivers of panels that are on and not running, which keep them from the others.
     held: HashMap<Identity, Built>,
     /// What was last asked.
     wanted: Vec<Entry>,
