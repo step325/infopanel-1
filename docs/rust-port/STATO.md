@@ -35,7 +35,14 @@ I valori attesi dei test vengono, dove possibile, da un «oracolo»: un piccolo 
 
 ## Rilievi aperti
 
-- **Campione di diagnosi di HWiNFO (`ip-sensors`, `hwinfo/scrub.rs` e `hwinfo/diagnose.rs`, corsia 3)**: la revisione automatica di sicurezza del 24/12 ha trovato tre punti in cui la pulizia dei dati personali può lasciare passare qualcosa nel file che l'amico ci manderebbe. (1) I nomi privati sono cercati solo in UTF-8, mentre HWiNFO li scrive nella code page di Windows. (2) I numeri di serie tra parentesi sfuggono se la parentesi non si chiude, se contengono spazi o se sono corti. (3) Se l'intestazione non si legge, la memoria viene salvata comunque non pulita. Da correggere con un agente dedicato appena la corsia 3 passa a `ip-plugins`; fino ad allora il campione di diagnosi non va chiesto all'amico.
+- **Campione di diagnosi di HWiNFO (`ip-sensors`)**: i tre punti deboli trovati dalla revisione di sicurezza del 24/12 sono corretti nel commit `160313a` del ramo `rust-sensori` (nomi cercati anche nella code page del campione e senza distinguere le maiuscole, testo tra parentesi mascherato nei gruppi dei dischi, memoria non pulibile tagliata alla sola intestazione). Controlli rieseguiti dall'orchestratore: 143 test passati, compilazione per Windows senza errori. Restano due limiti da chiudere prima di chiedere un campione all'amico: su Windows l'unico nome privato cercato è quello del computer (non il nome utente né il nome di rete lungo), e nessun eseguibile offre ancora la funzione.
+
+## Cancelli di revisione accettati dall'orchestratore
+
+| Cancello | Rilievo rimasto al terzo giro | Decisione |
+|---|---|---|
+| `ip-frame` (5.1) | il codificatore JPEG in Rust puro scrive un'intestazione diversa dall'originale e file più grandi | i pannelli usano il codificatore di Skia; quello in Rust resta per test e ripiego |
+| `ip-sensors` (4.3, 4.4) | lettura di un'istanza esterna: pagina senza identificativi data per «connessa» con zero sensori | corretto con un agente dedicato (`160313a`) e verificato a mano |
 
 ## Kit di prova per l'amico
 
