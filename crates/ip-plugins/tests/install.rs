@@ -36,8 +36,8 @@ fn archives_of_dotnet_are_extracted_with_their_folders() {
     }
 }
 
-#[test]
-fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
+/// A plugin installed, with what the user and the catalogue added to it.
+fn used_plugin() -> TempDir {
     let root = TempDir::new();
     for (file, content) in [
         ("InfoPanel.A.dll", "old"),
@@ -52,6 +52,11 @@ fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
     ] {
         root.write(&format!("plugins/InfoPanel.A/{file}"), content);
     }
+    root
+}
+
+/// The update of [`used_plugin`] to a version that ships defaults of its own.
+fn update(root: &TempDir) {
     let zip = zip_of(&[
         (DLL, "new"),
         ("InfoPanel.A/InfoPanel.A.dll.ini", "default key"),
@@ -61,6 +66,12 @@ fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
     ]);
     let done = install_archive(&root.path().join("plugins"), zip, None).unwrap();
     assert!(done.replaced);
+}
+
+#[test]
+fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
+    let root = used_plugin();
+    update(&root);
     assert_eq!(root.read("plugins/InfoPanel.A/InfoPanel.A.dll"), "new");
     // A plugin ships a default configuration: the original overwrites the user's with it.
     assert_eq!(
@@ -86,7 +97,12 @@ fn an_update_drops_old_program_files_and_keeps_those_of_the_user() {
     ];
     assert_eq!(root.names("plugins/InfoPanel.A"), kept);
     assert_eq!(root.names("plugins"), ["InfoPanel.A"]);
-    // At the next update the default set aside before does not come back over the new one.
+}
+
+#[test]
+fn the_default_set_aside_by_an_update_does_not_come_back_over_the_new_one() {
+    let root = used_plugin();
+    update(&root);
     let zip = zip_of(&[(DLL, "new"), ("InfoPanel.A/config.ini", "newer default")]);
     install_archive(&root.path().join("plugins"), zip, None).unwrap();
     assert_eq!(root.read("plugins/InfoPanel.A/config.ini"), "my channel");

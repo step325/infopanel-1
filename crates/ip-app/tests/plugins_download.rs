@@ -159,3 +159,27 @@ fn a_zip_is_not_installed_over_a_folder_that_others_can_write() {
     });
     assert_eq!(fs::read(&dll).unwrap(), b"kept");
 }
+
+/// Nothing is read in a folder not judged yet: the mark in one that others can write
+/// does not become a question to the user.
+#[test]
+fn a_folder_that_others_can_write_is_refused_before_its_mark_is_read() {
+    let _turn = alone();
+    let scratch = Scratch::new();
+    let system = FakeSystem::new();
+    let request = install(&system, archive("InfoPanel.Loose"), None);
+    let mut wiring = program(&scratch, &system, &[]);
+    let external = protect(&scratch, &mut wiring);
+    fs::create_dir_all(external.join("InfoPanel.Loose")).unwrap();
+    fs::write(external.join("InfoPanel.Loose/.hub"), "someone/else").unwrap();
+    play(&wiring, |window, _| {
+        until(window, "no note", |state| !state.plugins.notes.is_empty());
+        ask(window, &scratch, request.clone());
+        shown(window, "Plugin not installed");
+        assert_eq!(
+            window.query_all_by_label_contains("would replace").count(),
+            0
+        );
+    });
+    assert!(!library(&external, "InfoPanel.Loose").exists());
+}

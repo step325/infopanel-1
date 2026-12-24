@@ -10,7 +10,8 @@ use std::ptr;
 
 use windows_sys::Win32::Security::{
     ACE_HEADER, ACL, CONTAINER_INHERIT_ACE, GetAce, GetSecurityDescriptorControl,
-    GetSecurityDescriptorDacl, GetSecurityDescriptorOwner, OBJECT_INHERIT_ACE, SE_DACL_PROTECTED,
+    GetSecurityDescriptorDacl, GetSecurityDescriptorOwner, OBJECT_INHERIT_ACE,
+    PSECURITY_DESCRIPTOR, SE_DACL_PROTECTED,
 };
 
 use super::super::acl::{grants, owner_text};
@@ -61,6 +62,27 @@ unsafe fn assert_inherited(list: *const ACL) {
     }
 }
 
+/// A descriptor read back as the judgement reads a folder: its control word, what it
+/// grants and its permission list, which lives in the descriptor.
+fn read_back(given: PSECURITY_DESCRIPTOR) -> (u16, Security, *const ACL) {
+    let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
+    let (mut defaulted, mut present, mut control, mut revision) = (0, 0, 0, 0);
+    // SAFETY: a descriptor that the caller holds, and places for what is asked of it.
+    let done = unsafe {
+        GetSecurityDescriptorOwner(given, &mut owner, &mut defaulted) != 0
+            && GetSecurityDescriptorDacl(given, &mut present, &mut list, &mut defaulted) != 0
+            && GetSecurityDescriptorControl(given, &mut control, &mut revision) != 0
+    };
+    assert!(done && present != 0);
+    // SAFETY: the owner and the list of the descriptor, which is alive.
+    let (owner, granted) = unsafe { (owner_text(owner).unwrap(), grants(list).unwrap()) };
+    let security = Security {
+        owner,
+        grants: Some(granted),
+    };
+    (control, security, list)
+}
+
 /// The descriptor in the attributes given to the system, read back as the judgement
 /// reads a folder.
 #[test]
@@ -71,35 +93,12 @@ fn what_a_folder_is_created_with_passes_the_judgement() {
         !given.is_null(),
         "the folder would take the permissions from above"
     );
-    let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
-    let (mut defaulted, mut present, mut control, mut revision) = (0, 0, 0, 0);
-    // SAFETY: the descriptor just made, and places for what is asked of it.
-    unsafe {
-        assert_ne!(
-            GetSecurityDescriptorOwner(given, &mut owner, &mut defaulted),
-            0
-        );
-        let done = GetSecurityDescriptorDacl(given, &mut present, &mut list, &mut defaulted);
-        assert_ne!(done, 0);
-        assert_ne!(
-            GetSecurityDescriptorControl(given, &mut control, &mut revision),
-            0
-        );
-    }
-    assert_ne!(present, 0);
+    let (control, security, list) = read_back(given);
     assert_ne!(
         control & SE_DACL_PROTECTED,
         0,
         "permissions from above would be added"
     );
-    // SAFETY: the owner of the descriptor, which is alive.
-    let owner = unsafe { owner_text(owner) }.unwrap();
-    // SAFETY: the list of the descriptor, which is alive.
-    let granted = unsafe { grants(list) }.unwrap();
-    let security = Security {
-        owner,
-        grants: Some(granted),
-    };
     let all = |sid: &str, mask| Grant {
         sid: sid.to_owned(),
         mask,
@@ -112,7 +111,7 @@ fn what_a_folder_is_created_with_passes_the_judgement() {
     ];
     assert_eq!(security.owner, ADMINISTRATORS);
     assert_eq!(security.grants.as_deref(), Some(&wanted[..]));
-    // SAFETY: the list of the descriptor, which is alive, with its three entries.
+    // SAFETY: the list of the descriptor, which `held` keeps, with its three entries.
     unsafe { assert_inherited(list) };
     // As the program, as its folder and as a folder above.
     let found = first_unprotected(&base_file(), |_| Some(security.clone()));
@@ -128,28 +127,12 @@ fn base_file() -> PathBuf {
 #[test]
 fn what_a_private_folder_is_given_grants_administrators_and_system_alone() {
     let held = descriptor(PRIVATE_SDDL).unwrap();
-    let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
-    let (mut defaulted, mut present, mut control, mut revision) = (0, 0, 0, 0);
-    // SAFETY: the descriptor just made, and places for what is asked of it.
-    unsafe {
-        assert_ne!(
-            GetSecurityDescriptorOwner(held.0, &mut owner, &mut defaulted),
-            0
-        );
-        let done = GetSecurityDescriptorDacl(held.0, &mut present, &mut list, &mut defaulted);
-        assert_ne!(done, 0);
-        assert_ne!(
-            GetSecurityDescriptorControl(held.0, &mut control, &mut revision),
-            0
-        );
-    }
+    let (control, security, _) = read_back(held.0);
     assert_ne!(control & SE_DACL_PROTECTED, 0);
-    // SAFETY: the owner and the list of the descriptor, which is alive.
-    let (owner, granted) = unsafe { (owner_text(owner).unwrap(), grants(list).unwrap()) };
+    let granted = security.grants.as_deref().unwrap_or_default();
     let sids: Vec<&str> = granted.iter().map(|grant| grant.sid.as_str()).collect();
     assert_eq!(sids, [ADMINISTRATORS, "S-1-5-18"]);
     assert!(granted.iter().all(|grant| grant.mask == 0x1f_01ff));
-    assert_eq!(owner, ADMINISTRATORS);
-    let grants = Some(granted);
-    assert!(private(&Security { owner, grants }));
+    assert_eq!(security.owner, ADMINISTRATORS);
+    assert!(private(&security));
 }

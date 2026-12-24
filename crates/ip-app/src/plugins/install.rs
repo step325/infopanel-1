@@ -89,9 +89,9 @@ fn targets(shared: &Shared, entry: &RegistryEntry, replace: Option<&str>) -> Vec
     names
 }
 
-/// Downloads first: the folder the archive installs is judged, and its host stopped,
-/// with those the plugin of the registry has here; nothing is stopped before the user has
-/// agreed, where they are to be asked.
+/// Downloads first: the folder the archive installs is judged, with those the plugin of
+/// the registry has here, before anything in them is read; their hosts are stopped only
+/// after the user has agreed, where they are to be asked.
 fn downloaded(
     shared: &Shared,
     entry: &RegistryEntry,
@@ -99,13 +99,13 @@ fn downloaded(
     replace: Option<&str>,
 ) -> Result<Installed, CatalogError> {
     let download = shared.catalog.download(entry, release)?;
-    download.check_others(entry, &shared.places.external, replace)?;
     let mut names = targets(shared, entry, replace);
     names.push(download.folder_name().to_owned());
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
     let refused =
         |why: String| CatalogError::from(ip_plugins::InstallError::Io(std::io::Error::other(why)));
     shared.places.may_write(&names).map_err(refused)?;
+    download.check_others(entry, &shared.places.external, replace)?;
     take(shared, &added(shared, &names)).map_err(refused)?;
     download.install(entry, &shared.places.external, replace, &names)
 }

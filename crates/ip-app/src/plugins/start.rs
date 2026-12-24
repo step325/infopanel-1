@@ -53,7 +53,9 @@ fn set_aside(aside: &Path) -> String {
     format!(
         "A folder that this program had not made was set aside as {}. The added plugins \
          that were there are not loaded: add each of them again from its ZIP with \
-         \"Import Plugin\".",
+         \"Import Plugin\". The settings of the plugins were there too, also those of the \
+         plugins that come with the program: they start again from their defaults. This \
+         can happen after the computer is restored from a backup or a disk is replaced.",
         aside.display()
     )
 }

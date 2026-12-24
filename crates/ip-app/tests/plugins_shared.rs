@@ -42,6 +42,14 @@ fn a_shared_folder_of_others_is_set_aside_before_anything_in_it_is_used() {
         let notes = window.state().state().plugins.notes.join("\n");
         assert!(notes.contains("infopanel-rs.set-aside-1"), "{notes}");
         assert!(notes.contains("add each of them again"), "{notes}");
+        // The settings of every plugin were in that folder too, and why it may happen.
+        for part in [
+            "settings of the plugins",
+            "come with the program",
+            "restored",
+        ] {
+            assert!(notes.contains(part), "{part}: {notes}");
+        }
         shown(window, "infopanel-rs.set-aside-1");
         assert!(card(window.state().state(), "InfoPanel.Planted").is_none());
     });
