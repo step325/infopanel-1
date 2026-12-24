@@ -4,49 +4,79 @@
 
 use ip_transport::DeviceInfo;
 
-use crate::siblings::{at_place, of_serial};
+use crate::siblings::{at_place, location, of_serial, serial};
 
 /// One bridge: its video interface and the HID interfaces that go with it.
 pub(super) struct Candidate {
+    /// The same before and after the video driver is installed, if the HID
+    /// interface has a serial number.
     pub device_id: String,
     /// None for a bridge of which no video interface is listed, as when its
     /// driver is missing.
     pub bulk: Option<DeviceInfo>,
     pub hids: Vec<DeviceInfo>,
+    /// Some HID interface could be of this bridge or of another: none was
+    /// given.
+    pub unsure: bool,
 }
 
 impl Candidate {
-    /// Every name the bridge may be saved by: the one of its `DeviceId` and
-    /// those of its interfaces, as a bridge saved while its video driver was
-    /// missing is named by its HID one.
-    pub fn ids(&self) -> impl Iterator<Item = &str> {
-        let interfaces = self.bulk.iter().chain(&self.hids);
-        let ids = interfaces.map(|interface| interface.instance_id.as_str());
-        std::iter::once(self.device_id.as_str()).chain(ids)
+    fn new(bulk: Option<DeviceInfo>, hids: Vec<DeviceInfo>) -> Self {
+        // `JonsboPanelHelper.cs:74-79`: the HID serial number comes first.
+        let named = hids.iter().find_map(serial_id);
+        let named = named.or_else(|| bulk.as_ref().and_then(serial_id));
+        let first = bulk.as_ref().or_else(|| hids.first());
+        let device_id = named
+            .or_else(|| first.map(|interface| interface.instance_id.clone()))
+            .unwrap_or_default();
+        Self {
+            device_id,
+            bulk,
+            hids,
+            unsure: false,
+        }
+    }
+
+    fn interfaces(&self) -> impl Iterator<Item = &DeviceInfo> {
+        self.bulk.iter().chain(&self.hids)
+    }
+
+    /// Every name the bridge may have been saved by, whichever of its
+    /// interfaces were listed then.
+    pub fn ids(&self) -> Vec<String> {
+        let serials = self.interfaces().filter_map(serial_id);
+        let instances = self.interfaces().map(|info| info.instance_id.clone());
+        serials.chain(instances).collect()
     }
 
     pub fn is(&self, saved: &str) -> bool {
-        self.ids().any(|id| id.eq_ignore_ascii_case(saved))
+        is_one_of(&self.ids(), saved)
+    }
+
+    /// What no other listed bridge has, unlike a serial number.
+    pub fn key(&self) -> &str {
+        self.interfaces().next().map_or("", |info| &info.path)
     }
 
     pub fn location(&self) -> Option<String> {
-        let first = self.bulk.as_ref().or_else(|| self.hids.first());
-        first.and_then(|interface| interface.location.clone())
+        self.interfaces().find_map(location).map(str::to_owned)
     }
 }
 
+/// Whether `saved` is one of the names; Windows does not care about case.
+pub(super) fn is_one_of(ids: &[String], saved: &str) -> bool {
+    ids.iter().any(|id| id.eq_ignore_ascii_case(saved))
+}
+
 /// The `DeviceId` the C# builds from the serial number.
-fn device_id(interface: &DeviceInfo) -> String {
-    match &interface.serial_number {
-        Some(serial) => format!(r"USB\VID_345F&PID_9132\{serial}"),
-        None => interface.instance_id.clone(),
-    }
+fn serial_id(interface: &DeviceInfo) -> Option<String> {
+    serial(interface).map(|serial| format!(r"USB\VID_345F&PID_9132\{serial}"))
 }
 
 /// Whether the two say they are of different devices.
 fn apart(one: &DeviceInfo, other: &DeviceInfo) -> bool {
-    let differ = |a: &Option<String>, b: &Option<String>| a.is_some() && b.is_some() && a != b;
-    differ(&one.serial_number, &other.serial_number) || differ(&one.location, &other.location)
+    let differ = |a: Option<&str>, b: Option<&str>| a.is_some() && b.is_some() && a != b;
+    differ(serial(one), serial(other)) || differ(location(one), location(other))
 }
 
 /// Whether none of these says it is of another device than the others.
@@ -93,24 +123,17 @@ fn share(bulks: &[DeviceInfo], hids: Vec<DeviceInfo>) -> (Vec<Vec<DeviceInfo>>, 
 
 /// The bridges seen by their HID interfaces alone.
 fn silent(hids: Vec<DeviceInfo>) -> Vec<Candidate> {
-    let mut bridges: Vec<Candidate> = Vec::new();
+    let mut bridges: Vec<Vec<DeviceInfo>> = Vec::new();
     for hid in hids {
-        let same = |bridge: &&mut Candidate| {
-            let of = |other: &DeviceInfo| {
-                (&other.location, &other.serial_number) == (&hid.location, &hid.serial_number)
-            };
-            bridge.hids.iter().any(of)
-        };
-        match bridges.iter_mut().find(same) {
-            Some(bridge) => bridge.hids.push(hid),
-            None => bridges.push(Candidate {
-                device_id: device_id(&hid),
-                bulk: None,
-                hids: vec![hid],
-            }),
+        let same =
+            |other: &DeviceInfo| (location(other), serial(other)) == (location(&hid), serial(&hid));
+        match bridges.iter_mut().find(|bridge| bridge.iter().any(same)) {
+            Some(bridge) => bridge.push(hid),
+            None => bridges.push(vec![hid]),
         }
     }
-    bridges
+    let alone = |hids| Candidate::new(None, hids);
+    bridges.into_iter().map(alone).collect()
 }
 
 /// The bridges of the listed interfaces, those with video first. An interface
@@ -118,12 +141,14 @@ fn silent(hids: Vec<DeviceInfo>) -> Vec<Candidate> {
 /// one bridge and the pictures to another.
 pub(super) fn group(bulks: Vec<DeviceInfo>, hids: Vec<DeviceInfo>) -> Vec<Candidate> {
     let (own, mut left) = share(&bulks, hids);
+    let could_own = |bulk: &DeviceInfo| left.iter().any(|hid| !apart(hid, bulk));
+    let unsure: Vec<bool> = bulks.iter().map(could_own).collect();
     // What could be of a listed bridge is not another one.
     left.retain(|hid| bulks.iter().all(|bulk| apart(hid, bulk)));
-    let shown = bulks.into_iter().zip(own).map(|(bulk, hids)| Candidate {
-        device_id: device_id(&bulk),
-        bulk: Some(bulk),
-        hids,
+    let shown = bulks.into_iter().zip(own).zip(unsure);
+    let shown = shown.map(|((bulk, hids), unsure)| Candidate {
+        unsure: unsure && hids.is_empty(),
+        ..Candidate::new(Some(bulk), hids)
     });
     shown.chain(silent(left)).collect()
 }

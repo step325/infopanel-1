@@ -13,6 +13,10 @@ pub enum PanelError {
     /// the driver of that interface may be missing.
     #[error("video interface of the panel not found: its driver may be missing")]
     NoVideoInterface,
+    /// Several bridges could be the panel and nothing listed tells them apart:
+    /// none is opened on a guess.
+    #[error("several panels could be this one and cannot be told apart")]
+    Ambiguous,
     /// The transport failed.
     #[error("transport: {0}")]
     Transport(#[from] TransportError),

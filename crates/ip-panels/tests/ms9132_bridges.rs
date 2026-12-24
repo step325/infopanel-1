@@ -6,25 +6,15 @@
 
 mod ms9;
 
-use ip_panels::ms9132::{Ms9132Config, Ms9132Driver, Ms9132Kind, discover};
+use ip_panels::ms9132::{Ms9132Driver, Ms9132Kind, discover};
 use ip_panels::{PanelDriver, PanelError, PanelSettings};
-use ip_transport::{DeviceInfo, FakeDevice, TransportKind};
-use ms9::{Bench, DS339_ID, case, edid, listed, queue, video_endpoint};
-
-fn at(kind: TransportKind, serial: &str, path: &str, location: Option<&str>) -> DeviceInfo {
-    let mut info = listed(kind, serial, path);
-    info.instance_id = format!(r"{}\{path}", info.instance_id);
-    info.location = location.map(str::to_owned);
-    info
-}
+use ip_transport::{FakeDevice, TransportKind};
+use ms9::{Bench, DS339_ID, at, case, edid, listed, opened_paths, queue, saved_as, second_fake};
 
 /// Two DS339: `hid-1`/`usb-1` on the fake of the bench, `hid-2`/`usb-2` on the
 /// one returned.
 fn two(bench: &Bench, serial: &str, places: [Option<&str>; 2]) -> FakeDevice {
-    let other = FakeDevice::with_clock(bench.clock.clone());
-    other.set_endpoints(vec![video_endpoint(0x04)]);
-    bench.opener.set_device("hid-2", other.clone());
-    bench.opener.set_device("usb-2", other.clone());
+    let other = second_fake(bench);
     let [first, second] = places;
     bench.enumerator.set_devices(vec![
         at(TransportKind::Hid, serial, "hid-1", first),
@@ -36,16 +26,7 @@ fn two(bench: &Bench, serial: &str, places: [Option<&str>; 2]) -> FakeDevice {
 }
 
 fn driver_of(bench: &Bench, serial: &str, path: &str) -> Ms9132Driver {
-    let config = Ms9132Config {
-        kind: Ms9132Kind::Ds339,
-        device_id: format!(r"USB\VID_345F&PID_9132\{serial}\{path}"),
-    };
-    Ms9132Driver::new(config, bench.links())
-}
-
-fn opened_paths(bench: &Bench) -> Vec<String> {
-    let openings = bench.opener.openings().into_iter();
-    openings.map(|opening| opening.path).collect()
+    saved_as(bench, &format!(r"USB\VID_345F&PID_9132\{serial}\{path}"))
 }
 
 #[test]
@@ -68,7 +49,7 @@ fn two_bridges_that_cannot_be_told_apart_get_no_command() {
         let other = two(&bench, serial, [None, None]);
         let driver = driver_of(&bench, serial, "usb-2");
         let opened = bench.open_with(driver, 100);
-        assert_eq!(opened.err(), Some(PanelError::NotFound), "{serial:?}");
+        assert_eq!(opened.err(), Some(PanelError::Ambiguous), "{serial:?}");
         assert!(bench.panel.sent().is_empty() && other.sent().is_empty());
         let found = discover(&mut bench.links(), bench.context()).unwrap();
         assert_eq!(found.len(), 2, "{serial:?}");
@@ -87,7 +68,7 @@ fn hid_interfaces_of_two_devices_are_not_given_to_one_video_interface() {
     ]);
     let driver = driver_of(&bench, "SER2", "");
     let opened = bench.open_with(driver, 100);
-    assert_eq!(opened.err(), Some(PanelError::NotFound));
+    assert_eq!(opened.err(), Some(PanelError::Ambiguous));
     assert!(bench.panel.sent().is_empty() && other.sent().is_empty());
 }
 
@@ -124,11 +105,7 @@ fn a_bridge_saved_before_its_video_driver_is_the_same_after() {
     let saved = saved_without_driver(&bench, places);
     let other = two(&bench, "", places);
     queue(&other, &edid("ds339"), &case("ds339.txt", "native"));
-    let config = Ms9132Config {
-        kind: Ms9132Kind::Ds339,
-        device_id: saved.clone(),
-    };
-    let held = Ms9132Driver::new(config, bench.links());
+    let held = saved_as(&bench, &saved);
     // Another panel, whose own bridge is gone, does not take the saved one.
     queue(&bench.panel, &edid("ds339"), &case("ds339.txt", "native"));
     let gone = driver_of(&bench, "gone", "usb-9");

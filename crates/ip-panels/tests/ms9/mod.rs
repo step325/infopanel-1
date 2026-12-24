@@ -4,6 +4,7 @@
 #![allow(clippy::unwrap_used, reason = "helpers of the tests")]
 #![allow(dead_code, unused_imports, reason = "each test file uses its own part")]
 
+mod bridges;
 mod journal;
 mod oracle;
 
@@ -17,6 +18,7 @@ use ip_transport::{
     OutEndpoint, StopSignal, TransferType, TransportKind, UsbId,
 };
 
+pub use bridges::{at, opened_paths, saved_as, second_fake};
 pub use journal::journal;
 pub use oracle::{case, edid, queue, without_probe};
 

@@ -4,7 +4,7 @@ use ip_transport::{
     DeviceEnumerator, DeviceInfo, DeviceOpener, Timeout, TransportError, TransportKind,
 };
 
-use super::bridges::{Candidate, group};
+use super::bridges::{Candidate, group, is_one_of};
 use super::control::Control;
 use super::edid::family;
 use super::{EdidFamily, MS9132_USB_ID, Ms9132Kind, probe};
@@ -66,13 +66,26 @@ impl Ms9132Links {
 /// One bridge as the list for the user shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ms9132Found {
-    /// What to save as `DeviceId`.
+    /// What to save as `DeviceId`. To compare it with saved panels use
+    /// [`Ms9132Found::is`].
     pub device_id: String,
+    /// Every name the bridge may have been saved by.
+    names: Vec<String>,
     /// Physical position.
     pub location: Option<String>,
     /// The panel its EDID names; none if it cannot be read or is that of a
     /// panel not driven here.
     pub kind: Option<Ms9132Kind>,
+}
+
+impl Ms9132Found {
+    /// Whether the panel saved as `saved` is this bridge. Use this and not the
+    /// equality with `device_id`: without serial numbers the name changes when
+    /// the video driver is installed.
+    #[must_use]
+    pub fn is(&self, saved: &str) -> bool {
+        is_one_of(&self.names, saved)
+    }
 }
 
 fn kind_of(size: Option<(u32, u32)>) -> Option<Ms9132Kind> {
@@ -92,7 +105,7 @@ pub fn discover(
 ) -> Result<Vec<Ms9132Found>, PanelError> {
     let mut found = Vec::new();
     for candidate in links.candidates()? {
-        let Some(_claim) = links.claims.hold(&candidate.device_id) else {
+        let Some(_claim) = links.claims.hold(candidate.key()) else {
             continue;
         };
         let size = match links.control(&candidate, context) {
@@ -102,6 +115,7 @@ pub fn discover(
         };
         found.push(Ms9132Found {
             location: candidate.location(),
+            names: candidate.ids(),
             device_id: candidate.device_id,
             kind: kind_of(size),
         });

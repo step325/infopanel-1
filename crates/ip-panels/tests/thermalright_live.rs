@@ -80,14 +80,38 @@ fn the_mask_changes_with_the_next_picture() {
     assert_eq!(options.shown_height(), Some(720));
 }
 
-/// One still picture; at the third turn the file gets smaller and the flicker
-/// fix is turned on. The same choice is made again at every other turn.
+/// What the feed changes, the file getting smaller at the third turn.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Change {
+    /// The flicker fix, turned on at the third turn.
+    FlickerFix,
+    /// A mask, chosen at the third turn.
+    Mask,
+    /// A mask chosen from the start: passing it again changes nothing.
+    SameMask,
+}
+
+/// One still picture, the same choices made again at every turn.
 struct Toggling<'a> {
     bench: &'a Bench,
     options: PictureOptions,
+    change: Change,
+    /// The same pictures at every choice.
+    mask: MaskOverlays,
     stop: StopSignal,
     picture: Arc<Frame>,
     turns: u32,
+}
+
+impl Toggling<'_> {
+    fn choose(&self) {
+        let late = self.turns >= 3;
+        match self.change {
+            Change::FlickerFix => self.options.set_flicker_fix(late),
+            Change::Mask if !late => self.options.set_mask(None),
+            Change::Mask | Change::SameMask => self.options.set_mask(Some(self.mask.clone())),
+        }
+    }
 }
 
 impl PanelFeed for Toggling<'_> {
@@ -100,7 +124,7 @@ impl PanelFeed for Toggling<'_> {
         if self.turns == 3 {
             self.bench.encoder.sized(100);
         }
-        self.options.set_flicker_fix(self.turns >= 3);
+        self.choose();
         if self.turns == 8 {
             self.stop.stop();
         }
@@ -124,19 +148,23 @@ impl PanelObserver for Outcomes {
     }
 }
 
-#[test]
-fn a_picture_given_up_is_tried_again_when_the_options_change() {
-    let bench = Bench::bulk("TrofeoVision916");
+/// Runs the loop on a picture too big until the third turn.
+fn given_up(bench: &Bench, change: Change) -> Outcomes {
     bench.panel.push_read(&[3]);
     bench.encoder.sized(240_000);
     let mut driver = bench.driver();
     let mut feed = Toggling {
-        bench: &bench,
+        bench,
         options: driver.picture_options(),
+        change,
+        mask: MaskOverlays([10, 20, 30, 40].map(overlay)),
         stop: bench.stop.clone(),
         picture: tr::frame(1920, 480, [0; 3]),
         turns: 0,
     };
+    if change == Change::SameMask {
+        feed.options.set_mask(Some(feed.mask.clone()));
+    }
     let mut told = Outcomes::default();
     let job = PanelJob {
         driver: &mut driver,
@@ -144,8 +172,19 @@ fn a_picture_given_up_is_tried_again_when_the_options_change() {
         observer: &mut told,
     };
     run_panel(job, bench.context());
-    let shapes = bench.encoder.shapes.lock().unwrap();
-    assert_eq!(shapes.last().map(|shape| shape.1), Some(462));
-    assert_eq!(told.dropped, 1);
-    assert!(told.sent > 0);
+    told
+}
+
+#[test]
+fn a_picture_given_up_is_tried_again_when_the_options_change() {
+    for change in [Change::FlickerFix, Change::Mask, Change::SameMask] {
+        let bench = Bench::bulk("TrofeoVision916");
+        let told = given_up(&bench, change);
+        assert_eq!(told.dropped, 1, "{change:?}");
+        assert_eq!(told.sent > 0, change != Change::SameMask, "{change:?}");
+        if change == Change::FlickerFix {
+            let shapes = bench.encoder.shapes.lock().unwrap();
+            assert_eq!(shapes.last().map(|shape| shape.1), Some(462));
+        }
+    }
 }

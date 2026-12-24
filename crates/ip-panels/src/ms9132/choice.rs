@@ -8,7 +8,7 @@ use super::discovery::{Ms9132Links, OPEN_TIMEOUT};
 use super::edid::family;
 use super::{EdidFamily, Ms9132Kind, VIDEO_INTERFACE};
 use crate::claims::Claim;
-use crate::{PanelError, RunContext};
+use crate::{PanelError, RunContext, siblings};
 
 /// A bridge with both interfaces open.
 pub(super) struct Taken {
@@ -48,7 +48,10 @@ fn open(
     let Some(video) = &candidate.bulk else {
         return Err(PanelError::NoVideoInterface);
     };
-    let Some(claim) = links.claims.hold(&candidate.device_id) else {
+    if candidate.unsure {
+        return Err(PanelError::Ambiguous);
+    }
+    let Some(claim) = links.claims.hold(candidate.key()) else {
         return Ok(None);
     };
     let bulk = links
@@ -58,38 +61,45 @@ fn open(
     Ok(Some(Taken {
         bulk,
         control,
-        serial: video.serial_number.clone(),
+        serial: siblings::serial(video).map(str::to_owned),
         size,
         claim,
     }))
 }
 
-/// Among the bridges no driver is saved with: the only one there is, or else the
-/// only one whose EDID is that of `kind`. Never guessed among two.
-fn another(
+/// The bridges of `candidates` that open and are held by no other driver, and
+/// why the last of the others did not.
+fn open_all(
     links: &mut Ms9132Links,
-    others: &[Candidate],
-    kind: Ms9132Kind,
+    candidates: &[Candidate],
     context: RunContext<'_>,
-) -> Result<Taken, PanelError> {
+) -> Result<(Vec<Taken>, Option<PanelError>), PanelError> {
     let mut opened = Vec::new();
     // One that does not open must not hide the others.
-    let mut failed = PanelError::NotFound;
-    for candidate in others {
+    let mut failed = None;
+    for candidate in candidates {
         match open(links, candidate, context) {
             Ok(taken) => opened.extend(taken),
             Err(PanelError::Stopped) => return Err(PanelError::Stopped),
-            Err(error) => failed = error,
+            Err(error) => failed = Some(error),
         }
     }
+    Ok((opened, failed))
+}
+
+/// The one the driver of `kind` takes: the only one there is, or else the only
+/// one whose EDID is that of `kind`. Never guessed among two.
+fn single(mut opened: Vec<Taken>, kind: Ms9132Kind) -> Result<Option<Taken>, PanelError> {
     if opened.len() > 1 {
         opened.retain(|taken| taken.size.is_some_and(|size| is_own(kind, size)));
+        if opened.is_empty() {
+            return Err(PanelError::Ambiguous);
+        }
     }
     opened.retain(|taken| may_drive(kind, taken.size));
     match opened.len() {
-        1 => opened.pop().ok_or(failed),
-        0 => Err(failed),
-        _ => Err(PanelError::NotFound),
+        0 | 1 => Ok(opened.pop()),
+        _ => Err(PanelError::Ambiguous),
     }
 }
 
@@ -104,12 +114,17 @@ pub(super) fn take(
         .candidates()?
         .into_iter()
         .partition(|candidate| candidate.is(saved));
-    for candidate in &named {
-        match open(links, candidate, context)? {
-            Some(taken) if may_drive(kind, taken.size) => return Ok(taken),
-            _ => {}
-        }
+    let (opened, failed) = open_all(links, &named, context)?;
+    // A bridge of that name which does not open may be the saved one.
+    if let Some(error) = failed {
+        return Err(error);
     }
-    others.retain(|candidate| !candidate.ids().any(|id| links.claims.is_saved(id)));
-    another(links, &others, kind, context)
+    if let Some(taken) = single(opened, kind)? {
+        return Ok(taken);
+    }
+    others.retain(|candidate| !candidate.ids().iter().any(|id| links.claims.is_saved(id)));
+    let (opened, failed) = open_all(links, &others, context)?;
+    // Among bridges of other names, the saved one is just not found.
+    let taken = single(opened, kind).map_err(|_| PanelError::NotFound)?;
+    taken.ok_or(failed.unwrap_or(PanelError::NotFound))
 }
