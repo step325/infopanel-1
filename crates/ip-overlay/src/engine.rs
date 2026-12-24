@@ -4,13 +4,14 @@
 mod drag;
 mod draw;
 mod input;
+mod place;
 
 use std::collections::BTreeMap;
 
 use ip_model::{Guid, Profile};
-use ip_platform::{Monitor, Placement, Rect, place};
+use ip_platform::Monitor;
 
-use crate::window::{Presence, Window, placed_anew, side};
+use crate::window::{Presence, Window};
 use crate::{Command, Desktop, FrameSource, Listener, OverlayEvent, Response};
 pub use input::PointerInput;
 
@@ -70,18 +71,14 @@ impl<D: Desktop> Engine<D> {
         self.listener.event(profile, &event)
     }
 
-    fn list_monitors(&mut self) {
-        // A list that cannot be had leaves the windows where the last one put them.
-        if let Ok(monitors) = self.desktop.monitors() {
-            self.monitors = monitors;
-        }
-    }
-
     /// Opens the window of a profile; one that is open already takes the new source and
-    /// comes above the others (`DisplayWindowManager.cs:59-90`), without the focus.
+    /// comes above the others (`DisplayWindowManager.cs:59-90`), without the focus. One
+    /// that was waiting for its monitor is shown if it is there now.
     pub fn open(&mut self, profile: Profile, source: Box<dyn FrameSource>) {
         let id = profile.guid;
-        self.list_monitors();
+        if let Some(why) = self.list_monitors() {
+            self.tell(id, OverlayEvent::Failed(why));
+        }
         if let Some(window) = self.windows.get_mut(&id) {
             window.source = source;
             window.drawn = None;
@@ -89,6 +86,7 @@ impl<D: Desktop> Engine<D> {
                 self.desktop.show(id);
             }
             self.update(profile);
+            self.show_if_waiting(id);
             return;
         }
         if let Err(error) = self.desktop.create(id, profile.topmost) {
@@ -97,75 +95,6 @@ impl<D: Desktop> Engine<D> {
         }
         self.windows.insert(id, Window::new(profile, source));
         self.relocate(id);
-    }
-
-    /// Applies a changed profile to its window. While the user drags it, the pointer
-    /// decides where it is and how large.
-    pub fn update(&mut self, profile: Profile) {
-        let id = profile.guid;
-        let Some(window) = self.windows.get_mut(&id) else {
-            return;
-        };
-        let topmost = (window.profile.topmost != profile.topmost).then_some(profile.topmost);
-        let moved = placed_anew(&window.profile, &profile);
-        window.profile = profile;
-        if let Some(topmost) = topmost {
-            self.desktop.set_topmost(id, topmost);
-        }
-        if window.drag.is_some() {
-            return;
-        }
-        if moved {
-            self.relocate(id);
-            return;
-        }
-        let rect = Rect {
-            width: side(window.profile.width),
-            height: side(window.profile.height),
-            ..window.rect
-        };
-        if rect != window.rect {
-            self.settle(id, rect);
-        }
-    }
-
-    /// Lists the monitors again and puts each window where its profile says, showing it
-    /// again when its monitor is back.
-    pub fn monitors_changed(&mut self) {
-        self.list_monitors();
-        let all: Vec<Guid> = self.windows.keys().copied().collect();
-        for id in all {
-            self.relocate(id);
-        }
-    }
-
-    fn relocate(&mut self, id: Guid) {
-        let Some(window) = self.windows.get_mut(&id) else {
-            return;
-        };
-        let before = window.presence;
-        let Placement::At { x, y } = place(&self.monitors, &window.profile) else {
-            if before != Presence::Hidden {
-                window.presence = Presence::Hidden;
-                if before == Presence::Shown {
-                    self.desktop.hide(id);
-                }
-                self.tell(id, OverlayEvent::Hidden);
-            }
-            return;
-        };
-        let rect = Rect {
-            x,
-            y,
-            width: side(window.profile.width),
-            height: side(window.profile.height),
-        };
-        window.presence = Presence::Shown;
-        self.settle(id, rect);
-        if before != Presence::Shown {
-            self.desktop.show(id);
-            self.tell(id, OverlayEvent::Shown);
-        }
     }
 
     /// Closes the window of a profile.

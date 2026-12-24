@@ -69,6 +69,20 @@ fn a_thread_that_cannot_start_says_why() {
     assert!(matches!(silent, Err(OverlayError::Thread(_))));
 }
 
+/// Waits the five seconds of the handle: the thread learns that it is to end.
+#[test]
+fn a_thread_that_starts_too_late_learns_that_nobody_listens() {
+    let (given_up, after) = channel::<()>();
+    let (answer, heard) = channel();
+    let late = Overlays::spawn(move |_, ready| {
+        let _ = after.recv();
+        let _ = answer.send(ready.up(Box::new(|| {})));
+    });
+    assert!(matches!(late, Err(OverlayError::Thread(_))));
+    given_up.send(()).unwrap();
+    assert!(!heard.recv().unwrap());
+}
+
 #[test]
 fn a_thread_that_is_gone_refuses_commands() {
     let (over, ended) = channel();

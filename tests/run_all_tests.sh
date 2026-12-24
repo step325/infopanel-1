@@ -173,6 +173,18 @@ controlli_piattaforma() {
     wineserver -k >/dev/null 2>&1 || true
   )
   saltato+=" (prove Windows di $crate eseguite SOLO SOTTO WINE)"
+  prove_con_finestre "$crate"
+}
+
+# Le prove che aprono finestre vere e muovono il mouse sono #[ignore]: il runner non le
+# esegue, e il codice che provano è solo compilato e controllato da clippy.
+prove_con_finestre() {
+  local file="crates/$1/tests/real_windows.rs" quante
+  [ -f "$file" ] || return 0
+  quante=$(grep -c '^#\[ignore' "$file" || true)
+  [ "$quante" -gt 0 ] || return 0
+  echo "SALTATE: $quante prove con finestre vere in $file (comando in testa al file)"
+  saltato+=" (SALTATE: $quante prove con finestre vere di $1, comando in testa a $file)"
 }
 
 # Le prove di ip-video con file veri escono subito, e passano, se ffmpeg non c'è.

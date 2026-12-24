@@ -102,3 +102,18 @@ fn a_press_on_another_window_ends_what_the_first_one_was_doing() {
     let pressed = pointer(PointerAction::Down(Button::Middle), 50, 50);
     assert_eq!(rig.heard.take(), [lost, pressed]);
 }
+
+/// The border is outside what the original sees of the mouse: neither the press nor what
+/// follows of it arrives there.
+#[test]
+fn a_button_pressed_on_the_border_is_not_told_when_let_go_or_lost_either() {
+    let mut rig = rig();
+    rig.open_drawn(&profile());
+    for button in [Button::Middle, Button::Right] {
+        rig.pointer(PointerAction::Down(button), 2022, 250, 0);
+        rig.pointer(PointerAction::Up(button), 2022, 250, 0);
+    }
+    rig.pointer(PointerAction::Down(Button::Middle), 2022, 250, 0);
+    rig.engine.capture_lost(id(1), Duration::ZERO);
+    assert_eq!(rig.heard.take(), []);
+}

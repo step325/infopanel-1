@@ -1,6 +1,6 @@
 //! The handle of the window thread, which the rest of the program holds.
 
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, SyncSender, channel, sync_channel};
 use std::thread::{Builder, JoinHandle};
 use std::time::Duration;
 
@@ -27,13 +27,13 @@ pub enum Command {
 }
 
 /// How a window thread says whether it has started.
-pub struct Ready(Sender<Result<Waker, OverlayError>>);
+pub struct Ready(SyncSender<Result<Waker, OverlayError>>);
 
 impl Ready {
-    /// The thread takes commands, and `waker` calls its attention to them.
-    pub fn up(self, waker: Waker) {
-        // Nobody waits any more: the thread ends at the first command it misses.
-        let _ = self.0.send(Ok(waker));
+    /// The thread takes commands, and `waker` calls its attention to them. `false` when
+    /// nobody waits any more: no command will ever come, so the thread is to end.
+    pub fn up(self, waker: Waker) -> bool {
+        self.0.send(Ok(waker)).is_ok()
     }
 
     /// The thread cannot run.
@@ -74,7 +74,8 @@ impl Overlays {
         F: FnOnce(Receiver<Command>, Ready) + Send + 'static,
     {
         let (commands, inbox) = channel();
-        let (ready, started) = channel();
+        // A rendezvous: `Ready::up` succeeds only if the answer is taken here.
+        let (ready, started) = sync_channel(0);
         let (ending, finished) = channel::<()>();
         let run = move || {
             body(inbox, Ready(ready));

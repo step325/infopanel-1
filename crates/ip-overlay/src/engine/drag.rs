@@ -31,6 +31,16 @@ impl<D: Desktop> Engine<D> {
         }
         if (rect.width, rect.height) != (window.rect.width, window.rect.height) {
             drag.changed = now;
+        }
+        self.put(id, rect);
+    }
+
+    /// Gives a window a rectangle: a move keeps the picture shown, a new size redraws it.
+    fn put(&mut self, id: Guid, rect: Rect) {
+        let Some(window) = self.windows.get_mut(&id) else {
+            return;
+        };
+        if (rect.width, rect.height) != (window.rect.width, window.rect.height) {
             self.settle(id, rect);
         } else {
             window.rect = rect;
@@ -48,7 +58,10 @@ impl<D: Desktop> Engine<D> {
         };
         let rect = window.rect;
         let mut events = Vec::new();
-        if (rect.width, rect.height) != (drag.start.width, drag.start.height) {
+        // A size told on the way may be in the profile already, also when the window is
+        // back to the one it began with.
+        let began = (drag.start.width, drag.start.height);
+        if (rect.width, rect.height) != began || drag.told != began {
             window.profile.width = rect.width;
             window.profile.height = rect.height;
         }
@@ -71,5 +84,25 @@ impl<D: Desktop> Engine<D> {
         for event in events {
             self.tell(id, event);
         }
+        // Where the pointer moved the window, the profile now says so too.
+        if drag.deferred {
+            self.relocate(id);
+        }
+    }
+
+    /// Esc: the window goes back to where the drag began and nothing of the drag is
+    /// saved, as in the modal loop of Windows that the original drags with.
+    pub(super) fn cancel(&mut self, id: Guid) {
+        let Some(window) = self.windows.get(&id) else {
+            return;
+        };
+        let Some(start) = window.drag.as_ref().map(|drag| drag.start) else {
+            return;
+        };
+        if window.rect != start {
+            self.put(id, start);
+        }
+        // Back where it began, the drag ends as one that did nothing.
+        self.end(id);
     }
 }

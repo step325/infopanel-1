@@ -28,6 +28,8 @@ pub(crate) struct Drag {
     pub told: (i32, i32),
     /// When the size last changed.
     pub changed: Duration,
+    /// A new place or size of the profile arrived meanwhile and waits for the end.
+    pub deferred: bool,
 }
 
 impl Drag {
@@ -37,6 +39,7 @@ impl Drag {
             start,
             told: (start.width, start.height),
             changed: now,
+            deferred: false,
         }
     }
 }

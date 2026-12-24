@@ -8,7 +8,9 @@ mod common;
 use std::time::Duration;
 
 use common::{Call, SIDE, id, profile, rect, rig};
-use ip_overlay::{Button, Modifiers, OverlayEvent, Placed, Point, PointerAction, PointerEvent};
+use ip_overlay::{
+    Button, Key, KeyEvent, Modifiers, OverlayEvent, Placed, Point, PointerAction, PointerEvent,
+};
 
 fn moved_events(events: &[OverlayEvent]) -> Vec<&Placed> {
     let moved = events.iter().filter_map(|event| match event {
@@ -107,4 +109,60 @@ fn a_lost_capture_ends_the_drag_and_keeps_where_it_got() {
     rig.calls();
     rig.move_to(2200, 250, 30);
     assert_eq!(rig.calls(), []);
+}
+
+fn escape(pressed: bool) -> KeyEvent {
+    KeyEvent {
+        key: Key::from_virtual(0x1B),
+        pressed,
+        modifiers: Modifiers::default(),
+    }
+}
+
+/// The modal loop of Windows, which the original uses (`DragMove`, `WindowChrome`), puts
+/// the window back on Esc. Known behavior of Windows, not observed here.
+#[test]
+fn escape_gives_up_a_drag_and_saves_nothing() {
+    let mut rig = rig();
+    rig.open_drawn(&profile());
+    rig.press(2070, 250);
+    rig.move_to(2170, 250, 10);
+    rig.calls();
+    rig.heard.take();
+    rig.engine.key(id(1), escape(true));
+    assert_eq!(rig.calls(), [Call::Place(rect(2020, 200, 300, 150))]);
+    assert_eq!(rig.heard.take(), []);
+    rig.move_to(2180, 250, 20);
+    rig.release(2180, 250, 30);
+    assert_eq!(rig.calls(), [Call::Release]);
+    assert!(moved_events(&rig.heard.take()).is_empty());
+    // Without a drag it is a key like the others.
+    rig.engine.key(id(1), escape(true));
+    assert_eq!(rig.heard.take(), [OverlayEvent::Key(escape(true))]);
+}
+
+#[test]
+fn escape_gives_back_the_size_the_program_was_already_told() {
+    let mut rig = rig();
+    rig.open_drawn(&profile());
+    rig.press(2315, 345);
+    rig.move_to(2365, 345, 10);
+    rig.engine.tick(Duration::from_millis(400));
+    let mut saved = profile();
+    saved.width = 350;
+    rig.engine.update(saved);
+    rig.calls();
+    rig.heard.take();
+    rig.engine.key(id(1), escape(true));
+    // Drawn at its old size, then again as the profile that arrived meanwhile is placed.
+    let back = Call::Present(rect(2020, 200, 300, 150), 1);
+    assert_eq!(rig.calls(), [back.clone(), back]);
+    let told = OverlayEvent::Resized {
+        width: 300,
+        height: 150,
+    };
+    assert_eq!(rig.heard.take(), [told]);
+    rig.release(2365, 345, 500);
+    assert_eq!(rig.calls(), [Call::Release]);
+    assert_eq!(rig.heard.take(), []);
 }

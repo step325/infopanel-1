@@ -159,3 +159,18 @@ pub fn remember(profile: &mut Profile, monitors: &[Monitor], x: i32, y: i32) -> 
     profile.window_y = y.saturating_sub(found.bounds.y);
     true
 }
+
+/// "Fill screen" (`DisplayWindow.xaml.cs:596-609`): the window of `profile` goes to the
+/// corner of its saved monitor, which stays as it is, and takes the size of the monitor
+/// under the corner it has now. False, and nothing changed, when it is on no monitor.
+pub fn fill(profile: &mut Profile, monitors: &[Monitor]) -> bool {
+    let Placement::At { x, y } = place(monitors, profile) else {
+        return false;
+    };
+    let Some(found) = monitor_at(monitors, x, y) else {
+        return false;
+    };
+    (profile.window_x, profile.window_y) = (0, 0);
+    (profile.width, profile.height) = (found.bounds.width, found.bounds.height);
+    true
+}

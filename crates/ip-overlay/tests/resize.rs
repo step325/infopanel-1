@@ -96,6 +96,70 @@ fn the_profile_saved_during_a_resize_does_not_fight_the_pointer() {
     assert_eq!(rig.calls(), []);
 }
 
+/// The original repositions during `DragMove` (`DisplayWindow.xaml.cs:619-631`); here the
+/// pointer keeps the window while it is down, and the change is taken at the release.
+#[test]
+fn a_new_place_that_arrives_while_the_button_is_down_is_taken_at_the_release() {
+    let mut rig = rig();
+    rig.open_drawn(&profile());
+    rig.press(2070, 250);
+    let mut changed = profile();
+    (changed.window_x, changed.width) = (500, 400);
+    rig.engine.update(changed);
+    assert_eq!(rig.calls(), [Call::Capture(id(1))]);
+    rig.release(2070, 250, 10);
+    let placed = Call::Present(rect(2420, 200, 400, 150), 1);
+    assert_eq!(rig.calls(), [placed, Call::Release]);
+    assert!(moved_events(&rig.heard.take()).is_empty());
+}
+
+#[test]
+fn a_change_during_a_drag_gives_way_only_to_what_the_pointer_did() {
+    let mut rig = rig();
+    rig.open_drawn(&profile());
+    // Resized from the right: the corner has not moved, so the new place counts.
+    rig.press(2315, 345);
+    rig.move_to(2365, 345, 10);
+    let mut changed = profile();
+    changed.window_x = 500;
+    rig.engine.update(changed.clone());
+    rig.calls();
+    rig.release(2365, 345, 20);
+    let placed = Call::Present(rect(2420, 200, 350, 150), 1);
+    assert_eq!(rig.calls(), [placed, Call::Release]);
+
+    // Moved: the pointer decides where, the new size is applied at once.
+    rig.press(2470, 250);
+    rig.move_to(2480, 250, 30);
+    (changed.width, changed.height) = (400, 150);
+    rig.engine.update(changed);
+    rig.calls();
+    rig.release(2480, 250, 40);
+    let placed = Call::Present(rect(2430, 200, 400, 150), 1);
+    assert_eq!(rig.calls(), [placed, Call::Release]);
+}
+
+#[test]
+fn a_resize_taken_back_does_not_jump_to_the_size_saved_on_the_way() {
+    let mut rig = rig();
+    rig.open_drawn(&profile());
+    rig.press(2315, 345);
+    rig.move_to(2365, 345, 0);
+    rig.engine.tick(Duration::from_millis(300));
+    let mut saved = profile();
+    saved.width = 350;
+    rig.engine.update(saved);
+    rig.move_to(2315, 345, 310);
+    rig.calls();
+    rig.heard.take();
+    rig.release(2315, 345, 320);
+    let kept = Call::Present(rect(2020, 200, 300, 150), 1);
+    assert_eq!(rig.calls(), [kept, Call::Release]);
+    assert_eq!(sizes(&rig.heard.take()), [(300, 150)]);
+}
+
+/// Wanted: the original has no border to press there (`ResizeMode` is not read by
+/// `WindowChrome`), so it neither drags nor selects; here the whole window answers.
 #[test]
 fn without_resize_the_border_is_part_of_the_window() {
     let mut rig = rig();

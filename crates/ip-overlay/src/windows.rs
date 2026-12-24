@@ -164,11 +164,14 @@ pub(crate) fn run(listener: Box<dyn Listener>, commands: Receiver<Command>, read
     });
     // A window handle is not `Send`; its number is, and posting to it is thread safe.
     let address = controller as isize;
-    ready.up(Box::new(move || {
+    let listening = ready.up(Box::new(move || {
         // SAFETY: a post to a window that is gone only fails.
         unsafe { PostMessageW(address as HWND, WM_APP, 0, 0) };
     }));
-    message_loop();
+    // The program gave up waiting: without it no command, not even to quit, would come.
+    if listening {
+        message_loop();
+    }
     let runtime = RUNTIME.with(|runtime| runtime.borrow_mut().take());
     drop(runtime);
     setup::remove(controller);

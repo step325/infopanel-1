@@ -19,7 +19,14 @@
 //! - a window hidden because its monitor was missing is shown when the monitor is back;
 //! - a click that moves nothing does not rewrite the monitor of the profile;
 //! - a resize from the left or the top saves the new position too;
+//! - when a profile cannot be resized its border drags the window and passes the clicks
+//!   on, where the original answers to nothing there;
+//! - a new place or size that arrives during a drag waits for the release, where the
+//!   original moves the window under the pointer;
 //! - there is no OpenGL mode: a profile that asks for it is transparent like the others.
+//!
+//! "Fill screen" is not a command of these windows: `ip_platform::fill` changes the
+//! profile, which is then handed to [`Overlays::update`].
 
 mod compose;
 mod desktop;

@@ -47,6 +47,7 @@ pub struct FakeDesktop {
     pub dpi: u32,
     pub refuse_windows: bool,
     pub refuse_frames: bool,
+    pub refuse_monitors: bool,
 }
 
 impl FakeDesktop {
@@ -60,12 +61,16 @@ impl FakeDesktop {
             dpi: 96,
             refuse_windows: false,
             refuse_frames: false,
+            refuse_monitors: false,
         }
     }
 }
 
 impl Desktop for FakeDesktop {
     fn monitors(&mut self) -> Result<Vec<Monitor>, OverlayError> {
+        if self.refuse_monitors {
+            return Err(OverlayError::Unsupported);
+        }
         Ok(self.monitors.clone())
     }
 

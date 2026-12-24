@@ -7,7 +7,7 @@ use ip_model::Guid;
 
 use super::Engine;
 use crate::{
-    Button, Desktop, Gesture, KeyEvent, Modifiers, OverlayEvent, Point, PointerAction,
+    Button, Desktop, Gesture, Key, KeyEvent, Modifiers, OverlayEvent, Point, PointerAction,
     PointerEvent, Response, Zone, border_width, zone_at,
 };
 
@@ -27,8 +27,13 @@ pub struct PointerInput {
 pub(super) struct Mouse {
     window: Guid,
     held: u8,
+    /// Those whose press the program heard of: only theirs are the releases it hears.
+    told: u8,
     last: PointerEvent,
 }
+
+/// Esc, by its Windows virtual code.
+const ESCAPE: Key = Key::Other(0x1B);
 
 fn bit(button: Button) -> u8 {
     match button {
@@ -91,6 +96,7 @@ impl<D: Desktop> Engine<D> {
                 self.mouse = Some(Mouse {
                     window: id,
                     held: bit(button),
+                    told: 0,
                     last: event,
                 });
             }
@@ -107,6 +113,9 @@ impl<D: Desktop> Engine<D> {
             }
             return;
         }
+        if let Some(mouse) = self.mouse.as_mut() {
+            mouse.told |= bit(button);
+        }
         let answer = self.tell(id, OverlayEvent::Pointer(event));
         let draggable = self.windows.get(&id).is_some_and(|w| w.profile.drag);
         if button == Button::Left && answer == Response::Pass && draggable {
@@ -118,7 +127,9 @@ impl<D: Desktop> Engine<D> {
         let Some(mouse) = self.mouse.as_mut().filter(|mouse| mouse.window == id) else {
             return;
         };
+        let told = mouse.told & bit(button) != 0;
         mouse.held &= !bit(button);
+        mouse.told &= !bit(button);
         let held = mouse.held;
         // What the window does with the mouse the program does not see, as with
         // `DragMove`.
@@ -126,7 +137,7 @@ impl<D: Desktop> Engine<D> {
             if button == Button::Left {
                 self.end(id);
             }
-        } else {
+        } else if told {
             self.tell(id, OverlayEvent::Pointer(event));
         }
         if held == 0 {
@@ -145,6 +156,9 @@ impl<D: Desktop> Engine<D> {
             self.end(profile);
             return;
         }
+        if mouse.told == 0 {
+            return;
+        }
         let lost = PointerEvent {
             action: PointerAction::Lost,
             ..mouse.last
@@ -160,10 +174,16 @@ impl<D: Desktop> Engine<D> {
         }
     }
 
-    /// The keyboard of a window.
+    /// The keyboard of a window. During a drag the press of Esc gives it up and is not
+    /// told.
     pub fn key(&mut self, profile: Guid, event: KeyEvent) {
-        if self.is_open(profile) {
-            self.tell(profile, OverlayEvent::Key(event));
+        let Some(window) = self.windows.get(&profile) else {
+            return;
+        };
+        if event.pressed && event.key == ESCAPE && window.drag.is_some() {
+            self.cancel(profile);
+            return;
         }
+        self.tell(profile, OverlayEvent::Key(event));
     }
 }

@@ -150,7 +150,8 @@ pub enum OverlayEvent {
     Hidden,
     /// The user closed the window (Alt+F4); it is gone until it is opened again.
     Closed,
-    /// The window could not be made or drawn. Told once until a drawing succeeds.
+    /// The window could not be made or drawn, or the monitors could not be listed. A
+    /// failure to draw is told once until a drawing succeeds.
     Failed(String),
 }
 
