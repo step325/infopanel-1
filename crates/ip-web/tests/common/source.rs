@@ -17,6 +17,9 @@ pub struct Source {
     pub frames: Mutex<Vec<Option<Arc<Frame>>>>,
     pub rate: AtomicI32,
     pub asked: AtomicUsize,
+    /// Calls to `profiles` and to `refresh_rate_ms`.
+    pub listed: AtomicUsize,
+    pub rated: AtomicUsize,
     /// What the server said it could not encode.
     pub failures: Mutex<Vec<(usize, String)>>,
     /// How long `frame` takes.
@@ -47,6 +50,7 @@ impl Source {
 
 impl PanelSource for Source {
     fn profiles(&self) -> Vec<ProfileSummary> {
+        self.listed.fetch_add(1, Ordering::SeqCst);
         self.profiles.lock().unwrap().clone()
     }
 
@@ -63,6 +67,7 @@ impl PanelSource for Source {
     }
 
     fn refresh_rate_ms(&self) -> i32 {
+        self.rated.fetch_add(1, Ordering::SeqCst);
         self.rate.load(Ordering::SeqCst)
     }
 }
@@ -73,6 +78,8 @@ pub struct Jpeg {
     pub encoded: Arc<AtomicUsize>,
     pub fail: Arc<AtomicBool>,
     pub slow: bool,
+    /// Holds the encoder for as long as the test keeps it locked.
+    pub gate: Arc<Mutex<()>>,
 }
 
 impl JpegEncoder for Jpeg {
@@ -81,6 +88,7 @@ impl JpegEncoder for Jpeg {
         if self.slow {
             thread::sleep(Duration::from_millis(100));
         }
+        drop(self.gate.lock());
         if self.fail.load(Ordering::SeqCst) {
             return Err(JpegError::Encoder("broken".to_owned()));
         }

@@ -4,10 +4,10 @@
 
 mod common;
 
-use std::io::ErrorKind;
-use std::net::{TcpListener, TcpStream};
+use std::io::{ErrorKind, Read, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -98,6 +98,42 @@ fn stop_frees_the_port_and_cuts_open_connections() {
     let refused = TcpStream::connect(address).map_err(|error| error.kind());
     assert_eq!(refused.unwrap_err(), ErrorKind::ConnectionRefused);
     TcpListener::bind(address).unwrap();
+}
+
+/// One picture asked on a connection of its own; the server may be gone.
+fn ask(address: SocketAddr) {
+    let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(200)) else {
+        return;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
+    let _ = stream.write_all(b"GET /0/image HTTP/1.1\r\nConnection: close\r\n\r\n");
+    let _ = stream.read_to_end(&mut Vec::new());
+}
+
+/// Such a client can wake the listening thread instead of the server's own connection.
+/// Nearest test: `stop_frees_the_port_and_cuts_open_connections`, where nobody arrives
+/// during the stop.
+#[test]
+fn clients_arriving_during_a_stop_do_not_make_it_a_failure() {
+    let source = slow(0);
+    for cycle in 0..100 {
+        let server = start(&source);
+        let address = server.local_addr();
+        let done = AtomicBool::new(false);
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                while !done.load(Ordering::SeqCst) {
+                    ask(address);
+                }
+            });
+            thread::sleep(Duration::from_millis(2));
+            let outcome = server.stop();
+            let holders = Arc::strong_count(&source);
+            done.store(true, Ordering::SeqCst);
+            let wanted = (StopOutcome::Stopped, 1);
+            assert_eq!((outcome, holders), wanted, "cycle {cycle}");
+        });
+    }
 }
 
 #[test]

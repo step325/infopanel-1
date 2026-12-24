@@ -1,4 +1,7 @@
 //! Reading the head of a request, within a size and a time.
+//!
+//! The `Host` header is not looked at, since no answer depends on it. A deviation: the
+//! original answers 400 to HTTP/1.1 without it or with two of them.
 
 use std::io::Read;
 use std::net::TcpStream;
@@ -7,10 +10,12 @@ use std::time::{Duration, Instant};
 use crate::limits::deadline;
 use crate::response::Status;
 
-/// The bounds of the original, observed with `tools/oracle/web`. A browser can send
-/// much: cookies are not kept apart by port, so those of every other program on the
-/// same address arrive here too.
-const MAX_HEAD: usize = 32 * 1024;
+/// The bounds of the original, observed with `tools/oracle/web`: the request line
+/// with its CR LF, and apart from it the header lines, not counting the empty one
+/// that ends them. A browser can send much: cookies are not kept apart by port, so
+/// those of every other program on the same address arrive here too.
+const MAX_LINE: usize = 8 * 1024;
+const MAX_HEADER_BYTES: usize = 32 * 1024;
 const MAX_HEADERS: usize = 100;
 
 pub(crate) struct Request {
@@ -34,21 +39,38 @@ pub(crate) fn read(stream: &mut TcpStream, buffer: &mut Vec<u8>, timeout: Durati
     let deadline = deadline(timeout);
     loop {
         match parse(buffer) {
-            Ok(Some((request, used))) if used <= MAX_HEAD => {
+            Ok(Some((request, used))) => {
+                if let Some(status) = oversized(&buffer[..used]) {
+                    return Incoming::Refused(status);
+                }
                 buffer.drain(..used);
                 return Incoming::Request(request);
             }
-            Ok(Some(_)) => return Incoming::Refused(Status::HeadTooLarge),
-            Ok(None) if buffer.len() >= MAX_HEAD => {
-                return Incoming::Refused(Status::HeadTooLarge);
+            Ok(None) => {
+                if let Some(status) = oversized(buffer) {
+                    return Incoming::Refused(status);
+                }
             }
-            Ok(None) => {}
             Err(status) => return Incoming::Refused(status),
         }
         if receive(stream, buffer, deadline).is_none() {
             return Incoming::Gone;
         }
     }
+}
+
+/// Whether a head, whole or still arriving, is already larger than the original
+/// takes. Blank lines ahead of the request count with its line.
+fn oversized(head: &[u8]) -> Option<Status> {
+    let start = head.iter().position(|byte| !matches!(byte, b'\r' | b'\n'));
+    let start = start.unwrap_or(head.len());
+    let end = head[start..].iter().position(|&byte| byte == b'\n');
+    let line = end.map_or(head.len(), |at| start + at + 1);
+    if line > MAX_LINE {
+        return Some(Status::UriTooLong);
+    }
+    let too_large = head.len() - line > MAX_HEADER_BYTES + b"\r\n".len();
+    too_large.then_some(Status::HeadTooLarge)
 }
 
 fn receive(stream: &mut TcpStream, buffer: &mut Vec<u8>, deadline: Instant) -> Option<()> {

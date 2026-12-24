@@ -36,7 +36,9 @@ pub trait PanelSource: Send + Sync {
 
     /// A picture of the profile at this position could not be made, so the clients
     /// get an empty 500: this is the only place where the reason can be read. Called
-    /// once for each frame version and picture format. Nothing is done by default.
+    /// when a picture format starts to fail and when its reason changes, not again
+    /// until one has been made: a panel being drawn has a new frame every time.
+    /// Nothing is done by default.
     fn failed(&self, index: usize, error: &dyn Error) {
         let _ = (index, error);
     }

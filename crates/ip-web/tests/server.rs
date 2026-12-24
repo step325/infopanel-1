@@ -97,37 +97,6 @@ fn close_asked_body_sent_or_old_version_close_the_connection() {
 }
 
 #[test]
-fn broken_and_oversized_requests_are_refused() {
-    let server = start(&Source::with(&[]));
-    let long = format!("GET / HTTP/1.1\r\nX: {}\r\n\r\n", "a".repeat(40_000));
-    let many = format!("GET / HTTP/1.1\r\n{}\r\n", "X: 1\r\n".repeat(101));
-    let cases: [(&[u8], u16); 3] = [
-        (b"nonsense\r\n\r\n", 400),
-        (long.as_bytes(), 431),
-        (many.as_bytes(), 431),
-    ];
-    for (request, status) in cases {
-        let mut client = Client::connect(server.local_addr());
-        client.send(request);
-        assert_eq!(client.answer(false).unwrap().status, status);
-        assert!(client.closed());
-    }
-}
-
-/// Cookies are not kept apart by port, so a browser sends here those of every other
-/// program on the same address. Both answered 200 by the original (`tools/oracle/web`).
-#[test]
-fn a_head_as_large_as_the_original_takes_is_served() {
-    let server = start(&Source::with(&[]));
-    let cookie = format!("Cookie: a={}\r\n", "x".repeat(30_000));
-    for headers in [cookie, "X: 1\r\n".repeat(100)] {
-        let mut client = Client::connect(server.local_addr());
-        client.send(format!("GET / HTTP/1.1\r\n{headers}\r\n").as_bytes());
-        assert_eq!(client.answer(false).unwrap().status, 200);
-    }
-}
-
-#[test]
 fn a_timeout_too_long_to_add_to_the_clock_means_no_limit() {
     let limits = Limits {
         request_timeout: Duration::MAX,

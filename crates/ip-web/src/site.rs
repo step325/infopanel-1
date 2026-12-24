@@ -49,14 +49,20 @@ impl Site {
                 let page = pages::index(&self.source.profiles());
                 Response::file("text/html; charset=utf-8", page.into_bytes())
             }
-            Route::Viewer(index) if index < self.source.profiles().len() => {
-                let page = pages::viewer(self.source.refresh_rate_ms());
-                Response::file("text/html", page.into_bytes())
-            }
+            Route::Viewer(index) if index < self.source.profiles().len() => self.viewer(),
             Route::Image(index, format) => self.image(index, format),
             Route::BadFormat => Response::empty(Status::BadRequest),
             Route::Viewer(_) | Route::NotFound => Response::empty(Status::NotFound),
         }
+    }
+
+    fn viewer(&self) -> Response {
+        // The list may have been long in coming.
+        if self.connections.stopping() {
+            return Response::empty(Status::Unavailable);
+        }
+        let page = pages::viewer(self.source.refresh_rate_ms());
+        Response::file("text/html", page.into_bytes())
     }
 
     fn image(&self, index: usize, format: ImageFormat) -> Response {
@@ -77,11 +83,17 @@ impl Site {
             return Response::empty(Status::Unavailable);
         };
         match self.file(&mut kept, &frame, format) {
-            Ok(file) => Response::shared(content_type(format), file),
+            Ok(file) => {
+                kept.failed = None;
+                Response::shared(content_type(format), file)
+            }
             Err(error) => {
-                let told = kept.failed.replace(frame.version()) == Some(frame.version());
+                let reason = Some(error.to_string());
+                let news = kept.failed != reason;
+                kept.failed = reason;
                 drop(kept);
-                if !told {
+                // The encoding too may have outlasted the server.
+                if news && !self.connections.stopping() {
                     self.source.failed(index, &error);
                 }
                 Response::empty(Status::Failed)

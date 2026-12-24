@@ -168,14 +168,21 @@ fn a_profile_not_drawn_yet_and_a_failing_encoder_are_errors_without_body() {
         let failed = get(server.local_addr(), "/0/image?format=jpg");
         assert_eq!((failed.status, failed.body.len()), (500, 0));
     }
-    // The reason is told once for a frame, not at every request of the page.
+    // A live panel has a new frame at every drawing: the reason is told when it
+    // appears, not at each of them.
     let told = [(0, "JPEG encoder: broken".to_owned())];
+    for level in [2, 3] {
+        source.show(0, frame(4, 2, level));
+        get(server.local_addr(), "/0/image?format=jpg");
+    }
     assert_eq!(*source.failures.lock().unwrap(), told);
-    source.show(0, frame(4, 2, 2));
-    get(server.local_addr(), "/0/image?format=jpg");
-    assert_eq!(source.failures.lock().unwrap().len(), 2);
     jpeg.fail.store(false, Ordering::SeqCst);
     assert_eq!(get(server.local_addr(), "/0/image?format=jpg").status, 200);
+    // After a picture that could be made, the next failure is news again.
+    jpeg.fail.store(true, Ordering::SeqCst);
+    source.show(0, frame(4, 2, 4));
+    get(server.local_addr(), "/0/image?format=jpg");
+    assert_eq!(source.failures.lock().unwrap().len(), 2);
 }
 
 #[test]
@@ -184,4 +191,8 @@ fn a_frame_in_a_panel_format_is_refused() {
     source.show(0, Frame::black(4, 2, PixelFormat::Rgb565Le).unwrap());
     let server = start(&source);
     assert_eq!(get(server.local_addr(), "/0/image").status, 500);
+    // Another reason is told too.
+    source.show(0, Frame::black(4, 2, PixelFormat::Rgb565Be).unwrap());
+    assert_eq!(get(server.local_addr(), "/0/image").status, 500);
+    assert_eq!(source.failures.lock().unwrap().len(), 2);
 }

@@ -3,7 +3,7 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ip_frame::JpegEncoder;
 use ip_model::WebServerSettings;
@@ -89,18 +89,31 @@ impl Server {
         };
         let deadline = deadline(self.stop_grace);
         self.connections.cut();
-        // If the address has gone with its network the thread cannot be woken: it
-        // is left behind rather than hanging the program.
-        let woken = self.wake();
-        if woken {
-            // A panic has already been reported by the panic hook.
-            let _ = thread.join();
-        }
-        if self.connections.wait_until_ended(deadline) && woken {
+        let ended = self.end_listening(thread, deadline);
+        if self.connections.wait_until_ended(deadline) && ended {
             StopOutcome::Stopped
         } else {
             StopOutcome::Abandoned
         }
+    }
+
+    /// Wakes the listening thread and waits for it: false if it is still there at
+    /// the deadline.
+    fn end_listening(&self, thread: JoinHandle<()>, deadline: Instant) -> bool {
+        // A client that connects after the cut wakes the thread too: it then closes
+        // the port and our own connection is refused. So a refusal says nothing, and
+        // the thread is asked. If the address has gone with its network it cannot be
+        // woken: it is left behind rather than hanging the program.
+        let woken = self.wake();
+        while !woken && !thread.is_finished() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        let ended = woken || thread.is_finished();
+        if ended {
+            // A panic has already been reported by the panic hook.
+            let _ = thread.join();
+        }
+        ended
     }
 
     /// Unblocks the listening thread with a connection of our own.

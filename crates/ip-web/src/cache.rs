@@ -16,8 +16,8 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 pub(crate) struct Kept {
     /// Version of a frame and the file made of it.
     pub(crate) file: Option<(u64, Arc<Vec<u8>>)>,
-    /// Version of the frame whose failure has been told.
-    pub(crate) failed: Option<u64>,
+    /// Why no picture can be made, as last told. None once one has been made.
+    pub(crate) failed: Option<String>,
 }
 
 /// Whoever holds the lock of a slot encodes; the others wait and take the result.
