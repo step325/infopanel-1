@@ -14,7 +14,7 @@ use crate::PanelFamily;
 use crate::text::hotkeys as text;
 
 pub(crate) use capture::capture_box;
-pub(crate) use round::{begin_round, end_round, stop_listening};
+pub(crate) use round::{Presses, begin_round, stop_listening};
 
 /// `DeviceType` of the panels of a family. The original writes the first four and
 /// `Vmax`; the others are ours.

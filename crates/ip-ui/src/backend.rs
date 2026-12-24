@@ -88,9 +88,9 @@ pub trait Backend {
     fn listen_addresses(&mut self) -> Vec<Ipv4Addr>;
 
     /// The oldest press not given yet, then forgotten; `None` when there are no more.
-    /// It is asked until it answers `None` in every round that leaves no event for a later
-    /// one, and in no other: by a box that has the focus, or, with none, to forget what was
-    /// pressed.
+    /// It is asked every round until it answers `None`; the interface keeps each press
+    /// for the round that has the event of `egui` for it, and gives it to the box that
+    /// has the focus then, or to none.
     ///
     /// `egui` does not tell the keypad from the main keyboard, the signs of the layout,
     /// Ctrl+Insert from Ctrl+C, the Windows key, or what AltGr holds. Where this answers,

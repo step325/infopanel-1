@@ -58,24 +58,36 @@ fn a_repeat_a_modifier_and_what_is_no_code_are_no_press() {
     }
 }
 
+/// Windows acts on Alt+F4 and Alt+Space whatever else is held, and on F10 with Shift too.
 #[test]
-fn only_alt_f4_alt_space_and_f10_are_chords_of_the_window() {
+fn the_chords_of_the_window_are_those_windows_acts_on() {
+    let [alt, control, shift, windows] = [0, 1, 2, 3].map(|bit| 1_u8 << bit);
     let cases = [
-        (0x73, [true, false, false, false], true),
-        (0x20, [true, false, false, false], true),
-        (0x79, [false, false, false, false], true),
-        (0x73, [false, false, false, false], false),
-        (0x73, [true, true, false, false], false),
-        (0x20, [false, true, false, false], false),
-        (0x79, [false, false, true, false], false),
-        (0x41, [true, false, false, false], false),
+        (0x73, alt, true),
+        (0x73, alt | shift, true),
+        (0x73, alt | control, true),
+        (0x73, alt | windows, true),
+        (0x73, 0, false),
+        (0x73, control, false),
+        (0x20, alt, true),
+        (0x20, alt | shift, true),
+        (0x20, alt | control, true),
+        (0x20, control, false),
+        (0x20, 0, false),
+        (0x79, 0, true),
+        (0x79, shift, true),
+        (0x79, alt, false),
+        (0x79, control, false),
+        (0x79, shift | control, false),
+        (0x79, windows, false),
+        (0x41, alt, false),
     ];
-    for (code, [alt, control, shift, windows], expected) in cases {
+    for (code, held, expected) in cases {
         let modifiers = Modifiers {
-            alt,
-            control,
-            shift,
-            windows,
+            alt: held & alt != 0,
+            control: held & control != 0,
+            shift: held & shift != 0,
+            windows: held & windows != 0,
         };
         let press = PressedKey { code, modifiers };
         assert_eq!(is_system_chord(press), expected, "{press:?}");

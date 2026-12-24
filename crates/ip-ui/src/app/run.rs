@@ -30,10 +30,14 @@ fn native_options(window: ViewportBuilder, hook: Option<EventLoopBuilderHook>) -
 /// 2. A press goes at the back of the queue of [`Backend::take_pressed_key`], the oldest
 ///    dropped beyond a few.
 /// 3. If [`AppState::hotkey_listening`] (taken before this call) is true and
-///    `ip_platform::is_system_chord` says so of the press, wake the interface
-///    ([`crate::Waker::wake`], as `egui` will not see the message) and return `true`:
-///    Alt+F4 is then captured instead of closing the window.
+///    `ip_platform::is_system_chord` says so of the press (F4 or Space with Alt and
+///    anything else, F10 alone or with Shift), wake the interface ([`crate::Waker::wake`],
+///    as `egui` will not see the message) and return `true`: Alt+F4 is then captured
+///    instead of closing the window.
 /// 4. Otherwise return `false`.
+///
+/// If the program has other windows on the same event loop, the hook looks at the `hwnd`
+/// of the message and does all this for the window of the interface alone.
 ///
 /// What the program needs for it: reading the `MSG` takes `unsafe`, so the hook belongs
 /// to the Windows module of the program; `eframe` does not re-export `winit`, so the

@@ -148,15 +148,15 @@ impl<B: Backend> UiApp<B> {
         number::before_drawing(&ctx, &mut self.state, self.drawn);
         menu::show(ui, &mut self.state);
         let batch_ends = !self.frames.waiting();
+        let events = ctx.input(|input| input.events.clone());
         let mut screen = self.screen();
-        hotkeys::begin_round(&mut screen, batch_ends);
+        hotkeys::begin_round(&mut screen, &events, batch_ends);
         if screen.state.page() != Page::Design && screen.view.design.shown.is_some() {
             pages::leave(&mut screen);
         }
         screen.view.enter(screen.state.page(), screen.backend);
         CentralPanel::default().show(ui, |ui| pages::show(ui, &mut screen));
         dialog::show(ui.ctx(), &mut screen);
-        hotkeys::end_round(&mut screen);
         let fresh = std::mem::take(&mut screen.state.notices);
         screen.view.toasts.show(ui.ctx(), fresh);
         screen.view.thumbnails.keep(&screen.state.thumbnails);

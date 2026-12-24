@@ -62,18 +62,14 @@ pub fn pressed_of(
     Some(PressedKey { code, modifiers })
 }
 
-/// Whether the press is Alt+F4, Alt+Space or F10, with exactly these modifiers: Windows
-/// acts on them by itself (closes the window, opens its menu) unless the message is kept
-/// from it.
+/// Whether Windows acts on this press by itself (closes the window, opens its menu)
+/// unless the message is kept from it: F4 and Space with Alt, whatever else is held, and
+/// F10 alone or with Shift.
 pub fn is_system_chord(press: PressedKey) -> bool {
     let held = press.modifiers;
-    let alt = Modifiers {
-        alt: true,
-        ..Modifiers::default()
-    };
     match press.code {
-        VK_F4 | VK_SPACE => held == alt,
-        VK_F10 => held == Modifiers::default(),
+        VK_F4 | VK_SPACE => held.alt,
+        VK_F10 => !held.alt && !held.control && !held.windows,
         _ => false,
     }
 }

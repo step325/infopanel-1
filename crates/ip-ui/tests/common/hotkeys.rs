@@ -1,11 +1,13 @@
 //! The global hotkeys section of the USB panels page.
 
-use eframe::egui::{Event, Key, Modifiers, accesskit::Role};
+use eframe::egui::{Event, Key, Modifiers, PointerButton, accesskit::Role};
 use egui_kittest::kittest::{NodeT, Queryable};
-use ip_model::{Listed, ThermalrightPanelModel, TuringPanelModel};
+use ip_model::{Listed, Shortcut, ThermalrightPanelModel, TuringPanelModel};
+use ip_plugins::{ConfigType, Origin};
 use ip_ui::PressedKey;
+use serde_json::json;
 
-use super::{TempDir, Ui, click, device, panels_page};
+use super::{TempDir, Ui, card, click, device, module, panels_page, plugins_page, property};
 
 pub fn ctrl_alt() -> Modifiers {
     Modifiers::CTRL | Modifiers::ALT
@@ -99,4 +101,39 @@ pub fn bindings(ui: &Ui) -> Vec<String> {
         format!("{mods}|{pressed}|{kind}|{id}|{}", b.device_location)
     };
     known.map(line).collect()
+}
+
+/// The stopwatch, whose card also has a text box.
+pub fn stopwatch(dir: &TempDir) -> Ui {
+    let mut module = module("watch");
+    module.config_properties = vec![property("City", ConfigType::String, json!("Roma"))];
+    let watch = card("InfoPanel.StopWatch", Origin::Bundled, module);
+    plugins_page(dir, vec![watch], |_| {})
+}
+
+/// The events of a click on the middle of a box.
+pub fn click_on(ui: &Ui, role: Role, label: &str) -> Vec<Event> {
+    let pos = ui.get_by_role_and_label(role, label).rect().center();
+    let button = |pressed| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    vec![Event::PointerMoved(pos), button(true), button(false)]
+}
+
+/// The press of a chord as `egui` says it, with the change of the modifiers around it.
+pub fn chord(held: Modifiers, key: Key) -> [Event; 3] {
+    [
+        Event::ModifiersChanged(held),
+        key_event(held, key, key),
+        Event::ModifiersChanged(Modifiers::NONE),
+    ]
+}
+
+/// The hotkeys saved for Start and Stop of the stopwatch.
+pub fn saved(ui: &Ui) -> [Shortcut; 2] {
+    let all = &ui.state().state().settings.stopwatch;
+    [all.start.clone(), all.stop.clone()]
 }

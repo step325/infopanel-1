@@ -9,47 +9,11 @@
 mod common;
 
 use common::*;
-use eframe::egui::{Event, Key, Modifiers, PointerButton, accesskit::Role};
+use eframe::egui::{Event, Key, Modifiers, accesskit::Role};
 use egui_kittest::kittest::{NodeT, Queryable};
 use ip_model::Shortcut;
-use ip_plugins::{ConfigType, Origin};
-use serde_json::json;
 
 const TAB: u8 = 0x09;
-
-/// The stopwatch, whose card also has a text box.
-fn stopwatch(dir: &TempDir) -> Ui {
-    let mut module = module("watch");
-    module.config_properties = vec![property("City", ConfigType::String, json!("Roma"))];
-    let watch = card("InfoPanel.StopWatch", Origin::Bundled, module);
-    plugins_page(dir, vec![watch], |_| {})
-}
-
-/// The events of a click on the middle of a box.
-fn click_on(ui: &Ui, role: Role, label: &str) -> Vec<Event> {
-    let pos = ui.get_by_role_and_label(role, label).rect().center();
-    let button = |pressed| Event::PointerButton {
-        pos,
-        button: PointerButton::Primary,
-        pressed,
-        modifiers: Modifiers::NONE,
-    };
-    vec![Event::PointerMoved(pos), button(true), button(false)]
-}
-
-/// The press of a chord as `egui` says it, with the change of the modifiers around it.
-fn chord(held: Modifiers, key: Key) -> [Event; 3] {
-    [
-        Event::ModifiersChanged(held),
-        key_event(held, key, key),
-        Event::ModifiersChanged(Modifiers::NONE),
-    ]
-}
-
-fn saved(ui: &Ui) -> [Shortcut; 2] {
-    let all = &ui.state().state().settings.stopwatch;
-    [all.start.clone(), all.stop.clone()]
-}
 
 fn ctrl_alt_k() -> Shortcut {
     Shortcut {
