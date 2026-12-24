@@ -31,7 +31,7 @@ pub(crate) fn locale(log: &Log) -> Locale {
     #[cfg(windows)]
     if let Some(found) = crate::system::user_locale(&name) {
         if let Some(calendar) = found.calendar_given_up {
-            let why = format!("no names for calendar {calendar}: dates are Gregorian");
+            let why = format!("calendar {calendar} not reproduced: dates are Gregorian");
             log.warning("locale", &format!("language {name:?}: {why}"));
         }
         return found.locale;

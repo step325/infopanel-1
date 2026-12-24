@@ -35,7 +35,15 @@ impl SameDrawing for Scene {
             window_y: self.profile.window_y,
             ..other.profile.clone()
         };
-        Arc::ptr_eq(&self.items, &other.items) && self.profile == moved
+        // By their bits: a scale that is not a number is the one it was.
+        let scale = |profile: &Profile| profile.font_scale.to_bits();
+        let without_scale = |profile: &Profile| Profile {
+            font_scale: 0.0,
+            ..profile.clone()
+        };
+        Arc::ptr_eq(&self.items, &other.items)
+            && scale(&self.profile) == scale(&moved)
+            && without_scale(&self.profile) == without_scale(&moved)
     }
 }
 
@@ -57,13 +65,15 @@ struct Tries {
 }
 
 impl Tries {
-    fn failed(&mut self, now: Duration) {
+    /// Counts a panic; `true` if the profile is given up for it.
+    fn failed(&mut self, now: Duration) -> bool {
         self.in_a_row += 1;
         self.recent.push_back(now);
         while self.recent.front().is_some_and(|&at| at + WITHIN <= now) {
             self.recent.pop_front();
         }
         self.given_up = self.in_a_row >= IN_A_ROW || self.recent.len() >= IN_ALL;
+        self.given_up
     }
 }
 
@@ -91,10 +101,11 @@ impl Told {
         }
     }
 
-    /// The line that is due: the first panic at once, then at most one a minute.
+    /// The line that is due: the first panic at once, then at most one a minute; that
+    /// the profile is `given_up` now is told at once too, as nothing may come later.
     fn line(&mut self, now: Duration, given_up: bool) -> Option<String> {
         let soon = self.at.is_some_and(|at| now < at + TOLD_EVERY);
-        if soon || self.panics == self.counted {
+        if !given_up && (soon || self.panics == self.counted) {
             return None;
         }
         let first = self.at.is_none();
@@ -102,7 +113,9 @@ impl Told {
         let why = &self.why;
         if first {
             let limits = format!("{IN_A_ROW} panics in a row or {IN_ALL} in 10 minutes");
-            return Some(format!("drawing failed, given up after {limits}: {why}"));
+            return Some(format!(
+                "drawing failed, will be given up after {limits}: {why}"
+            ));
         }
         let state = if given_up {
             "given up, its window stays as it is"
@@ -150,19 +163,19 @@ impl<T: SameDrawing> Panics<T> {
             }
             watched.scene = Arc::clone(scene);
         }
-        let mut panicked = false;
+        let (mut panicked, mut given_up) = (false, false);
         if !watched.tries.given_up {
             let (drawn, report) = caught(!watched.told.reported, draw);
             match drawn {
                 Ok(()) => watched.tries.in_a_row = 0,
                 Err(failure) => {
                     panicked = true;
-                    watched.tries.failed(now);
+                    given_up = watched.tries.failed(now);
                     watched.told.failed(failure.as_ref(), report);
                 }
             }
         }
-        let say = watched.told.line(now, watched.tries.given_up);
+        let say = watched.told.line(now, given_up);
         Outcome { panicked, say }
     }
 }

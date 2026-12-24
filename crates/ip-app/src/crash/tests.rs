@@ -1,0 +1,121 @@
+#![allow(clippy::panic, clippy::unwrap_used)]
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use super::{KEPT, caught, install, report};
+use crate::logging::{Limits, Log};
+
+fn scratch(name: &str) -> PathBuf {
+    let target = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/tmp");
+    let folder = PathBuf::from(target).join(format!("{name}-{}", std::process::id()));
+    drop(fs::remove_dir_all(&folder));
+    fs::create_dir_all(&folder).unwrap();
+    folder
+}
+
+/// Far more than are kept, most in the same second; one has a name of the form
+/// written before.
+#[test]
+fn the_newest_reports_are_those_kept_even_within_a_second() {
+    let folder = scratch("crash-newest");
+    fs::write(folder.join("crash-19990101-000000-1-9.log"), "old").unwrap();
+    for number in 0..3 * KEPT {
+        report(&folder, &Log::silent(), &format!("panic number {number}."));
+    }
+    let entries = fs::read_dir(&folder).unwrap();
+    let texts: Vec<String> = entries
+        .map(|entry| fs::read_to_string(entry.unwrap().path()).unwrap())
+        .collect();
+    assert_eq!(texts.len(), KEPT);
+    for number in 2 * KEPT..3 * KEPT {
+        let wanted = format!("panic number {number}.");
+        assert!(texts.iter().any(|text| text.contains(&wanted)), "{wanted}");
+    }
+    drop(fs::remove_dir_all(&folder));
+}
+
+/// The files of `folder` whose name starts with `prefix`, in one text each.
+fn texts(folder: &Path, prefix: &str) -> Vec<String> {
+    let entries = fs::read_dir(folder).unwrap().map(|entry| entry.unwrap());
+    let of_kind = entries.filter(|entry| entry.file_name().to_string_lossy().starts_with(prefix));
+    of_kind
+        .map(|entry| fs::read_to_string(entry.path()).unwrap())
+        .collect()
+}
+
+/// The clock went back: every report there is has a later name than the new one.
+#[test]
+fn the_report_just_written_is_kept_even_if_all_the_others_are_dated_after_it() {
+    let folder = scratch("crash-clock");
+    for number in 0..KEPT {
+        let later = format!("crash-29990101-0000{number:02}-1-000000.log");
+        fs::write(folder.join(later), "later").unwrap();
+    }
+    report(&folder, &Log::silent(), "the new one.");
+    let found = texts(&folder, "crash-");
+    assert_eq!(found.len(), KEPT);
+    assert!(found.iter().any(|text| text.contains("the new one.")));
+    drop(fs::remove_dir_all(&folder));
+}
+
+const DIE_IN: &str = "IP_TEST_DIE_IN";
+const DIE_WITH_REPORT: &str = "IP_TEST_DIE_WITH_REPORT";
+
+/// A panic in a `Drop` while a caught one unwinds ends the process.
+fn die(folder: &Path, report: bool) {
+    struct Again;
+    impl Drop for Again {
+        fn drop(&mut self) {
+            panic!("second panic");
+        }
+    }
+    // The MSVC build under Wine does not abort there: it runs the `Drop` again and again
+    // (to be observed on Windows). The hook that was there ends the process then.
+    if cfg!(windows) {
+        std::panic::set_hook(Box::new(|info| {
+            if info.payload().downcast_ref::<&str>() == Some(&"second panic") {
+                std::process::exit(3);
+            }
+        }));
+    }
+    install(folder, Log::to_folder(folder, Limits::default()));
+    drop(caught(report, || {
+        let _again = Again;
+        panic!("first panic");
+    }));
+}
+
+/// Runs itself again as the process that dies: the hook is that of the whole process.
+#[test]
+fn a_second_panic_while_a_caught_one_unwinds_is_reported_by_the_process_it_ends() {
+    if let (Ok(folder), Ok(report)) = (std::env::var(DIE_IN), std::env::var(DIE_WITH_REPORT)) {
+        die(Path::new(&folder), report == "true");
+        return;
+    }
+    let this = "crash::tests::\
+                a_second_panic_while_a_caught_one_unwinds_is_reported_by_the_process_it_ends";
+    for report in ["true", "false"] {
+        let folder = scratch(&format!("crash-twice-{report}"));
+        let child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", this, "--test-threads=1"])
+            .env(DIE_IN, &folder)
+            .env(DIE_WITH_REPORT, report)
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        assert!(!child.status.success(), "report {report}");
+        let reports = texts(&folder, "crash-");
+        let second = reports
+            .iter()
+            .any(|text| text.contains("error: second panic"));
+        assert!(second, "report {report}: {reports:?}");
+        let log = texts(&folder, "infopanel-").concat();
+        let line = log
+            .lines()
+            .any(|line| line.contains("[FTL]") && line.contains("second panic"));
+        assert!(line, "report {report}: {log}");
+        drop(fs::remove_dir_all(&folder));
+    }
+}

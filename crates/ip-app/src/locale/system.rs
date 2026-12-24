@@ -59,8 +59,8 @@ pub(crate) enum Named {
 /// The locale read from the system.
 pub(crate) struct FromSystem {
     pub(crate) locale: Locale,
-    /// The calendar of the user, when the system has no names for it and dates are
-    /// written in the Gregorian one.
+    /// The calendar of the user, when it is not reproduced or the system has no names
+    /// for it, and dates are written in the Gregorian one.
     pub(crate) calendar_given_up: Option<u32>,
 }
 

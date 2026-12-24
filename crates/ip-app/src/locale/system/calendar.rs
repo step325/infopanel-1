@@ -29,12 +29,16 @@ fn twelve(read: &Read<'_>, calendar: u32, part: fn(u32) -> Named) -> Option<[Str
     found.collect::<Option<Vec<_>>>()?.try_into().ok()
 }
 
-/// The names the system has for `calendar`, `None` if it does not have them. Wine answers
-/// for Um al-Qura with the Gregorian months, which are not names of that calendar.
+/// The names the system has for `calendar`, `None` if it does not have them. An era that
+/// is the Gregorian one was not given: Wine gives it for the Persian calendar. It also
+/// answers for Um al-Qura with the Gregorian months, which are not names of that calendar.
 fn names_of(read: &Read<'_>, calendar: u32) -> Option<Names> {
     let months = twelve(read, calendar, Named::Month)?;
     let short = twelve(read, calendar, Named::ShortMonth)?;
     let era = given(read, calendar, Named::Era)?;
+    if given(read, GREGORIAN, Named::Era).as_ref() == Some(&era) {
+        return None;
+    }
     let lunar_or_solar = matches!(calendar, PERSIAN | UM_AL_QURA);
     if lunar_or_solar && twelve(read, GREGORIAN, Named::Month).as_ref() == Some(&months) {
         return None;
@@ -82,21 +86,23 @@ fn gregorian(culture: &mut DateTimeCulture, read: &Read<'_>) {
 }
 
 /// Sets the calendar of the user and its names; a language that is held keeps those it
-/// has for the Gregorian calendar. Gives the number of a calendar that was given up for
-/// the Gregorian one because the system does not have its names.
+/// has for the Gregorian calendar. Gives the number of a calendar that is not reproduced,
+/// or whose names the system does not have, and was given up for the Gregorian one.
 pub(super) fn set_calendar(
     culture: &mut DateTimeCulture,
     held: bool,
     read: &Read<'_>,
 ) -> Option<u32> {
-    let (calendar, number) = match read(Field::Calendar).as_deref() {
-        Some("7") => (Calendar::ThaiBuddhist, THAI),
-        Some("22") => (Calendar::Persian, PERSIAN),
-        Some("23") => (Calendar::UmAlQura, UM_AL_QURA),
-        _ => (Calendar::Gregorian, GREGORIAN),
+    let number = read(Field::Calendar).and_then(|text| text.parse().ok());
+    let number: u32 = number.unwrap_or(GREGORIAN);
+    let reproduced = match number {
+        THAI => Some(Calendar::ThaiBuddhist),
+        PERSIAN => Some(Calendar::Persian),
+        UM_AL_QURA => Some(Calendar::UmAlQura),
+        _ => None,
     };
     culture.calendar = Calendar::Gregorian;
-    if calendar != Calendar::Gregorian
+    if let Some(calendar) = reproduced
         && let Some(names) = names_of(read, number)
     {
         culture.calendar = calendar;
@@ -106,5 +112,5 @@ pub(super) fn set_calendar(
     if !held {
         gregorian(culture, read);
     }
-    (calendar != Calendar::Gregorian).then_some(number)
+    (number != GREGORIAN).then_some(number)
 }

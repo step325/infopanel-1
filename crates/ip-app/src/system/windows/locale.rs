@@ -124,11 +124,12 @@ mod tests {
         assert_eq!(christmas_eve("es-ES"), "24 diciembre 2026 d. C.");
     }
 
-    /// What Wine holds for the Persian calendar, which is not what .NET writes with ICU
-    /// (`3 دی 1405 ه‍.ش.`): the true names are to be observed on Windows.
+    /// Wine holds Persian months and the Gregorian era for the Persian calendar, so the
+    /// date is Gregorian whole. .NET writes with ICU `3 دی 1405 ه‍.ش.`: what Windows
+    /// holds is to be observed there.
     #[test]
-    fn the_persian_date_has_persian_month_and_era_of_wine_to_be_observed_on_windows() {
-        assert_eq!(christmas_eve("fa-IR"), "3 جدی 1405 م.");
+    fn the_persian_date_is_gregorian_whole_under_wine_to_be_observed_on_windows() {
+        assert_eq!(christmas_eve("fa-IR"), "24 دسامبر 2026 م.");
     }
 
     /// The calendar is given, as a user who chose it would: Wine answers for Um al-Qura

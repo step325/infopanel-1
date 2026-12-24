@@ -142,3 +142,53 @@ fn the_groups_of_windows_become_those_of_dotnet() {
     assert_eq!(group_sizes("3"), [3, 0]);
     assert_eq!(group_sizes("0"), [0]);
 }
+
+/// A calendar whose era is the one of the Gregorian calendar has not given its own:
+/// Wine does so for the Persian one. Deduced for the others.
+#[test]
+fn a_calendar_with_the_gregorian_era_is_given_up_whole() {
+    for number in [7, 22, 23] {
+        let found = super::locale("fa-IR", &|field| match field {
+            Field::Calendar => Some(number.to_string()),
+            Field::Of(_, Named::Era) => Some("1 era".to_owned()),
+            _ => persian(field),
+        });
+        assert_eq!(found.calendar_given_up, Some(number));
+        let dates = found.locale.dates;
+        assert_eq!(dates.calendar, Calendar::Gregorian);
+        assert_eq!(dates.month_names[0], "1 month 0");
+        assert_eq!(dates.era_name, "1 era");
+    }
+}
+
+/// Wine answers for Um al-Qura with the Gregorian months; here with an era of its own,
+/// so that only the months tell.
+#[test]
+fn a_lunar_or_solar_calendar_with_the_gregorian_months_is_given_up_whole() {
+    for number in [22, 23] {
+        let found = super::locale("ar-SA", &|field| match field {
+            Field::Calendar => Some(number.to_string()),
+            Field::Of(_, Named::Month(month)) => Some(format!("1 month {month}")),
+            _ => persian(field),
+        });
+        assert_eq!(found.calendar_given_up, Some(number));
+        assert_eq!(found.locale.dates.calendar, Calendar::Gregorian);
+    }
+}
+
+#[test]
+fn a_calendar_that_is_not_reproduced_is_said_and_the_gregorian_one_is_not() {
+    for number in [0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 24] {
+        let found = super::locale("ja-JP", &|field| match field {
+            Field::Calendar => Some(number.to_string()),
+            _ => persian(field),
+        });
+        assert_eq!(found.calendar_given_up, Some(number));
+        assert_eq!(found.locale.dates.calendar, Calendar::Gregorian);
+    }
+    let gregorian = super::locale("ja-JP", &|field| match field {
+        Field::Calendar => Some("1".to_owned()),
+        _ => persian(field),
+    });
+    assert_eq!(gregorian.calendar_given_up, None);
+}

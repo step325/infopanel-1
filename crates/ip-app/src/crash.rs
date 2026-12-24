@@ -35,8 +35,9 @@ fn stamp(time: DateTimeValue) -> String {
 }
 
 /// Removes all but the newest reports of `folder`. Their names sort by the second they
-/// were written in and, within one process, by the order they were written in.
-fn forget_old(folder: &Path) {
+/// were written in and, within one process, by the order they were written in. The one
+/// called `written` stays whatever its name says: the clock may have gone back.
+fn forget_old(folder: &Path, written: &str) {
     let Ok(entries) = fs::read_dir(folder) else {
         return;
     };
@@ -44,11 +45,12 @@ fn forget_old(folder: &Path) {
         .filter_map(|entry| Some(entry.ok()?.path()))
         .filter(|path| {
             let name = path.file_name().and_then(|name| name.to_str());
-            name.is_some_and(|name| name.starts_with("crash-"))
+            name.is_some_and(|name| name.starts_with("crash-") && name != written)
         })
         .collect();
     reports.sort();
-    for old in &reports[..reports.len().saturating_sub(KEPT)] {
+    // One place is that of the report just written.
+    for old in &reports[..reports.len().saturating_sub(KEPT - 1)] {
         drop(fs::remove_file(old));
     }
 }
@@ -71,9 +73,11 @@ fn write_report(folder: &Path, message: &str) -> String {
     );
     // Best effort: a failure here has nowhere to go but the log.
     let written = fs::create_dir_all(folder).and_then(|()| fs::write(folder.join(&name), text));
-    forget_old(folder);
     match written {
-        Ok(()) => format!("report in {name}"),
+        Ok(()) => {
+            forget_old(folder, &name);
+            format!("report in {name}")
+        }
         Err(error) => format!("no report: {error}"),
     }
 }
@@ -89,18 +93,19 @@ enum Watch {
     /// Nobody catches it: it is reported in full.
     #[default]
     Uncaught,
-    /// Whoever catches it tells it, and asks for a report or not.
+    /// Whoever catches it tells the first one, and asks for a report of it or not.
     Caught { report: bool },
-    /// It was caught and its report is where this says.
-    Reported(String),
+    /// The one caught was seen, its report, if asked for, where this says. Any other
+    /// before [`caught`] returns is one nobody catches: in a `Drop` it ends the process.
+    Seen(Option<String>),
 }
 
 thread_local! {
     static WATCH: Cell<Watch> = const { Cell::new(Watch::Uncaught) };
 }
 
-/// Runs `run` catching its panic, which the caller tells: the hook writes no line for it
-/// and a report only if `report` asks for one, saying then where it is.
+/// Runs `run` catching its panic, which the caller tells: the hook writes no line for the
+/// first one and a report only if `report` asks for one, saying then where it is.
 pub(crate) fn caught(
     report: bool,
     run: impl FnOnce(),
@@ -108,7 +113,7 @@ pub(crate) fn caught(
     let before = WATCH.replace(Watch::Caught { report });
     let ran = panic::catch_unwind(AssertUnwindSafe(run));
     let written = match WATCH.replace(before) {
-        Watch::Reported(where_it_is) => Some(where_it_is),
+        Watch::Seen(where_it_is) => where_it_is,
         _ => None,
     };
     (ran, written)
@@ -117,16 +122,17 @@ pub(crate) fn caught(
 /// The work of the hook. `true` when the hook that was there before is to do its own.
 pub(crate) fn on_panic(folder: &Path, log: &Log, message: &str) -> bool {
     match WATCH.take() {
-        Watch::Uncaught => {
+        Watch::Caught { report } => {
+            let written = report.then(|| write_report(folder, message));
+            WATCH.set(Watch::Seen(written));
+            false
+        }
+        other => {
+            WATCH.set(other);
             report(folder, log, message);
-            return true;
+            true
         }
-        Watch::Caught { report: true } => {
-            WATCH.set(Watch::Reported(write_report(folder, message)));
-        }
-        other => WATCH.set(other),
     }
-    false
 }
 
 /// Reports in `folder` and in the log every panic of the process that nobody catches,
@@ -142,41 +148,4 @@ pub fn install(folder: &Path, log: Log) {
 }
 
 #[cfg(test)]
-mod tests {
-    #![allow(clippy::unwrap_used)]
-
-    use std::fs;
-    use std::path::PathBuf;
-
-    use super::{KEPT, report};
-    use crate::logging::Log;
-
-    fn scratch(name: &str) -> PathBuf {
-        let target = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/tmp");
-        let folder = PathBuf::from(target).join(format!("{name}-{}", std::process::id()));
-        drop(fs::remove_dir_all(&folder));
-        fs::create_dir_all(&folder).unwrap();
-        folder
-    }
-
-    /// Far more than are kept, most in the same second; one has a name of the form
-    /// written before.
-    #[test]
-    fn the_newest_reports_are_those_kept_even_within_a_second() {
-        let folder = scratch("crash-newest");
-        fs::write(folder.join("crash-19990101-000000-1-9.log"), "old").unwrap();
-        for number in 0..3 * KEPT {
-            report(&folder, &Log::silent(), &format!("panic number {number}."));
-        }
-        let entries = fs::read_dir(&folder).unwrap();
-        let texts: Vec<String> = entries
-            .map(|entry| fs::read_to_string(entry.unwrap().path()).unwrap())
-            .collect();
-        assert_eq!(texts.len(), KEPT);
-        for number in 2 * KEPT..3 * KEPT {
-            let wanted = format!("panic number {number}.");
-            assert!(texts.iter().any(|text| text.contains(&wanted)), "{wanted}");
-        }
-        drop(fs::remove_dir_all(&folder));
-    }
-}
+mod tests;

@@ -5,12 +5,13 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use ip_model::{DisplayItem, Guid, Profile, TargetWindow};
+use ip_model::Guid;
 
 use super::{IN_A_ROW, IN_ALL, Outcome, Panics, SameDrawing};
 use crate::crash::on_panic;
 use crate::logging::Log;
-use crate::scenes::Scene;
+
+mod same_drawing;
 
 impl SameDrawing for u8 {
     fn same_drawing(&self, other: &Self) -> bool {
@@ -73,33 +74,6 @@ fn panics_older_than_ten_minutes_do_not_count() {
     }
 }
 
-fn scene(change: impl FnOnce(&mut Profile), items: &Arc<[DisplayItem]>) -> Arc<Scene> {
-    let mut profile = Profile::default();
-    change(&mut profile);
-    let items = Arc::clone(items);
-    Arc::new(Scene { profile, items })
-}
-
-#[test]
-fn moving_the_window_gives_no_new_tries_and_a_real_change_does() {
-    let items: Arc<[DisplayItem]> = Vec::new().into();
-    let first = scene(|_| {}, &items);
-    let mut panics = Panics::default();
-    for _ in 0..IN_A_ROW {
-        fail(&mut panics, &first, at(0));
-    }
-    let moved = scene(
-        |profile| {
-            (profile.window_x, profile.window_y) = (40, 50);
-            profile.target_window = Some(TargetWindow::default());
-        },
-        &items,
-    );
-    assert!(!drawn(&mut panics, &moved, at(1)));
-    let resized = scene(|profile| profile.width += 1, &items);
-    assert!(drawn(&mut panics, &resized, at(2)));
-}
-
 #[test]
 fn new_elements_give_new_tries_and_the_count_in_all_starts_again() {
     let (old, new) = (Arc::new(0_u8), Arc::new(1_u8));
@@ -113,21 +87,49 @@ fn new_elements_give_new_tries_and_the_count_in_all_starts_again() {
 }
 
 #[test]
-fn a_panic_is_told_the_first_time_and_then_once_a_minute_with_the_count() {
+fn a_panic_is_told_the_first_time_and_giving_up_at_once() {
     let scene = Arc::new(0_u8);
     let mut panics = Panics::default();
     let told = fail(&mut panics, &scene, at(0)).say.unwrap();
     assert!(told.contains("boom"), "{told}");
+    assert!(told.contains("will be given up after"), "{told}");
+    assert_eq!(fail(&mut panics, &scene, at(0)).say, None);
+    // Within the minute: the window may be closed before it is over.
+    let told = fail(&mut panics, &scene, at(0)).say.unwrap();
+    assert!(
+        told.contains("3 times") && told.contains("given up, its window"),
+        "{told}"
+    );
+    assert_eq!(panics.guard(PROFILE, &scene, at(1), || {}).say, None);
+    assert_eq!(panics.guard(PROFILE, &scene, at(200), || {}).say, None);
+}
+
+#[test]
+fn what_was_not_told_within_the_minute_is_told_when_it_is_over() {
+    let scene = Arc::new(0_u8);
+    let mut panics = Panics::default();
+    fail(&mut panics, &scene, at(0));
     assert_eq!(fail(&mut panics, &scene, at(1)).say, None);
-    assert_eq!(fail(&mut panics, &scene, at(2)).say, None);
-    // Given up: what was not told is told when the minute is over, once.
     assert_eq!(panics.guard(PROFILE, &scene, at(59), || {}).say, None);
     let told = panics.guard(PROFILE, &scene, at(60), || {}).say.unwrap();
     assert!(
-        told.contains("3 times") && told.contains("given up"),
+        told.contains("2 times") && told.contains("still tried"),
         "{told}"
     );
     assert_eq!(panics.guard(PROFILE, &scene, at(200), || {}).say, None);
+}
+
+#[test]
+fn a_profile_given_up_again_after_a_change_is_told_again() {
+    let (old, new) = (Arc::new(0_u8), Arc::new(1_u8));
+    let mut panics = Panics::default();
+    for scene in [&old, &new] {
+        let said: Vec<String> = (0..IN_A_ROW)
+            .filter_map(|_| fail(&mut panics, scene, at(0)).say)
+            .collect();
+        let last = said.last().unwrap();
+        assert!(last.contains("given up, its window"), "{said:?}");
+    }
 }
 
 fn scratch() -> PathBuf {
