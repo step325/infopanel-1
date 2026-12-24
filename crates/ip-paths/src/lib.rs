@@ -6,7 +6,9 @@
 //! system.
 
 /// Names of devices, which Windows takes for the device whatever follows the dot.
-const DEVICES: [&str; 4] = ["CON", "PRN", "AUX", "NUL"];
+const DEVICES: [&str; 6] = ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"];
+/// What numbers a port: Windows takes the superscripts 1, 2 and 3 too, and no other.
+const PORTS: &str = "123456789¹²³";
 
 /// Windows reads either one as the separator of folders.
 fn is_separator(c: char) -> bool {
@@ -34,9 +36,12 @@ fn after_file_scheme(path: &str) -> Option<&str> {
     scheme.eq_ignore_ascii_case("file:").then_some(rest)
 }
 
-/// A `file:` address that names another computer, as its host or as a path after it.
+/// A `file:` address that names another computer, as its host or as a path after it, or
+/// that holds a `\??\` path.
 fn is_remote_url(rest: &str) -> bool {
     match separators_at_start(rest) {
+        // What is left is judged with one separator ahead of it.
+        0 | 1 => leaves_the_drives(rest),
         2 => {
             let address = &rest[2..];
             let end = address.find(is_separator).unwrap_or(address.len());
@@ -44,8 +49,10 @@ fn is_remote_url(rest: &str) -> bool {
             let local = host.is_empty() || host.eq_ignore_ascii_case("localhost");
             !local || leaves_the_drives(path)
         }
-        // `file:///C:/x` has three; past them a path of its own begins.
-        count => count > 3,
+        // `file:///C:/x`: the path begins at the third.
+        3 => leaves_the_drives(&rest[2..]),
+        // Past them begins a path of a server.
+        _ => true,
     }
 }
 
@@ -54,9 +61,10 @@ fn is_remote_url(rest: &str) -> bool {
 fn ends_in_device(path: &str) -> bool {
     let trimmed = path.trim_end_matches(is_separator);
     let last = trimmed.rsplit(is_separator).next().unwrap_or(trimmed);
-    // `C:CON` is the device too, and so is `CON:`.
-    let name = match last.as_bytes() {
-        [drive, b':', ..] if drive.is_ascii_alphabetic() => &last[2..],
+    // `C:CON` is the device too, whatever stands for the drive, and so is `CON:`.
+    let mut after = last.chars();
+    let name = match (after.next(), after.next()) {
+        (Some(_), Some(':')) => after.as_str(),
         _ => last,
     };
     is_device(name.split(':').next().unwrap_or(name))
@@ -64,7 +72,8 @@ fn ends_in_device(path: &str) -> bool {
 
 /// Whether the path leads to another computer or to a device: a UNC path (`\\server\…`,
 /// with either separator), `\\?\…`, `\\.\…`, `\??\…`, a `file:` address of another
-/// host, or a path that ends in the name of a device (`CON`, `NUL.mp4`, `v\COM3`). A share mapped to a drive letter is not told apart from a disk, and is allowed.
+/// host, or a path that ends in the name of a device (`CON`, `NUL.mp4`, `v\COM3`). A share
+/// mapped to a drive letter is not told apart from a disk, and is allowed.
 pub fn is_remote_or_device(path: &str) -> bool {
     leaves_the_drives(path)
         || after_file_scheme(path).is_some_and(is_remote_url)
@@ -76,7 +85,7 @@ fn is_device(name: &str) -> bool {
     let stem = stem.to_ascii_uppercase();
     let numbered = ["COM", "LPT"].iter().any(|port| {
         let number = stem.strip_prefix(port);
-        number.is_some_and(|n| n.len() == 1 && ('1'..='9').any(|d| n.starts_with(d)))
+        number.is_some_and(|n| n.chars().count() == 1 && n.chars().all(|d| PORTS.contains(d)))
     });
     numbered || DEVICES.contains(&stem.as_str())
 }

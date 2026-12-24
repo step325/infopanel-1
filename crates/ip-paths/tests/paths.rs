@@ -22,6 +22,11 @@ fn network_and_device_paths_are_told_apart_from_local_ones() {
         "file:////server/share/a.mp4",
         r"file:///\\server\share\a.mp4",
         "file://localhost//server/share/a.mp4",
+        // `\??\` inside an address, however many separators come before it.
+        "file:///??/UNC/server/share/a.mp4",
+        "file:/??/UNC/server/share/a.mp4",
+        r"file:\??\UNC\server\a.mp4",
+        "file://localhost/??/UNC/server/a.mp4",
     ] {
         assert!(is_remote_or_device(path), "{path:?}");
     }
@@ -60,6 +65,8 @@ fn a_plain_name_cannot_lead_elsewhere() {
         "é.png",
         "CONSOLE.txt",
         "COM0",
+        "CONIN.png",
+        "COM⁴.png",
     ] {
         assert!(is_plain_name(name), "{name:?}");
     }
@@ -84,6 +91,10 @@ fn a_plain_name_cannot_lead_elsewhere() {
         "Com1.png",
         "LPT9",
         "AUX .x",
+        "CONIN$",
+        "conout$.png",
+        "COM¹.png",
+        "LPT³",
     ] {
         assert!(!is_plain_name(name), "{name:?}");
     }
@@ -109,6 +120,18 @@ fn a_path_that_ends_in_the_name_of_a_device_is_one() {
         "COM1:",
         r"sub\nul\",
         "file:///C:/v/con.mp4",
+        "conin$",
+        r"C:\v\CONOUT$",
+        "CONIN$.mp4",
+        "COM¹",
+        "com².mp4",
+        r"v\COM³",
+        "LPT¹.mkv",
+        "lpt²",
+        "LPT³.avi",
+        // Whatever stands before the colon, as a drive does.
+        "1:con.mp4",
+        "é:con",
     ] {
         assert!(is_remote_or_device(path), "{path:?}");
     }
@@ -122,6 +145,11 @@ fn a_path_that_ends_in_the_name_of_a_device_is_one() {
         "a.con",
         "a.mp4:nul",
         " con",
+        "CONIN.mp4",
+        "CONOUT.mp4",
+        // Windows takes only the superscripts 1, 2 and 3 for a port.
+        "COM⁴.mp4",
+        "LPT⁰",
     ] {
         assert!(!is_remote_or_device(path), "{path:?}");
     }

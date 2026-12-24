@@ -33,6 +33,8 @@ fn a_list_under_the_name_of_a_video_is_not_opened() -> TestResult {
         &segment,
         &["-f", "lavfi", "-i", picture, "-c:v", "mpeg2video"],
     )?;
+    // FFmpeg 9.1 refuses an HLS list called `.mp4` by itself: the row does not tell
+    // whether the formats are given. `args_tests.rs` does, with a list called `.m3u8`.
     let hls = "#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1.0,\nseg.ts\n#EXT-X-ENDLIST\n";
     let concat = "ffconcat version 1.0\nfile 'moving.mp4'\n";
     let alone = Ffmpeg::new(ffmpeg.program().to_owned(), None);

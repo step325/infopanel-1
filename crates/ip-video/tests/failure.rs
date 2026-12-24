@@ -19,6 +19,10 @@ fn open(name: &str) -> Result<(VideoPlayer, PathBuf), Box<dyn std::error::Error>
     fs::write(&video, "")?;
     let runs = PathBuf::from(format!("{}.runs", video.display()));
     fs::write(&runs, "")?;
+    let closed = video.with_extension("mp4.closed");
+    if closed.exists() {
+        fs::remove_file(closed)?;
+    }
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/fake-ffmpeg.sh");
     let options = PlayerOptions {
         start_timeout: 400 * MS,
@@ -111,13 +115,20 @@ fn a_process_that_stops_sending_is_killed_and_started_again() -> TestResult {
 
 #[test]
 fn a_drop_does_not_wait_for_a_process_that_closed_its_output_and_stays() -> TestResult {
-    let (player, _) = open("lingers")?;
+    let (player, log) = open("lingers")?;
     frames(&player, 0, 1)?;
-    // Time for the worker to meet the closed output.
-    thread::sleep(100 * MS);
+    let closed = log.with_extension("closed");
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !closed.exists() {
+        assert!(Instant::now() < deadline, "the output was not closed");
+        thread::sleep(10 * MS);
+    }
+    // The worker meets a closed output at once; this cannot be seen from outside.
+    thread::sleep(300 * MS);
     let started = Instant::now();
     drop(player);
+    // Waiting for the process would take what is left of two seconds.
     let took = started.elapsed();
-    assert!(took < 200 * MS, "{took:?}");
+    assert!(took < Duration::from_secs(1), "{took:?}");
     Ok(())
 }
