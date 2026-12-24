@@ -62,7 +62,7 @@ impl Shared {
     }
 
     /// Registers the host of a folder, or leaves why it has none.
-    fn register(&self, package: &PluginPackage) {
+    pub(super) fn register(&self, package: &PluginPackage) {
         let key = package.state_key.clone();
         let judged = match &self.manager {
             Ok(manager) => self.places.may_run(&package.dll_path).map(|()| manager),
@@ -125,64 +125,5 @@ impl Shared {
             return Ok(());
         }
         Err("its host is still running".to_owned())
-    }
-
-    /// What the user asked of a switch, already shown by the page.
-    pub(super) fn switch(&self, key: &str, on: bool) {
-        self.save_state(key, on);
-        let done = match &self.manager {
-            Ok(manager) if manager.state(key).is_some() => manager.set_enabled(key, on),
-            _ => {
-                // Refused before: it may pass now.
-                if let Some(package) = self.package(key).filter(|_| on) {
-                    self.book().refused.remove(key);
-                    self.register(&package);
-                }
-                Ok(())
-            }
-        };
-        if let Err(error) = done {
-            self.tell.error("Plugin not switched", &error.to_string());
-        }
-        self.tell.changed();
-    }
-
-    pub(super) fn reload(&self, key: &str) {
-        let known = self
-            .manager
-            .as_ref()
-            .ok()
-            .filter(|manager| manager.state(key).is_some());
-        if let Some(manager) = known {
-            let closing = lock(&self.closing);
-            if !*closing && let Err(error) = manager.reload(key) {
-                self.tell.error("Plugin not reloaded", &error.to_string());
-            }
-        } else if let Some(package) = self.package(key) {
-            self.book().refused.remove(key);
-            self.register(&package);
-        }
-        self.tell.changed();
-    }
-
-    /// Starts again the hosts a suspend stopped, those that are on.
-    pub(super) fn resume(&self) {
-        let mut closing = lock(&self.closing);
-        *closing = false;
-        let Ok(manager) = &self.manager else {
-            return;
-        };
-        let keys: Vec<String> = {
-            let book = self.book();
-            let on = book.packages.iter().map(|package| &package.state_key);
-            on.filter(|key| book.off.is_enabled(key)).cloned().collect()
-        };
-        for key in keys.iter().filter(|key| manager.state(key).is_some()) {
-            if let Err(error) = manager.reload(key) {
-                self.tell.error("Plugin not started", &error.to_string());
-            }
-        }
-        drop(closing);
-        self.tell.changed();
     }
 }

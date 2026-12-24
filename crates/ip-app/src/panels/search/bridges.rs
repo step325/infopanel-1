@@ -31,26 +31,29 @@ impl Search {
         Ok(mine.collect())
     }
 
-    pub(super) fn jonsbo(&self) -> Result<Vec<FoundPanel>, String> {
+    /// The DS916 on the serial ports.
+    pub(super) fn jonsbo_serial(&self) -> Result<Vec<FoundPanel>, String> {
         let mut links = self.links.jpeg();
         let ports = jpeg_serial::discover(&mut links, false).map_err(text)?;
         let serial = ports
             .into_iter()
             .filter(|(_, model)| *model == JpegSerialModel::Ds916);
-        let mut panels: Vec<FoundPanel> = serial
-            .map(|(device, model)| FoundPanel {
-                frame_rate: Some(25),
-                ..found(&device.instance_id, &device.path, model.enum_name())
-            })
-            .collect();
-        for bridge in self.bridges(Ms9132Kind::Ds339)? {
-            panels.push(FoundPanel {
-                names: bridge.names().to_vec(),
-                frame_rate: Some(15),
-                ..found(&bridge.device_id, serial_of(&bridge.device_id), "DS339")
-            });
-        }
-        Ok(panels)
+        let panels = serial.map(|(device, model)| FoundPanel {
+            frame_rate: Some(25),
+            ..found(&device.instance_id, &device.path, model.enum_name())
+        });
+        Ok(panels.collect())
+    }
+
+    /// The DS339 behind an MS9132 bridge.
+    pub(super) fn jonsbo_bridges(&self) -> Result<Vec<FoundPanel>, String> {
+        let bridges = self.bridges(Ms9132Kind::Ds339)?;
+        let panels = bridges.iter().map(|bridge| FoundPanel {
+            names: bridge.names().to_vec(),
+            frame_rate: Some(15),
+            ..found(&bridge.device_id, serial_of(&bridge.device_id), "DS339")
+        });
+        Ok(panels.collect())
     }
 
     pub(super) fn vmax(&self) -> Result<Vec<FoundPanel>, String> {

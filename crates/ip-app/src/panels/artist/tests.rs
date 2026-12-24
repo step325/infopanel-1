@@ -1,9 +1,19 @@
 //! The pictures made for a panel.
 
-use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
-use ip_panels::FramePlan;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
 
-use super::made;
+use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
+use ip_model::{DisplayMask, Guid};
+use ip_panels::{FramePlan, PanelFeed, PanelSettings};
+use ip_render::SharedFrames;
+
+use super::{draw, made};
+use crate::panels::feed::{Desk, Feed};
+use crate::panels::wanted::Live;
+
+const PROFILE: Guid = Guid::from_bytes([3; 16]);
 
 /// 03-66: the frame of the profile takes the size, turn and pixels of the panel;
 /// those of a BeadaPanel are rounded to RGB565 as Skia does.
@@ -29,4 +39,44 @@ fn the_picture_is_what_the_panel_takes() {
     assert_eq!((picture.width(), picture.height()), (1, 2));
     assert_eq!(picture.format(), PixelFormat::Rgba8888);
     assert_eq!(picture.data(), [0, 0, 7, 255, 255, 0, 0, 255]);
+}
+
+/// Every opening of a panel is given the picture, though its profile has not
+/// changed since the last one (`renderTask` of the C# draws anew each time).
+#[test]
+fn a_panel_opened_again_is_given_the_picture_of_a_still_profile() {
+    let frames = SharedFrames::new();
+    let _window = frames.subscribe(PROFILE, 1);
+    let (format, alpha) = (PixelFormat::Bgra8888, AlphaType::Premultiplied);
+    let still = Frame::new(1, 1, format, alpha, vec![9, 9, 9, 255]).unwrap();
+    frames.publish(PROFILE, still);
+    let desk = Arc::new(Desk::new(Live {
+        profile: Some(PROFILE),
+        settings: PanelSettings::default(),
+        mask: DisplayMask::None,
+        flicker_fix: false,
+        screen_on: true,
+    }));
+    let plan = FramePlan {
+        width: 1,
+        height: 1,
+        format: PixelFormat::Rgba8888,
+        alpha: AlphaType::Opaque,
+        rotation: Rotation::None,
+    };
+    let done = AtomicBool::new(false);
+    let given: Vec<bool> = thread::scope(|scope| {
+        scope.spawn(|| draw(&desk, &frames, &done));
+        let mut feed = Feed(desk.clone());
+        // No panic before `done`: the scope would wait for the artist for ever.
+        let given = (0..3)
+            .map(|_| {
+                feed.opened(None);
+                matches!(feed.frame(&plan), Ok(Some(_)))
+            })
+            .collect();
+        done.store(true, Ordering::Relaxed);
+        given
+    });
+    assert_eq!(given, [true; 3]);
 }

@@ -21,6 +21,8 @@ pub(crate) struct Found {
     pub(crate) panels: Vec<FoundPanel>,
     /// Wrong drivers of devices that no program reaches, only to be told.
     pub(crate) warnings: Vec<String>,
+    /// Why a part of the search could not be made.
+    pub(crate) failures: Vec<String>,
 }
 
 impl From<Vec<FoundPanel>> for Found {
@@ -28,6 +30,7 @@ impl From<Vec<FoundPanel>> for Found {
         Self {
             panels,
             warnings: Vec::new(),
+            failures: Vec::new(),
         }
     }
 }
@@ -50,6 +53,25 @@ fn found(device_id: &str, location: &str, model: &str) -> FoundPanel {
 
 fn text(error: impl std::fmt::Display) -> String {
     error.to_string()
+}
+
+/// What two lists searched apart give together: the one that fails does not hide the
+/// other (each half of the Turing and Jonsbo searches of the C# has its own `try`).
+fn halves(
+    first: Result<Vec<FoundPanel>, String>,
+    second: Result<Vec<FoundPanel>, String>,
+) -> Result<Found, String> {
+    let mut found = Found::default();
+    for half in [first, second] {
+        match half {
+            Ok(panels) => found.panels.extend(panels),
+            Err(why) => found.failures.push(why),
+        }
+    }
+    if found.failures.len() == 2 {
+        return Err(found.failures.join("; "));
+    }
+    Ok(found)
 }
 
 impl Search {
@@ -75,24 +97,23 @@ impl Search {
         Ok(named.collect())
     }
 
-    fn turing(&self) -> Result<Vec<FoundPanel>, String> {
+    fn turing_usb(&self) -> Result<Vec<FoundPanel>, String> {
         let mut enumerator = self.links.hardware.enumerator();
         let usb = turing_usb::discover(enumerator.as_mut()).map_err(text)?;
-        let mut panels: Vec<FoundPanel> = usb
-            .into_iter()
-            .map(|(device, model)| {
-                let location = device.location.unwrap_or_default();
-                found(&device.instance_id, &location, model.enum_name)
-            })
-            .collect();
+        let panels = usb.into_iter().map(|(device, model)| {
+            let location = device.location.unwrap_or_default();
+            found(&device.instance_id, &location, model.enum_name)
+        });
+        Ok(panels.collect())
+    }
+
+    fn turing_serial(&self) -> Result<Vec<FoundPanel>, String> {
         let mut links = self.links.serial();
         let serial = turing_serial::discover(&mut links, self.context()).map_err(text)?;
-        panels.extend(
-            serial
-                .into_iter()
-                .map(|(device, model)| found(&device.instance_id, &device.path, model.enum_name())),
-        );
-        Ok(panels)
+        let panels = serial
+            .into_iter()
+            .map(|(device, model)| found(&device.instance_id, &device.path, model.enum_name()));
+        Ok(panels.collect())
     }
 
     fn lian_li(&self) -> Result<Vec<FoundPanel>, String> {
@@ -133,12 +154,12 @@ impl Search {
     pub(crate) fn run(&self, family: PanelFamily) -> Result<Found, String> {
         let panels = match family {
             PanelFamily::Beada => self.beada()?,
-            PanelFamily::Turing => self.turing()?,
+            PanelFamily::Turing => return halves(self.turing_usb(), self.turing_serial()),
             PanelFamily::LianLi => self.lian_li()?,
             PanelFamily::Thermalright => return self.thermalright(),
             PanelFamily::Thermaltake => self.thermaltake()?,
             PanelFamily::Jl => self.jl()?,
-            PanelFamily::Jonsbo => self.jonsbo()?,
+            PanelFamily::Jonsbo => return halves(self.jonsbo_serial(), self.jonsbo_bridges()),
             PanelFamily::Vmax => self.vmax()?,
         };
         Ok(panels.into())

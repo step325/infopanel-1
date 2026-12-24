@@ -153,34 +153,6 @@ fn a_button_a_setting_and_reload_reach_the_host() {
     assert!(!log.contains("secret"), "{log}");
 }
 
-/// P08-36: what a global shortcut and the suspend of the system will call: a
-/// button is pressed, the hosts leave and come back.
-#[test]
-fn a_shortcut_presses_a_button_and_a_suspend_stops_the_hosts_until_the_resume() {
-    let _turn = alone();
-    let scratch = Scratch::new();
-    let system = FakeSystem::new();
-    let wiring = program(&scratch, &system, &["InfoPanel.StopWatch"]);
-    let asked = || said(&system.said, "InfoPanel.StopWatch");
-    play(&wiring, |window, _| {
-        running(window, "InfoPanel.StopWatch");
-        let backend = window.state_mut().backend_mut();
-        backend.plugin_shortcut("StopWatch", "Start");
-        until(window, "shortcut", |_| {
-            asked().iter().any(|one| one == "InvokeActionAsync")
-        });
-        window.state_mut().backend_mut().suspend_plugins();
-        until(window, "stopped", |state| {
-            card(state, "InfoPanel.StopWatch").is_some_and(|card| card.modules.is_empty())
-        });
-        assert_eq!(asked().last().unwrap(), "ShutdownAsync");
-        window.state_mut().backend_mut().resume_plugins();
-        running(window, "InfoPanel.StopWatch");
-    });
-    let starts = asked().into_iter().filter(|one| one == "InitializeAsync");
-    assert_eq!(starts.count(), 2);
-}
-
 /// P08-03: an archive left in the folder of the added plugins is installed at the start,
 /// before the search, and is not kept (`PluginMonitor.cs:82-99`).
 #[test]

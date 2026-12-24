@@ -23,6 +23,8 @@ pub(super) struct Order {
     /// Known once the panel is open.
     pub(super) plan: Option<FramePlan>,
     pub(super) preparer: Option<SharedPreparer>,
+    /// Which opening of the panel: each one is owed its pictures anew.
+    pub(super) opening: u64,
 }
 
 struct State {
@@ -49,6 +51,7 @@ impl Desk {
             live,
             plan: None,
             preparer: None,
+            opening: 0,
         };
         Self {
             state: Mutex::new(State {
@@ -110,6 +113,7 @@ impl PanelFeed for Feed {
     fn opened(&mut self, preparer: Option<SharedPreparer>) {
         let mut state = self.0.state();
         state.order.preparer = preparer;
+        state.order.opening += 1;
         // A panel opened again may take other pictures.
         state.order.plan = None;
         state.made = None;

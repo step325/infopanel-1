@@ -16,6 +16,8 @@ use ip_ui::{PanelFamily, PanelKey};
 
 use super::{Spec, entries};
 
+mod families;
+
 const PROFILE: Guid = Guid::from_bytes([7; 16]);
 
 fn known() -> HashSet<Guid> {

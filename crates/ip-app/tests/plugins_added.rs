@@ -93,8 +93,10 @@ fn a_file_with_another_name_where_the_hosts_write_keeps_them_from_starting() {
 /// Switches off the one added plugin and removes it, confirming.
 fn remove(window: &mut Window, name: &str) {
     window.get_by_label("Enabled").click();
+    // Also without its host: the line of its consumption, above the button, moves it
+    // when it goes.
     until(window, "off", |state| {
-        card(state, name).is_some_and(|card| !card.enabled)
+        card(state, name).is_some_and(|card| !card.enabled && card.usage.is_none())
     });
     window.run_steps(2);
     window.get_by_label("Uninstall plugin").click();

@@ -37,8 +37,8 @@ fn made(frame: &Frame, plan: &FramePlan) -> Result<Frame, String> {
 #[derive(Default)]
 struct Artist {
     subscription: Option<(Guid, u32, Subscription)>,
-    /// Number of the frame and plan of the last picture.
-    last: Option<(u64, FramePlan)>,
+    /// Opening of the panel, number of the frame and plan of the last picture.
+    last: Option<(u64, u64, FramePlan)>,
     next: Option<Instant>,
 }
 
@@ -65,6 +65,7 @@ impl Artist {
             live,
             plan,
             preparer,
+            opening,
         } = desk.order();
         let (Some(profile), Some(plan)) = (live.profile, plan) else {
             self.subscription = None;
@@ -82,12 +83,14 @@ impl Artist {
             thread::sleep(wait.min(IDLE));
             return;
         }
-        let after = self.last.map_or(0, |(number, _)| number);
+        let after = self.last.map_or(0, |(_, number, _)| number);
         let Some(found) = subscription.latest() else {
             subscription.wait_newer(after, IDLE);
             return;
         };
-        if self.last == Some((found.number, plan)) {
+        // A still profile gives no new number: the opening tells that the picture is
+        // to be made again.
+        if self.last == Some((opening, found.number, plan)) {
             subscription.wait_newer(after, IDLE);
             return;
         }
@@ -96,7 +99,7 @@ impl Artist {
             preparer.prepare(picture);
         }
         self.next = Some(now + Duration::from_secs(1) / rate);
-        self.last = Some((found.number, plan));
+        self.last = Some((opening, found.number, plan));
         desk.put(profile, picture);
     }
 }

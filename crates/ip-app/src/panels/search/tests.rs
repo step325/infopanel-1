@@ -1,52 +1,25 @@
 //! The searches over made-up hardware.
 
-use std::sync::Arc;
-
-use ip_transport::{
-    DeviceEnumerator, DeviceInfo, DeviceOpener, FakeEnumerator, FakeOpener, StopSignal,
-    TransportKind, UsbId,
-};
+use ip_transport::FakeEnumerator;
 use ip_ui::PanelFamily;
 
-use super::Search;
-use crate::panels::Hardware;
-use crate::panels::links::Links;
+mod devices;
+mod families;
+mod halves;
 
-#[derive(Debug, Default)]
-struct Bench {
-    devices: FakeEnumerator,
-    opener: FakeOpener,
+use devices::{Bench, bulk, search_of};
+
+fn search(devices: &FakeEnumerator) -> super::Search {
+    search_of(Bench {
+        devices: devices.clone(),
+        ..Bench::default()
+    })
 }
 
-impl Hardware for Bench {
-    fn enumerator(&self) -> Box<dyn DeviceEnumerator> {
-        Box::new(self.devices.clone())
-    }
-
-    fn opener(&self) -> Box<dyn DeviceOpener> {
-        Box::new(self.opener.clone())
-    }
-
-    fn judges_drivers(&self) -> bool {
-        true
-    }
-}
-
-fn bulk(vendor: u16, product: u16, id: &str, driver: &str) -> DeviceInfo {
-    let mut info = DeviceInfo::new(TransportKind::Bulk, id, id);
-    info.usb_id = Some(UsbId::new(vendor, product));
-    info.location = Some(format!("Port {id}"));
+fn driven(vendor: u16, product: u16, id: &str, driver: &str) -> ip_transport::DeviceInfo {
+    let mut info = bulk((vendor, product), id, &format!("Port {id}"));
     info.driver = Some(driver.to_owned());
     info
-}
-
-fn search(devices: &FakeEnumerator) -> Search {
-    let bench = Bench {
-        devices: devices.clone(),
-        opener: FakeOpener::new(),
-    };
-    let links = Links::new(Arc::new(bench));
-    Search::new(Arc::new(links), StopSignal::new())
 }
 
 /// UI-76: a panel with another driver than WinUSB is listed as unknown with the
@@ -54,8 +27,8 @@ fn search(devices: &FakeEnumerator) -> Search {
 #[test]
 fn a_wrong_thermalright_driver_is_found() {
     let devices = FakeEnumerator::new();
-    devices.set_devices(vec![bulk(0x87ad, 0x70db, "a", "libusb0")]);
-    devices.set_without_usb_driver(vec![bulk(0x87ad, 0x70db, "b", "usbccgp")]);
+    devices.set_devices(vec![driven(0x87ad, 0x70db, "a", "libusb0")]);
+    devices.set_without_usb_driver(vec![driven(0x87ad, 0x70db, "b", "usbccgp")]);
     let found = search(&devices).run(PanelFamily::Thermalright).unwrap();
     let [panel] = found.panels.as_slice() else {
         panic!("{:?}", found.panels);

@@ -16,6 +16,7 @@ mod places;
 mod shared;
 mod shown;
 mod start;
+mod switches;
 mod system;
 mod workers;
 

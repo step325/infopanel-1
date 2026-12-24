@@ -62,13 +62,18 @@ impl Program {
                     state.wrong_panel_driver(&driver);
                 }
                 state.found_panels(family, found.panels);
+                for why in found.failures {
+                    self.search_failed(state, family, &why);
+                }
             }
-            Err(why) => {
-                self.log
-                    .warning(SOURCE, &format!("search of {family:?} panels: {why}"));
-                state.discovery_failed(family, &why);
-            }
+            Err(why) => self.search_failed(state, family, &why),
         }
+    }
+
+    fn search_failed(&self, state: &mut AppState, family: PanelFamily, why: &str) {
+        let said = format!("search of {family:?} panels: {why}");
+        self.log.warning(SOURCE, &said);
+        state.discovery_failed(family, why);
     }
 
     /// The saved model, with what the panel itself has said.
