@@ -199,6 +199,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ip-editor"
+version = "0.1.0"
+dependencies = [
+ "ip-model",
+ "ip-store",
+ "thiserror",
+]
+
+[[package]]
 name = "ip-eval"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,704 @@
+a b c	-	up	a b c
+a b c	-	down	a b c
+a b c	-	top	a b c
+a b c	-	end	a b c
+a b c	-	delete	a b c
+a b c	-	duplicate	a b c
+a b c	-	add	a b c N*
+a b c	-	group	a b c New_Group*@100,100[]
+a b c	a	up	a* b c
+a b c	a	down	b a* c
+a b c	a	top	a* b c
+a b c	a	end	b c a*
+a b c	a	delete	b* c
+a b c	a	duplicate	a a*@10,10 b c
+a b c	a	add	a b c N*
+a b c	a	group	a New_Group*@100,100[] b c
+a b c	b	up	b* a c
+a b c	b	down	a c b*
+a b c	b	top	b* a c
+a b c	b	end	a c b*
+a b c	b	delete	a c*
+a b c	b	duplicate	a b b*@10,10 c
+a b c	b	add	a b c N*
+a b c	b	group	a b New_Group*@100,100[] c
+a b c	c	up	a c* b
+a b c	c	down	a b c*
+a b c	c	top	c* a b
+a b c	c	end	a b c*
+a b c	c	delete	a b*
+a b c	c	duplicate	a b c c*@10,10
+a b c	c	add	a b c N*
+a b c	c	group	a b c New_Group*@100,100[]
+a b c	a,b	up	a* b* c
+a b c	a,b	down	c a* b*
+a b c	a,b	delete	c
+a b c	a,b	duplicate	a a*@10,10 b b*@10,10 c
+a b c	a,b	add	a b c N*
+a b c	a,b	group	a New_Group*@100,100[] b c
+a b c	a,c	up	a* c* b
+a b c	a,c	down	b a* c*
+a b c	a,c	delete	b
+a b c	a,c	duplicate	a a*@10,10 b c c*@10,10
+a b c	a,c	add	a b c N*
+a b c	a,c	group	a New_Group*@100,100[] b c
+a b c	b,c	up	b* c* a
+a b c	b,c	down	a b* c*
+a b c	b,c	delete	a
+a b c	b,c	duplicate	a b b*@10,10 c c*@10,10
+a b c	b,c	add	a b c N*
+a b c	b,c	group	a b New_Group*@100,100[] c
+a G[b c] d	-	up	a G[b c] d
+a G[b c] d	-	down	a G[b c] d
+a G[b c] d	-	top	a G[b c] d
+a G[b c] d	-	end	a G[b c] d
+a G[b c] d	-	delete	a G[b c] d
+a G[b c] d	-	duplicate	a G[b c] d
+a G[b c] d	-	add	a G[b c] d N*
+a G[b c] d	-	group	a G[b c] d New_Group*@100,100[]
+a G[b c] d	a	up	a* G[b c] d
+a G[b c] d	a	down	G[a* b c] d
+a G[b c] d	a	top	a* G[b c] d
+a G[b c] d	a	end	G[b c] d a*
+a G[b c] d	a	delete	G*[b c] d
+a G[b c] d	a	duplicate	a a*@10,10 G[b c] d
+a G[b c] d	a	add	a G[b c] d N*
+a G[b c] d	a	group	a New_Group*@100,100[] G[b c] d
+a G[b c] d	G	up	G*[b c] a d
+a G[b c] d	G	down	a d G*[b c]
+a G[b c] d	G	top	G*[b c] a d
+a G[b c] d	G	end	a d G*[b c]
+a G[b c] d	G	delete	a d
+a G[b c] d	G	duplicate	a G[b* c*] G*@10,10[b c] d
+a G[b c] d	G	add	a G[b c N*] d
+a G[b c] d	G	group	a G[b c] New_Group*@100,100[] d
+a G[b c] d	b	up	a b* G[c] d
+a G[b c] d	b	down	a G[c b*] d
+a G[b c] d	b	top	b* a G[c] d
+a G[b c] d	b	end	a G[c] d b*
+a G[b c] d	b	delete	a G[c*] d
+a G[b c] d	b	duplicate	a G[b b*@10,10 c] d
+a G[b c] d	b	add	a G[b c N*] d
+a G[b c] d	b	group	a G[b c] d New_Group*@100,100[]
+a G[b c] d	c	up	a G[c* b] d
+a G[b c] d	c	down	a G[b] c* d
+a G[b c] d	c	top	c* a G[b] d
+a G[b c] d	c	end	a G[b] d c*
+a G[b c] d	c	delete	a G[b*] d
+a G[b c] d	c	duplicate	a G[b c c*@10,10] d
+a G[b c] d	c	add	a G[b c N*] d
+a G[b c] d	c	group	a G[b c] d New_Group*@100,100[]
+a G[b c] d	d	up	a G[b c d*]
+a G[b c] d	d	down	a G[b c] d*
+a G[b c] d	d	top	d* a G[b c]
+a G[b c] d	d	end	a G[b c] d*
+a G[b c] d	d	delete	a G*[b c]
+a G[b c] d	d	duplicate	a G[b c] d d*@10,10
+a G[b c] d	d	add	a G[b c] d N*
+a G[b c] d	d	group	a G[b c] d New_Group*@100,100[]
+a G[b c] d	a,G	up	a* G*[b c] d
+a G[b c] d	a,G	down	d a* G*[b c]
+a G[b c] d	a,G	delete	d
+a G[b c] d	a,G	duplicate	a a*@10,10 G[b* c*] G*@10,10[b c] d
+a G[b c] d	a,G	add	a G[b c] d N*
+a G[b c] d	a,G	group	a New_Group*@100,100[] G[b c] d
+a G[b c] d	a,b	up	a* G[b* c] d
+a G[b c] d	a,b	down	G[c b*] a* d
+a G[b c] d	a,b	delete	G[c] d
+a G[b c] d	a,b	duplicate	a a*@10,10 G[b b*@10,10 c] d
+a G[b c] d	a,b	add	a G[b c] d N*
+a G[b c] d	a,b	group	a New_Group*@100,100[] G[b c] d
+a G[b c] d	a,c	up	a* G[c* b] d
+a G[b c] d	a,c	down	G[b c*] a* d
+a G[b c] d	a,c	delete	G[b] d
+a G[b c] d	a,c	duplicate	a a*@10,10 G[b c c*@10,10] d
+a G[b c] d	a,c	add	a G[b c] d N*
+a G[b c] d	a,c	group	a New_Group*@100,100[] G[b c] d
+a G[b c] d	a,d	up	a* d* G[b c]
+a G[b c] d	a,d	down	G[b c] a* d*
+a G[b c] d	a,d	delete	G[b c]
+a G[b c] d	a,d	duplicate	a a*@10,10 G[b c] d d*@10,10
+a G[b c] d	a,d	add	a G[b c] d N*
+a G[b c] d	a,d	group	a New_Group*@100,100[] G[b c] d
+a G[b c] d	G,b	up	G*[b c] a d
+a G[b c] d	G,b	down	a d G*[b c]
+a G[b c] d	G,b	delete	a d
+a G[b c] d	G,b	duplicate	a G[b* c*] G*@10,10[b c] d
+a G[b c] d	G,b	add	a G[b c N*] d
+a G[b c] d	G,b	group	a G[b c] New_Group*@100,100[] d
+a G[b c] d	G,c	up	G*[b c] a d
+a G[b c] d	G,c	down	a d G*[b c]
+a G[b c] d	G,c	delete	a d
+a G[b c] d	G,c	duplicate	a G[b* c*] G*@10,10[b c] d
+a G[b c] d	G,c	add	a G[b c N*] d
+a G[b c] d	G,c	group	a G[b c] New_Group*@100,100[] d
+a G[b c] d	G,d	up	G*[b c] d* a
+a G[b c] d	G,d	down	a G*[b c] d*
+a G[b c] d	G,d	delete	a
+a G[b c] d	G,d	duplicate	a G[b* c*] G*@10,10[b c] d d*@10,10
+a G[b c] d	G,d	add	a G[b c N*] d
+a G[b c] d	G,d	group	a G[b c] New_Group*@100,100[] d
+a G[b c] d	b,c	up	a G[b* c*] d
+a G[b c] d	b,c	down	a G[b* c*] d
+a G[b c] d	b,c	delete	a G[] d
+a G[b c] d	b,c	duplicate	a G[b b*@10,10 c c*@10,10] d
+a G[b c] d	b,c	add	a G[b c N*] d
+a G[b c] d	b,c	group	a G[b c] d New_Group*@100,100[]
+a G[b c] d	b,d	up	a d* G[b* c]
+a G[b c] d	b,d	down	a G[c b*] d*
+a G[b c] d	b,d	delete	a G[c]
+a G[b c] d	b,d	duplicate	a G[b b*@10,10 c] d d*@10,10
+a G[b c] d	b,d	add	a G[b c N*] d
+a G[b c] d	b,d	group	a G[b c] d New_Group*@100,100[]
+a G[b c] d	c,d	up	a d* G[c* b]
+a G[b c] d	c,d	down	a G[b c*] d*
+a G[b c] d	c,d	delete	a G[b]
+a G[b c] d	c,d	duplicate	a G[b c c*@10,10] d d*@10,10
+a G[b c] d	c,d	add	a G[b c N*] d
+a G[b c] d	c,d	group	a G[b c] d New_Group*@100,100[]
+a G![b c] d	-	up	a G![b c] d
+a G![b c] d	-	down	a G![b c] d
+a G![b c] d	-	top	a G![b c] d
+a G![b c] d	-	end	a G![b c] d
+a G![b c] d	-	delete	a G![b c] d
+a G![b c] d	-	duplicate	a G![b c] d
+a G![b c] d	-	add	a G![b c] d N*
+a G![b c] d	-	group	a G![b c] d New_Group*@100,100[]
+a G![b c] d	a	up	a* G![b c] d
+a G![b c] d	a	down	G![b c] a* d
+a G![b c] d	a	top	a* G![b c] d
+a G![b c] d	a	end	G![b c] d a*
+a G![b c] d	a	delete	G!*[b c] d
+a G![b c] d	a	duplicate	a a*@10,10 G![b c] d
+a G![b c] d	a	add	a G![b c] d N*
+a G![b c] d	a	group	a New_Group*@100,100[] G![b c] d
+a G![b c] d	G	up	G!*[b c] a d
+a G![b c] d	G	down	a d G!*[b c]
+a G![b c] d	G	top	G!*[b c] a d
+a G![b c] d	G	end	a d G!*[b c]
+a G![b c] d	G	delete	a d
+a G![b c] d	G	duplicate	a G![b* c*] G*@10,10[b c] d
+a G![b c] d	G	add	a G![b c] d N*
+a G![b c] d	G	group	a G![b c] New_Group*@100,100[] d
+a G![b c] d	b	up	a G![b* c] d
+a G![b c] d	b	down	a G![c b*] d
+a G![b c] d	b	top	a G![b* c] d
+a G![b c] d	b	end	a G![c b*] d
+a G![b c] d	b	delete	a G![c*] d
+a G![b c] d	b	duplicate	a G![b b*@10,10 c] d
+a G![b c] d	b	add	a G![b c] d N*
+a G![b c] d	b	group	a G![b c] d New_Group*@100,100[]
+a G![b c] d	c	up	a G![c* b] d
+a G![b c] d	c	down	a G![b c*] d
+a G![b c] d	c	top	a G![c* b] d
+a G![b c] d	c	end	a G![b c*] d
+a G![b c] d	c	delete	a G![b*] d
+a G![b c] d	c	duplicate	a G![b c c*@10,10] d
+a G![b c] d	c	add	a G![b c] d N*
+a G![b c] d	c	group	a G![b c] d New_Group*@100,100[]
+a G![b c] d	d	up	a d* G![b c]
+a G![b c] d	d	down	a G![b c] d*
+a G![b c] d	d	top	d* a G![b c]
+a G![b c] d	d	end	a G![b c] d*
+a G![b c] d	d	delete	a G!*[b c]
+a G![b c] d	d	duplicate	a G![b c] d d*@10,10
+a G![b c] d	d	add	a G![b c] d N*
+a G![b c] d	d	group	a G![b c] d New_Group*@100,100[]
+a G![b c] d	a,G	up	a* G!*[b c] d
+a G![b c] d	a,G	down	d a* G!*[b c]
+a G![b c] d	a,G	delete	d
+a G![b c] d	a,G	duplicate	a a*@10,10 G![b* c*] G*@10,10[b c] d
+a G![b c] d	a,G	add	a G![b c] d N*
+a G![b c] d	a,G	group	a New_Group*@100,100[] G![b c] d
+a G![b c] d	a,b	up	a* G![b* c] d
+a G![b c] d	a,b	down	G![c b*] a* d
+a G![b c] d	a,b	delete	G![c] d
+a G![b c] d	a,b	duplicate	a a*@10,10 G![b b*@10,10 c] d
+a G![b c] d	a,b	add	a G![b c] d N*
+a G![b c] d	a,b	group	a New_Group*@100,100[] G![b c] d
+a G![b c] d	a,c	up	a* G![c* b] d
+a G![b c] d	a,c	down	G![b c*] a* d
+a G![b c] d	a,c	delete	G![b] d
+a G![b c] d	a,c	duplicate	a a*@10,10 G![b c c*@10,10] d
+a G![b c] d	a,c	add	a G![b c] d N*
+a G![b c] d	a,c	group	a New_Group*@100,100[] G![b c] d
+a G![b c] d	a,d	up	a* d* G![b c]
+a G![b c] d	a,d	down	G![b c] a* d*
+a G![b c] d	a,d	delete	G![b c]
+a G![b c] d	a,d	duplicate	a a*@10,10 G![b c] d d*@10,10
+a G![b c] d	a,d	add	a G![b c] d N*
+a G![b c] d	a,d	group	a New_Group*@100,100[] G![b c] d
+a G![b c] d	G,b	up	G!*[b c] a d
+a G![b c] d	G,b	down	a d G!*[b c]
+a G![b c] d	G,b	delete	a d
+a G![b c] d	G,b	duplicate	a G![b* c*] G*@10,10[b c] d
+a G![b c] d	G,b	add	a G![b c] d N*
+a G![b c] d	G,b	group	a G![b c] New_Group*@100,100[] d
+a G![b c] d	G,c	up	G!*[b c] a d
+a G![b c] d	G,c	down	a d G!*[b c]
+a G![b c] d	G,c	delete	a d
+a G![b c] d	G,c	duplicate	a G![b* c*] G*@10,10[b c] d
+a G![b c] d	G,c	add	a G![b c] d N*
+a G![b c] d	G,c	group	a G![b c] New_Group*@100,100[] d
+a G![b c] d	G,d	up	G!*[b c] d* a
+a G![b c] d	G,d	down	a G!*[b c] d*
+a G![b c] d	G,d	delete	a
+a G![b c] d	G,d	duplicate	a G![b* c*] G*@10,10[b c] d d*@10,10
+a G![b c] d	G,d	add	a G![b c] d N*
+a G![b c] d	G,d	group	a G![b c] New_Group*@100,100[] d
+a G![b c] d	b,c	up	a G![b* c*] d
+a G![b c] d	b,c	down	a G![b* c*] d
+a G![b c] d	b,c	delete	a G![] d
+a G![b c] d	b,c	duplicate	a G![b b*@10,10 c c*@10,10] d
+a G![b c] d	b,c	add	a G![b c] d N*
+a G![b c] d	b,c	group	a G![b c] d New_Group*@100,100[]
+a G![b c] d	b,d	up	a d* G![b* c]
+a G![b c] d	b,d	down	a G![c b*] d*
+a G![b c] d	b,d	delete	a G![c]
+a G![b c] d	b,d	duplicate	a G![b b*@10,10 c] d d*@10,10
+a G![b c] d	b,d	add	a G![b c] d N*
+a G![b c] d	b,d	group	a G![b c] d New_Group*@100,100[]
+a G![b c] d	c,d	up	a d* G![c* b]
+a G![b c] d	c,d	down	a G![b c*] d*
+a G![b c] d	c,d	delete	a G![b]
+a G![b c] d	c,d	duplicate	a G![b c c*@10,10] d d*@10,10
+a G![b c] d	c,d	add	a G![b c] d N*
+a G![b c] d	c,d	group	a G![b c] d New_Group*@100,100[]
+G[b] a H[] c	-	up	G[b] a H[] c
+G[b] a H[] c	-	down	G[b] a H[] c
+G[b] a H[] c	-	top	G[b] a H[] c
+G[b] a H[] c	-	end	G[b] a H[] c
+G[b] a H[] c	-	delete	G[b] a H[] c
+G[b] a H[] c	-	duplicate	G[b] a H[] c
+G[b] a H[] c	-	add	G[b] a H[] c N*
+G[b] a H[] c	-	group	G[b] a H[] c New_Group*@100,100[]
+G[b] a H[] c	G	up	G*[b] a H[] c
+G[b] a H[] c	G	down	a G*[b] H[] c
+G[b] a H[] c	G	top	G*[b] a H[] c
+G[b] a H[] c	G	end	a H[] c G*[b]
+G[b] a H[] c	G	delete	a H[] c
+G[b] a H[] c	G	duplicate	G[b*] G*@10,10[b] a H[] c
+G[b] a H[] c	G	add	G[b N*] a H[] c
+G[b] a H[] c	G	group	G[b] New_Group*@100,100[] a H[] c
+G[b] a H[] c	b	up	b* G[] a H[] c
+G[b] a H[] c	b	down	G[] b* a H[] c
+G[b] a H[] c	b	top	b* G[] a H[] c
+G[b] a H[] c	b	end	G[] a H[] c b*
+G[b] a H[] c	b	delete	G*[] a H[] c
+G[b] a H[] c	b	duplicate	G[b b*@10,10] a H[] c
+G[b] a H[] c	b	add	G[b N*] a H[] c
+G[b] a H[] c	b	group	G[b] a H[] c New_Group*@100,100[]
+G[b] a H[] c	a	up	G[b a*] H[] c
+G[b] a H[] c	a	down	G[b] H[a*] c
+G[b] a H[] c	a	top	a* G[b] H[] c
+G[b] a H[] c	a	end	G[b] H[] c a*
+G[b] a H[] c	a	delete	G[b] H*[] c
+G[b] a H[] c	a	duplicate	G[b] a a*@10,10 H[] c
+G[b] a H[] c	a	add	G[b] a H[] c N*
+G[b] a H[] c	a	group	G[b] a New_Group*@100,100[] H[] c
+G[b] a H[] c	H	up	G[b] H*[] a c
+G[b] a H[] c	H	down	G[b] a c H*[]
+G[b] a H[] c	H	top	H*[] G[b] a c
+G[b] a H[] c	H	end	G[b] a c H*[]
+G[b] a H[] c	H	delete	G[b] a c*
+G[b] a H[] c	H	duplicate	G[b] a H[] H*@10,10[] c
+G[b] a H[] c	H	add	G[b] a H[N*] c
+G[b] a H[] c	H	group	G[b] a H[] New_Group*@100,100[] c
+G[b] a H[] c	c	up	G[b] a H[c*]
+G[b] a H[] c	c	down	G[b] a H[] c*
+G[b] a H[] c	c	top	c* G[b] a H[]
+G[b] a H[] c	c	end	G[b] a H[] c*
+G[b] a H[] c	c	delete	G[b] a H*[]
+G[b] a H[] c	c	duplicate	G[b] a H[] c c*@10,10
+G[b] a H[] c	c	add	G[b] a H[] c N*
+G[b] a H[] c	c	group	G[b] a H[] c New_Group*@100,100[]
+G[b] a H[] c	G,b	up	G*[b] a H[] c
+G[b] a H[] c	G,b	down	a G*[b] H[] c
+G[b] a H[] c	G,b	delete	a H[] c
+G[b] a H[] c	G,b	duplicate	G[b*] G*@10,10[b] a H[] c
+G[b] a H[] c	G,b	add	G[b N*] a H[] c
+G[b] a H[] c	G,b	group	G[b] New_Group*@100,100[] a H[] c
+G[b] a H[] c	G,a	up	G*[b] a* H[] c
+G[b] a H[] c	G,a	down	H[] G*[b] a* c
+G[b] a H[] c	G,a	delete	H[] c
+G[b] a H[] c	G,a	duplicate	G[b*] G*@10,10[b] a a*@10,10 H[] c
+G[b] a H[] c	G,a	add	G[b N*] a H[] c
+G[b] a H[] c	G,a	group	G[b] New_Group*@100,100[] a H[] c
+G[b] a H[] c	G,H	up	G*[b] H*[] a c
+G[b] a H[] c	G,H	down	a G*[b] c H*[]
+G[b] a H[] c	G,H	delete	a c
+G[b] a H[] c	G,H	duplicate	G[b*] G*@10,10[b] a H[] H*@10,10[] c
+G[b] a H[] c	G,H	add	G[b N*] a H[] c
+G[b] a H[] c	G,H	group	G[b] New_Group*@100,100[] a H[] c
+G[b] a H[] c	G,c	up	G*[b] a c* H[]
+G[b] a H[] c	G,c	down	a G*[b] H[] c*
+G[b] a H[] c	G,c	delete	a H[]
+G[b] a H[] c	G,c	duplicate	G[b*] G*@10,10[b] a H[] c c*@10,10
+G[b] a H[] c	G,c	add	G[b N*] a H[] c
+G[b] a H[] c	G,c	group	G[b] New_Group*@100,100[] a H[] c
+G[b] a H[] c	b,a	up	a* G[b*] H[] c
+G[b] a H[] c	b,a	down	G[b*] H[] a* c
+G[b] a H[] c	b,a	delete	G[] H[] c
+G[b] a H[] c	b,a	duplicate	G[b b*@10,10] a a*@10,10 H[] c
+G[b] a H[] c	b,a	add	G[b N*] a H[] c
+G[b] a H[] c	b,a	group	G[b] a H[] c New_Group*@100,100[]
+G[b] a H[] c	b,H	up	G[b*] H*[] a c
+G[b] a H[] c	b,H	down	G[b*] a c H*[]
+G[b] a H[] c	b,H	delete	G[] a c
+G[b] a H[] c	b,H	duplicate	G[b b*@10,10] a H[] H*@10,10[] c
+G[b] a H[] c	b,H	add	G[b N*] a H[] c
+G[b] a H[] c	b,H	group	G[b] a H[] c New_Group*@100,100[]
+G[b] a H[] c	b,c	up	G[b*] a c* H[]
+G[b] a H[] c	b,c	down	G[b*] a H[] c*
+G[b] a H[] c	b,c	delete	G[] a H[]
+G[b] a H[] c	b,c	duplicate	G[b b*@10,10] a H[] c c*@10,10
+G[b] a H[] c	b,c	add	G[b N*] a H[] c
+G[b] a H[] c	b,c	group	G[b] a H[] c New_Group*@100,100[]
+G[b] a H[] c	a,H	up	a* H*[] G[b] c
+G[b] a H[] c	a,H	down	G[b] c a* H*[]
+G[b] a H[] c	a,H	delete	G[b] c
+G[b] a H[] c	a,H	duplicate	G[b] a a*@10,10 H[] H*@10,10[] c
+G[b] a H[] c	a,H	add	G[b] a H[] c N*
+G[b] a H[] c	a,H	group	G[b] a New_Group*@100,100[] H[] c
+G[b] a H[] c	a,c	up	a* G[b] c* H[]
+G[b] a H[] c	a,c	down	G[b] H[] a* c*
+G[b] a H[] c	a,c	delete	G[b] H[]
+G[b] a H[] c	a,c	duplicate	G[b] a a*@10,10 H[] c c*@10,10
+G[b] a H[] c	a,c	add	G[b] a H[] c N*
+G[b] a H[] c	a,c	group	G[b] a New_Group*@100,100[] H[] c
+G[b] a H[] c	H,c	up	G[b] H*[] c* a
+G[b] a H[] c	H,c	down	G[b] a H*[] c*
+G[b] a H[] c	H,c	delete	G[b] a
+G[b] a H[] c	H,c	duplicate	G[b] a H[] H*@10,10[] c c*@10,10
+G[b] a H[] c	H,c	add	G[b] a H[N*] c
+G[b] a H[] c	H,c	group	G[b] a H[] New_Group*@100,100[] c
+a H![] G[b c d]	-	up	a H![] G[b c d]
+a H![] G[b c d]	-	down	a H![] G[b c d]
+a H![] G[b c d]	-	top	a H![] G[b c d]
+a H![] G[b c d]	-	end	a H![] G[b c d]
+a H![] G[b c d]	-	delete	a H![] G[b c d]
+a H![] G[b c d]	-	duplicate	a H![] G[b c d]
+a H![] G[b c d]	-	add	a H![] G[b c d] N*
+a H![] G[b c d]	-	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	a	up	a* H![] G[b c d]
+a H![] G[b c d]	a	down	H![] a* G[b c d]
+a H![] G[b c d]	a	top	a* H![] G[b c d]
+a H![] G[b c d]	a	end	H![] G[b c d] a*
+a H![] G[b c d]	a	delete	H!*[] G[b c d]
+a H![] G[b c d]	a	duplicate	a a*@10,10 H![] G[b c d]
+a H![] G[b c d]	a	add	a H![] G[b c d] N*
+a H![] G[b c d]	a	group	a New_Group*@100,100[] H![] G[b c d]
+a H![] G[b c d]	H	up	H!*[] a G[b c d]
+a H![] G[b c d]	H	down	a G[b c d] H!*[]
+a H![] G[b c d]	H	top	H!*[] a G[b c d]
+a H![] G[b c d]	H	end	a G[b c d] H!*[]
+a H![] G[b c d]	H	delete	a G*[b c d]
+a H![] G[b c d]	H	duplicate	a H![] H*@10,10[] G[b c d]
+a H![] G[b c d]	H	add	a H![] G[b c d] N*
+a H![] G[b c d]	H	group	a H![] New_Group*@100,100[] G[b c d]
+a H![] G[b c d]	G	up	a G*[b c d] H![]
+a H![] G[b c d]	G	down	a H![] G*[b c d]
+a H![] G[b c d]	G	top	G*[b c d] a H![]
+a H![] G[b c d]	G	end	a H![] G*[b c d]
+a H![] G[b c d]	G	delete	a H![]
+a H![] G[b c d]	G	duplicate	a H![] G[b* c* d*] G*@10,10[b c d]
+a H![] G[b c d]	G	add	a H![] G[b c d N*]
+a H![] G[b c d]	G	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	b	up	a H![] b* G[c d]
+a H![] G[b c d]	b	down	a H![] G[c b* d]
+a H![] G[b c d]	b	top	b* a H![] G[c d]
+a H![] G[b c d]	b	end	a H![] G[c d] b*
+a H![] G[b c d]	b	delete	a H![] G[c* d]
+a H![] G[b c d]	b	duplicate	a H![] G[b b*@10,10 c d]
+a H![] G[b c d]	b	add	a H![] G[b c d N*]
+a H![] G[b c d]	b	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	c	up	a H![] G[c* b d]
+a H![] G[b c d]	c	down	a H![] G[b d c*]
+a H![] G[b c d]	c	top	c* a H![] G[b d]
+a H![] G[b c d]	c	end	a H![] G[b d] c*
+a H![] G[b c d]	c	delete	a H![] G[b d*]
+a H![] G[b c d]	c	duplicate	a H![] G[b c c*@10,10 d]
+a H![] G[b c d]	c	add	a H![] G[b c d N*]
+a H![] G[b c d]	c	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	d	up	a H![] G[b d* c]
+a H![] G[b c d]	d	down	a H![] G[b c] d*
+a H![] G[b c d]	d	top	d* a H![] G[b c]
+a H![] G[b c d]	d	end	a H![] G[b c] d*
+a H![] G[b c d]	d	delete	a H![] G[b c*]
+a H![] G[b c d]	d	duplicate	a H![] G[b c d d*@10,10]
+a H![] G[b c d]	d	add	a H![] G[b c d N*]
+a H![] G[b c d]	d	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	a,H	up	a* H!*[] G[b c d]
+a H![] G[b c d]	a,H	down	G[b c d] a* H!*[]
+a H![] G[b c d]	a,H	delete	G[b c d]
+a H![] G[b c d]	a,H	duplicate	a a*@10,10 H![] H*@10,10[] G[b c d]
+a H![] G[b c d]	a,H	add	a H![] G[b c d] N*
+a H![] G[b c d]	a,H	group	a New_Group*@100,100[] H![] G[b c d]
+a H![] G[b c d]	a,G	up	a* G*[b c d] H![]
+a H![] G[b c d]	a,G	down	H![] a* G*[b c d]
+a H![] G[b c d]	a,G	delete	H![]
+a H![] G[b c d]	a,G	duplicate	a a*@10,10 H![] G[b* c* d*] G*@10,10[b c d]
+a H![] G[b c d]	a,G	add	a H![] G[b c d] N*
+a H![] G[b c d]	a,G	group	a New_Group*@100,100[] H![] G[b c d]
+a H![] G[b c d]	a,b	up	a* H![] G[b* c d]
+a H![] G[b c d]	a,b	down	H![] a* G[c b* d]
+a H![] G[b c d]	a,b	delete	H![] G[c d]
+a H![] G[b c d]	a,b	duplicate	a a*@10,10 H![] G[b b*@10,10 c d]
+a H![] G[b c d]	a,b	add	a H![] G[b c d] N*
+a H![] G[b c d]	a,b	group	a New_Group*@100,100[] H![] G[b c d]
+a H![] G[b c d]	a,c	up	a* H![] G[c* b d]
+a H![] G[b c d]	a,c	down	H![] a* G[b d c*]
+a H![] G[b c d]	a,c	delete	H![] G[b d]
+a H![] G[b c d]	a,c	duplicate	a a*@10,10 H![] G[b c c*@10,10 d]
+a H![] G[b c d]	a,c	add	a H![] G[b c d] N*
+a H![] G[b c d]	a,c	group	a New_Group*@100,100[] H![] G[b c d]
+a H![] G[b c d]	a,d	up	a* H![] G[b d* c]
+a H![] G[b c d]	a,d	down	H![] a* G[b c d*]
+a H![] G[b c d]	a,d	delete	H![] G[b c]
+a H![] G[b c d]	a,d	duplicate	a a*@10,10 H![] G[b c d d*@10,10]
+a H![] G[b c d]	a,d	add	a H![] G[b c d] N*
+a H![] G[b c d]	a,d	group	a New_Group*@100,100[] H![] G[b c d]
+a H![] G[b c d]	H,G	up	H!*[] G*[b c d] a
+a H![] G[b c d]	H,G	down	a H!*[] G*[b c d]
+a H![] G[b c d]	H,G	delete	a
+a H![] G[b c d]	H,G	duplicate	a H![] H*@10,10[] G[b* c* d*] G*@10,10[b c d]
+a H![] G[b c d]	H,G	add	a H![] G[b c d] N*
+a H![] G[b c d]	H,G	group	a H![] New_Group*@100,100[] G[b c d]
+a H![] G[b c d]	H,b	up	H!*[] a G[b* c d]
+a H![] G[b c d]	H,b	down	a G[c b* d] H!*[]
+a H![] G[b c d]	H,b	delete	a G[c d]
+a H![] G[b c d]	H,b	duplicate	a H![] H*@10,10[] G[b b*@10,10 c d]
+a H![] G[b c d]	H,b	add	a H![] G[b c d] N*
+a H![] G[b c d]	H,b	group	a H![] New_Group*@100,100[] G[b c d]
+a H![] G[b c d]	H,c	up	H!*[] a G[c* b d]
+a H![] G[b c d]	H,c	down	a G[b d c*] H!*[]
+a H![] G[b c d]	H,c	delete	a G[b d]
+a H![] G[b c d]	H,c	duplicate	a H![] H*@10,10[] G[b c c*@10,10 d]
+a H![] G[b c d]	H,c	add	a H![] G[b c d] N*
+a H![] G[b c d]	H,c	group	a H![] New_Group*@100,100[] G[b c d]
+a H![] G[b c d]	H,d	up	H!*[] a G[b d* c]
+a H![] G[b c d]	H,d	down	a G[b c d*] H!*[]
+a H![] G[b c d]	H,d	delete	a G[b c]
+a H![] G[b c d]	H,d	duplicate	a H![] H*@10,10[] G[b c d d*@10,10]
+a H![] G[b c d]	H,d	add	a H![] G[b c d] N*
+a H![] G[b c d]	H,d	group	a H![] New_Group*@100,100[] G[b c d]
+a H![] G[b c d]	G,b	up	a G*[b c d] H![]
+a H![] G[b c d]	G,b	down	a H![] G*[b c d]
+a H![] G[b c d]	G,b	delete	a H![]
+a H![] G[b c d]	G,b	duplicate	a H![] G[b* c* d*] G*@10,10[b c d]
+a H![] G[b c d]	G,b	add	a H![] G[b c d N*]
+a H![] G[b c d]	G,b	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	G,c	up	a G*[b c d] H![]
+a H![] G[b c d]	G,c	down	a H![] G*[b c d]
+a H![] G[b c d]	G,c	delete	a H![]
+a H![] G[b c d]	G,c	duplicate	a H![] G[b* c* d*] G*@10,10[b c d]
+a H![] G[b c d]	G,c	add	a H![] G[b c d N*]
+a H![] G[b c d]	G,c	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	G,d	up	a G*[b c d] H![]
+a H![] G[b c d]	G,d	down	a H![] G*[b c d]
+a H![] G[b c d]	G,d	delete	a H![]
+a H![] G[b c d]	G,d	duplicate	a H![] G[b* c* d*] G*@10,10[b c d]
+a H![] G[b c d]	G,d	add	a H![] G[b c d N*]
+a H![] G[b c d]	G,d	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	b,c	up	a H![] G[b* c* d]
+a H![] G[b c d]	b,c	down	a H![] G[d b* c*]
+a H![] G[b c d]	b,c	delete	a H![] G[d]
+a H![] G[b c d]	b,c	duplicate	a H![] G[b b*@10,10 c c*@10,10 d]
+a H![] G[b c d]	b,c	add	a H![] G[b c d N*]
+a H![] G[b c d]	b,c	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	b,d	up	a H![] G[b* d* c]
+a H![] G[b c d]	b,d	down	a H![] G[c b* d*]
+a H![] G[b c d]	b,d	delete	a H![] G[c]
+a H![] G[b c d]	b,d	duplicate	a H![] G[b b*@10,10 c d d*@10,10]
+a H![] G[b c d]	b,d	add	a H![] G[b c d N*]
+a H![] G[b c d]	b,d	group	a H![] G[b c d] New_Group*@100,100[]
+a H![] G[b c d]	c,d	up	a H![] G[c* d* b]
+a H![] G[b c d]	c,d	down	a H![] G[b c* d*]
+a H![] G[b c d]	c,d	delete	a H![] G[b]
+a H![] G[b c d]	c,d	duplicate	a H![] G[b c c*@10,10 d d*@10,10]
+a H![] G[b c d]	c,d	add	a H![] G[b c d N*]
+a H![] G[b c d]	c,d	group	a H![] G[b c d] New_Group*@100,100[]
+G[a] H[b]	-	up	G[a] H[b]
+G[a] H[b]	-	down	G[a] H[b]
+G[a] H[b]	-	top	G[a] H[b]
+G[a] H[b]	-	end	G[a] H[b]
+G[a] H[b]	-	delete	G[a] H[b]
+G[a] H[b]	-	duplicate	G[a] H[b]
+G[a] H[b]	-	add	G[a] H[b] N*
+G[a] H[b]	-	group	G[a] H[b] New_Group*@100,100[]
+G[a] H[b]	G	up	G*[a] H[b]
+G[a] H[b]	G	down	H[b] G*[a]
+G[a] H[b]	G	top	G*[a] H[b]
+G[a] H[b]	G	end	H[b] G*[a]
+G[a] H[b]	G	delete	H[b]
+G[a] H[b]	G	duplicate	G[a*] G*@10,10[a] H[b]
+G[a] H[b]	G	add	G[a N*] H[b]
+G[a] H[b]	G	group	G[a] New_Group*@100,100[] H[b]
+G[a] H[b]	a	up	a* G[] H[b]
+G[a] H[b]	a	down	G[] a* H[b]
+G[a] H[b]	a	top	a* G[] H[b]
+G[a] H[b]	a	end	G[] H[b] a*
+G[a] H[b]	a	delete	G*[] H[b]
+G[a] H[b]	a	duplicate	G[a a*@10,10] H[b]
+G[a] H[b]	a	add	G[a N*] H[b]
+G[a] H[b]	a	group	G[a] H[b] New_Group*@100,100[]
+G[a] H[b]	H	up	H*[b] G[a]
+G[a] H[b]	H	down	G[a] H*[b]
+G[a] H[b]	H	top	H*[b] G[a]
+G[a] H[b]	H	end	G[a] H*[b]
+G[a] H[b]	H	delete	G[a]
+G[a] H[b]	H	duplicate	G[a] H[b*] H*@10,10[b]
+G[a] H[b]	H	add	G[a] H[b N*]
+G[a] H[b]	H	group	G[a] H[b] New_Group*@100,100[]
+G[a] H[b]	b	up	G[a] b* H[]
+G[a] H[b]	b	down	G[a] H[] b*
+G[a] H[b]	b	top	b* G[a] H[]
+G[a] H[b]	b	end	G[a] H[] b*
+G[a] H[b]	b	delete	G[a] H*[]
+G[a] H[b]	b	duplicate	G[a] H[b b*@10,10]
+G[a] H[b]	b	add	G[a] H[b N*]
+G[a] H[b]	b	group	G[a] H[b] New_Group*@100,100[]
+G[a] H[b]	G,a	up	G*[a] H[b]
+G[a] H[b]	G,a	down	H[b] G*[a]
+G[a] H[b]	G,a	delete	H[b]
+G[a] H[b]	G,a	duplicate	G[a*] G*@10,10[a] H[b]
+G[a] H[b]	G,a	add	G[a N*] H[b]
+G[a] H[b]	G,a	group	G[a] New_Group*@100,100[] H[b]
+G[a] H[b]	G,H	up	G*[a] H*[b]
+G[a] H[b]	G,H	down	G*[a] H*[b]
+G[a] H[b]	G,H	delete	
+G[a] H[b]	G,H	duplicate	G[a*] G*@10,10[a] H[b*] H*@10,10[b]
+G[a] H[b]	G,H	add	G[a N*] H[b]
+G[a] H[b]	G,H	group	G[a] New_Group*@100,100[] H[b]
+G[a] H[b]	G,b	up	G*[a] H[b*]
+G[a] H[b]	G,b	down	H[b*] G*[a]
+G[a] H[b]	G,b	delete	H[]
+G[a] H[b]	G,b	duplicate	G[a*] G*@10,10[a] H[b b*@10,10]
+G[a] H[b]	G,b	add	G[a N*] H[b]
+G[a] H[b]	G,b	group	G[a] New_Group*@100,100[] H[b]
+G[a] H[b]	a,H	up	H*[b] G[a*]
+G[a] H[b]	a,H	down	G[a*] H*[b]
+G[a] H[b]	a,H	delete	G[]
+G[a] H[b]	a,H	duplicate	G[a a*@10,10] H[b*] H*@10,10[b]
+G[a] H[b]	a,H	add	G[a N*] H[b]
+G[a] H[b]	a,H	group	G[a] H[b] New_Group*@100,100[]
+G[a] H[b]	a,b	up	G[a*] H[b*]
+G[a] H[b]	a,b	down	G[a*] H[b*]
+G[a] H[b]	a,b	delete	G[] H[]
+G[a] H[b]	a,b	duplicate	G[a a*@10,10] H[b b*@10,10]
+G[a] H[b]	a,b	add	G[a N*] H[b]
+G[a] H[b]	a,b	group	G[a] H[b] New_Group*@100,100[]
+G[a] H[b]	H,b	up	H*[b] G[a]
+G[a] H[b]	H,b	down	G[a] H*[b]
+G[a] H[b]	H,b	delete	G[a]
+G[a] H[b]	H,b	duplicate	G[a] H[b*] H*@10,10[b]
+G[a] H[b]	H,b	add	G[a] H[b N*]
+G[a] H[b]	H,b	group	G[a] H[b] New_Group*@100,100[]
+a! b~ G~[c d!]	-	up	a! b~ G~[c d!]
+a! b~ G~[c d!]	-	down	a! b~ G~[c d!]
+a! b~ G~[c d!]	-	top	a! b~ G~[c d!]
+a! b~ G~[c d!]	-	end	a! b~ G~[c d!]
+a! b~ G~[c d!]	-	delete	a! b~ G~[c d!]
+a! b~ G~[c d!]	-	duplicate	a! b~ G~[c d!]
+a! b~ G~[c d!]	-	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	-	group	a! b~ G~[c d!] New_Group*@100,100[]
+a! b~ G~[c d!]	a	up	a!* b~ G~[c d!]
+a! b~ G~[c d!]	a	down	b~ a!* G~[c d!]
+a! b~ G~[c d!]	a	top	a!* b~ G~[c d!]
+a! b~ G~[c d!]	a	end	b~ G~[c d!] a!*
+a! b~ G~[c d!]	a	delete	b~* G~[c d!]
+a! b~ G~[c d!]	a	duplicate	a! a!*@10,10 b~ G~[c d!]
+a! b~ G~[c d!]	a	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	a	group	a! New_Group*@100,100[] b~ G~[c d!]
+a! b~ G~[c d!]	b	up	b~* a! G~[c d!]
+a! b~ G~[c d!]	b	down	a! G~[b~* c d!]
+a! b~ G~[c d!]	b	top	b~* a! G~[c d!]
+a! b~ G~[c d!]	b	end	a! G~[c d!] b~*
+a! b~ G~[c d!]	b	delete	a! G~*[c d!]
+a! b~ G~[c d!]	b	duplicate	a! b~ b~*@10,10 G~[c d!]
+a! b~ G~[c d!]	b	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	b	group	a! b~ New_Group*@100,100[] G~[c d!]
+a! b~ G~[c d!]	G	up	a! G~*[c d!] b~
+a! b~ G~[c d!]	G	down	a! b~ G~*[c d!]
+a! b~ G~[c d!]	G	top	G~*[c d!] a! b~
+a! b~ G~[c d!]	G	end	a! b~ G~*[c d!]
+a! b~ G~[c d!]	G	delete	a! b~
+a! b~ G~[c d!]	G	duplicate	a! b~ G~[c* d!*] G*@10,10[c d!]
+a! b~ G~[c d!]	G	add	a! b~ G~[c d! N*]
+a! b~ G~[c d!]	G	group	a! b~ G~[c d!] New_Group*@100,100[]
+a! b~ G~[c d!]	c	up	a! b~ c* G~[d!]
+a! b~ G~[c d!]	c	down	a! b~ G~[d! c*]
+a! b~ G~[c d!]	c	top	c* a! b~ G~[d!]
+a! b~ G~[c d!]	c	end	a! b~ G~[d!] c*
+a! b~ G~[c d!]	c	delete	a! b~ G~[d!*]
+a! b~ G~[c d!]	c	duplicate	a! b~ G~[c c*@10,10 d!]
+a! b~ G~[c d!]	c	add	a! b~ G~[c d! N*]
+a! b~ G~[c d!]	c	group	a! b~ G~[c d!] New_Group*@100,100[]
+a! b~ G~[c d!]	d	up	a! b~ G~[d!* c]
+a! b~ G~[c d!]	d	down	a! b~ G~[c] d!*
+a! b~ G~[c d!]	d	top	d!* a! b~ G~[c]
+a! b~ G~[c d!]	d	end	a! b~ G~[c] d!*
+a! b~ G~[c d!]	d	delete	a! b~ G~[c*]
+a! b~ G~[c d!]	d	duplicate	a! b~ G~[c d! d!*@10,10]
+a! b~ G~[c d!]	d	add	a! b~ G~[c d! N*]
+a! b~ G~[c d!]	d	group	a! b~ G~[c d!] New_Group*@100,100[]
+a! b~ G~[c d!]	a,b	up	a!* b~* G~[c d!]
+a! b~ G~[c d!]	a,b	down	G~[c d!] a!* b~*
+a! b~ G~[c d!]	a,b	delete	G~[c d!]
+a! b~ G~[c d!]	a,b	duplicate	a! a!*@10,10 b~ b~*@10,10 G~[c d!]
+a! b~ G~[c d!]	a,b	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	a,b	group	a! New_Group*@100,100[] b~ G~[c d!]
+a! b~ G~[c d!]	a,G	up	a!* G~*[c d!] b~
+a! b~ G~[c d!]	a,G	down	b~ a!* G~*[c d!]
+a! b~ G~[c d!]	a,G	delete	b~
+a! b~ G~[c d!]	a,G	duplicate	a! a!*@10,10 b~ G~[c* d!*] G*@10,10[c d!]
+a! b~ G~[c d!]	a,G	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	a,G	group	a! New_Group*@100,100[] b~ G~[c d!]
+a! b~ G~[c d!]	a,c	up	a!* b~ G~[c* d!]
+a! b~ G~[c d!]	a,c	down	b~ a!* G~[d! c*]
+a! b~ G~[c d!]	a,c	delete	b~ G~[d!]
+a! b~ G~[c d!]	a,c	duplicate	a! a!*@10,10 b~ G~[c c*@10,10 d!]
+a! b~ G~[c d!]	a,c	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	a,c	group	a! New_Group*@100,100[] b~ G~[c d!]
+a! b~ G~[c d!]	a,d	up	a!* b~ G~[d!* c]
+a! b~ G~[c d!]	a,d	down	b~ a!* G~[c d!*]
+a! b~ G~[c d!]	a,d	delete	b~ G~[c]
+a! b~ G~[c d!]	a,d	duplicate	a! a!*@10,10 b~ G~[c d! d!*@10,10]
+a! b~ G~[c d!]	a,d	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	a,d	group	a! New_Group*@100,100[] b~ G~[c d!]
+a! b~ G~[c d!]	b,G	up	b~* G~*[c d!] a!
+a! b~ G~[c d!]	b,G	down	a! b~* G~*[c d!]
+a! b~ G~[c d!]	b,G	delete	a!
+a! b~ G~[c d!]	b,G	duplicate	a! b~ b~*@10,10 G~[c* d!*] G*@10,10[c d!]
+a! b~ G~[c d!]	b,G	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	b,G	group	a! b~ New_Group*@100,100[] G~[c d!]
+a! b~ G~[c d!]	b,c	up	b~* a! G~[c* d!]
+a! b~ G~[c d!]	b,c	down	a! G~[d! c*] b~*
+a! b~ G~[c d!]	b,c	delete	a! G~[d!]
+a! b~ G~[c d!]	b,c	duplicate	a! b~ b~*@10,10 G~[c c*@10,10 d!]
+a! b~ G~[c d!]	b,c	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	b,c	group	a! b~ New_Group*@100,100[] G~[c d!]
+a! b~ G~[c d!]	b,d	up	b~* a! G~[d!* c]
+a! b~ G~[c d!]	b,d	down	a! G~[c d!*] b~*
+a! b~ G~[c d!]	b,d	delete	a! G~[c]
+a! b~ G~[c d!]	b,d	duplicate	a! b~ b~*@10,10 G~[c d! d!*@10,10]
+a! b~ G~[c d!]	b,d	add	a! b~ G~[c d!] N*
+a! b~ G~[c d!]	b,d	group	a! b~ New_Group*@100,100[] G~[c d!]
+a! b~ G~[c d!]	G,c	up	a! G~*[c d!] b~
+a! b~ G~[c d!]	G,c	down	a! b~ G~*[c d!]
+a! b~ G~[c d!]	G,c	delete	a! b~
+a! b~ G~[c d!]	G,c	duplicate	a! b~ G~[c* d!*] G*@10,10[c d!]
+a! b~ G~[c d!]	G,c	add	a! b~ G~[c d! N*]
+a! b~ G~[c d!]	G,c	group	a! b~ G~[c d!] New_Group*@100,100[]
+a! b~ G~[c d!]	G,d	up	a! G~*[c d!] b~
+a! b~ G~[c d!]	G,d	down	a! b~ G~*[c d!]
+a! b~ G~[c d!]	G,d	delete	a! b~
+a! b~ G~[c d!]	G,d	duplicate	a! b~ G~[c* d!*] G*@10,10[c d!]
+a! b~ G~[c d!]	G,d	add	a! b~ G~[c d! N*]
+a! b~ G~[c d!]	G,d	group	a! b~ G~[c d!] New_Group*@100,100[]
+a! b~ G~[c d!]	c,d	up	a! b~ G~[c* d!*]
+a! b~ G~[c d!]	c,d	down	a! b~ G~[c* d!*]
+a! b~ G~[c d!]	c,d	delete	a! b~ G~[]
+a! b~ G~[c d!]	c,d	duplicate	a! b~ G~[c c*@10,10 d! d!*@10,10]
+a! b~ G~[c d!]	c,d	add	a! b~ G~[c d! N*]
+a! b~ G~[c d!]	c,d	group	a! b~ G~[c d!] New_Group*@100,100[]

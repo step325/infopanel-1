@@ -14,6 +14,7 @@ publish = false
 
 [workspace.dependencies]
 ip-dotnet = { path = "crates/ip-dotnet" }
+ip-editor = { path = "crates/ip-editor" }
 ip-eval = { path = "crates/ip-eval" }
 ip-frame = { path = "crates/ip-frame" }
 ip-model = { path = "crates/ip-model" }
