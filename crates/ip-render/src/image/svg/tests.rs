@@ -140,6 +140,32 @@ fn the_longest_chain_of_patterns_accepted_is_drawn_on_a_small_stack() {
     assert!(drawn("patterns", &plain));
 }
 
+/// The primitives that take the most stack, each on the one before, and every other one
+/// in the other color space, which adds a conversion at each link.
+#[test]
+fn the_longest_chain_of_primitives_accepted_is_drawn_on_a_small_stack() {
+    let light = "<feDistantLight azimuth=\"1\" elevation=\"45\"/></feDiffuseLighting>";
+    for (name, open, close) in [
+        ("lights", "<feDiffuseLighting", light),
+        (
+            "blurs",
+            "<feGaussianBlur stdDeviation=\"0.1\"",
+            "</feGaussianBlur>",
+        ),
+    ] {
+        let (links, plain) = deepest(|links| {
+            let spaces = ["linearRGB", "sRGB"].iter().cycle().take(links);
+            let primitives: String = spaces
+                .map(|space| format!("{open} color-interpolation-filters=\"{space}\">{close}"))
+                .collect();
+            let square = format!("{RECT} filter=\"url(#f)\"/>");
+            format!("<filter id=\"f\">{primitives}</filter>{square}")
+        });
+        assert_eq!(links, 127, "{name}");
+        assert!(drawn(name, &plain), "{name}");
+    }
+}
+
 /// `usvg` takes twice as long for each mask inside another, so no such chain reaches the
 /// limit through the helper: this is one as long as the limit, written as it writes them.
 #[test]

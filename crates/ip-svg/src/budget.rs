@@ -1,14 +1,16 @@
 //! What the resolved tree costs Skia, which parses and draws the document inside the
 //! program, at every frame and on the drawing thread. Masks, clip paths, patterns and
 //! filter pictures stay shared in it, and Skia follows each use: a few of them that use
-//! one another make a small document that draws for ever or is as deep as a stack.
+//! one another make a small document that draws for ever or is as deep as a stack. A path
+//! also costs what its length is, and a picture what its bytes are.
+
+mod filter;
 
 use std::collections::HashMap;
 
-use usvg::filter::{Filter, Kind};
-use usvg::{ClipPath, Group, Mask, Node, Paint, Path, Pattern, Tree};
+use usvg::{ClipPath, Group, Image, ImageKind, Mask, Node, Paint, Path, Pattern, Tree};
 
-/// Elements to be drawn, references followed; no picture comes close.
+/// Elements to be drawn, references followed, long ones counted for more.
 const MOST: u64 = 1_000_000;
 /// Levels of groups and references one inside the other. Measured with the tests of
 /// `ip-render`: a stack of 1 MiB, that of the main thread on Windows, ends past about
@@ -16,6 +18,10 @@ const MOST: u64 = 1_000_000;
 const DEEPEST: usize = 256;
 /// A pattern takes several times the stack of another level: it counts for more.
 const PATTERN: usize = 4;
+/// The segments of a path, and the bytes of an embedded picture, that count as one
+/// element more.
+const SEGMENTS: usize = 16;
+const BYTES: usize = 4096;
 
 #[derive(Clone, Copy)]
 struct Weight {
@@ -75,8 +81,7 @@ impl Budget {
                 Node::Group(inner) => weight.hold(self.group(inner, depth + 1)?, 1),
                 Node::Text(text) => weight.hold(self.group(text.flattened(), depth + 1)?, 1),
                 Node::Path(path) => self.paints(path, depth, &mut weight)?,
-                // Only raster pictures are read.
-                Node::Image(_) => weight.hold(Weight::LEAF, 0),
+                Node::Image(image) => weight.hold(picture(image), 0),
             }
         }
         if let Some(clip) = group.clip_path() {
@@ -92,7 +97,13 @@ impl Budget {
     }
 
     fn paints(&mut self, path: &Path, depth: usize, weight: &mut Weight) -> Result<(), String> {
-        weight.hold(Weight::LEAF, 0);
+        // A stroke is worked out from the path, and drawn besides the fill.
+        let times = if path.stroke().is_some() { 2 } else { 1 };
+        let drawn = Weight {
+            cost: ((1 + path.data().len() / SEGMENTS) * times) as u64,
+            height: 0,
+        };
+        weight.hold(drawn, 0);
         let fill = path.fill().map(|fill| fill.paint());
         let stroke = path.stroke().map(|stroke| stroke.paint());
         for paint in [fill, stroke].into_iter().flatten() {
@@ -123,21 +134,30 @@ impl Budget {
     fn pattern(&mut self, pattern: &Pattern, depth: usize) -> Result<Weight, String> {
         self.group(pattern.root(), depth)
     }
+}
 
-    fn filter(&mut self, filter: &Filter, depth: usize) -> Result<Weight, String> {
-        let mut weight = Weight::LEAF;
-        for primitive in filter.primitives() {
-            if let Kind::Image(image) = primitive.kind() {
-                weight.hold(self.group(image.root(), depth)?, 0);
-            }
-        }
-        Ok(weight)
+/// A raster picture: `normalize` lets no other kind in.
+fn picture(image: &Image) -> Weight {
+    let bytes = match image.kind() {
+        ImageKind::JPEG(data)
+        | ImageKind::PNG(data)
+        | ImageKind::GIF(data)
+        | ImageKind::WEBP(data) => data.len(),
+        ImageKind::SVG(_) => 0,
+    };
+    Weight {
+        cost: (1 + bytes / BYTES) as u64,
+        height: 0,
     }
 }
 
 /// Refuses a tree that would hold the drawing thread or end its stack.
 pub(crate) fn check(tree: &Tree) -> Result<(), String> {
     let weight = Budget::default().group(tree.root(), 0)?;
+    // A chain of primitives is weighed without a walk down it: only its height tells.
+    if weight.height > DEEPEST {
+        return Err(deep());
+    }
     if weight.cost > MOST {
         return Err("the SVG draws too much".to_owned());
     }

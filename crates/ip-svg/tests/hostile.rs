@@ -6,7 +6,7 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use common::{SQUARE, assert_reads_again, read};
+use common::{SQUARE, assert_reads_again, base64, read};
 use ip_svg::Plain;
 
 /// Reads a hostile body in time and leaves the reader working.
@@ -46,26 +46,6 @@ fn double_identifiers_under_use_end_nothing() {
                 <g id=\"b\"><g><use xlink:href=\"#c\"/></g></g>\
                 <g id=\"c\"><use xlink:href=\"#a\"/></g></defs><use xlink:href=\"#b\"/>";
     let _ = survived("b", body);
-}
-
-fn base64(bytes: &[u8]) -> String {
-    const SET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut text = String::new();
-    for chunk in bytes.chunks(3) {
-        let mut three = [0; 3];
-        three[..chunk.len()].copy_from_slice(chunk);
-        let bits = u32::from_be_bytes([0, three[0], three[1], three[2]]);
-        for i in 0..4 {
-            let shown = i <= chunk.len();
-            let index = (bits >> (18 - 6 * i)) & 63;
-            text.push(if shown {
-                char::from(SET[index as usize])
-            } else {
-                '='
-            });
-        }
-    }
-    text
 }
 
 /// An SVG inside an SVG is not read at all, whatever its address says it is.

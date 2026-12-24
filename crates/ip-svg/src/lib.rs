@@ -16,9 +16,10 @@
 //!
 //! What comes out is parsed and drawn by Skia inside the program, so it has limits of its
 //! own, taken on the resolved tree (`budget`): no more than 16 MiB of document, a million
-//! elements once every use of a mask, clip path, pattern or filter picture is followed,
-//! and 256 levels of groups and references one inside the other, a pattern counting for
-//! four. A file over 16 MiB is not read.
+//! elements once every use of a mask, clip path, pattern or filter is followed, a long
+//! path or a large picture counting for several, and 256 levels of groups and references
+//! one inside the other, a pattern counting for four and a filter primitive after
+//! another for two. A file over 16 MiB is not read.
 //!
 //! Known to differ, all observed. Geometry written in CSS (`width`, `height`, `r`, `x`,
 //! `y` in `style` or in a sheet), `!important` against `style`, `direction="rtl"`,
@@ -30,7 +31,10 @@
 //! rest of it. A color with its alpha in eight hex digits is drawn translucent, where the
 //! original does not read it and draws black. An `feFlood` merged by a filter that names
 //! no color space comes out lighter. The constant column of an `feColorMatrix` weighs
-//! less than in the original. A span with `baseline-shift="sub"` goes down less.
+//! less than in the original. A span with `baseline-shift="sub"` goes down less. Of masks
+//! or clip paths chained on the elements themselves (`mask` on a `<mask>`, `clip-path` on
+//! a `<clipPath>`), the writer of `usvg` keeps two levels: a longer chain is drawn
+//! without the rest.
 
 mod budget;
 mod client;
