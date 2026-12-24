@@ -30,6 +30,25 @@ aiutante_libre() {
     cargo test -p ip-sensors -j 4 --test libre_live -- --ignored
 }
 
+# L'host dei plugin è C#: i controlli di ip-plugins compilano quello originale dai suoi
+# sorgenti, col plugin di prova, e lo fanno guidare dal gestore Rust.
+host_plugin() {
+  echo "== host dei plugin (C#)"
+  if ! command -v dotnet >/dev/null; then
+    saltato=" (SALTATO: host dei plugin C#, dotnet non trovato)"
+    echo "SALTATO: dotnet non trovato, host C# non compilato né provato"
+    return
+  fi
+  local progetto
+  for progetto in plugin-host plugin-wire/plugin; do
+    dotnet build -c Release "tools/oracle/$progetto" --nologo -v quiet --disable-build-servers
+  done
+  local uscita="bin/Release/net8.0"
+  IP_PLUGIN_HOST="$PWD/tools/oracle/plugin-host/$uscita/InfoPanel.Plugins.Host.dll" \
+    IP_PLUGIN_DLL="$PWD/tools/oracle/plugin-wire/plugin/$uscita/WirePlugin.dll" \
+    cargo test -p ip-plugins -j 4 --test host_live -- --ignored
+}
+
 echo "== fmt"
 cargo fmt --all -- --check
 
@@ -40,6 +59,9 @@ for crate in "${crates[@]}"; do
   cargo test -p "$crate" -j 4
   if [ "$crate" = ip-sensors ]; then
     aiutante_libre
+  fi
+  if [ "$crate" = ip-plugins ]; then
+    host_plugin
   fi
 done
 

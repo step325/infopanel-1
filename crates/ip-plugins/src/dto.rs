@@ -3,6 +3,7 @@
 
 mod data;
 mod lenient;
+mod limits;
 mod metadata;
 mod updates;
 

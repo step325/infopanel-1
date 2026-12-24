@@ -1,6 +1,6 @@
 [package]
 name = "ip-plugins"
-description = "Plugin di InfoPanel: protocollo JSON-RPC con l'host .NET dei plugin."
+description = "Plugin di InfoPanel: protocollo JSON-RPC e processi dell'host .NET dei plugin."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,8 +8,21 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-[lints]
-workspace = true
+# The workspace lints, repeated because Cargo cannot override one of them: `unsafe_code`
+# is "deny" instead of "forbid" so that the cfg(windows) module can allow it.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+undocumented_unsafe_blocks = "deny"
 
 [dependencies]
 serde.workspace = true
@@ -17,3 +30,21 @@ serde.workspace = true
 # `float` of the host is rounded once, straight to `f32`.
 serde_json = { workspace = true, features = ["raw_value"] }
 thiserror.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }
+
+[[test]]
+# It is also the program it launches, so it takes its own arguments.
+name = "host_windows"
+harness = false
