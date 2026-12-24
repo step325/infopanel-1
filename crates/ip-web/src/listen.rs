@@ -17,13 +17,18 @@ fn ip_address(text: &str) -> Result<IpAddr, WebError> {
         .map_err(|_| WebError::InvalidAddress(text.to_owned()))
 }
 
-/// Binds before anything else, so that a failure reaches whoever asked to start.
+/// Binds before anything else, so that a failure reaches whoever asked to start. The
+/// socket does not block: stopping must not depend on a connection getting through,
+/// which none does once the address has gone with its network.
 pub(crate) fn listen(settings: &WebServerSettings) -> Result<TcpListener, WebError> {
     let ip = ip_address(&settings.listen_ip)?;
     let port = u16::try_from(settings.listen_port)
         .map_err(|_| WebError::InvalidPort(settings.listen_port))?;
     let address = SocketAddr::new(ip, port);
-    TcpListener::bind(address).map_err(|error| refusal(address, error))
+    let listener = TcpListener::bind(address).map_err(|error| refusal(address, error))?;
+    let ready = listener.set_nonblocking(true);
+    ready.map_err(|error| refusal(address, error))?;
+    Ok(listener)
 }
 
 fn refusal(address: SocketAddr, source: io::Error) -> WebError {

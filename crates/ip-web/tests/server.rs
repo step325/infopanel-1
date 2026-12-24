@@ -21,7 +21,7 @@ fn try_start(ip: &str, port: i32) -> Result<Server, WebError> {
     Server::start(&settings, Source::with(&[]), Box::new(RustJpegEncoder))
 }
 
-const GET: &[u8] = b"GET / HTTP/1.1\r\nHost: x\r\n\r\n";
+const GET: &[u8] = b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n";
 
 fn short() -> Limits {
     Limits {
@@ -82,10 +82,10 @@ fn one_connection_serves_several_requests() {
 fn close_asked_body_sent_or_old_version_close_the_connection() {
     let server = start(&Source::with(&[]));
     let requests: [&[u8]; 4] = [
-        b"GET / HTTP/1.1\r\nConnection: Close\r\n\r\n",
+        b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: Close\r\n\r\n",
         b"GET / HTTP/1.0\r\n\r\n",
-        b"POST / HTTP/1.1\r\nContent-Length: 5\r\n\r\nhello",
-        b"GET / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+        b"POST / HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 5\r\n\r\nhello",
+        b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
     ];
     for request in requests {
         let mut client = Client::connect(server.local_addr());

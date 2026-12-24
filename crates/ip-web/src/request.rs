@@ -1,12 +1,10 @@
 //! Reading the head of a request, within a size and a time.
-//!
-//! The `Host` header is not looked at, since no answer depends on it. A deviation: the
-//! original answers 400 to HTTP/1.1 without it or with two of them.
 
 use std::io::Read;
 use std::net::TcpStream;
 use std::time::{Duration, Instant};
 
+use crate::host::Host;
 use crate::limits::deadline;
 use crate::response::Status;
 
@@ -17,10 +15,16 @@ use crate::response::Status;
 const MAX_LINE: usize = 8 * 1024;
 const MAX_HEADER_BYTES: usize = 32 * 1024;
 const MAX_HEADERS: usize = 100;
+/// Bytes of the empty lines that may come ahead of a request. The original skips any
+/// number of them (a deviation): here the buffer must not grow without end.
+const MAX_BLANK: usize = 1024;
 
 pub(crate) struct Request {
     pub(crate) method: String,
     pub(crate) target: String,
+    pub(crate) host: Host,
+    /// HTTP/1.0, which may leave `Host` out.
+    pub(crate) old_protocol: bool,
     /// The connection ends after the response: asked by the client, or needed because
     /// a body follows, which is never read as a request.
     pub(crate) close: bool,
@@ -60,12 +64,17 @@ pub(crate) fn read(stream: &mut TcpStream, buffer: &mut Vec<u8>, timeout: Durati
 }
 
 /// Whether a head, whole or still arriving, is already larger than the original
-/// takes. Blank lines ahead of the request count with its line.
+/// takes. It measures the request line from its own start: the empty lines ahead of
+/// it are skipped, and counted apart.
 fn oversized(head: &[u8]) -> Option<Status> {
     let start = head.iter().position(|byte| !matches!(byte, b'\r' | b'\n'));
     let start = start.unwrap_or(head.len());
-    let end = head[start..].iter().position(|&byte| byte == b'\n');
-    let line = end.map_or(head.len(), |at| start + at + 1);
+    if start > MAX_BLANK {
+        return Some(Status::BadRequest);
+    }
+    let head = &head[start..];
+    let end = head.iter().position(|&byte| byte == b'\n');
+    let line = end.map_or(head.len(), |at| at + 1);
     if line > MAX_LINE {
         return Some(Status::UriTooLong);
     }
@@ -101,6 +110,8 @@ fn parse(buffer: &[u8]) -> Result<Option<(Request, usize)>, Status> {
     let request = Request {
         method: method.to_owned(),
         target: target.to_owned(),
+        host: Host::of(head.headers),
+        old_protocol: version == 0,
         close: version == 0 || head.headers.iter().any(ends_connection),
     };
     Ok(Some((request, used)))

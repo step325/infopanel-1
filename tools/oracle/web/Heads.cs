@@ -24,6 +24,7 @@ internal static class Heads
         }
 
         Sizes(port);
+        BlankLines(port);
         Hosts(port);
     }
 
@@ -45,6 +46,21 @@ internal static class Heads
 
         var both = LineOf(3016) + $"Host: x\r\nConnection: close\r\nCookie: a={new string('x', 30000)}\r\n\r\n";
         Console.WriteLine($"--- request line of 3016 and Cookie of 30000: {Http.Raw(port, both).Status}");
+    }
+
+    // Whether blank lines ahead of the request count with its line.
+    private static void BlankLines(int port)
+    {
+        Console.WriteLine("--- k blank lines, then a request line of n bytes");
+        (int, int)[] cases =
+            [(1, 8192), (2, 8192), (1, 8193), (2, 8193), (100, 17), (4096, 17), (5000, 8192), (100000, 17)];
+        foreach (var (k, n) in cases)
+        {
+            var request = string.Concat(Enumerable.Repeat("\r\n", k)) + LineOf(n)
+                + "Host: x\r\nConnection: close\r\n\r\n";
+            try { Console.WriteLine($"{k} {n} {Http.Raw(port, request).Status}"); }
+            catch (Exception error) { Console.WriteLine($"{k} {n} {error.GetType().Name}"); }
+        }
     }
 
     private static string LineOf(int bytes) =>

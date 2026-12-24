@@ -31,7 +31,7 @@ fn stop_during(source: &Arc<Source>, jpeg: &Jpeg, target: &str, held: impl Fn() 
     };
     let server = start_with(source, jpeg.clone(), limits);
     let mut client = Client::connect(server.local_addr());
-    client.send(format!("GET {target} HTTP/1.1\r\n\r\n").as_bytes());
+    client.send(format!("GET {target} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").as_bytes());
     wait_for(held);
     assert_eq!(server.stop(), StopOutcome::Abandoned);
 }

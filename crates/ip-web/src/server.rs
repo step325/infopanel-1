@@ -1,9 +1,9 @@
 //! Starting and stopping.
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, TcpStream};
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ip_frame::JpegEncoder;
 use ip_model::WebServerSettings;
@@ -13,17 +13,17 @@ use crate::limits::deadline;
 use crate::listen::listen;
 use crate::registry::Connections;
 use crate::site::Site;
-use crate::{Limits, PanelSource, WebError};
+use crate::{Limits, PanelSource, ServerOptions, WebError};
 
 /// How [`Server::stop`] ended. The port is free and the connections are cut either
-/// way, unless the address has gone with its network.
+/// way.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StopOutcome {
     /// Every call has returned and the server holds the source no more.
     Stopped,
-    /// Something outlasted [`Limits::stop_grace`], a call to the source or to the
-    /// encoder as a rule. Its thread is left behind: it ends once the call returns,
-    /// and asks nothing more. Also when the listening thread could not be woken.
+    /// A request in progress outlasted [`Limits::stop_grace`], in a call to the source
+    /// or to the encoder as a rule. Its thread is left behind: it ends once the call
+    /// returns, and asks nothing more.
     Abandoned,
 }
 
@@ -55,11 +55,27 @@ impl Server {
         jpeg: Box<dyn JpegEncoder + Send + Sync>,
         limits: Limits,
     ) -> Result<Self, WebError> {
+        let options = ServerOptions {
+            limits,
+            ..ServerOptions::default()
+        };
+        Self::start_with_options(settings, source, jpeg, options)
+    }
+
+    /// Like [`Server::start`], with other bounds and other names accepted in `Host`.
+    pub fn start_with_options(
+        settings: &WebServerSettings,
+        source: Arc<dyn PanelSource>,
+        jpeg: Box<dyn JpegEncoder + Send + Sync>,
+        options: ServerOptions,
+    ) -> Result<Self, WebError> {
+        let limits = options.limits;
         let listener = listen(settings)?;
         let address = listener.local_addr().map_err(WebError::Thread)?;
         let connections = Arc::new(Connections::default());
         let shared = connections.clone();
-        let site = Arc::new(Site::new(source, jpeg, connections.clone()));
+        let allowed = options.allowed_hosts;
+        let site = Arc::new(Site::new(source, jpeg, connections.clone(), allowed));
         let thread = thread::Builder::new()
             .name("web-server".to_owned())
             .spawn(move || accept(listener, &site, &shared, limits))
@@ -89,43 +105,14 @@ impl Server {
         };
         let deadline = deadline(self.stop_grace);
         self.connections.cut();
-        let ended = self.end_listening(thread, deadline);
-        if self.connections.wait_until_ended(deadline) && ended {
+        // No step of the listening thread blocks: it sees the cut and closes the port.
+        // A panic has already been reported by the panic hook.
+        let _ = thread.join();
+        if self.connections.wait_until_ended(deadline) {
             StopOutcome::Stopped
         } else {
             StopOutcome::Abandoned
         }
-    }
-
-    /// Wakes the listening thread and waits for it: false if it is still there at
-    /// the deadline.
-    fn end_listening(&self, thread: JoinHandle<()>, deadline: Instant) -> bool {
-        // A client that connects after the cut wakes the thread too: it then closes
-        // the port and our own connection is refused. So a refusal says nothing, and
-        // the thread is asked. If the address has gone with its network it cannot be
-        // woken: it is left behind rather than hanging the program.
-        let woken = self.wake();
-        while !woken && !thread.is_finished() && Instant::now() < deadline {
-            thread::sleep(Duration::from_millis(5));
-        }
-        let ended = woken || thread.is_finished();
-        if ended {
-            // A panic has already been reported by the panic hook.
-            let _ = thread.join();
-        }
-        ended
-    }
-
-    /// Unblocks the listening thread with a connection of our own.
-    fn wake(&self) -> bool {
-        let mut target = self.address;
-        if target.ip().is_unspecified() {
-            target.set_ip(match target.ip() {
-                IpAddr::V4(_) => Ipv4Addr::LOCALHOST.into(),
-                IpAddr::V6(_) => Ipv6Addr::LOCALHOST.into(),
-            });
-        }
-        TcpStream::connect_timeout(&target, Duration::from_secs(1)).is_ok()
     }
 }
 

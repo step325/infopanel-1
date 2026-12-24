@@ -6,15 +6,20 @@ use ip_frame::{Frame, JpegEncoder};
 
 use crate::cache::{Kept, Pictures, lock};
 use crate::registry::Connections;
+use crate::request::Request;
 use crate::response::{Response, Status};
 use crate::route::{ImageFormat, Route, route};
 use crate::{PanelSource, pages, picture};
+
+const FORBIDDEN_HOST: &str =
+    "Forbidden: open this page with the IP address of the computer, not with a host name.\n";
 
 pub(crate) struct Site {
     source: Arc<dyn PanelSource>,
     jpeg: Box<dyn JpegEncoder + Send + Sync>,
     pictures: Pictures,
     connections: Arc<Connections>,
+    allowed_hosts: Vec<String>,
 }
 
 impl Site {
@@ -22,6 +27,7 @@ impl Site {
         source: Arc<dyn PanelSource>,
         jpeg: Box<dyn JpegEncoder + Send + Sync>,
         connections: Arc<Connections>,
+        allowed_hosts: Vec<String>,
     ) -> Self {
         let pictures = Pictures::default();
         Self {
@@ -29,19 +35,31 @@ impl Site {
             jpeg,
             pictures,
             connections,
+            allowed_hosts,
         }
     }
 
-    pub(crate) fn answer(&self, method: &str, target: &str) -> Response {
+    pub(crate) fn answer(&self, request: &Request) -> Response {
         // Once stopping, the source is not called again.
         if self.connections.stopping() {
             return Response::empty(Status::Unavailable);
         }
-        let route = route(target);
+        // Ahead of everything a request can ask for.
+        let host = request
+            .host
+            .check(request.old_protocol, &self.allowed_hosts);
+        match host {
+            Ok(()) => {}
+            Err(Status::Forbidden) => {
+                return Response::explained(Status::Forbidden, FORBIDDEN_HOST);
+            }
+            Err(status) => return Response::empty(status),
+        }
+        let route = route(&request.target);
         if route == Route::NotFound {
             return Response::empty(Status::NotFound);
         }
-        if !matches!(method, "GET" | "HEAD") {
+        if !matches!(request.method.as_str(), "GET" | "HEAD") {
             return Response::empty(Status::MethodNotAllowed);
         }
         match route {

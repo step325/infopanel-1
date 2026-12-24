@@ -91,7 +91,8 @@ impl Client {
 /// One request on a connection of its own.
 pub fn request(address: SocketAddr, method: &str, target: &str) -> Answer {
     let mut client = Client::connect(address);
-    let text = format!("{method} {target} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");
+    let text =
+        format!("{method} {target} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
     client.send(text.as_bytes());
     client.answer(method == "HEAD").unwrap()
 }

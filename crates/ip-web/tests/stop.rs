@@ -14,8 +14,8 @@ use std::time::{Duration, Instant};
 use common::{Client, Jpeg, Source, frame, start, start_with};
 use ip_web::{Limits, StopOutcome};
 
-const GET: &[u8] = b"GET / HTTP/1.1\r\nHost: x\r\n\r\n";
-const IMAGE: &[u8] = b"GET /0/image?format=jpg HTTP/1.1\r\n\r\n";
+const GET: &[u8] = b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n";
+const IMAGE: &[u8] = b"GET /0/image?format=jpg HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n";
 
 /// A source with one profile whose picture takes this long to be given.
 fn slow(delay_ms: u64) -> Arc<Source> {
@@ -106,11 +106,12 @@ fn ask(address: SocketAddr) {
         return;
     };
     let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
-    let _ = stream.write_all(b"GET /0/image HTTP/1.1\r\nConnection: close\r\n\r\n");
+    let _ =
+        stream.write_all(b"GET /0/image HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
     let _ = stream.read_to_end(&mut Vec::new());
 }
 
-/// Such a client can wake the listening thread instead of the server's own connection.
+/// Clients still arriving must neither delay the stop nor keep the source held.
 /// Nearest test: `stop_frees_the_port_and_cuts_open_connections`, where nobody arrives
 /// during the stop.
 #[test]

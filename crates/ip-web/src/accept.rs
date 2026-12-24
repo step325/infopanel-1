@@ -11,6 +11,10 @@ use crate::registry::{Admission, Connections};
 use crate::response::{Response, Status};
 use crate::site::Site;
 
+/// How long the listening thread rests when there is nobody to take: the most that a
+/// new connection, or a stop, waits for it.
+const PAUSE: Duration = Duration::from_millis(25);
+
 /// Runs until the connections are cut. The port is free when it returns; the threads
 /// of the connections may still be at work.
 pub(crate) fn accept(
@@ -19,16 +23,17 @@ pub(crate) fn accept(
     connections: &Arc<Connections>,
     limits: Limits,
 ) {
-    for stream in listener.incoming() {
-        if connections.stopping() {
-            break;
+    while !connections.stopping() {
+        match listener.accept() {
+            // Windows hands down to the new socket the mode of the listening one.
+            Ok((stream, _)) if stream.set_nonblocking(false).is_ok() => {
+                dispatch(stream, site, connections, limits);
+            }
+            // A socket that cannot be set up is closed.
+            Ok(_) => {}
+            // Nobody there yet, or out of handles, for one: do not spin on it.
+            Err(_) => thread::sleep(PAUSE),
         }
-        let Ok(stream) = stream else {
-            // Out of handles, for one: do not spin on it.
-            thread::sleep(Duration::from_millis(50));
-            continue;
-        };
-        dispatch(stream, site, connections, limits);
     }
 }
 

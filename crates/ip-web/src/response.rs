@@ -11,6 +11,7 @@ use crate::limits::deadline;
 pub(crate) enum Status {
     Ok,
     BadRequest,
+    Forbidden,
     NotFound,
     MethodNotAllowed,
     UriTooLong,
@@ -24,6 +25,7 @@ impl Status {
         match self {
             Self::Ok => "200 OK",
             Self::BadRequest => "400 Bad Request",
+            Self::Forbidden => "403 Forbidden",
             Self::NotFound => "404 Not Found",
             Self::MethodNotAllowed => "405 Method Not Allowed",
             Self::UriTooLong => "414 URI Too Long",
@@ -51,6 +53,15 @@ impl Response {
             status,
             content_type: None,
             body: Arc::default(),
+        }
+    }
+
+    /// A refusal that says why.
+    pub(crate) fn explained(status: Status, text: &str) -> Self {
+        Self {
+            status,
+            content_type: Some("text/plain; charset=utf-8"),
+            body: Arc::new(text.as_bytes().to_vec()),
         }
     }
 

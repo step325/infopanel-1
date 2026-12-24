@@ -34,7 +34,8 @@ fn encode_html(text: &str) -> String {
 }
 
 /// One card. The link is relative, where the original writes the address it listens
-/// on, which fails through a proxy or a host name.
+/// on, which fails when the page is reached by another one: `localhost`, or the name
+/// of a proxy listed in `allowed_hosts`.
 fn card(index: usize, profile: &ProfileSummary) -> String {
     let number = index.saturating_add(1);
     let name = encode_html(&profile.name);

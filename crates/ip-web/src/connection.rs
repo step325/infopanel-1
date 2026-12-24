@@ -20,7 +20,7 @@ pub(crate) fn serve(mut stream: TcpStream, site: &Site, limits: &Limits) {
                 Incoming::Gone => return,
                 Incoming::Refused(status) => (Response::empty(status), false, true),
                 Incoming::Request(request) => {
-                    let response = site.answer(&request.method, &request.target);
+                    let response = site.answer(&request);
                     (response, request.method == "HEAD", request.close)
                 }
             };

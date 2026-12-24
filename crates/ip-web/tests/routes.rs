@@ -8,6 +8,10 @@ mod common;
 use common::{Source, frame, get, request, start};
 
 /// Where the Rust server answers differently, on purpose.
+///
+/// One more, a matter of security, that no row of the table can show: the original
+/// serves whatever `Host` says, the Rust server only an IP address, `localhost` or a
+/// name it was given, against DNS rebinding (`host.rs`).
 const DIFFERENT: &[(&str, &str, u16)] = &[
     // The original serves the viewer for any word, and fails on a negative position.
     ("GET", "/2", 404),
@@ -25,8 +29,8 @@ const DIFFERENT: &[(&str, &str, u16)] = &[
     ("HEAD", "/0", 200),
     ("HEAD", "/0/image", 200),
     ("HEAD", "/99/image", 404),
-    // The scheme of the absolute form in lower case only; the Host header, which the
-    // original compares with its authority, is not looked at.
+    // The scheme of the absolute form in lower case only. Its authority, which the
+    // original compares with the Host header, is not looked at: Host is checked alone.
     ("GET", "HTTP://127.0.0.1/0", 404),
     ("GET", "http://other/0", 200),
     ("GET", "http://127.0.0.1/0/image?format=xyz", 400),
