@@ -10,7 +10,7 @@ Versione Windows completa (fasi 1-9 di [PIANO.md](PIANO.md)), impacchettata in u
 
 Ogni corsia è una copia di lavoro git con un suo ramo. Alla fine di una corsia il ramo si fonde in `rust`.
 
-**IN PAUSA dal 24/12/2026 ore 01:25 circa, per ordine del titolare («Devo giocare», riferito dalla sessione collaudopos).** Si riparte al suo «via». Nessun processo delle corsie è rimasto acceso.
+Pausa del 24/12/2026 (01:25-02:05 circa, ordine del titolare) terminata: corsie riprese una alla volta dal punto in cui erano. Gli script di ripresa con i parametri incorporati si rigenerano da `docs/rust-port/corsie/*.json` e `fase-rust.workflow.js`. Sono pronti anche i parametri delle corsie successive: `disegno-app` (fasi 2-3), `editor-interfaccia` (fase 7), `web-piattaforma-pacchetto` (fasi 8-9).
 
 | Corsia | Copia di lavoro | Ramo | Contenuto | Fatto prima della pausa | Workflow |
 |---|---|---|---|---|---|
