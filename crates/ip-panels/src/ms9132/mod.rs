@@ -7,6 +7,7 @@
 //! on the bulk endpoint of interface 3.
 
 mod bridges;
+mod candidate;
 mod choice;
 mod control;
 mod discovery;

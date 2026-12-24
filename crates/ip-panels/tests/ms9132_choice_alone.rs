@@ -97,6 +97,8 @@ fn a_name_of_no_bridge_is_taken_by_the_only_one_of_the_family() {
     let fits = row("only bridge", one(), gone(), Ok(1));
     let mut other = row("only bridge, a VMAX", one(), gone(), Err(NotFound));
     other.edids = ["vmax", "ds339"];
+    let mut unread = row("only bridge, EDID unread", one(), gone(), Ok(1));
+    unread.edids = ["zeros", "ds339"];
     let mut reserved = row(
         "only bridge, of another driver",
         one(),
@@ -126,5 +128,7 @@ fn a_name_of_no_bridge_is_taken_by_the_only_one_of_the_family() {
         gone(),
         Err(NotFound),
     );
-    check(vec![fits, other, reserved, held, two, mixed, hidden]);
+    check(vec![
+        fits, other, unread, reserved, held, two, mixed, hidden,
+    ]);
 }

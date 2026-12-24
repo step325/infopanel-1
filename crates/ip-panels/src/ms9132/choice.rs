@@ -3,7 +3,8 @@
 
 use ip_transport::BulkTransport;
 
-use super::bridges::{Bridges, Candidate};
+use super::bridges::Bridges;
+use super::candidate::Candidate;
 use super::control::Control;
 use super::discovery::{Ms9132Links, OPEN_TIMEOUT};
 use super::edid::family;
@@ -22,14 +23,26 @@ pub(super) struct Taken {
     pub claims: Vec<Claim>,
 }
 
-/// Whether the EDID is that of the panel of `kind`: one that cannot be read is
-/// of no family.
-fn may_drive(kind: Ms9132Kind, size: Option<(u32, u32)>) -> bool {
+/// What the EDID of a bridge says to the driver of one panel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Edid {
+    Mine,
+    /// Of the other panel, or of a third one: never driven.
+    Other,
+    /// Not read, or without a size.
+    Unknown,
+}
+
+fn edid_of(kind: Ms9132Kind, size: Option<(u32, u32)>) -> Edid {
     let wanted = match kind {
         Ms9132Kind::Ds339 => EdidFamily::Ds339,
         Ms9132Kind::Vmax46 => EdidFamily::Vmax,
     };
-    size.is_some_and(|size| family(size) == wanted)
+    match size.map(family) {
+        None => Edid::Unknown,
+        Some(found) if found == wanted => Edid::Mine,
+        Some(_) => Edid::Other,
+    }
 }
 
 /// Opens the video interface first: without it nothing is powered on. None if
@@ -58,8 +71,9 @@ fn open(
     }))
 }
 
-/// The one bridge of those that bear `saved` which is free, opens and is of the
-/// family of `kind`. One that does not must not hide it.
+/// Of the bridges that bear the saved name, those free that open: the only one
+/// of the family of `kind`, or else the only one of no known family, which the
+/// C# drives too. One that does not open must not hide them.
 fn named(
     links: &mut Ms9132Links,
     kind: Ms9132Kind,
@@ -67,7 +81,7 @@ fn named(
     mut doubtful: bool,
     context: RunContext<'_>,
 ) -> Result<Taken, PanelError> {
-    let mut fitting = Vec::new();
+    let (mut mine, mut unknown) = (Vec::new(), Vec::new());
     let mut held = false;
     let mut failed = PanelError::NotFound;
     for candidate in candidates {
@@ -76,25 +90,30 @@ fn named(
             continue;
         }
         match open(links, candidate, context) {
-            Ok(Some(taken)) if may_drive(kind, taken.size) => fitting.push(taken),
-            Ok(Some(_)) => {}
+            Ok(Some(taken)) => match edid_of(kind, taken.size) {
+                Edid::Mine => mine.push(taken),
+                Edid::Unknown => unknown.push(taken),
+                Edid::Other => {}
+            },
             Ok(None) => held = true,
             Err(PanelError::Stopped) => return Err(PanelError::Stopped),
             Err(error) => failed = error,
         }
     }
-    if fitting.len() > 1 {
-        return Err(PanelError::Ambiguous);
+    // A bridge not surely put together counts against one of unknown family.
+    let take_unknown = mine.is_empty() && !doubtful;
+    let found = !mine.is_empty() || !unknown.is_empty();
+    let mut fitting = if take_unknown { unknown } else { mine };
+    match fitting.len() {
+        1 => fitting.pop().ok_or(failed),
+        0 if !found && !doubtful && held => Err(PanelError::Busy),
+        0 if !found && !doubtful => Err(failed),
+        _ => Err(PanelError::Ambiguous),
     }
-    fitting.pop().ok_or(match (doubtful, held) {
-        (true, _) => PanelError::Ambiguous,
-        (false, true) => PanelError::Busy,
-        (false, false) => failed,
-    })
 }
 
 /// The only bridge connected, whatever its name, if it is free, no driver is
-/// saved with it and it is of the family of `kind`.
+/// saved with it and it is not of another family than that of `kind`.
 fn only(
     links: &mut Ms9132Links,
     kind: Ms9132Kind,
@@ -111,7 +130,7 @@ fn only(
         return Err(PanelError::Ambiguous);
     }
     let taken = open(links, candidate, context)?;
-    let fitting = taken.filter(|taken| may_drive(kind, taken.size));
+    let fitting = taken.filter(|taken| edid_of(kind, taken.size) != Edid::Other);
     fitting.ok_or(PanelError::NotFound)
 }
 

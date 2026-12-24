@@ -21,7 +21,7 @@ use ip_transport::{
 
 pub use bridges::{at, opened_paths, saved_as, second_fake};
 pub use journal::journal;
-pub use oracle::{case, edid, queue, queue_as, without_probe};
+pub use oracle::{case, edid, queue, queue_as, queue_startup, without_probe};
 
 pub const DS339_ID: &str = r"USB\VID_345F&PID_9132\SER1";
 

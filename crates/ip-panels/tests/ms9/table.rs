@@ -4,7 +4,7 @@ use ip_panels::ms9132::{Ms9132Config, Ms9132Driver, Ms9132Kind};
 use ip_panels::{PanelError, PanelSession};
 use ip_transport::{DeviceInfo, TransportError, TransportKind};
 
-use super::{Bench, at, case, edid, queue, second_fake};
+use super::{Bench, at, case, edid, queue, queue_startup, second_fake};
 
 /// The name the C# saves for a bridge without serial number.
 pub const BARE: &str = r"USB\VID_345F&PID_9132\";
@@ -29,7 +29,7 @@ pub struct Row {
     listed: Vec<DeviceInfo>,
     saved: String,
     /// The fake taken, 1 or 2, or why none is.
-    expected: Result<usize, PanelError>,
+    pub expected: Result<usize, PanelError>,
     pub kind: Ms9132Kind,
     pub edids: [&'static str; 2],
     /// Names other drivers are saved with.
@@ -75,7 +75,13 @@ impl Row {
             Ms9132Kind::Vmax46 => case("vmax.txt", "default"),
         };
         for (fake, block) in fakes.iter().zip(self.edids) {
-            queue(fake, &edid(block), &startup);
+            // A probe that gets no reply, the startup then reading a DS339.
+            if block == "silent" {
+                fake.push_read_error(TransportError::Timeout { transferred: 0 });
+                queue_startup(fake, &edid("ds339"), &startup);
+            } else {
+                queue(fake, &edid(block), &startup);
+            }
         }
         let saved = self.reserved.iter();
         let _reserved: Vec<_> = saved.map(|id| driver(&bench, self.kind, id)).collect();

@@ -4,10 +4,12 @@ use ip_transport::{
     DeviceEnumerator, DeviceInfo, DeviceOpener, Timeout, TransportError, TransportKind,
 };
 
-use super::bridges::{Bridges, Candidate, group, is_one_of};
+use super::bridges::{Bridges, group};
+use super::candidate::{Candidate, is_one_of};
 use super::control::Control;
 use super::edid::family;
-use super::{EdidFamily, MS9132_USB_ID, Ms9132Kind, probe};
+use super::probe::{self, Probe};
+use super::{EdidFamily, MS9132_USB_ID, Ms9132Kind};
 use crate::claims::Claims;
 use crate::{PanelError, RunContext};
 
@@ -38,28 +40,34 @@ impl Ms9132Links {
         Ok(group(bulks, hids))
     }
 
-    /// Opens the first HID interface that answers the probe.
+    /// Opens the first HID interface that answers the probe, or else the first
+    /// that takes its reports, the size then unknown: the panel may answer only
+    /// once powered on.
     pub(super) fn control(
         &mut self,
         candidate: &Candidate,
         context: RunContext<'_>,
     ) -> Result<(Control, Option<(u32, u32)>), PanelError> {
         let mut failed = PanelError::NotFound;
+        let mut silent = None;
         for info in &candidate.hids {
             if context.stop.is_stopped() {
                 return Err(PanelError::Stopped);
             }
             let opened = self.opener.open_hid(info, OPEN_TIMEOUT).and_then(|hid| {
                 let mut control = Control { hid };
-                let size = probe::size(&mut control, context.clock)?;
-                Ok((control, size))
+                let probed = probe::size(&mut control, context.clock)?;
+                Ok((control, probed))
             });
             match opened {
-                Ok(opened) => return Ok(opened),
+                Ok((control, Probe::Read(size))) => return Ok((control, size)),
+                Ok((control, Probe::Silent)) => {
+                    silent.get_or_insert(control);
+                }
                 Err(error) => failed = error.into(),
             }
         }
-        Err(failed)
+        silent.map(|control| (control, None)).ok_or(failed)
     }
 }
 

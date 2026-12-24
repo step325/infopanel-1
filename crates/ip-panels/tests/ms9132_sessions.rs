@@ -13,12 +13,12 @@ use ms9::{Bench, case, fitting, journal, queue, queue_as, without_probe};
 
 /// Opens with the replies of one case, sends `frames` pictures and closes.
 fn run(bench: &Bench, file: &str, name: &str, brightness: u8, frames: usize) -> Vec<String> {
-    // The probe must see the panel of the driver, or the bridge is not taken.
-    let probed = match bench.kind {
-        Ms9132Kind::Ds339 => ms9::edid("ds339"),
-        Ms9132Kind::Vmax46 => bench.edid.clone(),
-    };
-    queue_as(&bench.panel, &probed, &bench.edid, &case(file, name));
+    queue(&bench.panel, &bench.edid, &case(file, name));
+    play(bench, name, brightness, frames)
+}
+
+/// The session on the replies already queued.
+fn play(bench: &Bench, name: &str, brightness: u8, frames: usize) -> Vec<String> {
     let driver = bench.driver();
     driver.screen_switch().set(name != "half-off");
     let mut session = bench.open_with(driver, brightness).ok().unwrap();
@@ -57,15 +57,20 @@ fn the_ds339_dims_by_truncating_a_float() {
 }
 
 #[test]
-fn the_edid_read_at_startup_chooses_the_mode_of_the_ds339_driver() {
-    for (name, block) in [("vmax-edid", "vmax"), ("no-edid", "zeros")] {
-        let mut bench = Bench::new(Ms9132Kind::Ds339);
-        bench.edid = ms9::edid(block);
-        assert_eq!(
-            run(&bench, "ds339.txt", name, 100, 1),
-            case("ds339.txt", name)
-        );
-    }
+fn the_edid_chooses_the_mode_of_the_ds339_driver() {
+    let mut bench = Bench::new(Ms9132Kind::Ds339);
+    bench.edid = ms9::edid("zeros");
+    let lines = run(&bench, "ds339.txt", "no-edid", 100, 1);
+    assert_eq!(lines, case("ds339.txt", "no-edid"));
+
+    // The choice of the bridge refuses one whose probe reads a VMAX EDID, by
+    // our decision (`PIANO.md`): the sequence of the C# is reached only when
+    // the probe reads nothing and the startup then reads that EDID.
+    let bench = Bench::new(Ms9132Kind::Ds339);
+    let (probed, block) = (ms9::edid("zeros"), ms9::edid("vmax"));
+    let replies = case("ds339.txt", "vmax-edid");
+    queue_as(&bench.panel, &probed, &block, &replies);
+    assert_eq!(play(&bench, "vmax-edid", 100, 1), replies);
 }
 
 #[test]

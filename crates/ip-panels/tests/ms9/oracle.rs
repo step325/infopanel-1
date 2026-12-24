@@ -79,6 +79,11 @@ pub fn queue_as(panel: &FakeDevice, probed: &[u8], edid: &[u8], lines: &[String]
     for offset in PROBE {
         panel.push_read(&reply(&[0xb5, 0xc0, offset], probed));
     }
+    queue_startup(panel, edid, lines);
+}
+
+/// The answers to every report of `lines` that is read back.
+pub fn queue_startup(panel: &FakeDevice, edid: &[u8], lines: &[String]) {
     for pair in lines.windows(2) {
         if let (Some(report), "get") = (pair[0].strip_prefix("set 00"), pair[1].as_str()) {
             panel.push_read(&reply(&unhex(report), edid));

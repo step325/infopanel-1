@@ -109,8 +109,34 @@ fn the_named_bridge_is_not_replaced_when_it_cannot_be_driven() {
         Err(NotFound),
     );
     foreign.edids = ["vmax", "ds339"];
-    let one = single("SER1", "p1", "p1");
-    let mut unread = row("EDID that cannot be read", one, name("SER1"), Err(NotFound));
-    unread.edids = ["zeros", "ds339"];
-    check(vec![broken, foreign, unread]);
+    check(vec![broken, foreign]);
+}
+
+#[test]
+fn an_edid_of_no_family_does_not_stop_the_named_bridge() {
+    let one = |what, block| {
+        let mut row = row(what, single("SER1", "p1", "p1"), name("SER1"), Ok(1));
+        row.edids = [block, "ds339"];
+        row
+    };
+    let twins = |what, edids, wanted| {
+        let both = pair(["SAME", "SAME"], ["p1", "p2"]);
+        let mut row = row(what, both, name("SAME"), wanted);
+        row.edids = edids;
+        row
+    };
+    let mut v360 = one("a Valkyrie is of another family", "v360");
+    v360.expected = Err(NotFound);
+    check(vec![
+        one("EDID that cannot be read", "zeros"),
+        one("probe that gets no reply", "silent"),
+        v360,
+        twins("a VMAX and one unread", ["vmax", "zeros"], Ok(2)),
+        twins("two unread", ["zeros", "zeros"], Err(Ambiguous)),
+        twins(
+            "one of the family and one unread",
+            ["zeros", "ds339"],
+            Ok(2),
+        ),
+    ]);
 }

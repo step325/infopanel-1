@@ -26,6 +26,11 @@ impl Control {
     /// Writes a report and reads its reply, without any wait.
     pub fn exchange(&mut self, report: &Report, timeout: Timeout) -> Result<Data, TransportError> {
         self.set(report, timeout)?;
+        self.reply(timeout)
+    }
+
+    /// Reads the reply to the report written last.
+    pub fn reply(&mut self, timeout: Timeout) -> Result<Data, TransportError> {
         let mut reply = [0; 8];
         self.hid
             .get_feature(ReportId::Unnumbered, &mut reply, timeout)?;
