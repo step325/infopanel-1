@@ -1,0 +1,80 @@
+{
+ "radice": "/home/step325/Projects/infopanelrust",
+ "corsia": "disegno, overlay e programma minimo (fasi 2 e 3)",
+ "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito).",
+ "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Motore di disegno: skia-safe =0.159.0 con le feature ganesh, vulkan, svg, textlayout, webp e SEMPRE no-compile (se manca il binario pronto la compilazione deve fermarsi, mai compilare Skia da sorgente). Skia vive solo nel crate ip-render: gli altri crate ricevono un Frame di ip-frame.\n- MEMORIA: i crate con Skia, con il crate windows o con cargo-xwin sono compilazioni pesanti. Prima di ognuna esegui «free -m»: se «available» è sotto 6000 aspetta due minuti e ricontrolla (al massimo dieci volte, poi fermati e riferisci). Una alla volta, mai in background.\n- Un thread di disegno possiede superfici e font di Skia; fuori escono solo byte. Un solo fotogramma condiviso e numerato per profilo, usato da overlay, pannelli e web (come nel port Linux), non un ridisegno per consumatore.\n- Fedeltà visiva: un profilo esistente deve apparire come nel programma originale. Si conservano i comportamenti visibili anche se strani (Wrap rovesciato, valore più nuovo a sinistra nei grafici, ciambella a scatti dell'1%). Si correggono i difetti che perdono dati o bloccano: un errore in un elemento non annulla il fotogramma, un aggiornamento da URL fallito non cancella l'immagine buona.\n- Oracolo di disegno: il port Linux C# usa lo stesso Skia e le stesse regole del testo (RichTextKit). Va usato per produrre PNG di riferimento dello stesso profilo e confrontarli con il Rust; le differenze note tra Windows e port Linux sono nei documenti (soglie dei grafici, autoscala, video).\n- Codice legato a Windows dentro moduli cfg(windows) separati, con la logica pura fuori e provata su Linux; solo lì è autorizzato unsafe per le chiamate al sistema, con un commento SAFETY per blocco e il divieto del workspace rilassato solo in quel modulo. Ogni compito che tocca codice Windows deve finire anche con «cargo xwin check -p <crate> --target x86_64-pc-windows-msvc -j 4» senza errori, e dire cosa resta da provare solo sul PC Windows.\n- Non aprire finestre sullo schermo dell'utente: le prove con Wine usano un prefisso dedicato sotto /tmp/claude-1000/s/450095570311/scratchpad e nessuna finestra.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente.",
+ "compiti": [
+  {
+   "id": "2.1",
+   "crate": "ip-eval",
+   "effort": "high",
+   "titolo": "Dal valore del sensore al testo, al colore e al numero da disegnare",
+   "fonti": "docs/rust-port/analisi/03-disegno.md §3.4; docs/rust-port/analisi/04-sensori.md §3.7, §7.3; docs/rust-port/analisi/01-modello-elementi.md §3.9. C#: InfoPanel/Models/SensorDisplayItem.cs, TextDisplayItem.cs, ClockDisplayItem.cs, CalendarDisplayItem.cs, TableSensorDisplayItem.cs, SensorImageDisplayItem.cs, ChartDisplayItem.cs (lettura del valore), InfoPanel/Models/SensorReader.cs.",
+   "cosa": "Crea il crate ip-eval, puro e senza Skia (dipende da ip-dotnet, ip-model, ip-sensors): dato un elemento del profilo e l'archivio delle letture restituisce ciò che va disegnato. Testo dei sensori con precisione, unità, scala automatica (con i casi K maiuscolo e mb/s), moltiplicatori, separatore delle migliaia, valore assente; colore secondo le soglie (calcolato prima dell'autoscala come nel C#); testo di orologio e calendario con il formato e l'opzione Uppercase; righe e colonne delle tabelle; valore normalizzato per grafici, barre, ciambelle e gauge con minimo, massimo e scala automatica. L'ora corrente e la lingua arrivano dall'esterno. Valori attesi dall'oracolo .NET che esegue le funzioni C# originali."
+  },
+  {
+   "id": "2.2",
+   "crate": "ip-render",
+   "effort": "high",
+   "titolo": "Oracolo di disegno, superficie Skia, regole comuni e testo",
+   "fonti": "docs/rust-port/analisi/03-disegno.md §3.1, §3.2, §3.3, §6.1, §6.2, §6.4, §6.5, §6.6 e sezione 9; docs/rust-port/analisi/12-ecosistema-rust.md §3.3. C#: InfoPanel/Drawing/PanelDraw.cs, SkiaGraphics.cs, InfoPanel/Utils/FontCache.cs. Port Linux: src/InfoPanel.Rendering (stesso codice senza WPF).",
+   "cosa": "(a) Oracolo tools/oracle/render: un programma .NET che usa il progetto InfoPanel.Rendering del port Linux (o, se non si compila in tempi ragionevoli, SkiaSharp e RichTextKit nelle stesse versioni con le funzioni di disegno copiate) per disegnare un file di elementi in un PNG; committa progetto e PNG di riferimento. (b) Crate ip-render: superficie su CPU posseduta dal thread di disegno, uscita come Frame di ip-frame, regole comuni del disegno di un elemento (posizione, rotazione, opacità, visibilità, ritaglio, ordine), gestione dei font di sistema con stili e font di riserva, e il testo: misura, allineamento, a capo, puntini, altezza di riga e linea di base con le stesse regole di RichTextKit (leggi il suo sorgente pubblico se serve). (c) Strumento di confronto tra due PNG con tolleranza e immagine delle differenze. Test: elementi di testo in più font, stili, allineamenti e larghezze confrontati con i PNG dell'oracolo; dichiara la tolleranza usata e perché."
+  },
+  {
+   "id": "2.3",
+   "crate": "ip-render",
+   "effort": "high",
+   "titolo": "Tabelle, grafici, barre e ciambelle",
+   "fonti": "docs/rust-port/analisi/03-disegno.md §3.5, §3.6, §3.7, §3.8, §3.9, §3.10 e sezione 9; docs/rust-port/analisi/04-sensori.md §3.8. C#: InfoPanel/Drawing/GraphDraw.cs, PanelDraw.cs (tabelle), SkiaGraphics.cs (ciambella).",
+   "cosa": "Aggiungi a ip-render il disegno di tabelle, grafico a linea, istogramma, barra e ciambella, con lo storico dei valori, la scala automatica, le soglie colorate (presenti solo su Windows: qui la fonte è il C# Windows), cornice, sfondo, gradienti, spessori e arrotondamenti del documento. Conserva i comportamenti visibili dell'originale; per il limite massimo errato dei grafici con minimo diverso da zero riproduci l'originale e segnalalo. Test contro i PNG dell'oracolo dove il port Linux ha la stessa funzione; per le soglie, test sui punti e colori calcolati."
+  },
+  {
+   "id": "2.4",
+   "crate": "ip-render",
+   "effort": "high",
+   "titolo": "Immagini, animazioni, SVG, gauge",
+   "fonti": "docs/rust-port/analisi/03-disegno.md §3.11, §3.12 e sezione 9; docs/rust-port/analisi/08-plugin.md §3.9 e §3.10 per le immagini dei plugin. C#: InfoPanel/Models/LockedImage.cs, ImageDisplayItem.cs, HttpImageDisplayItem.cs, SensorImageDisplayItem.cs, GaugeDisplayItem.cs, InfoPanel/Utils/Cache.cs, TypedMemoryCache.cs.",
+   "cosa": "Aggiungi a ip-render: cache delle immagini con scadenza; apertura con il codec di Skia di PNG, JPEG, WebP, GIF e WebP animati con la stessa sequenza e durata dei fotogrammi; SVG; ridimensionamento con gli stessi filtri (cubico Mitchell, lineare con mipmap), rotazione, opacità, livelli; immagini da URL con intervallo di aggiornamento dietro un trait per la rete (un aggiornamento fallito conserva l'immagine precedente); immagini dei plugin come fonte esterna; gauge con sequenza di immagini scelta dal valore. Lo stato delle animazioni resta condiviso tra i consumatori come nell'originale."
+  },
+  {
+   "id": "2.5",
+   "crate": "ip-render",
+   "effort": "high",
+   "titolo": "Forme, profilo intero, fotogramma condiviso e confronto JPEG",
+   "fonti": "docs/rust-port/analisi/03-disegno.md §3.14, §3.15, §3.16 e sezione 9; docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.4; docs/rust-port/PIANO.md prova S7. C#: InfoPanel/Models/ShapeDisplayItem.cs, GroupDisplayItem.cs, InfoPanel/Drawing/PanelDraw.cs (Run), InfoPanel/Services/PanelDrawTask.cs.",
+   "cosa": "Aggiungi a ip-render: forme con gradienti e animazioni, gruppi, guide ed evidenziazione della selezione (disegnate solo se richiesto dal chiamante); il disegno di un profilo intero con sfondo, ordine degli elementi e un errore in un elemento che non annulla il resto; il fotogramma condiviso e numerato per profilo con frequenza per consumatore; una funzione che disegna un profilo una volta e lo salva in PNG. Crea in crates/ip-render/tests/data un profilo di prova che contiene OGNI tipo di elemento del modello e il test che lo disegna e lo confronta con il PNG dell'oracolo. Implementa il trait JpegEncoder di ip-frame con Skia e misura, con un programma di prova a parte, il tempo di codifica di un fotogramma 1920x480 con Skia e con il codificatore in Rust puro: riporta i numeri veri e proponi quale usare."
+  },
+  {
+   "id": "3.1",
+   "crate": "ip-platform",
+   "effort": "high",
+   "titolo": "Piattaforma, parte 1: monitor, cartelle, istanza singola",
+   "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.4, §3.13 e i rischi sui monitor; docs/rust-port/analisi/04-sensori.md §3.10; docs/rust-port/analisi/09-interfaccia-pagine.md §3.1, §3.3; docs/rust-port/analisi/12-ecosistema-rust.md §3.10. C#: InfoPanel/Utils/ScreenHelper.cs, DisplayNameHelper.cs, InfoPanel/WpfSingleInstance.cs.",
+   "cosa": "Crea il crate ip-platform: elenco dei monitor con posizione, dimensione in pixel fisici, scala DPI, nome di sistema e nome leggibile; algoritmo puro di scelta del monitor di un profilo (per nome, poi per dimensioni, poi principale) con il ritorno quando il monitor riappare; cartelle predefinite dei dati; istanza singola che, se il programma è già aperto, gli chiede di mostrare la finestra invece di chiuderlo; verifica dei privilegi di amministratore. Logica pura provata su Linux, chiamate a Windows dietro cfg(windows), versione Linux minima che compila."
+  },
+  {
+   "id": "3.2",
+   "crate": "ip-overlay",
+   "effort": "high",
+   "titolo": "Finestre overlay su Windows",
+   "fonti": "docs/rust-port/analisi/10-interfaccia-editor-finestre.md §3.1, §3.2, §3.3, §3.4, §3.13, §3.14, §3.18, §6.5 e i rischi; docs/rust-port/analisi/12-ecosistema-rust.md §3.2; la prova spikes/s3-overlay se presente. C#: InfoPanel/Views/DisplayWindow.xaml.cs, InfoPanel/DisplayWindowManager.cs, DisplayWindowThread.cs.",
+   "cosa": "Crea il crate ip-overlay: un thread che possiede tutte le finestre overlay; ogni finestra è senza bordi, fuori da Alt+Tab, in primo piano se il profilo lo chiede, con trasparenza per pixel tramite UpdateLayeredWindow, non ruba il fuoco all'apertura, lascia passare il clic dove l'alfa è zero, si sposta trascinando e si ridimensiona dal bordo quando il profilo lo permette, salva posizione e dimensione, segue il monitor assegnato e i cambi di DPI. Riceve i fotogrammi dal fotogramma condiviso e ridisegna solo quando cambia. Espone gli eventi di mouse e tastiera a chi li vorrà usare (l'editor arriva dopo). Stato e geometria come logica pura provata su Linux; le finestre vere dietro cfg(windows)."
+  },
+  {
+   "id": "3.3",
+   "crate": "ip-app",
+   "effort": "high",
+   "titolo": "Programma minimo: avvio, servizi, riga di comando, primo pacchetto",
+   "fonti": "docs/rust-port/analisi/09-interfaccia-pagine.md §3.1, §3.2, §3.3, §3.4; docs/rust-port/analisi/11-servizi-web-distribuzione.md §3.1, §3.2, §3.5, §6.1, §6.4; docs/rust-port/analisi/12-ecosistema-rust.md §3.0, §3.11; docs/rust-port/PIANO.md. C#: InfoPanel/Program.cs, App.xaml.cs, InfoPanel/Services/BackgroundTask.cs.",
+   "cosa": "Crea il crate ip-app con l'eseguibile infopanel-rs: sequenza di avvio (cartella dati propria con copia al primo avvio, impostazioni, profili, sensori, disegno, overlay dei profili attivi); modello dei servizi di fondo con avvio, arresto, cancellazione e arresto con limite di tempo; log su file a rotazione e rapporto locale degli errori non gestiti, senza telemetria; riga di comando con --render-once <profilo> <png>, --dump-sensors, --list-devices, --data-dir e --version; chiusura ordinata. Compila per Windows con «cargo xwin build --release -p ip-app --target x86_64-pc-windows-msvc -j 4» ed esegui sotto Wine «infopanel-rs.exe --render-once» sul profilo di prova con ogni tipo di elemento: riporta l'output vero e allega il percorso del PNG prodotto. Aggiungi packaging/windows/build.sh che produce la cartella e lo zip. Elenca ciò che resta da provare solo sul PC Windows."
+  }
+ ],
+ "gruppi": [
+  {"crate": "ip-eval", "ids": ["2.1"]},
+  {"crate": "ip-render", "ids": ["2.2", "2.3"]},
+  {"crate": "ip-render", "ids": ["2.4", "2.5"]},
+  {"crate": "ip-platform", "ids": ["3.1"]},
+  {"crate": "ip-overlay", "ids": ["3.2"]},
+  {"crate": "ip-app", "ids": ["3.3"]}
+ ]
+}
