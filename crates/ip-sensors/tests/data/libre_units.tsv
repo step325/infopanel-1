@@ -1,0 +1,21 @@
+Voltage	V
+Current	A
+Power	W
+Clock	MHz
+Temperature	°C
+Load	%
+Frequency	Hz
+Fan	RPM
+Flow	L/h
+Control	%
+Level	%
+Factor	1
+Data	GB
+SmallData	
+Throughput	KB/s
+TimeSpan	
+Timing	
+Energy	mWh
+Noise	dBA
+Conductivity	µS/cm
+Humidity	%

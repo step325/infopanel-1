@@ -1,0 +1,6 @@
+{"t":"hello","proto":1,"lhm":"0.9.7-pre742","elevated":true}
+{"t":"catalog","gen":1,"hw":[{"i":0,"id":"/motherboard","name":"Demo Board","type":"Motherboard","parent":null},{"i":1,"id":"/lpc/it8688e/0","name":"ITE IT8688E","type":"SuperIO","parent":0},{"i":2,"id":"/amdcpu/0","name":"Demo CPU","type":"Cpu","parent":null}],"s":[{"i":0,"hw":1,"id":"/lpc/it8688e/0/fan/0","name":"Fan #1","type":"Fan","index":0},{"i":1,"hw":2,"id":"/amdcpu/0/temperature/2","name":"Core (Tctl/Tdie)","type":"Temperature","index":2},{"i":2,"hw":2,"id":"/amdcpu/0/load/0","name":"CPU Total","type":"Load","index":0}]}
+{"t":"values","gen":1,"v":[[0,1150,0,1400.5],[1,61.625,40.1,83.25],[2,null,null,null]]}
+{"t":"catalog","gen":2,"hw":[{"i":0,"id":"/motherboard","name":"Demo Board","type":"Motherboard","parent":null},{"i":1,"id":"/lpc/it8688e/0","name":"ITE IT8688E","type":"SuperIO","parent":0},{"i":2,"id":"/amdcpu/0","name":"Demo CPU","type":"Cpu","parent":null}],"s":[{"i":0,"hw":2,"id":"/amdcpu/0/temperature/2","name":"Core (Tctl/Tdie)","type":"Temperature","index":2},{"i":1,"hw":2,"id":"/amdcpu/0/load/0","name":"CPU Total","type":"Load","index":0}]}
+{"t":"values","gen":2,"v":[[0,62,40.1,83.25],[1,0.1,-0.1,100]]}
+{"t":"error","where":"update","msg":"Demo \u0022quoted\u0022\nfailure \u00B0C"}

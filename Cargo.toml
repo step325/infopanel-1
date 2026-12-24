@@ -18,6 +18,8 @@ ip-model = { path = "crates/ip-model" }
 ip-sensors = { path = "crates/ip-sensors" }
 ip-store = { path = "crates/ip-store" }
 thiserror = "2.0"
+serde = { version = "1.0", default-features = false, features = ["derive", "rc", "std"] }
+serde_json = { version = "1.0", default-features = false, features = ["float_roundtrip", "std"] }
 encoding_rs = { version = "0.8", default-features = false, features = ["alloc"] }
 windows-sys = "0.61.2"
 

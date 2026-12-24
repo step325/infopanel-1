@@ -1,6 +1,6 @@
 [package]
 name = "ip-sensors"
-description = "Sensori di InfoPanel: identità, letture, storico e lettore della memoria condivisa di HWiNFO."
+description = "Sensori di InfoPanel: identità, letture, storico, HWiNFO e l'aiutante LibreHardwareMonitor."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -26,13 +26,19 @@ undocumented_unsafe_blocks = "deny"
 
 [dependencies]
 encoding_rs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [
     "Win32_Foundation",
     "Win32_Globalization",
+    "Win32_Security",
+    "Win32_System_JobObjects",
     "Win32_System_Memory",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
 ] }
 
 [target.'cfg(windows)'.dev-dependencies]

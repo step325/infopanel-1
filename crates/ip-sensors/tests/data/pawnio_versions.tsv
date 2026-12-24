@@ -1,0 +1,23 @@
+2.0.0.0	True	False	Installed (v2.0.0.0)
+2.0.0	True	True	Outdated (v2.0.0, requires v2.0.0.0 or higher)
+2.0	True	True	Outdated (v2.0, requires v2.0.0.0 or higher)
+2.1	True	False	Installed (v2.1)
+2.0.0.1	True	False	Installed (v2.0.0.1)
+1.9.9.9	True	True	Outdated (v1.9.9.9, requires v2.0.0.0 or higher)
+1.2.0	True	True	Outdated (v1.2.0, requires v2.0.0.0 or higher)
+3.0.0	True	False	Installed (v3.0.0)
+10.0	True	False	Installed (v10.0)
+2	False	False	Not installed
+	False	False	Not installed
+2.0.0.0.0	False	False	Not installed
+v2.0	False	False	Not installed
+2.-1	False	False	Not installed
++2.1	True	False	Installed (v2.1)
+ 2.1 	True	False	Installed (v2.1)
+02.01	True	False	Installed (v2.1)
+2..0	False	False	Not installed
+2.0.0-beta	False	False	Not installed
+2147483648.0	False	False	Not installed
+2.2147483647	True	False	Installed (v2.2147483647)
+2.-0	True	True	Outdated (v2.0, requires v2.0.0.0 or higher)
+	2.0.0.0	True	False	Installed (v2.0.0.0)

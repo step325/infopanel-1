@@ -1,0 +1,3 @@
+{"t":"start","proto":1,"storage":true,"smart_cycles":15,"interval_ms":2000}	start	1	True	15	2000	False
+{"t":"storage","on":false}	storage	0	False	1	2000	False
+{"t":"stop"}	stop	0	False	1	2000	False
