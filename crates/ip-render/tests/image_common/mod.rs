@@ -18,6 +18,8 @@ use crate::common::{context, data_in};
 
 mod helper_path;
 pub use helper_path::svg_reader;
+#[cfg(unix)]
+pub mod shell;
 
 pub const BLACK: [u8; 4] = [0, 0, 0, 255];
 pub const RED: [u8; 4] = [0, 0, 255, 255];

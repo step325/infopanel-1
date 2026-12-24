@@ -5,6 +5,7 @@ use std::sync::Arc;
 use ip_svg::{Reader, Request};
 
 use super::pool::Lane;
+use super::room::Room;
 use super::{Content, Loaded, fetch};
 use crate::image::Network;
 use crate::image::asset::{NO_READER, Prepared};
@@ -16,8 +17,8 @@ pub(super) enum Task {
     First { from_assets: bool },
     /// Measures the SVG file the key names.
     MeasureFile,
-    /// Measures a downloaded SVG.
-    Measure(Arc<[u8]>),
+    /// Measures a downloaded SVG, counted while it waits in the SVG line.
+    Measure(Arc<[u8]>, Option<Room>),
     /// Draws an SVG in a box of this size.
     Sized { bytes: Arc<[u8]>, size: (u32, u32) },
 }
@@ -74,14 +75,16 @@ impl Job {
                 match fetch::first(&self.key, from_assets, self.network.as_ref()) {
                     Ok(fetch::Read::SvgFile) => return Ok(self.then(Task::MeasureFile)),
                     Ok(fetch::Read::SvgBytes(bytes)) => {
-                        return Ok(self.then(Task::Measure(bytes.into())));
+                        return Ok(self.then(Task::Measure(bytes.into(), None)));
                     }
                     Ok(fetch::Read::Raster(bytes)) => Content::First(Ok(Prepared::Raster(bytes))),
                     Err(reason) => Content::First(Err(reason)),
                 }
             }
             Task::MeasureFile => Content::First(fetch::measure_file(&self.key, svg)),
-            Task::Measure(bytes) => Content::First(Prepared::measured(|| Ok(bytes.clone()), svg)),
+            Task::Measure(bytes, _) => {
+                Content::First(Prepared::measured(|| Ok(bytes.clone()), svg))
+            }
             Task::Sized { bytes, size } => {
                 let svg = svg.ok_or_else(|| NO_READER.to_owned());
                 let asked = Request::Size(size.0, size.1);

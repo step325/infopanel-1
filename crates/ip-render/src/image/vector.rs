@@ -5,6 +5,7 @@
 
 mod held;
 mod rendition;
+mod slot;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -13,6 +14,7 @@ use std::time::Duration;
 use ip_svg::Picture;
 
 pub(crate) use rendition::{Rendition, bytes_of};
+use slot::{Slot, State};
 
 /// The most drawings of one SVG on their way at once.
 const ON_THE_WAY: usize = 4;
@@ -25,24 +27,9 @@ const RETRY: Duration = Duration::from_secs(10);
 /// A size nobody draws is dropped after this long, as the resized frames are.
 const LIFE: Duration = Duration::from_secs(5);
 
-/// What is being done about one size.
-#[derive(Clone, Copy, PartialEq)]
-enum State {
-    /// Nothing: what is here is the file at this size.
-    Done,
-    /// To be asked.
-    Due,
-    /// On its way under this ticket, with this many bytes set aside for it.
-    Asked { ticket: u64, reserved: usize },
-    /// The helper does not draw it.
-    Failed,
-}
-
-/// One size elements show.
-struct Slot {
-    drawn: Option<Rendition>,
-    used: Duration,
-    state: State,
+/// How long nothing is asked after `passed` failures in a row that may pass.
+pub(crate) fn pause(passed: u8) -> Duration {
+    RETRY * (1 << passed.min(6))
 }
 
 /// A loaded SVG.
@@ -92,7 +79,7 @@ impl Vector {
         let slot = self.sizes.get_mut(&size);
         let due = slot.is_none_or(|slot| {
             slot.used = now;
-            slot.state == State::Due
+            slot.due(size, now)
         });
         // A picture without a natural size has nothing to show at any.
         let empty = ip_svg::fit(self.natural.0, self.natural.1) == (0, 0);
@@ -102,13 +89,13 @@ impl Vector {
 
     /// The drawing of `size` is on its way.
     pub(crate) fn asked(&mut self, size: (u32, u32), ticket: u64, reserved: usize, now: Duration) {
-        let state = State::Asked { ticket, reserved };
-        let slot = self.sizes.entry(size).or_insert(Slot {
-            drawn: None,
-            used: now,
-            state,
-        });
-        slot.state = state;
+        let slot = self.sizes.entry(size).or_insert_with(|| Slot::new(now));
+        slot.ask(ticket, reserved, now);
+    }
+
+    /// See [`Slot::reduced`].
+    pub(crate) fn reduced(&self, size: (u32, u32)) -> bool {
+        self.sizes.get(&size).is_some_and(|slot| slot.reduced(size))
     }
 
     fn waited(&mut self, ticket: u64) -> Option<&mut Slot> {
@@ -134,7 +121,12 @@ impl Vector {
     ) -> Result<(), String> {
         let drawn = Rendition::new(picture, room)?;
         if let Some(slot) = self.waited(ticket) {
-            slot.state = State::Done;
+            // Of the file as it was: shown, and then asked of the new one.
+            slot.state = if slot.stale() {
+                State::Due
+            } else {
+                State::Done
+            };
             slot.drawn = Some(drawn);
             (self.refused, self.passed) = (0, 0);
             self.not_before = Duration::ZERO;
@@ -147,12 +139,17 @@ impl Vector {
         let Some(slot) = self.waited(ticket) else {
             return;
         };
-        if may_pass {
-            slot.state = State::Due;
-            self.not_before = now + RETRY * (1 << self.passed.min(6));
-            self.passed = self.passed.saturating_add(1);
+        // A refusal of the file as it was says nothing of the new one.
+        let stale = slot.stale();
+        slot.state = if may_pass || stale {
+            State::Due
         } else {
-            slot.state = State::Failed;
+            State::Failed
+        };
+        if may_pass {
+            self.not_before = now + pause(self.passed);
+            self.passed = self.passed.saturating_add(1);
+        } else if !stale {
             self.refused = self.refused.saturating_add(1);
         }
     }
@@ -177,10 +174,15 @@ impl Vector {
     }
 
     /// Keeps showing the sizes of `older`, the file as it was, until each is drawn anew.
+    /// The drawings on their way are still waited for: a file replaced sooner than it
+    /// is drawn would otherwise never be shown.
     pub(crate) fn adopt(&mut self, older: &mut Self) {
         self.sizes = std::mem::take(&mut older.sizes);
         for slot in self.sizes.values_mut() {
-            slot.state = State::Due;
+            match &mut slot.state {
+                State::Asked { stale, .. } => *stale = true,
+                state => *state = State::Due,
+            }
         }
     }
 }

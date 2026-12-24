@@ -23,7 +23,8 @@ const IGNORED: [&str; 6] = [
 const OPACITIES: [&str; 3] = ["opacity", "fill-opacity", "stroke-opacity"];
 /// Read only when it names filters of the document: otherwise the element has none.
 const FILTER: &str = "filter";
-/// Not read on the root: the picture is drawn even with `none` there.
+/// Not read on an `svg` element, the root or an inner one: what is inside is drawn even
+/// with `none` there.
 const DISPLAY: &str = "display";
 /// Put before a name, it makes it unknown.
 const PREFIX: &str = "x-";
@@ -32,8 +33,8 @@ const PREFIX: &str = "x-";
 #[derive(Clone, Copy)]
 struct Scope<'a> {
     filters: &'a HashSet<&'a str>,
-    /// Those of the root element itself.
-    root: bool,
+    /// Those of an `svg` element itself.
+    svg: bool,
 }
 
 /// Whether the original does not read this property with this value.
@@ -41,7 +42,7 @@ fn unread(name: &str, value: &str, scope: Scope<'_>) -> bool {
     IGNORED.contains(&name)
         || OPACITIES.contains(&name) && value::is_percent(value)
         || name == FILTER && !value::names_only(value, scope.filters)
-        || name == DISPLAY && scope.root
+        || name == DISPLAY && scope.svg
 }
 
 /// Where to write the prefix in CSS declarations that start at `from` in the file.
@@ -78,9 +79,9 @@ fn places(node: Node<'_, '_>, text: &str, scope: Scope<'_>) -> Vec<usize> {
     if node.has_tag_name("style") {
         for part in node.children().filter(Node::is_text) {
             let range = part.range();
-            // A rule of a sheet is for whatever it selects, not for the root alone.
+            // A rule of a sheet is for whatever it selects, not for an `svg` alone.
             let sheet = Scope {
-                root: false,
+                svg: false,
                 ..scope
             };
             places.extend(declarations(&text[range.clone()], range.start, sheet));
@@ -94,11 +95,10 @@ pub(crate) fn changes(document: &Document<'_>) -> Vec<(Range<usize>, String)> {
     let elements = || document.descendants().filter(Node::is_element);
     let filters = elements().filter(|node| node.tag_name().name() == FILTER);
     let filters: HashSet<&str> = filters.filter_map(|node| node.attribute("id")).collect();
-    let root = document.root_element();
     let places = elements().flat_map(|node| {
         let scope = Scope {
             filters: &filters,
-            root: node == root,
+            svg: node.tag_name().name() == "svg",
         };
         places(node, document.input_text(), scope)
     });

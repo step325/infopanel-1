@@ -89,7 +89,8 @@ impl ImageStore {
         };
         entry.used = now;
         if entry.due(key, wanted.refresh_interval, now) {
-            entry.refresh(self.loader.request(key, false), wanted.persistent, now);
+            let ticket = self.loader.request(key, wanted.from_assets);
+            entry.refresh(ticket, wanted.persistent, now);
         }
         Some(&mut entry.asset)
     }
@@ -131,9 +132,13 @@ impl ImageStore {
         let Some(asked) = budget::within(size, free) else {
             return;
         };
-        let Some(file) = self.vector(key).map(|vector| vector.file()) else {
+        let Some(vector) = self.vector(key) else {
             return;
         };
+        if asked != size && vector.reduced(size) {
+            return;
+        }
+        let file = vector.file();
         let ticket = self.loader.redraw(key, file, asked);
         if let Some(vector) = self.vector(key) {
             vector.asked(size, ticket, bytes_of(asked), now);

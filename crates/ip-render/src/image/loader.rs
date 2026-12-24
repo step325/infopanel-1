@@ -1,10 +1,12 @@
 //! Reading files, downloading and asking the SVG helper on threads of their own, so that
 //! a frame never waits. Each of the three has its line and its threads (`pool`), so that
-//! what stalls one holds up nothing of the others.
+//! what stalls one holds up nothing of the others; but downloads wait for the helper once
+//! the SVG files waiting for it take too much (`room`).
 
 mod fetch;
 mod job;
 mod pool;
+mod room;
 
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};

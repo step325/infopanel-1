@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use chart_common::{number, snapshot};
-use image_common::{BLUE, Studio, file_image, pixel, svg_reader};
+use image_common::{BLUE, Studio, file_image, pixel, svg_reader, web_image};
 use ip_model::{DisplayItem, GaugeImage, GaugeItem, SensorType};
 use ip_render::Rendered;
 use ip_svg::{Reader, Request};
@@ -139,4 +139,17 @@ fn a_picture_shown_far_larger_than_the_limits_is_still_drawn() {
     assert!(drawn.failures.is_empty(), "{:?}", drawn.failures);
     assert_eq!(pixel(&drawn, 50, 20), BLUE);
     assert!(studio.renderer.take_image_errors().is_empty());
+}
+
+/// Refused as it comes: it takes no place in the line for the helper.
+#[test]
+fn a_downloaded_svg_too_large_for_the_helper_does_not_wait_for_it() {
+    let url = "http://example.test/huge.svg";
+    let mut svg = b"<svg>".to_vec();
+    svg.resize(ip_svg::LARGEST + 1, b' ');
+    let mut studio = Studio::without_svg_reader();
+    studio.web.serve(url, svg);
+    studio.loaded(&[DisplayItem::Image(web_image(url))]);
+    let errors = studio.renderer.take_image_errors();
+    assert_eq!(errors[0].reason, "the SVG is too large", "{errors:?}");
 }

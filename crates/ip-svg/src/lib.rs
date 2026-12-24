@@ -20,8 +20,8 @@
 //! to bound.
 //!
 //! What `usvg` reads and `Svg.Skia` does not (the baselines of a text, the origin of a
-//! transform, the blend mode, `display` on the root and a few more, in `ignored`) is
-//! hidden from it.
+//! transform, the blend mode, `display` on an `svg` element and a few more, in `ignored`)
+//! is hidden from it.
 //!
 //! Edges are antialiased otherwise than by Skia. Known to differ besides, all observed
 //! with `tools/oracle/svg-known` (`tests/known.rs` holds them).
@@ -29,9 +29,9 @@
 //! - Not read alike: geometry written in CSS (`r`, `width`, `height` and the like in
 //!   `style` or in a sheet), `!important` against `style`, `direction="rtl"`,
 //!   `writing-mode="tb"`, `small-caps`, `context-stroke`, a root whose `viewBox` has five
-//!   numbers, a `display:none` that a sheet puts on the root, `mask-type="alpha"`,
-//!   `image-rendering="optimizeSpeed"`, `patternTransform`, a `font` shorthand with a
-//!   quoted family.
+//!   numbers, a `display:none` that a sheet puts on the root or on an inner `svg`,
+//!   `mask-type="alpha"`, `image-rendering="optimizeSpeed"`, `patternTransform`, a `font`
+//!   shorthand with a quoted family.
 //! - Sizes of letters: one in `em`, in `%` or a name such as `large` is drawn much larger
 //!   by the original.
 //! - An animation (`animate`, `set`) is not read, where the original shows what it says

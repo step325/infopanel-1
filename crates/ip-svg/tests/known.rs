@@ -39,6 +39,7 @@ const DIFFERENT: &[&str] = &[
     "image_rendering_speed",
     "important",
     "mask_type_alpha",
+    "nested_display_none_sheet",
     "pattern_transform",
     "picture_with_wrong_checksums",
     "root_display_none_sheet",

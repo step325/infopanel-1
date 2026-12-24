@@ -1,6 +1,6 @@
 //! What the SVG pictures of one renderer may hold: a profile names as many files as it
 //! likes, shown as large as it likes. What does not fit is drawn smaller and stretched,
-//! and stays so until its size is dropped.
+//! and drawn whole once there is room.
 
 use std::time::Duration;
 

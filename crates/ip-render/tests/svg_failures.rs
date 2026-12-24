@@ -8,40 +8,25 @@ mod common;
 mod image_common;
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use image_common::shell::{folder, helper};
 use image_common::{BLACK, GREEN, PLACEHOLDER, RED, Studio, file_image, pixel};
 use ip_model::DisplayItem;
 
-fn folder() -> &'static Path {
-    Path::new(env!("CARGO_TARGET_TMPDIR"))
+/// A helper that runs `measure` when asked a measure and `sized` for a size. Each run
+/// adds a line to `<name>.runs`.
+fn faulty(name: &str, measure: &str, sized: &str) -> (PathBuf, PathBuf) {
+    let body = format!(
+        "echo $kind $width $height >> \"$RUNS\"\n\
+         if [ $kind = measure ]; then\n{measure}\nexit 0\nfi\n{sized}"
+    );
+    helper(name, &body)
 }
 
-/// A helper that measures 1 by 1 at once and runs `sized` for a size, with `paint` to
-/// answer a box of one color (blue, green, red and alpha as `printf` writes them). Each
-/// run adds a line to `<name>.runs`.
 fn fake(name: &str, sized: &str) -> (PathBuf, PathBuf) {
-    let runs = folder().join(format!("{name}.runs"));
-    let marks = folder().join(format!("{name}.mark"));
-    let _ = fs::remove_file(&runs);
-    let _ = fs::remove_file(&marks);
-    let script = format!(
-        "#!/bin/sh\nread -r kind width height\necho $kind $width $height >> '{}'\n\
-         if [ $kind = measure ]; then\n\
-         printf 'ok 1 1 0 0 0 0 0 0\\n'\nexit 0\nfi\n\
-         MARK='{}'\n\
-         paint() {{\nprintf \"ok 1 1 $width $height 0 0 0 0\\n\"\ni=0\n\
-         while [ $i -lt $((width * height)) ]; do printf \"$1\"; i=$((i + 1)); done\n}}\n\
-         {sized}\n",
-        runs.display(),
-        marks.display()
-    );
-    let program = folder().join(name);
-    fs::write(&program, script).unwrap();
-    fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
-    (program, runs)
+    faulty(name, "measured", sized)
 }
 
 const PAINT_RED: &str = "paint '\\000\\000\\377\\377'";
@@ -158,4 +143,43 @@ fn a_picture_whose_only_size_fails_shows_nothing() {
     studio.settle();
     assert_eq!(studio.renderer.take_image_errors().len(), 1);
     assert_eq!(lines(&runs).len(), 2);
+}
+
+/// The first look at a file fails for the same reasons as a drawing: it is asked again
+/// too, after pauses that double.
+#[test]
+fn a_measure_that_may_pass_is_asked_again_after_pauses() {
+    // Killed from outside the first two times.
+    let measure = "if [ -e \"$MARK.2\" ]; then measured\n\
+                   elif [ -e \"$MARK.1\" ]; then : > \"$MARK.2\"; kill -9 $$\n\
+                   else : > \"$MARK.1\"; kill -9 $$; fi";
+    let (program, runs) = faulty("measure-killed", measure, PAINT_RED);
+    let mut studio = studio(program);
+    let items = shown("unmeasured", (20, 10));
+    assert_eq!(pixel(&studio.loaded(&items), 2, 2), BLACK);
+    // Never ten seconds apart, or the picture would be dropped.
+    for (second, expected) in [(9, 1), (10, 2), (19, 2), (28, 2), (29, 2)] {
+        studio.at(second, &items);
+        studio.settle();
+        studio.draw(&items);
+        assert_eq!(lines(&runs).len(), expected, "{second}");
+    }
+    studio.at(30, &items);
+    studio.settle();
+    assert_eq!(pixel(&studio.loaded(&items), 2, 2), RED);
+    assert_eq!(studio.renderer.take_image_errors().len(), 2);
+}
+
+/// What the helper refuses to measure is never asked again.
+#[test]
+fn a_refused_measure_is_not_asked_again() {
+    let (program, runs) = faulty("unmeasurable", "echo 'error not an SVG'", PAINT_RED);
+    let mut studio = studio(program);
+    let items = shown("refused", (20, 10));
+    studio.loaded(&items);
+    for step in 1..100 {
+        studio.at(9 * step, &items);
+        studio.settle();
+    }
+    assert_eq!(lines(&runs).len(), 1);
 }

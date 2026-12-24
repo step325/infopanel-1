@@ -74,6 +74,33 @@ fn the_drawn_pixels_stay_within_the_budget() {
     }
 }
 
+/// As after a change of profile, while the drawings of the one before still count.
+#[test]
+fn a_reduced_drawing_is_asked_again_once_there_is_room() {
+    let mut store = store();
+    store.budget.pixels = FULL + FULL / 2;
+    let sources = ["h", "i"].map(file);
+    for source in &sources {
+        loaded(&mut store, source);
+    }
+    let start = Duration::ZERO;
+    assert_eq!(width(&mut store, &sources[0], 100, start), Some(100));
+    assert_eq!(width(&mut store, &sources[1], 100, start), Some(50));
+    // Both still shown: there is no room for the whole size, and nothing is asked.
+    for second in [3, 6] {
+        let now = Duration::from_secs(second);
+        let _ = store.svg(&sources[0], (100, 100), now);
+        let _ = store.svg(&sources[1], (100, 100), now);
+        assert!(!store.loader.pending(), "{second}");
+    }
+    let later = Duration::from_secs(9);
+    assert_eq!(width(&mut store, &sources[1], 100, later), Some(100));
+    assert!(store.held() <= store.budget.pixels, "{}", store.held());
+    for source in sources {
+        std::fs::remove_file(source).unwrap();
+    }
+}
+
 #[test]
 fn the_files_held_stay_within_their_budget() {
     let mut store = store();

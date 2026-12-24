@@ -9,7 +9,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 
 use super::Loaded;
-use super::job::Job;
+use super::job::{Job, Task};
+use super::room::Waiting;
 
 /// The most threads reading the disk, and as many downloading.
 pub(crate) const THREADS: usize = 8;
@@ -47,6 +48,8 @@ pub(super) struct Pool {
     disk: Line,
     web: Line,
     svg: Line,
+    /// The downloaded files in the SVG line.
+    waiting: Waiting,
 }
 
 impl Pool {
@@ -88,11 +91,23 @@ impl Pool {
     fn run(&self, job: Job, answers: &Sender<Loaded>) -> Option<Loaded> {
         let content = catch_unwind(AssertUnwindSafe(|| job.step()));
         match content {
-            Ok(Ok(next)) => self.submit(next, answers).err(),
+            Ok(Ok(next)) => self.follow(next, answers),
             Ok(Err(loaded)) => Some(loaded),
             // The thread and its place stay.
             Err(_) => Some(job.failed("the load stopped".to_owned())),
         }
+    }
+
+    /// Puts the job that follows in its line. A downloaded SVG with no room to wait
+    /// there is measured by the thread that has it, which downloads nothing meanwhile.
+    fn follow(&self, mut next: Job, answers: &Sender<Loaded>) -> Option<Loaded> {
+        if let Task::Measure(bytes, room) = &mut next.task {
+            *room = self.waiting.take(bytes.len());
+            if room.is_none() {
+                return self.run(next, answers);
+            }
+        }
+        self.submit(next, answers).err()
     }
 
     fn work(&self, lane: Lane, answers: &Sender<Loaded>) {

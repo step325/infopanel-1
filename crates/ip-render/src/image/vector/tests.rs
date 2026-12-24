@@ -117,6 +117,36 @@ fn a_new_file_keeps_the_sizes_on_screen_until_they_are_drawn_again() {
     assert!(asks(&mut new, 8, 10, false));
 }
 
+/// However long it takes, or a file replaced often would never be shown.
+#[test]
+fn a_drawing_on_its_way_when_the_file_changes_is_still_taken() {
+    let mut old = vector();
+    assert!(old.want((8, 8), at(0)));
+    old.asked((8, 8), 8, 256, at(0));
+    let mut new = vector();
+    new.adopt(&mut old);
+    assert_eq!(new.held(), 256);
+    assert!(!asks(&mut new, 8, 10, false));
+    new.accept(8, &picture((8, 8)), usize::MAX).unwrap();
+    assert_eq!(shown(&mut new, 8, 10), Some(8));
+    assert!(asks(&mut new, 8, 20, false));
+}
+
+/// What the helper would not draw of the older file says nothing of the new one.
+#[test]
+fn a_refusal_of_the_older_file_is_not_held_against_the_new_one() {
+    let mut old = vector();
+    for side in [9, 10, 11] {
+        assert!(asks(&mut old, side, 0, false), "{side}");
+    }
+    let mut new = vector();
+    new.adopt(&mut old);
+    for side in [9, 10, 11] {
+        new.fail(u64::from(side), false, at(0));
+        assert!(asks(&mut new, side, 10, false), "{side}");
+    }
+}
+
 /// Each pause is twice the one before.
 #[test]
 fn what_may_pass_is_asked_again_after_pauses_that_double() {

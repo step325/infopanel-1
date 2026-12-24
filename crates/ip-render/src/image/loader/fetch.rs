@@ -13,6 +13,8 @@ use crate::image::source::{NOT_LOCAL, is_url};
 
 /// No picture comes close; a larger file is refused rather than held in memory.
 const LARGEST: usize = 256 * 1024 * 1024;
+/// Said as the client of the helper says it.
+const SVG_TOO_LARGE: &str = "the SVG is too large";
 
 /// A pipe or a device may never end, or never answer.
 fn regular(found: std::io::Result<Metadata>) -> Result<(), String> {
@@ -83,9 +85,12 @@ pub(super) fn first(
         return rest(&mut file, head, LARGEST).map(Read::Raster);
     }
     let bytes = network.ok_or("no network to download from")?.get(key)?;
-    Ok(if is_svg(&bytes) {
-        Read::SvgBytes(bytes)
-    } else {
-        Read::Raster(bytes)
-    })
+    if !is_svg(&bytes) {
+        return Ok(Read::Raster(bytes));
+    }
+    // The helper does not read it: no reason to keep it in line.
+    if bytes.len() > ip_svg::LARGEST {
+        return Err(SVG_TOO_LARGE.to_owned());
+    }
+    Ok(Read::SvgBytes(bytes))
 }

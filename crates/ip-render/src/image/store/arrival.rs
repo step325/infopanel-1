@@ -77,13 +77,14 @@ impl ImageStore {
                 Ok(asset) => (!asset.is_whole()).then(|| "cut short".to_owned()),
                 Err(reason) => Some(reason.clone()),
             };
-            let entry = Entry::new(asset.unwrap_or(Asset::Failed), asked, now, persistent);
+            let mut entry = Entry::new(asset.unwrap_or(Asset::Failed), asked, now, persistent);
+            entry.ended(failure.as_deref(), now);
             self.entries.insert(key.clone(), entry);
             failure
         } else {
             // Anything else was asked before the picture was dropped or invalidated.
             let entry = self.entries.get_mut(&key);
-            entry.and_then(|entry| entry.replace(ticket, asset))
+            entry.and_then(|entry| entry.replace(ticket, asset, now))
         };
         if let Some(reason) = failure {
             self.report(key, reason);
