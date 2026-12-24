@@ -1,5 +1,7 @@
 //! Finding and moving the items of the list.
 
+use ip_model::DisplayItem;
+
 use crate::node::{ItemId, Node};
 
 /// The whole list. A container is named by its group, `None` for the top level.
@@ -47,7 +49,33 @@ fn path_to(nodes: &[Node], id: ItemId) -> Option<Vec<usize>> {
     })
 }
 
+/// Whether two lists differ at most in which groups are open.
+fn same(one: &[Node], other: &[Node]) -> bool {
+    let row = |(one, other): (&Node, &Node)| {
+        one.id == other.id
+            && same_item(&one.item, &other.item)
+            && same(&one.children, &other.children)
+    };
+    one.len() == other.len() && one.iter().zip(other).all(row)
+}
+
+fn same_item(one: &DisplayItem, other: &DisplayItem) -> bool {
+    match (one, other) {
+        (DisplayItem::Group(one), DisplayItem::Group(other)) => {
+            let mut one = one.clone();
+            one.is_expanded = other.is_expanded;
+            one == *other
+        }
+        _ => one == other,
+    }
+}
+
 impl Tree {
+    /// Opening or closing a group is neither a step of the history nor a change.
+    pub(crate) fn same_but_open_groups(&self, other: &Self) -> bool {
+        same(&self.0, &other.0)
+    }
+
     pub(crate) fn find(&self, id: ItemId) -> Option<&Node> {
         find_in(&self.0, id)
     }
@@ -99,7 +127,7 @@ impl Tree {
     /// Opens a group in the list.
     pub(crate) fn expand(&mut self, id: ItemId) {
         let item = self.find_mut(id).map(|node| &mut node.item);
-        if let Some(ip_model::DisplayItem::Group(group)) = item {
+        if let Some(DisplayItem::Group(group)) = item {
             group.is_expanded = true;
         }
     }

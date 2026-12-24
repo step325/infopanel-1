@@ -8,8 +8,8 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use common::{id, item, session, tree};
-use ip_editor::{Arrow, MoveStep};
+use common::{dump, id, item, select, session, tree};
+use ip_editor::{Arrow, DropAt, MoveStep};
 
 fn after(start: Instant, milliseconds: u64) -> Instant {
     start + Duration::from_millis(milliseconds)
@@ -106,6 +106,29 @@ fn the_selection_follows_the_items_through_undo() {
     assert_eq!(editor.selected_ids(), []);
 }
 
+/// The original keeps the row numbers; here what comes back is what gets selected, so
+/// that Delete again removes the same item (`SharedModel.cs:306-340`).
+#[test]
+fn what_undo_or_redo_brings_back_is_selected() {
+    let cases = [
+        ("a b c", "b", "a b* c"),
+        ("a b c", "a,c", "a* b c*"),
+        ("a G[b] c", "b", "a G[b*] c"),
+        ("a G[b c] d", "G", "a G*[b c] d"),
+    ];
+    for (list, deleted, expected) in cases {
+        let mut editor = session(list);
+        select(&mut editor, deleted);
+        editor.delete_selected();
+        assert!(editor.undo());
+        assert_eq!(dump(&editor), expected, "{deleted} of {list}");
+    }
+    let mut editor = session("a");
+    editor.add_item(item("b", false));
+    assert!(editor.undo() && editor.redo());
+    assert_eq!(dump(&editor), "a b*");
+}
+
 #[test]
 fn opening_or_closing_a_group_is_not_a_change() {
     let mut editor = session("G[a]");
@@ -117,4 +140,19 @@ fn opening_or_closing_a_group_is_not_a_change() {
     assert!(editor.undo());
     let open = matches!(&editor.items()[0], ip_model::DisplayItem::Group(g) if g.is_expanded);
     assert!(open, "undo keeps what is open now");
+}
+
+#[test]
+fn a_change_that_only_opens_a_group_is_not_a_step() {
+    let mut editor = session("G[a] b");
+    let (group, a) = (id(&editor, "G"), id(&editor, "a"));
+    editor.add_item(item("c", false));
+    assert!(editor.undo());
+    editor.set_expanded(group, false);
+    let before = editor.items();
+    let dirty = editor.is_dirty();
+    assert!(editor.drop_items(&[a], DropAt::Group(group)));
+    assert!(!editor.can_undo() && editor.is_dirty() == dirty);
+    assert!(editor.can_redo(), "what could be redone stays");
+    assert_ne!(editor.items(), before, "the group is shown open");
 }

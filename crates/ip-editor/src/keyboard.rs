@@ -27,7 +27,7 @@ pub enum EditKey {
 }
 
 impl EditSession {
-    /// Does what the key does. Delete, undo and redo end a drag under way.
+    /// Does what the key does. Every key ends a drag under way.
     pub fn key(&mut self, key: EditKey, step: MoveStep, now: Instant) {
         let arrow = match key {
             EditKey::Up => Arrow::Up,

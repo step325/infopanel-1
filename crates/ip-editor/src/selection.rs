@@ -1,4 +1,8 @@
 //! Which items are selected. The selection is not part of the list, nor of its history.
+//!
+//! Undo and redo keep it on the same items, where the original keeps the same row
+//! numbers (`SharedModel.cs:306-340`); what a step brings back becomes the selection, so
+//! that deleting again removes the same items.
 
 use crate::node::{ItemId, Node};
 use crate::session::EditSession;

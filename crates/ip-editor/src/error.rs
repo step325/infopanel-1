@@ -14,6 +14,15 @@ pub enum EditorError {
     /// saving would replace them.
     #[error("the items of the profile are damaged, see {}", .0.display())]
     Damaged(PathBuf),
+    /// The automatic copy is there but is not a list of items: it is not the same as
+    /// having none.
+    #[error("the automatic copy is damaged, see {}: {source}", .path.display())]
+    DamagedCopy {
+        /// The copy, left where it is.
+        path: PathBuf,
+        /// What is wrong with it.
+        source: ModelError,
+    },
     /// What is being pasted is not a list of items.
     #[error("the clipboard does not hold display items: {0}")]
     Clipboard(#[from] ModelError),

@@ -1,5 +1,6 @@
 //! How the list is changed, and undone.
 
+use std::collections::HashSet;
 use std::sync::OnceLock;
 use std::time::Instant;
 
@@ -11,17 +12,42 @@ use crate::session::EditSession;
 use crate::tree::Tree;
 
 impl EditSession {
-    /// Changes the list. A change that leaves it as it was is not a step.
+    /// Changes the list. A change that leaves it as it was, or that only opens or
+    /// closes groups, is not a step. One made while a drag or a resize is under way ends
+    /// it first, so that a gesture left open never takes in what follows.
     pub(crate) fn change<R>(
         &mut self,
         joinable: Option<Instant>,
         edit: impl FnOnce(&mut Tree, &mut IdSource) -> R,
     ) -> R {
+        self.apply(joinable, false, edit)
+    }
+
+    /// A change that is a movement of the gesture under way, if there is one.
+    pub(crate) fn follow<R>(
+        &mut self,
+        now: Instant,
+        edit: impl FnOnce(&mut Tree, &mut IdSource) -> R,
+    ) -> R {
+        self.apply(Some(now), true, edit)
+    }
+
+    fn apply<R>(
+        &mut self,
+        joinable: Option<Instant>,
+        of_gesture: bool,
+        edit: impl FnOnce(&mut Tree, &mut IdSource) -> R,
+    ) -> R {
         let before = self.tree.clone();
         let result = edit(&mut self.tree, &mut self.ids);
-        if self.tree != before {
+        if !self.tree.same_but_open_groups(&before) {
+            if !of_gesture && self.in_gesture() {
+                self.finish_gesture();
+            }
             self.history.record(before, joinable);
             self.touch();
+        } else if self.tree != before {
+            self.published = OnceLock::new();
         }
         result
     }
@@ -116,6 +142,7 @@ impl EditSession {
 
     fn travel(&mut self, back: bool) -> bool {
         let open = self.open_groups();
+        let before: HashSet<ItemId> = self.tree.flat().iter().map(|node| node.id).collect();
         let moved = if back {
             self.history.undo(&mut self.tree)
         } else {
@@ -128,8 +155,20 @@ impl EditSession {
                 self.set_expanded(id, expanded);
             }
             self.touch();
+            self.select_returned(&before);
         }
         moved
+    }
+
+    /// Selects what a step brought back, if it brought anything.
+    fn select_returned(&mut self, before: &HashSet<ItemId>) {
+        let flat = self.tree.flat();
+        let ids = flat.iter().map(|node| node.id);
+        let back: Vec<_> = ids.filter(|id| !before.contains(id)).collect();
+        if !back.is_empty() {
+            let roots = self.roots_of(&back);
+            self.select_all_of(&roots);
+        }
     }
 
     /// Which groups are open, which the history does not decide.

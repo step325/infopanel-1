@@ -63,7 +63,7 @@ impl Resize {
     /// Gives the item the size the pointer asks for, always starting from how it was.
     pub(crate) fn follow(&self, session: &mut EditSession, to: Point, now: Instant) {
         let item = self.resized(to);
-        session.change(Some(now), |tree, _| {
+        session.follow(now, |tree, _| {
             if let Some(node) = tree.find_mut(self.id) {
                 node.item = item;
             }

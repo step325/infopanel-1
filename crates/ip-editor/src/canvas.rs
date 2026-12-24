@@ -9,11 +9,12 @@ use std::time::Instant;
 use crate::session::EditSession;
 
 impl EditSession {
-    /// Moves the selected items that are visible and not locked. Movements closer than
-    /// 400 ms, or of the same drag, are one step.
+    /// Moves the selected items that are visible and not locked: between
+    /// [`EditSession::begin_drag`] and [`EditSession::end_drag`] it is a movement of the
+    /// drag. Movements closer than 400 ms, or of the same drag, are one step.
     pub fn move_selected(&mut self, dx: i32, dy: i32, now: Instant) {
         let selected = self.selected_ids();
-        self.change(Some(now), |tree, _| {
+        self.follow(now, |tree, _| {
             for id in selected {
                 let Some(node) = tree.find_mut(id) else {
                     continue;

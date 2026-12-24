@@ -60,7 +60,7 @@ type Drop = (
 #[test]
 fn rows_dragged_in_the_list_follow_the_rules_of_the_original() {
     const LIST: &str = "a G[b c] L![d e] H[] f";
-    let cases: [Drop; 13] = [
+    let cases: [Drop; 14] = [
         ("a", Some("G"), None, Some("G[b c a*] L![d e] H[] f")),
         ("a,f", Some("H"), None, Some("G[b c] L![d e] H[a* f*]")),
         ("f", None, Some(0), Some("f* a G[b c] L![d e] H[]")),
@@ -69,6 +69,7 @@ fn rows_dragged_in_the_list_follow_the_rules_of_the_original() {
         ("b", None, Some(0), Some("b* a G[c] L![d e] H[] f")),
         ("e", Some("L"), Some(0), Some("a G[b c] L![e* d] H[] f")),
         ("d", None, Some(0), None),
+        ("d", Some("L"), None, None),
         ("a", Some("L"), None, None),
         ("a", Some("L"), Some(1), None),
         ("G", Some("H"), None, None),

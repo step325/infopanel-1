@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use common::saved::{idle, list, one, opened, rules, setup};
 use common::{item, tree};
-use ip_editor::{AutosaveRules, AutosaveState};
+use ip_editor::{AutosaveRules, AutosaveState, EditorError};
 
 #[test]
 fn the_copy_is_written_after_the_idle_time_when_enabled() {
@@ -56,7 +56,7 @@ fn saving_removes_the_copy() {
     editor.save(&store, &list()).unwrap();
     assert_eq!(editor.autosave_state(), AutosaveState::Idle);
     assert!(!store.dir().autosave_items(&one().guid).exists());
-    assert!(!opened(&store).offers_restore(&store));
+    assert!(!opened(&store).offers_restore(&store).unwrap());
 }
 
 #[test]
@@ -66,8 +66,8 @@ fn a_copy_left_behind_is_offered_once_and_restored() {
     editor.add_item(item("b", false));
     assert!(idle(&mut editor, &store, rules(true)));
     let mut again = opened(&store);
-    assert!(again.offers_restore(&store));
-    assert!(!again.offers_restore(&store), "asked once");
+    assert!(again.offers_restore(&store).unwrap());
+    assert!(!again.offers_restore(&store).unwrap(), "asked once");
     assert!(again.restore_autosave(&store).unwrap());
     assert_eq!(tree(&again), "a b");
     assert!(again.is_dirty() && !again.can_undo());
@@ -83,14 +83,38 @@ fn a_copy_can_be_discarded_and_an_empty_one_is_not_offered() {
     editor.add_item(item("b", false));
     assert!(idle(&mut editor, &store, rules(true)));
     editor.discard_autosave(&store).unwrap();
-    assert!(!copy.exists() && !opened(&store).offers_restore(&store));
+    assert!(!copy.exists() && !opened(&store).offers_restore(&store).unwrap());
     editor.delete_item(editor.nodes()[0].id());
     editor.delete_item(editor.nodes()[0].id());
     assert!(idle(&mut editor, &store, rules(true)));
     let mut again = opened(&store);
-    assert!(!again.offers_restore(&store));
+    assert!(!again.offers_restore(&store).unwrap());
     assert!(!again.restore_autosave(&store).unwrap());
     assert_eq!(tree(&again), "a");
+}
+
+#[test]
+fn a_copy_that_cannot_be_read_is_an_error_not_an_absence() {
+    let (_folder, store) = setup();
+    let copy = store.dir().autosave_items(&one().guid);
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::write(&copy, "broken").unwrap();
+    let mut editor = opened(&store);
+    let offered = editor.offers_restore(&store);
+    assert!(matches!(offered, Err(EditorError::DamagedCopy { .. })));
+    assert!(!editor.offers_restore(&store).unwrap(), "told once");
+    let restored = editor.restore_autosave(&store);
+    assert!(matches!(restored, Err(EditorError::DamagedCopy { .. })));
+    assert_eq!(tree(&editor), "a");
+    assert!(copy.is_file(), "left for the user");
+    // A folder in its place: the disk answers, but not with the file.
+    std::fs::remove_file(&copy).unwrap();
+    std::fs::create_dir(&copy).unwrap();
+    let mut other = opened(&store);
+    for _ in 0..2 {
+        let offered = other.offers_restore(&store);
+        assert!(matches!(offered, Err(EditorError::Store(_))), "asked again");
+    }
 }
 
 #[test]

@@ -55,7 +55,7 @@ impl Drag {
         let selected = session.selected_ids();
         let offsets = &self.offsets;
         self.moved = true;
-        session.change(Some(now), |tree, _| {
+        session.follow(now, |tree, _| {
             for &(id, dx, dy) in offsets {
                 let free = |node: &&Node| !node.is_locked() && !node.is_hidden();
                 if !selected.contains(&id) || tree.find(id).filter(free).is_none() {

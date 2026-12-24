@@ -61,10 +61,19 @@ impl EditSession {
     }
 
     /// Goes back to the file, forgetting the history and the automatic copy.
-    pub fn reload(&mut self, store: &Store) -> Result<(), EditorError> {
-        let (list, _) = read(store, &self.profile.guid)?;
+    ///
+    /// On [`Opened::Restored`] what was read is older than what had been saved, so the
+    /// copy is kept and offered again: the interface has to tell the user and ask
+    /// [`EditSession::offers_restore`] before anything else is changed.
+    pub fn reload(&mut self, store: &Store) -> Result<Opened, EditorError> {
+        let (list, opened) = read(store, &self.profile.guid)?;
         self.replace_list(list);
         self.settle();
-        self.discard_autosave(store)
+        if matches!(opened, Opened::Restored { .. }) {
+            self.offer_again();
+        } else {
+            self.discard_autosave(store)?;
+        }
+        Ok(opened)
     }
 }

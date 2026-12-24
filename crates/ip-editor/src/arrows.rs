@@ -48,8 +48,11 @@ impl MoveStep {
 
 impl EditSession {
     /// Moves the selected items with an arrow. Locked items stay, unlike in the
-    /// original.
+    /// original. A drag under way ends first.
     pub fn nudge(&mut self, arrow: Arrow, step: MoveStep, now: Instant) {
+        if self.in_gesture() {
+            self.finish_gesture();
+        }
         let by = step.pixels();
         let (dx, dy) = match arrow {
             Arrow::Up => (0, -by),

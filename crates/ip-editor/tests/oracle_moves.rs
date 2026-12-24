@@ -78,14 +78,7 @@ fn the_arrows_and_delete_do_what_the_keys_of_the_overlay_do() {
             _ => EditKey::Delete,
         };
         session.key(key, step(row[2]), Instant::now());
-        let found = dump(&session);
-        // After a delete the crate, like the program's own list, passes the selection to
-        // a neighbour: what is left is compared.
-        if key == EditKey::Delete {
-            assert_eq!(found.replace('*', ""), row[4].replace('*', ""), "{row:?}");
-        } else {
-            assert_eq!(found, row[4], "{row:?}");
-        }
+        assert_eq!(dump(&session), row[4], "{row:?}");
     }
     assert_eq!(table.lines().count(), 135);
 }

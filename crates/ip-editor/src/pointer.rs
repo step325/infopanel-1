@@ -6,6 +6,8 @@ mod press;
 
 use std::time::Instant;
 
+use ip_model::Guid;
+
 use crate::arrows::MoveStep;
 use crate::drag::Drag;
 use crate::geometry::{Measure, Point};
@@ -13,7 +15,10 @@ use crate::node::ItemId;
 use crate::resize::{Handle, Resize};
 use crate::session::EditSession;
 
-/// Which canvas the pointer is on.
+/// Which canvas the pointer is on. The rule decided for the editor, "the left click
+/// selects, the middle button keeps working as in the original", is read here one surface
+/// at a time, which the owner has still to confirm: the original has the middle button on
+/// the overlay only, and there its left button does not select.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
     /// The window on the desktop, with the rules of the Windows program: the middle
@@ -78,10 +83,16 @@ enum Gesture {
 }
 
 /// The state of the pointer on one canvas.
+///
+/// A gesture belongs to the session it began on: before showing another profile the
+/// interface calls [`Pointer::release`] on the one it leaves. Called with another
+/// session, the gesture is dropped and that session is not touched.
 #[derive(Debug)]
 pub struct Pointer {
     surface: Surface,
     gesture: Option<Gesture>,
+    /// The profile of the session the gesture is on.
+    on: Guid,
 }
 
 impl Pointer {
@@ -90,7 +101,13 @@ impl Pointer {
         Self {
             surface,
             gesture: None,
+            on: Guid::default(),
         }
+    }
+
+    /// Whether the session is still in the gesture that was begun on it.
+    fn holds(&self, session: &EditSession) -> bool {
+        session.profile().guid == self.on && session.in_gesture()
     }
 
     /// Whether items follow the pointer.
@@ -98,9 +115,9 @@ impl Pointer {
         self.gesture.is_some()
     }
 
-    /// The pointer moved. A gesture whose items were deleted or undone is over.
+    /// The pointer moved. A gesture whose items were deleted, edited or undone is over.
     pub fn moved(&mut self, session: &mut EditSession, stage: &Stage, to: Point, held: Modifiers) {
-        if !session.in_gesture() {
+        if !self.holds(session) {
             self.gesture = None;
         }
         match &mut self.gesture {
@@ -114,7 +131,8 @@ impl Pointer {
 
     /// The button was let go, or the capture of the mouse was lost.
     pub fn release(&mut self, session: &mut EditSession, stage: &Stage) {
-        match self.gesture.take() {
+        let held = self.holds(session);
+        match self.gesture.take().filter(|_| held) {
             Some(Gesture::Drag(_)) => session.end_drag(stage.measure),
             Some(Gesture::Resize(_)) => session.finish_gesture(),
             None => {}
@@ -124,7 +142,7 @@ impl Pointer {
     /// The group a drag under way would enter, to be highlighted.
     pub fn drop_target(&self, session: &EditSession, stage: &Stage) -> Option<ItemId> {
         match &self.gesture {
-            Some(Gesture::Drag(drag)) if drag.moved && session.in_gesture() => {
+            Some(Gesture::Drag(drag)) if drag.moved && self.holds(session) => {
                 session.drop_target(stage.measure)
             }
             _ => None,

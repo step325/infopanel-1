@@ -125,27 +125,51 @@ impl EditSession {
     }
 
     /// The copy left on disk, if it holds any item.
-    fn left_behind(&self, store: &Store) -> Option<DisplayItems> {
-        let bytes = std::fs::read(self.copy_path(store)).ok()?;
-        let list = read_display_items(&bytes).ok()?;
-        (!list.items.is_empty()).then_some(list)
+    fn left_behind(&self, store: &Store) -> Result<Option<DisplayItems>, EditorError> {
+        let path = self.copy_path(store);
+        let bytes = match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(source) if source.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(source) => {
+                let action = "read";
+                return Err(StoreError::Io {
+                    action,
+                    path,
+                    source,
+                }
+                .into());
+            }
+        };
+        let list = read_display_items(&bytes)
+            .map_err(|source| EditorError::DamagedCopy { path, source })?;
+        Ok((!list.items.is_empty()).then_some(list))
     }
 
     /// Whether to ask the user to restore a copy: once for a session, and not over
-    /// changes already in memory.
-    pub fn offers_restore(&mut self, store: &Store) -> bool {
+    /// changes already in memory. A damaged copy is an error, given once too; after a
+    /// failure of the disk the question can be asked again.
+    pub fn offers_restore(&mut self, store: &Store) -> Result<bool, EditorError> {
         if self.autosave.offered {
-            return false;
+            return Ok(false);
         }
-        let found = !self.dirty && self.left_behind(store).is_some();
-        self.autosave.offered = found || self.dirty;
-        found
+        if self.dirty {
+            self.autosave.offered = true;
+            return Ok(false);
+        }
+        let found = self.left_behind(store);
+        self.autosave.offered = matches!(found, Ok(Some(_)) | Err(EditorError::DamagedCopy { .. }));
+        Ok(found?.is_some())
+    }
+
+    /// Lets [`EditSession::offers_restore`] ask once more.
+    pub(crate) fn offer_again(&mut self) {
+        self.autosave.offered = false;
     }
 
     /// Takes the copy in the place of the list, as an unsaved change without history;
     /// false if there is nothing to take.
     pub fn restore_autosave(&mut self, store: &Store) -> Result<bool, EditorError> {
-        let Some(list) = self.left_behind(store) else {
+        let Some(list) = self.left_behind(store)? else {
             return Ok(false);
         };
         self.replace_list(list);

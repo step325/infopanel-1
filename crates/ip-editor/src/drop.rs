@@ -28,7 +28,8 @@ impl DropAt {
 
 impl EditSession {
     /// Whether the rows can be let go there: nothing leaves or enters a locked group,
-    /// which can only be reordered, and a group goes alone and only to the top level.
+    /// which can only be reordered between its rows, not by a drop on its own row, and a
+    /// group goes alone and only to the top level.
     pub fn can_drop(&self, ids: &[ItemId], at: DropAt) -> bool {
         let moving = self.roots_of(ids);
         let target = at.list();
@@ -44,7 +45,9 @@ impl EditSession {
             return alone && target.is_none();
         }
         if moving.iter().any(|id| parent(*id).is_some_and(locked)) {
-            return moving.iter().all(|id| parent(*id) == target);
+            // On the row of the group the original sees the list around it.
+            let between = matches!(at, DropAt::Position { .. });
+            return between && moving.iter().all(|id| parent(*id) == target);
         }
         !target.is_some_and(locked)
     }

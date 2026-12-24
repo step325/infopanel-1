@@ -18,6 +18,7 @@ impl Pointer {
         held: Modifiers,
     ) -> Pressed {
         self.release(session, stage);
+        self.on = session.profile().guid;
         match (self.surface, button) {
             (Surface::Overlay, Button::Middle) => choose(session, stage, at, held),
             (Surface::Overlay, Button::Left) => self.press_overlay(session, stage, at),
