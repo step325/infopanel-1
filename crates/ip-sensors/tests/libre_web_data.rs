@@ -32,7 +32,9 @@ fn expected() -> Vec<(String, String, String, f64)> {
         ("/ram/data/1", "Data", "GB", 19.25),
         ("/gpu-nvidia/0/smalldata/1", "SmallData", "", 2048.5),
         ("/gpu-nvidia/0/smalldata/3", "SmallData", "", 0.5),
-        ("/nvme/0/data/22", "Data", "GB", 20000.25),
+        // Data Read and Data Written: that build counts them in whole GiB.
+        ("/nvme/0/data/21", "Data", "GB", 1234.0),
+        ("/nvme/0/data/22", "Data", "GB", 20000.0),
         // The space of a disk is in decimal gigabytes in that build: observed with its
         // converter.
         ("/nvme/0/data/31", "Data", "GB", 250.0),

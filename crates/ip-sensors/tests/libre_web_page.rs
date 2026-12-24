@@ -6,7 +6,7 @@
 mod samples;
 
 use ip_sensors::Value;
-use ip_sensors::libre::web::WebPage;
+use ip_sensors::libre::web::{WebError, WebPage};
 use samples::{CURRENT, readings};
 
 /// The identifiers the profiles save, in the order of the C# lists: by hardware type, then
@@ -118,6 +118,28 @@ fn a_computer_with_no_sensors_is_an_empty_list() {
         assert!(catalog.hardware.is_empty() && catalog.sensors.is_empty());
         assert!(readings.is_empty());
     }
+}
+
+/// Open Hardware Monitor serves the same file with the same icon and no identifiers: what
+/// is under the computer is not nothing.
+#[test]
+fn a_computer_with_only_unrecognised_nodes_is_not_an_empty_list() {
+    let body = r#"{"Children":[{"Text":"PC","ImageURL":"images_icon/computer.png",
+        "Children":[{"Text":"CPU","ImageURL":"images_icon/cpu.png",
+        "Children":[{"Text":"Load","Value":"1 %"}]}]}]}"#;
+
+    assert!(matches!(WebPage::parse(body), Err(WebError::Format(_))));
+}
+
+#[test]
+fn recognised_hardware_without_sensors_is_an_empty_list() {
+    let body = r#"{"Children":[{"ImageURL":"images_icon/computer.png",
+        "Children":[{"HardwareId":"/ram","ImageURL":"images_icon/ram.png"}]}]}"#;
+
+    let (catalog, readings) = WebPage::parse(body).unwrap().into_readings(1);
+
+    assert_eq!(catalog.hardware.len(), 1);
+    assert!(readings.is_empty());
 }
 
 #[test]

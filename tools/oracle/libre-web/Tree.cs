@@ -49,7 +49,11 @@ internal static class Tree
         var nic = Hardware(root, HardwareType.Network, "Ethernet", "nic", "{8A1F-guid}");
         Sensors(nic, units, SensorType.Data, giga, (2, "Data Uploaded", 0.00048828125f * giga));
         var disk = Hardware(root, HardwareType.Storage, "Demo SSD", "nvme", "0");
-        Sensors(disk, units, SensorType.Data, giga, (22, "Data Written", 20000.25f * giga));
+        // 0.9.7-pre742 counts what was read and written in whole GiB; a build in bytes
+        // keeps the fraction.
+        Sensors(disk, units, SensorType.Data, giga,
+            (21, "Data Read", units.ByteData ? 1234.75f * giga : 1234),
+            (22, "Data Written", units.ByteData ? 20000.25f * giga : 20000));
         // Decimal gigabytes: the minimum and the maximum are 10^9 bytes away.
         Sensors(disk, units, SensorType.Data, units.ByteData ? 1e9f : 1,
             (31, "Free Space", Space(units, 250_000_000_000)),

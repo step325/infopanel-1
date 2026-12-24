@@ -39,7 +39,9 @@ impl WebPage {
         let mut root: Node =
             serde_json::from_str(body).map_err(|_| WebError::Format("it is not its JSON"))?;
         let version = root.version.take();
-        let computer = root.children.iter().any(|c| c.image == COMPUTER_ICON);
+        let computer = root.children.iter().find(|c| c.image == COMPUTER_ICON);
+        // Whether the node of the computer has nothing under it, if it is there.
+        let bare = computer.map(|c| c.children.is_empty());
         let mut page = Self {
             version: version.map(|v| v.chars().take(VERSION_WIDTH).collect()),
             ..Self::default()
@@ -48,8 +50,10 @@ impl WebPage {
             page.take(child, None)?;
         }
         // Not every release declares a version, and with every category of hardware switched
-        // off there are no sensors: the node of the computer or a sensor tells the tree.
-        if !computer && page.sensors.is_empty() {
+        // off there are no sensors. Open Hardware Monitor serves the same node of the
+        // computer without identifiers: without sensors, nothing unknown may be under it.
+        let known_empty = bare.is_some_and(|bare| bare || !page.hardware.is_empty());
+        if page.sensors.is_empty() && !known_empty {
             return Err(WebError::Format("there is no tree of sensors"));
         }
         if page.in_bytes {

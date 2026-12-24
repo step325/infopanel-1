@@ -10,7 +10,9 @@ use common::monitor::{LOCAL, now};
 use common::sample::{Temp, holds};
 use common::{SAMPLE, block, name_group, pc, row};
 use ip_sensors::SensorStore;
-use ip_sensors::hwinfo::{CodePage, FakeSource, Monitor, Sample, SampleError, parse, save_sample};
+use ip_sensors::hwinfo::{
+    CodePage, FakeSource, Monitor, Sample, SampleError, Uncleaned, parse, save_sample,
+};
 
 #[test]
 fn a_saved_sample_reads_back_with_code_page_and_remotes() {
@@ -19,7 +21,7 @@ fn a_saved_sample_reads_back_with_code_page_and_remotes() {
     source.set(LOCAL, pc("System: X", 1.0));
     source.set(1, pc("System: Y", 2.0));
 
-    let report = save_sample(&mut source, &file.0).unwrap();
+    let report = save_sample(&mut source, &file.0, Uncleaned::Drop).unwrap();
     let sample = Sample::load(&file.0).unwrap();
 
     assert_eq!(report.connections, [LOCAL, 1]);
@@ -48,7 +50,7 @@ fn computer_names_and_serial_numbers_are_masked_everywhere() {
     let mut source = FakeSource::new().with_private_name("OFFICE-PC");
     source.set(LOCAL, bytes.clone());
 
-    save_sample(&mut source, &file.0).unwrap();
+    save_sample(&mut source, &file.0, Uncleaned::Drop).unwrap();
     let saved = Sample::load(&file.0).unwrap().memories.remove(0).1;
 
     // Windows gives the computer name in upper case; other texts may not.
@@ -67,7 +69,7 @@ fn ordinary_parentheses_and_brackets_stay() {
     let mut source = FakeSource::new();
     source.set(LOCAL, pc(name, 1.0));
 
-    save_sample(&mut source, &file.0).unwrap();
+    save_sample(&mut source, &file.0, Uncleaned::Drop).unwrap();
 
     let saved = Sample::load(&file.0).unwrap().memories.remove(0).1;
     assert_eq!(saved, pc(name, 1.0));
@@ -84,30 +86,36 @@ fn brackets_chosen_by_the_user_and_the_header_are_left_alone() {
     let mut source = FakeSource::new().with_private_name("HWiS");
     source.set(LOCAL, bytes.clone());
 
-    save_sample(&mut source, &file.0).unwrap();
+    save_sample(&mut source, &file.0, Uncleaned::Drop).unwrap();
 
     let saved = Sample::load(&file.0).unwrap().memories.remove(0).1;
     assert_eq!(saved, bytes);
 }
 
 #[test]
-fn memory_that_cannot_be_understood_is_saved_as_it_is() {
+fn memory_that_cannot_be_understood_is_cut_unless_asked_for() {
     let file = Temp::new("raw");
+    let junk = b"not HWiNFO at all, and longer than a header of 44 bytes".to_vec();
     let mut source = FakeSource::new();
-    source.set(LOCAL, b"not HWiNFO at all".to_vec());
+    source.set(LOCAL, junk.clone());
 
-    let report = save_sample(&mut source, &file.0).unwrap();
+    for (uncleaned, len) in [
+        (Uncleaned::Drop, common::HEADER),
+        (Uncleaned::Keep, junk.len()),
+    ] {
+        let report = save_sample(&mut source, &file.0, uncleaned).unwrap();
 
-    assert_eq!(report.not_cleaned, [LOCAL]);
-    let sample = Sample::load(&file.0).unwrap();
-    assert_eq!(sample.memories, [(LOCAL, b"not HWiNFO at all".to_vec())]);
+        assert_eq!(report.not_cleaned, [LOCAL]);
+        let sample = Sample::load(&file.0).unwrap();
+        assert_eq!(sample.memories, [(LOCAL, junk[..len].to_vec())]);
+    }
 }
 
 #[test]
 fn without_hwinfo_there_is_nothing_to_save() {
     let file = Temp::new("none");
 
-    let result = save_sample(&mut FakeSource::new(), &file.0);
+    let result = save_sample(&mut FakeSource::new(), &file.0, Uncleaned::Drop);
 
     assert!(matches!(result, Err(SampleError::Open(_))));
     assert!(!file.0.exists());
@@ -118,7 +126,7 @@ fn damaged_files_are_errors() {
     let file = Temp::new("damaged");
     let mut source = FakeSource::new();
     source.set(LOCAL, pc("a", 1.0));
-    save_sample(&mut source, &file.0).unwrap();
+    save_sample(&mut source, &file.0, Uncleaned::Drop).unwrap();
     let good = std::fs::read(&file.0).unwrap();
     let mut huge = good.clone();
     huge[20..24].copy_from_slice(&u32::MAX.to_le_bytes());
@@ -144,7 +152,7 @@ fn the_oracle_block_survives_cleaning_and_replays_through_the_monitor() {
     let file = Temp::new("oracle");
     let mut source = FakeSource::new();
     source.set(LOCAL, SAMPLE.to_vec());
-    save_sample(&mut source, &file.0).unwrap();
+    save_sample(&mut source, &file.0, Uncleaned::Drop).unwrap();
     let store = Arc::new(SensorStore::new());
     let replay = Sample::load(&file.0).unwrap().source();
 

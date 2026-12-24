@@ -15,6 +15,8 @@ const GIGA: f32 = 1_073_741_824.0;
 const DECIMAL_GIGA: f32 = 1_000_000_000.0;
 /// `Free Space` and `Total Space` of a disk, in `StorageDevice.cs`.
 const DISK_SPACE: [i32; 2] = [31, 32];
+/// `Data Read` and `Data Written` of a disk: whole GiB in that build.
+const DISK_COUNTERS: [i32; 2] = [21, 22];
 
 /// Whether this `Data` sensor, on this type of hardware, can only come from a build that
 /// counts bytes: a GPU had none before, and the texts no longer match the numbers.
@@ -53,7 +55,11 @@ pub(super) fn restore(sensors: &mut [(LibreSensor, [Option<f32>; 3])], hardware:
             (false, true) => DECIMAL_GIGA,
             (false, false) => GIGA,
         };
-        *numbers = numbers.map(|n| n.map(|n| n / unit));
+        let whole = disk && DISK_COUNTERS.contains(&sensor.index);
+        *numbers = numbers.map(|n| {
+            let n = n.map(|n| n / unit);
+            if whole { n.map(f32::trunc) } else { n }
+        });
     }
 }
 
