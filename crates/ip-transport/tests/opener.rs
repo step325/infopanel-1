@@ -4,8 +4,9 @@
 use std::time::Duration;
 
 use ip_transport::{
-    DeviceInfo, DeviceOpener, FakeClock, FakeDevice, FakeOpener, Opening, Operation, OutEndpoint,
-    ReportId, SerialSettings, Timeout, TransportError, TransportKind,
+    BulkTransport, DeviceInfo, DeviceOpener, FakeClock, FakeDevice, FakeOpener, InEndpoint,
+    Opening, Operation, OutEndpoint, ReportId, SerialSettings, Timeout, TransportError,
+    TransportKind,
 };
 
 const SHORT: Timeout = Timeout::from_millis(100);
@@ -112,4 +113,60 @@ fn an_opening_can_fail_and_be_tried_again() {
     panel.reconnect();
     assert_eq!(open(&device), None);
     assert_eq!(handle.openings().len(), 7);
+}
+
+fn bulk(opener: &mut FakeOpener) -> Result<Box<dyn BulkTransport>, TransportError> {
+    let device = info(TransportKind::Bulk, "usb-1");
+    opener.open_bulk(&device, 0, SHORT)
+}
+
+// A real handle dies with its device: the driver has to open again.
+#[test]
+fn a_channel_opened_before_unplugging_stays_dead() {
+    let panel = FakeDevice::new();
+    let mut opener = FakeOpener::new();
+    opener.set_device("usb-1", panel.clone());
+    let mut old = bulk(&mut opener).ok().unwrap();
+    let (out, gone) = (OutEndpoint::new(0x01), Err(TransportError::Disconnected));
+    panel.disconnect();
+    assert_eq!(old.write(out, &[1], SHORT), gone);
+    panel.reconnect();
+    assert_eq!(old.write(out, &[1], SHORT), gone);
+    assert_eq!(old.drain(InEndpoint::new(0x81)).map(|_| ()), gone);
+    let mut new = bulk(&mut opener).ok().unwrap();
+    assert_eq!(new.write(out, &[1], SHORT), Ok(()));
+    // Closing the dead handle leaves the new one its input.
+    panel.push_read(&[1; 2]);
+    let endpoint = InEndpoint::new(0x81);
+    assert_eq!(new.read(endpoint, &mut [0; 1], SHORT), Ok(1));
+    drop(old);
+    assert_eq!(new.read(endpoint, &mut [0; 1], SHORT), Ok(1));
+    // An unplugging met during a transfer kills the channel too.
+    panel.fail_write(0, TransportError::Disconnected);
+    assert_eq!(new.write(out, &[1], SHORT), gone);
+    panel.reconnect();
+    assert_eq!(new.write(out, &[1], SHORT), gone);
+}
+
+// LY1 always reads 511 bytes (`ThermalrightPanelDeviceTask.cs:1280`): the last
+// byte of the old answer must not be the answer after a restart.
+#[test]
+fn the_rest_of_a_transfer_does_not_outlive_its_channel() {
+    let panel = FakeDevice::new();
+    let mut opener = FakeOpener::new();
+    opener.set_device("usb-1", panel.clone());
+    let (endpoint, mut buffer) = (InEndpoint::new(0x81), [0; 511]);
+    let silent = Err(TransportError::Timeout { transferred: 0 });
+    let mut first = bulk(&mut opener).ok().unwrap();
+    panel.push_read(&[1; 512]);
+    assert_eq!(first.read(endpoint, &mut buffer, SHORT), Ok(511));
+    drop(first);
+    let mut second = bulk(&mut opener).ok().unwrap();
+    assert_eq!(second.read(endpoint, &mut buffer, SHORT), silent);
+    panel.push_read(&[1; 512]);
+    assert_eq!(second.read(endpoint, &mut buffer, SHORT), Ok(511));
+    panel.disconnect();
+    panel.reconnect();
+    let mut third = bulk(&mut opener).ok().unwrap();
+    assert_eq!(third.read(endpoint, &mut buffer, SHORT), silent);
 }

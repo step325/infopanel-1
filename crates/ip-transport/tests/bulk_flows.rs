@@ -7,8 +7,8 @@
 use std::time::Duration;
 
 use ip_transport::{
-    BulkRead, BulkTransport, BulkWrite, FakeClock, FakeDevice, InEndpoint, Operation, OutEndpoint,
-    Timeout, TransportError,
+    BulkRead, BulkTransport, BulkWrite, Clock, FakeClock, FakeDevice, InEndpoint, Operation,
+    OutEndpoint, Timeout, TransportError,
 };
 
 const OUT: OutEndpoint = OutEndpoint::new(0x02);
@@ -54,6 +54,11 @@ fn drain_keeps_errors_to_itself_unless_the_device_is_gone() {
     device.push_read(&[2]);
     assert_eq!(device.drain(IN), Ok(1));
     assert_eq!(device.remaining_replies(), 1);
+    // What a read moved before its deadline is lost, so it is counted.
+    let mut slow = FakeDevice::new();
+    slow.push_read(&[1, 2, 3]);
+    slow.push_read_error(TransportError::Timeout { transferred: 5 });
+    assert_eq!(slow.drain(IN), Ok(8));
     device.disconnect();
     assert_eq!(device.drain(IN), Err(TransportError::Disconnected));
 }
@@ -81,7 +86,8 @@ fn exchange(
 // (`ThermalrightPanelDeviceTask.cs:1490-1498`).
 #[test]
 fn a_pending_read_is_posted_before_the_write() {
-    let mut device = FakeDevice::with_clock(FakeClock::new());
+    let clock = FakeClock::new();
+    let mut device = FakeDevice::with_clock(clock.clone());
     device.push_read(&[3]);
     let lead = Duration::from_millis(50);
     assert_eq!(exchange(&mut device, &mut [0; 16], lead), Ok(Ok(1)));
@@ -95,6 +101,12 @@ fn a_pending_read_is_posted_before_the_write() {
     };
     assert_eq!(device.operations(), vec![posted, written]);
     assert_eq!(device.records()[1].at, lead);
+    // Its deadline runs from the posting, as `Read(..., 10000)` of
+    // `:1492` does while the C# waits: the lead is not added to it.
+    let silent = Ok(Err(TransportError::Timeout { transferred: 0 }));
+    let posted_at = clock.now();
+    assert_eq!(exchange(&mut device, &mut [0; 16], lead), silent);
+    assert_eq!(clock.now() - posted_at, SHORT.as_duration());
 }
 
 // LY, LY1 and Ali post the read together with the init write

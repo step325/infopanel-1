@@ -6,6 +6,7 @@ mod device;
 mod enumerator;
 mod hid;
 mod journal;
+mod lifecycle;
 mod opener;
 mod scsi;
 mod serial;

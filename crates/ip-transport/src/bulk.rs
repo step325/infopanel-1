@@ -30,7 +30,8 @@ pub struct BulkRead<'a> {
     pub endpoint: InEndpoint,
     /// Where the answer goes.
     pub buffer: &'a mut [u8],
-    /// Deadline of the read.
+    /// Deadline of the read, counted from the moment it is posted: it runs
+    /// during [`BulkRead::lead`] too.
     pub timeout: Timeout,
     /// How long the read is left waiting before the write is sent; zero to
     /// send it at once (Ali waits 50 ms).
@@ -61,7 +62,8 @@ pub trait BulkTransport: Send {
     /// is filled and the rest comes first in the next reads of the endpoint,
     /// as WinUSB does by default (deduced from its documentation). So an
     /// implementation reads into its own buffer, a multiple of the packet
-    /// size, and hands out what fits.
+    /// size, and hands out what fits. What it has not handed out belongs to
+    /// that endpoint and is lost when the transport is dropped.
     ///
     /// [`TransportError::Stalled`], here and on writes, halts the endpoint
     /// until [`BulkTransport::clear_halt`].
@@ -107,8 +109,9 @@ pub trait BulkTransport: Send {
 
     /// Throws away what the device has already sent, as `ReadFlush` of
     /// LibUsbDotNet: reads of 64 bytes with 10 ms until one fails, 129 at most;
-    /// an empty read does not stop it. Returns the bytes discarded. The only
-    /// error is [`TransportError::Disconnected`].
+    /// an empty read does not stop it. Returns the bytes discarded, those of a
+    /// read that expired half way included. The only error is
+    /// [`TransportError::Disconnected`].
     fn drain(&mut self, endpoint: InEndpoint) -> Result<usize, TransportError> {
         let mut buffer = [0; DRAIN_BUFFER];
         let mut discarded = 0;
@@ -116,6 +119,10 @@ pub trait BulkTransport: Send {
             match self.read(endpoint, &mut buffer, DRAIN_TIMEOUT) {
                 Ok(length) => discarded += length,
                 Err(TransportError::Disconnected) => return Err(TransportError::Disconnected),
+                Err(TransportError::Timeout { transferred }) => {
+                    discarded += transferred;
+                    break;
+                }
                 Err(_) => break,
             }
         }

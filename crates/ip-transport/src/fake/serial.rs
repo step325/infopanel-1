@@ -1,5 +1,7 @@
 //! The fake as a serial port. Each prepared reply is one arrival of bytes: a
 //! read takes from one only, and the next has not arrived until it is used up.
+//! Once a read has taken part of an arrival, the rest is in the buffer of the
+//! port: discarding the input, closing and unplugging lose it.
 
 use super::{FakeDevice, Operation};
 use crate::{SerialSettings, SerialTransport, Timeout, TransportError};
@@ -31,7 +33,7 @@ impl SerialTransport for FakeDevice {
         let mut state = self.state();
         let reply = state.reply(Operation::SerialRead { capacity }, timeout)?;
         if reply.data.is_empty() {
-            return state.silence(timeout);
+            return state.silence(timeout.as_duration());
         }
         Ok(state.hand_out(buffer, reply))
     }
@@ -44,9 +46,13 @@ impl SerialTransport for FakeDevice {
         Ok(next.map_or(0, |reply| reply.data.len()))
     }
 
-    /// The prepared replies stay: they stand for what the device sends later.
+    /// Drops the end of an arrival read in part. The replies no read has
+    /// started stay: they stand for what the device sends later.
     fn discard_input(&mut self, timeout: Timeout) -> Result<(), TransportError> {
-        self.state().control(Operation::DiscardInput, timeout)
+        let mut state = self.state();
+        state.control(Operation::DiscardInput, timeout)?;
+        state.drop_arrived();
+        Ok(())
     }
 
     fn discard_output(&mut self, timeout: Timeout) -> Result<(), TransportError> {

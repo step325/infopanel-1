@@ -13,11 +13,17 @@ use crate::{
 struct Channel {
     state: Arc<Mutex<State>>,
     kind: TransportKind,
+    /// [`State::generation`] at the opening.
+    generation: u64,
 }
 
 impl Drop for Channel {
     fn drop(&mut self) {
-        lock(&self.state).note(Operation::Closed(self.kind), None);
+        let mut state = lock(&self.state);
+        if self.generation == state.generation {
+            state.forget_input(self.kind);
+        }
+        state.note(Operation::Closed(self.kind), None);
     }
 }
 
@@ -30,7 +36,7 @@ impl Drop for Channel {
 pub struct FakeDevice {
     state: Arc<Mutex<State>>,
     /// Set on the handles a [`super::FakeOpener`] gives to the drivers.
-    _channel: Option<Arc<Channel>>,
+    channel: Option<Arc<Channel>>,
 }
 
 impl FakeDevice {
@@ -49,8 +55,12 @@ impl FakeDevice {
         device
     }
 
+    /// The state as seen by this handle.
     pub(super) fn state(&self) -> MutexGuard<'_, State> {
-        lock(&self.state)
+        let mut state = lock(&self.state);
+        let opened = self.channel.as_ref().map(|channel| channel.generation);
+        state.stale = opened.is_some_and(|generation| generation != state.generation);
+        state
     }
 
     /// The handle of an opened channel, apart from that of the test.
@@ -65,10 +75,11 @@ impl FakeDevice {
         let channel = Channel {
             state: Arc::clone(&self.state),
             kind,
+            generation: state.generation,
         };
         Ok(Self {
             state: Arc::clone(&self.state),
-            _channel: Some(Arc::new(channel)),
+            channel: Some(Arc::new(channel)),
         })
     }
 
@@ -80,7 +91,12 @@ impl FakeDevice {
     /// Queues an answer with a HID report number.
     pub fn push_report(&self, id: ReportId, data: &[u8]) {
         let data = data.to_vec();
-        self.state().replies.push_back(Ok(Reply { id, data }));
+        let reply = Reply {
+            id,
+            data,
+            arrived: false,
+        };
+        self.state().replies.push_back(Ok(reply));
     }
 
     /// Makes the next unanswered read fail.
@@ -110,16 +126,15 @@ impl FakeDevice {
         self.state().endpoints = endpoints;
     }
 
-    /// Unplugs the device: every operation fails until [`FakeDevice::reconnect`].
+    /// Unplugs the device: every operation fails until [`FakeDevice::reconnect`],
+    /// and the channels opened so far fail for good.
     pub fn disconnect(&self) {
-        self.state().gone = true;
+        self.state().unplug();
     }
 
-    /// Plugs the device back in, with no endpoint halted.
+    /// Plugs the device back in, with no endpoint halted and no input buffered.
     pub fn reconnect(&self) {
-        let mut state = self.state();
-        state.gone = false;
-        state.halted.clear();
+        self.state().replug();
     }
 
     /// Sets the HID report sizes; longer reports are then refused.

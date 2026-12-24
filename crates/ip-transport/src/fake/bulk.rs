@@ -1,6 +1,8 @@
 //! The fake as a USB interface.
 
-use super::state::fill;
+use std::time::Duration;
+
+use super::state::{State, fill, fill_truncated};
 use super::{FakeDevice, Operation};
 use crate::{
     BulkRead, BulkTransport, BulkWrite, ControlRequest, Endpoint, EndpointInfo, InEndpoint,
@@ -33,11 +35,33 @@ impl FakeDevice {
         &self,
         endpoint: InEndpoint,
         buffer: &mut [u8],
-        timeout: Timeout,
+        wait: Duration,
     ) -> Result<usize, TransportError> {
-        let mut state = self.state();
-        let reply = state.on_endpoint(endpoint.into(), |state| state.answer(timeout))?;
-        Ok(state.hand_out(buffer, reply))
+        self.state().on_endpoint(endpoint.into(), |state| {
+            state.bulk_transfer(endpoint, buffer, wait)
+        })
+    }
+}
+
+impl State {
+    /// One IN transfer: what is left of the previous one of the endpoint comes
+    /// before the prepared replies.
+    fn bulk_transfer(
+        &mut self,
+        endpoint: InEndpoint,
+        buffer: &mut [u8],
+        wait: Duration,
+    ) -> Result<usize, TransportError> {
+        let mut data = match self.bulk_rest.remove(&endpoint) {
+            Some(rest) => rest,
+            None => self.answer(wait)?.data,
+        };
+        let length = fill_truncated(buffer, &data);
+        data.drain(..length);
+        if !data.is_empty() {
+            self.bulk_rest.insert(endpoint, data);
+        }
+        Ok(length)
     }
 }
 
@@ -76,7 +100,7 @@ impl BulkTransport for FakeDevice {
         let capacity = buffer.len();
         let operation = Operation::BulkRead { endpoint, capacity };
         self.state().begin(operation, timeout)?;
-        self.bulk_answer(endpoint, buffer, timeout)
+        self.bulk_answer(endpoint, buffer, timeout.as_duration())
     }
 
     fn control_in(
@@ -124,6 +148,8 @@ impl BulkTransport for FakeDevice {
             clock.advance(read.lead);
         }
         self.write(write.endpoint, write.data, write.timeout)?;
-        Ok(self.bulk_answer(read.endpoint, read.buffer, read.timeout))
+        // The deadline runs from the posting: the lead has used part of it.
+        let wait = read.timeout.as_duration().saturating_sub(read.lead);
+        Ok(self.bulk_answer(read.endpoint, read.buffer, wait))
     }
 }

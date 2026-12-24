@@ -1,7 +1,8 @@
 //! Serial port against the fake.
 
 use ip_transport::{
-    FakeDevice, Operation, SerialSettings, SerialTransport, Timeout, TransportError,
+    DeviceInfo, DeviceOpener, FakeDevice, FakeOpener, Operation, SerialSettings, SerialTransport,
+    Timeout, TransportError, TransportKind,
 };
 
 const SHORT: Timeout = Timeout::from_millis(2000);
@@ -64,4 +65,46 @@ fn a_stream_keeps_what_does_not_fit_the_buffer() {
     assert_eq!(port.bytes_available(SHORT), Ok(7));
     assert_eq!(port.receive(&mut [0; 64], SHORT), Ok(7));
     assert_eq!(port.bytes_available(SHORT), Ok(9));
+}
+
+// `DiscardInBuffer` before each handshake (`JonsboSerialDevice.cs:84`): the end
+// of an old answer must not be read as the new one.
+#[test]
+fn discarding_the_input_drops_what_has_already_arrived() {
+    let mut port = FakeDevice::new();
+    port.push_read(&[1, 2, 3]);
+    port.push_read(&[9]);
+    assert_eq!(port.receive(&mut [0; 1], SHORT), Ok(1));
+    port.discard_input(SHORT).unwrap();
+    let mut buffer = [0; 8];
+    assert_eq!(port.receive(&mut buffer, SHORT), Ok(1));
+    assert_eq!(buffer[0], 9, "the next arrival has not come yet");
+    assert_eq!(port.bytes_available(SHORT), Ok(0));
+}
+
+// A closed port and an unplugged one lose what the system had buffered.
+#[test]
+fn what_has_arrived_does_not_outlive_the_port() {
+    let panel = FakeDevice::new();
+    let mut opener = FakeOpener::new();
+    opener.set_device("com", panel.clone());
+    let info = DeviceInfo::new(TransportKind::Serial, "com", "com");
+    let mut open = || {
+        let settings = SerialSettings::new(115_200);
+        opener.open_serial(&info, &settings, SHORT).ok().unwrap()
+    };
+    panel.push_read(&[1, 2, 3]);
+    let mut first = open();
+    assert_eq!(first.receive(&mut [0; 1], SHORT), Ok(1));
+    drop(first);
+    assert_eq!(open().bytes_available(SHORT), Ok(0));
+    panel.push_read(&[1, 2, 3]);
+    let mut second = open();
+    assert_eq!(second.receive(&mut [0; 1], SHORT), Ok(1));
+    panel.push_read(&[4]);
+    panel.disconnect();
+    panel.reconnect();
+    let mut buffer = [0; 8];
+    assert_eq!(open().receive(&mut buffer, SHORT), Ok(1));
+    assert_eq!(buffer[0], 4);
 }

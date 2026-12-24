@@ -103,6 +103,18 @@ fn a_transfer_longer_than_the_buffer_is_handed_out_in_pieces() {
     let mut buffer = [0; 511];
     assert_eq!(device.read(IN, &mut buffer, SHORT), Ok(511));
     assert_eq!(buffer, [7; 511]);
+    // The rest belongs to its endpoint: no other read gets it.
+    let silent = Err(TransportError::Timeout { transferred: 0 });
+    let other = InEndpoint::new(0x81);
+    assert_eq!(device.read(other, &mut buffer, SHORT), silent);
+    let request = ControlRequest {
+        kind: ControlKind::Vendor,
+        recipient: Recipient::Device,
+        request: 1,
+        value: 0,
+        index: 0,
+    };
+    assert_eq!(device.control_in(request, &mut buffer, SHORT), silent);
     assert_eq!(device.read(IN, &mut buffer, SHORT), Ok(1));
     assert_eq!(buffer[0], 9);
     assert_eq!(device.remaining_replies(), 0);
