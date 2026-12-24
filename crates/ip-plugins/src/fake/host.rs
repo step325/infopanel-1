@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use super::pipe::Reader;
+use super::pipe::{self, Reader};
 use super::process::Life;
 use crate::framing;
 
@@ -82,6 +82,13 @@ impl FakeHost {
         self.notify("OnPluginsLoaded", json!([plugins, containers]));
         self.reply(&request, plugins);
         true
+    }
+
+    /// Stops reading: what the app writes from now on fails, what the host writes still
+    /// arrives.
+    pub fn stop_reading(&mut self) {
+        let (_, nothing) = pipe::one_way(None);
+        self.from_app = BufReader::new(nothing);
     }
 
     /// Closes the pipe and keeps the process alive.

@@ -2,11 +2,13 @@
 //! every call, so after a restart it is the new one.
 
 use std::sync::Arc;
+use std::thread;
+use std::time::Duration;
 
 use super::manager::unknown;
-use super::slot::{Link, Slot};
+use super::slot::{Applied, HostClient, Link, Slot};
 use super::{HostError, HostManager};
-use crate::{ConfigProperty, ConfigValue};
+use crate::{ConfigProperty, ConfigValue, Error, Pending};
 
 /// What a running host consumes.
 #[derive(Debug, Clone, PartialEq)]
@@ -66,7 +68,9 @@ impl HostManager {
     }
 
     /// Changes one setting and gives back all of them, the changed one too: the plugin may
-    /// have refused or corrected it, or changed others.
+    /// have refused or corrected it, or changed others. After a timeout, an answer that still
+    /// comes updates [`settings`](Self::settings) and is told by
+    /// [`HostEvent::Settings`](super::HostEvent).
     pub fn apply_setting(
         &self,
         key: &str,
@@ -76,11 +80,23 @@ impl HostManager {
     ) -> Result<Vec<ConfigProperty>, HostError> {
         let (slot, link) = self.running(key)?;
         let call = link.client.apply_config(plugin_id, property, value)?;
-        let settings = call.wait(self.timings.call)?;
+        let (order, answer) = match call.wait_or_keep(self.timings.call) {
+            Ok(answered) => answered,
+            Err(late) => {
+                store_late(slot, link.client, plugin_id.to_owned(), late)?;
+                return Err(Error::Timeout.into());
+            }
+        };
+        let settings = answer?;
         if settings.is_empty() {
             return Err(HostError::NotConfigurable(plugin_id.to_owned()));
         }
-        slot.store_settings(plugin_id, &settings);
+        slot.store_settings(&Applied {
+            from: &link.client,
+            order,
+            plugin_id,
+            settings: &settings,
+        });
         Ok(settings)
     }
 
@@ -97,4 +113,32 @@ impl HostManager {
                 .collect(),
         })
     }
+}
+
+/// The original waits without a limit and takes the settings of the answer however late
+/// (`PluginHostConnection.cs:186`, `PluginsViewModel.cs:457-478`). The thread ends with the
+/// answer or with the connection.
+fn store_late(
+    slot: Arc<Slot>,
+    from: HostClient,
+    plugin_id: String,
+    call: Pending<Vec<ConfigProperty>>,
+) -> Result<(), HostError> {
+    let work = move || {
+        // Still unanswered after that long, or closed: nothing to keep.
+        let Ok((order, Ok(settings))) = call.wait_or_keep(Duration::MAX) else {
+            return;
+        };
+        if !settings.is_empty() {
+            slot.store_late_settings(&Applied {
+                from: &from,
+                order,
+                plugin_id: &plugin_id,
+                settings: &settings,
+            });
+        }
+    };
+    let name = "plugin-late-answer".to_owned();
+    thread::Builder::new().name(name).spawn(work)?;
+    Ok(())
 }

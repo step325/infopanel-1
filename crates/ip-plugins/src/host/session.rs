@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 
+use super::gate::Gate;
 use super::slot::Slot;
 use super::supervisor::supervise;
 use super::{HostError, HostEvent, HostLauncher, HostSpec, Launched, Timings};
@@ -27,6 +28,10 @@ pub(super) struct Context {
     pub(super) slot: Arc<Slot>,
     pub(super) sender: Sender<Signal>,
     pub(super) signals: Receiver<Signal>,
+    pub(super) gate: Arc<Gate>,
+    /// Disconnects when this thread and its launch threads are gone. Declared after
+    /// `signals`, so that a host still queued there is dropped, and killed, before.
+    pub(super) done: Sender<()>,
 }
 
 /// The manager's handle on a running thread.
@@ -41,6 +46,7 @@ impl Session {
     pub(super) fn start(
         spec: &HostSpec,
         launcher: &Arc<dyn HostLauncher>,
+        gate: &Arc<Gate>,
         timings: Timings,
         events: &Sender<HostEvent>,
         previous: Option<Receiver<()>>,
@@ -55,10 +61,12 @@ impl Session {
             slot: slot.clone(),
             sender: sender.clone(),
             signals,
+            gate: gate.clone(),
+            done: ending,
         };
         thread::Builder::new()
             .name("plugin-host".to_owned())
-            .spawn(move || supervise(&context, previous, ending))?;
+            .spawn(move || supervise(&context, previous))?;
         Ok(Self {
             slot,
             signals: sender,

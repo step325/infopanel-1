@@ -1,0 +1,9 @@
+<Project>
+  <!-- Raises the libraries of the bundled plugins that have known high severity
+       vulnerabilities, without touching the project of the original. build-dotnet.sh
+       imports this after the common targets and stops on NU1903 and NU1904. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'InfoPanel.Extras'">
+    <!-- 10.0.5 comes with OpenWeatherMap.Cache: GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+  </ItemGroup>
+</Project>

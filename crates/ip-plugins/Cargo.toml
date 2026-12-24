@@ -1,6 +1,6 @@
 [package]
 name = "ip-plugins"
-description = "Plugin di InfoPanel: protocollo JSON-RPC e processi dell'host .NET dei plugin."
+description = "Plugin di InfoPanel: protocollo e processi dell'host .NET, file dei plugin e catalogo."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -25,11 +25,16 @@ print_stderr = "deny"
 undocumented_unsafe_blocks = "deny"
 
 [dependencies]
+ip-sensors.workspace = true
 serde.workspace = true
 # `raw_value`: params and results are decoded once their method or request is known, and a
 # `float` of the host is rounded once, straight to `f32`.
 serde_json = { workspace = true, features = ["raw_value"] }
 thiserror.workspace = true
+# HTTPS of the plugin catalogue with the TLS of the system: SChannel on Windows, OpenSSL
+# elsewhere. No TLS code to build.
+ureq = { workspace = true, features = ["native-tls-no-default"] }
+zip.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [
@@ -39,6 +44,7 @@ windows-sys = { workspace = true, features = [
     "Win32_Storage_FileSystem",
     "Win32_System_IO",
     "Win32_System_JobObjects",
+    "Win32_System_Memory",
     "Win32_System_Pipes",
     "Win32_System_ProcessStatus",
     "Win32_System_Threading",

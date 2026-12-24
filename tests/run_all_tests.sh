@@ -9,14 +9,13 @@ if [ ${#crates[@]} -eq 0 ]; then
   mapfile -t crates < <(find crates -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
 fi
 
-saltati=()
-
 # L'aiutante di LibreHardwareMonitor è C#: i controlli di ip-sensors compilano ed eseguono
 # anche le sue prove e la catena vera aiutante-client, con hardware simulato.
+saltato=""
 aiutante_libre() {
   echo "== aiutante LibreHardwareMonitor (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltati+=("aiutante C# (manca dotnet)")
+    saltato+=" (SALTATO: aiutante C#, dotnet non trovato)"
     echo "SALTATO: dotnet non trovato, aiutante C# non compilato né provato"
     return
   fi
@@ -36,7 +35,7 @@ aiutante_libre() {
 host_plugin() {
   echo "== host dei plugin (C#)"
   if ! command -v dotnet >/dev/null; then
-    saltati+=("host dei plugin C# (manca dotnet)")
+    saltato+=" (SALTATO: host dei plugin C#, dotnet non trovato)"
     echo "SALTATO: dotnet non trovato, host C# non compilato né provato"
     return
   fi
@@ -50,19 +49,110 @@ host_plugin() {
     cargo test -p ip-plugins -j 4 --test host_live -- --ignored
 }
 
-# Un crate con codice di Windows: ogni feature si compila da sola, e il codice
-# di Windows, la piattaforma principale, si controlla con cargo-xwin.
-platform_checks() {
-  local crate=$1 feature
-  local features
+# La distribuzione .NET per Windows: packaging/windows/build-dotnet.sh, poi le prove sul suo
+# risultato. Con Wine l'host distribuito viene anche avviato davvero con i plugin inclusi:
+# dice cosa fa Wine, non cosa fa Windows.
+distribuzione_windows() {
+  echo "== distribuzione .NET per Windows"
+  if ! command -v dotnet >/dev/null; then
+    saltato+=" (SALTATO: distribuzione .NET, dotnet non trovato)"
+    echo "SALTATO: dotnet non trovato, distribuzione .NET non costruita"
+    return
+  fi
+  local registro="$PWD/target/build-dotnet.log"
+  mkdir -p target
+  if ! packaging/windows/build-dotnet.sh >"$registro" 2>&1; then
+    cat "$registro"
+    return 1
+  fi
+  sed -n '/^== totals/,$p' "$registro"
+  IP_DIST="$PWD/target/windows-dist" cargo test -p ip-plugins -j 4 --test dist -- --ignored
+  if [ "$(uname -s)" != Linux ]; then
+    return
+  fi
+  if command -v wine >/dev/null && command -v cargo-xwin >/dev/null; then
+    host_sotto_wine
+  else
+    saltato+=" (SALTATO: host distribuito non avviato, manca wine o cargo-xwin)"
+    echo "SALTATO: host distribuito non avviato, manca wine o cargo-xwin"
+  fi
+}
+
+percorso_wine() {
+  printf 'Z:%s' "$(printf '%s' "$1" | tr '/' '\\')"
+}
+
+# Prepara il prefisso di Wine delle prove: va chiamata in una sotto-shell.
+prefisso_wine() {
+  export WINEPREFIX="$PWD/target/wine-dist" WINEDEBUG=-all
+  mkdir -p target
+  # Il prefisso nasce senza Mono e Gecko (niente richieste di scaricarli); poi mscoree
+  # deve restare attivo, perché Wine gli affida le librerie .NET di solo IL.
+  [ -d "$WINEPREFIX" ] || WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+  unset WINEDLLOVERRIDES
+}
+
+host_sotto_wine() {
+  local lavoro="$PWD/target/dotnet-work" plugin
+  dotnet build -c Release tools/oracle/plugin-frameworks --artifacts-path "$lavoro" \
+    --nologo -v quiet --disable-build-servers
+  plugin="$lavoro/bin/FrameworksPlugin/release_win-x64/FrameworksPlugin.dll"
+  (
+    prefisso_wine
+    IP_DIST="$(percorso_wine "$PWD/target/windows-dist")" \
+      IP_PLUGIN_FRAMEWORKS="$(percorso_wine "$plugin")" \
+      timeout 600 cargo xwin test -p ip-plugins --target x86_64-pc-windows-msvc -j 4 \
+      --test dist -- --ignored --test-threads=1
+    wineserver -k >/dev/null 2>&1 || true
+  )
+  saltato+=" (host distribuito e suoi plugin avviati SOLO SOTTO WINE)"
+}
+
+# Il codice Windows di ip-plugins (src/host/windows, src/image/windows.rs) su Linux non è
+# compilato né da clippy né dai test: si controlla per il target Windows. Le sue prove
+# (tests/host_windows.rs, tests/image_windows.rs) su Linux sono vuote: girano sotto Wine.
+codice_windows() {
+  echo "== clippy Windows ip-plugins"
+  if command -v cargo-xwin >/dev/null; then
+    cargo xwin clippy -p ip-plugins --all-targets --target x86_64-pc-windows-msvc -j 4 -- -D warnings
+  else
+    saltato+=" (SALTATO: codice Windows di ip-plugins, cargo-xwin non trovato)"
+    echo "SALTATO: cargo-xwin non trovato, codice Windows non compilato"
+  fi
+  if [ "$(uname -s)" = Linux ]; then
+    prove_windows_sotto_wine
+  fi
+}
+
+prove_windows_sotto_wine() {
+  echo "== prove Windows di ip-plugins sotto Wine"
+  if ! command -v wine >/dev/null || ! command -v cargo-xwin >/dev/null; then
+    saltato+=" (SALTATO: prove host_windows e image_windows, manca wine o cargo-xwin)"
+    echo "SALTATO: manca wine o cargo-xwin, tests/host_windows.rs e image_windows.rs non provati"
+    return
+  fi
+  (
+    prefisso_wine
+    timeout 600 cargo xwin test -p ip-plugins --target x86_64-pc-windows-msvc -j 4 \
+      --test host_windows --test image_windows
+    wineserver -k >/dev/null 2>&1 || true
+  )
+  saltato+=" (host_windows e image_windows provate SOLO SOTTO WINE, albero dei processi escluso)"
+}
+
+# Un crate con codice di Windows: ogni feature si compila da sola, e il codice di Windows,
+# la piattaforma principale, si controlla con cargo-xwin e si prova sotto Wine.
+controlli_piattaforma() {
+  local crate=$1 feature features
   features=$(sed -n '/^\[features\]/,/^\[[a-z]/s/^\([a-z0-9_-]*\) *=.*/\1/p' "crates/$crate/Cargo.toml")
   for feature in $features; do
     echo "== clippy $crate, solo $feature"
     cargo clippy -p "$crate" --no-default-features --features "$feature" -j 4 -- -D warnings
   done
-  if ! cargo xwin --version >/dev/null 2>&1; then
-    saltati+=("$crate su Windows (manca cargo-xwin)")
-    return 0
+  if ! command -v cargo-xwin >/dev/null; then
+    saltato+=" (SALTATO: codice Windows di $crate, cargo-xwin non trovato)"
+    echo "SALTATO: cargo-xwin non trovato, codice Windows di $crate non compilato"
+    return
   fi
   local windows=(--target x86_64-pc-windows-msvc -p "$crate" -j 4)
   echo "== clippy $crate, Windows"
@@ -71,13 +161,18 @@ platform_checks() {
     echo "== clippy $crate, Windows, solo $feature"
     cargo xwin clippy "${windows[@]}" --no-default-features --features "$feature" -- -D warnings
   done
-  # Some tests only exist on Windows; wine is enough to run them.
-  if ! command -v wine >/dev/null 2>&1; then
-    saltati+=("test di $crate su Windows (manca wine)")
-    return 0
+  if ! command -v wine >/dev/null; then
+    saltato+=" (SALTATO: prove Windows di $crate, wine non trovato)"
+    echo "SALTATO: wine non trovato, prove Windows di $crate non eseguite"
+    return
   fi
   echo "== test $crate, Windows (wine)"
-  cargo xwin test "${windows[@]}"
+  (
+    prefisso_wine
+    timeout 900 cargo xwin test "${windows[@]}"
+    wineserver -k >/dev/null 2>&1 || true
+  )
+  saltato+=" (prove Windows di $crate eseguite SOLO SOTTO WINE)"
 }
 
 echo "== fmt"
@@ -93,10 +188,18 @@ for crate in "${crates[@]}"; do
   fi
   if [ "$crate" = ip-plugins ]; then
     host_plugin
+    distribuzione_windows
+    codice_windows
   fi
-  if grep -q "cfg(windows)" "crates/$crate/Cargo.toml"; then
-    platform_checks "$crate"
-  fi
+  # ip-plugins e ip-sensors hanno qui sopra i loro controlli per Windows.
+  case "$crate" in
+    ip-plugins | ip-sensors) ;;
+    *)
+      if grep -q "cfg(windows)" "crates/$crate/Cargo.toml"; then
+        controlli_piattaforma "$crate"
+      fi
+      ;;
+  esac
 done
 
 echo "== audit"
@@ -109,7 +212,4 @@ if [ -n "$lunghi" ]; then
   echo "ERRORE: file oltre 200 righe" >&2
   exit 1
 fi
-if [ ${#saltati[@]} -ne 0 ]; then
-  echo "SALTATI: ${saltati[*]}"
-fi
-echo "TUTTO VERDE: ${crates[*]}"
+echo "TUTTO VERDE: ${crates[*]}$saltato"

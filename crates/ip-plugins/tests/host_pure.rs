@@ -8,7 +8,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use ip_plugins::{ConfigProperty, ConfigType, ConfigValue};
-use ip_plugins::{HostProgram, RestartPolicy, Restarts, pipe_name};
+use ip_plugins::{HOST_DATA_VARIABLE, HostProgram, host_settings_folder};
+use ip_plugins::{RestartPolicy, Restarts, Timings, pipe_name};
 
 fn texts(arguments: Vec<OsString>) -> Vec<String> {
     let text = |argument: OsString| argument.into_string().unwrap();
@@ -35,6 +36,48 @@ fn the_installed_app_used_as_a_host_wants_its_switch_first() {
     let program = HostProgram::installed_app("InfoPanel.exe");
     let arguments = program.arguments("p", Path::new("P.dll"));
     assert_eq!(texts(arguments)[0], "--plugin-host");
+}
+
+#[test]
+fn the_host_shipped_with_the_program_is_in_its_dotnet_folder() {
+    // The layout `packaging/windows/build-dotnet.sh` writes; `dist.rs` checks its output.
+    let program = HostProgram::beside(Path::new("app"), "data").unwrap();
+    let expected = Path::new("app")
+        .join("dotnet")
+        .join("host")
+        .join("InfoPanel.Plugins.Host.exe");
+    assert_eq!(program.program(), expected);
+    let arguments = program.arguments("name", Path::new("Extras.dll"));
+    assert_eq!(
+        texts(arguments),
+        ["--pipe", "name", "--plugin", "Extras.dll"]
+    );
+}
+
+#[test]
+fn the_shipped_host_is_told_to_keep_its_files_in_our_data_folder() {
+    // The sources of the original write under %LOCALAPPDATA%\InfoPanel, the folder of the
+    // original program; `dotnet/InfoPanel.Plugins.Host.Rs` reads this variable instead.
+    let data = std::env::current_dir().unwrap().join("data");
+    let program = HostProgram::beside(Path::new("app"), &data).unwrap();
+    let told: Vec<_> = program.environment().collect();
+    assert_eq!(told, [(HOST_DATA_VARIABLE, data.as_os_str())]);
+    // The sources still add their own two folders to the one they are given.
+    let settings = data.join("InfoPanel").join("plugins");
+    assert_eq!(host_settings_folder(&data), settings);
+    // Another host, and the installed original, keep their own places.
+    let installed = HostProgram::installed_app("InfoPanel.exe");
+    assert_eq!(installed.environment().count(), 0);
+}
+
+/// The host ignores a path that is not fully qualified (`HostEnvironment.cs`).
+#[test]
+fn a_relative_data_folder_is_given_to_the_host_as_an_absolute_one() {
+    let program = HostProgram::beside(Path::new("app"), "data").unwrap();
+    let told: Vec<_> = program.environment().collect();
+    let data = std::env::current_dir().unwrap().join("data");
+    assert_eq!(told, [(HOST_DATA_VARIABLE, data.as_os_str())]);
+    assert!(HostProgram::beside(Path::new("app"), "").is_err());
 }
 
 #[test]
@@ -71,6 +114,13 @@ fn only_a_long_healthy_run_forgets_the_earlier_failures() {
     }
     let after = restarts.after_run(Duration::from_secs(61));
     assert_eq!(after, Some(Duration::from_secs(2)));
+}
+
+#[test]
+fn a_plugin_slow_to_close_is_given_as_long_as_a_slow_one_to_start() {
+    // The original waits for ShutdownAsync to the end, past its 5 seconds (observed,
+    // tools/oracle/plugin-limits): a plugin that saves in Close() must not be cut off early.
+    assert_eq!(Timings::default().shutdown, Duration::from_secs(30));
 }
 
 fn property(kind: ConfigType, min: Option<f64>, max: Option<f64>) -> ConfigProperty {

@@ -1,10 +1,30 @@
 //! What is run for one plugin folder.
 
 use std::collections::hash_map::RandomState;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::hash::{BuildHasher, Hasher};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+
+use ip_sensors::libre::DOTNET_FOLDER;
+
+/// The plugin host built by `dotnet/InfoPanel.Plugins.Host.Rs`.
+pub const HOST_FILE_NAME: &str = "InfoPanel.Plugins.Host.exe";
+
+/// The folder of the host inside [`DOTNET_FOLDER`].
+const HOST_FOLDER: &str = "host";
+
+/// The environment variable that gives the shipped host the folder it writes in, in the
+/// place of `%LOCALAPPDATA%` (`dotnet/InfoPanel.Plugins.Host.Rs/HostEnvironment.cs`).
+pub const HOST_DATA_VARIABLE: &str = "INFOPANEL_RS_DATA";
+
+/// Where the shipped host keeps `{plugin id}.config.json` for `data_folder`: the sources of
+/// the original add these two folders to the one they are given. Settings copied from the
+/// original program belong here.
+pub fn host_settings_folder(data_folder: &Path) -> PathBuf {
+    data_folder.join("InfoPanel").join("plugins")
+}
 
 /// One plugin folder to run, in a host process of its own.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,6 +51,8 @@ impl HostSpec {
 pub struct HostProgram {
     program: PathBuf,
     leading: Vec<OsString>,
+    /// Where the shipped host writes; other hosts decide for themselves.
+    data_folder: Option<PathBuf>,
 }
 
 impl HostProgram {
@@ -39,11 +61,26 @@ impl HostProgram {
         Self {
             program: program.into(),
             leading: Vec::new(),
+            data_folder: None,
         }
     }
 
+    /// The host shipped with the program installed in `app_folder`. It writes the settings
+    /// and the logs of the plugins under `data_folder`, the data folder of this program:
+    /// never in the one of the original.
+    ///
+    /// A relative `data_folder` is resolved from the current folder, because the host
+    /// ignores a path that is not fully qualified. An empty one is an error.
+    pub fn beside(app_folder: &Path, data_folder: impl Into<PathBuf>) -> io::Result<Self> {
+        let folder = app_folder.join(DOTNET_FOLDER).join(HOST_FOLDER);
+        Ok(Self {
+            data_folder: Some(std::path::absolute(data_folder.into())?),
+            ..Self::new(folder.join(HOST_FILE_NAME))
+        })
+    }
+
     /// The `InfoPanel.exe` of an installation of the original, the emergency way: its host
-    /// is chosen by a first argument.
+    /// is chosen by a first argument. It writes in the data folder of the original.
     pub fn installed_app(program: impl Into<PathBuf>) -> Self {
         Self::new(program).arg("--plugin-host")
     }
@@ -58,6 +95,12 @@ impl HostProgram {
     /// The executable.
     pub fn program(&self) -> &Path {
         &self.program
+    }
+
+    /// The variables to add to the environment of the process.
+    pub fn environment(&self) -> impl Iterator<Item = (&'static str, &OsStr)> {
+        let folder = self.data_folder.iter();
+        folder.map(|folder| (HOST_DATA_VARIABLE, folder.as_os_str()))
     }
 
     /// The arguments, one by one: quoting them is left to the standard library.

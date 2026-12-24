@@ -26,7 +26,7 @@ mod windows;
 pub use backoff::{Backoff, RestartPolicy};
 pub use catalog::{Catalog, LibreHardware, LibreSensor};
 pub use command::{Command, LibreSettings, PROTOCOL, UPDATE_INTERVAL};
-pub use process::{HELPER_FILE_NAME, HelperCommand};
+pub use process::{DOTNET_FOLDER, HELPER_FILE_NAME, HelperCommand};
 pub use service::{LibreService, STOP_LIMIT, ServiceError, Timings};
 pub use session::{Outcome, Session};
 pub use status::{LibreState, LibreStatus};

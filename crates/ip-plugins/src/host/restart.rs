@@ -53,18 +53,25 @@ impl Restarts {
     }
 }
 
-/// Every wait of the manager. All of them end locally, whatever the host does.
+/// Every wait of the manager. All of them but `initialize` end locally, whatever the host
+/// does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Timings {
     /// For the host to connect to its pipe.
     pub connect: Duration,
-    /// For the answer to `InitializeAsync`.
+    /// Without the answer to `InitializeAsync` for this long, the start is told to be slow
+    /// ([`HostState::StartingSlowly`](super::HostState)); it is waited for as long as the
+    /// host lives, as in the original.
     pub initialize: Duration,
     /// For `OnPluginsLoaded` after that answer.
     pub loaded: Duration,
     /// For the answer to an action or to a setting.
     pub call: Duration,
-    /// For the answer to `ShutdownAsync`, or for the pipe to close.
+    /// For the answer to `ShutdownAsync`, or for the pipe to close: the host updates and
+    /// closes its plugins before either. Unlike the original, which puts 5 s on it and
+    /// waits to the end all the same (observed, `tools/oracle/plugin-limits`), the host is
+    /// killed past this, so it is as long as the limit to connect. Closing the program
+    /// still waits only 2 s for all the hosts together.
     pub shutdown: Duration,
     /// For the process to end after that, before it is killed.
     pub exit: Duration,
@@ -82,7 +89,7 @@ impl Default for Timings {
             initialize: seconds(30),
             loaded: seconds(10),
             call: seconds(10),
-            shutdown: seconds(5),
+            shutdown: seconds(30),
             exit: seconds(5),
             poll: Duration::from_millis(250),
             restart: RestartPolicy::default(),

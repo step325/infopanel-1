@@ -6,9 +6,12 @@ use std::io::Write;
 use std::sync::mpsc::Sender;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+mod settings;
+
 use super::handshake::apply_resize;
 use super::{HostEvent, HostState};
-use crate::{Client, ConfigProperty, Container, Notification, Performance, PluginMetadata};
+use crate::{Client, Container, Notification, Performance, PluginMetadata};
+pub(super) use settings::Applied;
 
 /// The client of a running host.
 pub(super) type HostClient = Client<Box<dyn Write + Send>>;
@@ -26,6 +29,8 @@ struct Cell {
     link: Option<Link>,
     plugins: Vec<PluginMetadata>,
     performance: Vec<Performance>,
+    /// For each plugin, the order of the settings answer it has, on this connection.
+    applied: BTreeMap<String, u64>,
 }
 
 pub(super) struct Slot {
@@ -42,6 +47,7 @@ impl Slot {
             link: None,
             plugins: Vec::new(),
             performance: Vec::new(),
+            applied: BTreeMap::new(),
         });
         Self { key, events, cell }
     }
@@ -95,6 +101,7 @@ impl Slot {
     fn unload(&self, cell: &mut Cell) {
         cell.link = None;
         cell.performance.clear();
+        cell.applied.clear();
         if cell.plugins.is_empty() {
             return;
         }
@@ -155,16 +162,5 @@ impl Slot {
 
     pub(super) fn performance(&self) -> Vec<Performance> {
         self.cell().performance.clone()
-    }
-
-    pub(super) fn store_settings(&self, plugin_id: &str, settings: &[ConfigProperty]) {
-        let mut cell = self.cell();
-        let plugin = cell
-            .plugins
-            .iter_mut()
-            .find(|plugin| plugin.id == plugin_id);
-        if let Some(plugin) = plugin {
-            plugin.config_properties = settings.to_vec();
-        }
     }
 }

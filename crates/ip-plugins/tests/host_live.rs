@@ -7,6 +7,7 @@
 #![cfg(unix)]
 #![allow(clippy::unwrap_used, clippy::panic)]
 
+mod live_app;
 mod unix_host;
 
 use std::path::PathBuf;
@@ -17,6 +18,8 @@ use std::time::{Duration, Instant};
 use ip_plugins::{
     ConfigValue, HostEvent, HostManager, HostProgram, HostSpec, HostState, Notification, Timings,
 };
+use ip_sensors::Value;
+use live_app::App;
 use serde_json::json;
 use unix_host::UnixLauncher;
 
@@ -27,14 +30,21 @@ fn built(variable: &str) -> PathBuf {
     PathBuf::from(path.unwrap_or_else(|| panic!("{variable} is not set")))
 }
 
-fn until(events: &Receiver<HostEvent>, wanted: impl Fn(&HostEvent) -> bool) -> Vec<HostEvent> {
+/// The events of the manager, each given to the app as it is read.
+struct Told {
+    events: Receiver<HostEvent>,
+    app: App,
+}
+
+fn until(told: &mut Told, wanted: impl Fn(&HostEvent) -> bool) -> Vec<HostEvent> {
     let end = Instant::now() + PATIENCE;
     let mut seen = Vec::new();
     loop {
         let left = end.saturating_duration_since(Instant::now());
-        let Ok(event) = events.recv_timeout(left) else {
+        let Ok(event) = told.events.recv_timeout(left) else {
             panic!("event not seen among {seen:?}");
         };
+        told.app.apply(&event);
         let found = wanted(&event);
         seen.push(event);
         if found {
@@ -89,20 +99,27 @@ fn the_real_host_is_driven_restarted_and_stopped() {
     let (manager, events) = HostManager::new(launcher.clone(), timings);
     let spec = HostSpec::new(built("IP_PLUGIN_DLL"), "wire");
     manager.add(spec, true).unwrap();
+    let app = App::new(home.clone());
+    let told = &mut Told { events, app };
 
-    loading(&manager, &events);
-    settings_and_actions(&manager, &events);
+    loading(&manager, told);
+    settings_and_actions(&manager, told);
 
     launcher.runs.lock().unwrap()[0].crash();
-    until(&events, |e| matches!(e, HostEvent::Unloaded { .. }));
-    until(&events, running);
+    until(told, |e| matches!(e, HostEvent::Unloaded { .. }));
+    assert!(told.app.value("/wire/values/load").is_none());
+    until(told, running);
+    assert_eq!(told.app.sensor("/wire/values/load").unwrap().0, 12.5);
     // Saved by the host before it fell, and both calls reach the new one.
     assert_eq!(manager.settings("wire", "wire")[0].value, json!(false));
     manager.invoke_action("wire", "wire", "Change").unwrap();
-    until(&events, |e| updated(e, 80.0));
+    until(told, |e| updated(e, 80.0));
+    assert_eq!(told.app.sensor("/wire/values/load").unwrap().0, 80.0);
 
     manager.set_enabled("wire", false).unwrap();
     assert!(manager.stop_all(PATIENCE));
+    until(told, |e| matches!(e, HostEvent::Unloaded { .. }));
+    assert!(told.app.value("/bare/free").is_none());
     let runs = launcher.runs.lock().unwrap();
     assert_eq!(runs.len(), 2);
     // Asked to shut down, the host closes the pipe and leaves by itself.
@@ -111,8 +128,9 @@ fn the_real_host_is_driven_restarted_and_stopped() {
     std::fs::remove_dir_all(home).unwrap();
 }
 
-fn loading(manager: &HostManager, events: &Receiver<HostEvent>) {
-    let seen = until(events, running);
+fn loading(manager: &HostManager, told: &mut Told) {
+    let seen = until(told, running);
+    told.app.holds_what_was_loaded();
     // The plugin that fails to load is reported before the others are listed.
     let failed = seen.iter().position(|e| error_of(e) == Some("no hardware"));
     let loaded = seen
@@ -128,7 +146,7 @@ fn loading(manager: &HostManager, events: &Receiver<HostEvent>) {
     assert_eq!(ids.len(), 2, "{ids:?}");
 }
 
-fn settings_and_actions(manager: &HostManager, events: &Receiver<HostEvent>) {
+fn settings_and_actions(manager: &HostManager, told: &mut Told) {
     let count = manager.settings("wire", "wire")[1].clone();
     assert_eq!((count.key.as_str(), &count.value), ("count", &json!(5)));
     let seven = manager.apply_setting("wire", "wire", "count", &count.number(7.4));
@@ -139,9 +157,15 @@ fn settings_and_actions(manager: &HostManager, events: &Receiver<HostEvent>) {
     assert_eq!(properties[1].value, json!(0));
 
     manager.invoke_action("wire", "wire", "Change").unwrap();
-    until(events, |e| updated(e, 80.0));
+    until(told, |e| updated(e, 80.0));
+    let greeting = told.app.value("/wire/values/greeting");
+    assert_eq!(greeting, Some(Value::Text("bye".into())));
+    let Some(Value::Table(table)) = told.app.value("/wire/values/table") else {
+        panic!("no table");
+    };
+    assert_eq!(table.rows.len(), 3);
     manager.invoke_action("wire", "wire", "Grow").unwrap();
-    until(events, |e| {
+    until(told, |e| {
         matches!(
             e,
             HostEvent::Notification {
@@ -150,11 +174,17 @@ fn settings_and_actions(manager: &HostManager, events: &Receiver<HostEvent>) {
             }
         )
     });
+    // The new memory, under its versioned name.
+    let canvas = told.app.frame("/wire/__images_wire/canvas");
+    assert_eq!(
+        (canvas.width, canvas.height, canvas.pixels.len()),
+        (6, 3, 72)
+    );
     let wire = manager.plugins("wire").into_iter().find(|p| p.id == "wire");
     let image = wire.unwrap().image_descriptors[0].clone();
     assert_eq!((image.width, image.name.as_str()), (6, "Canvas °"));
     manager.invoke_action("wire", "wire", "Fail").unwrap();
-    until(events, |e| {
+    until(told, |e| {
         error_of(e) == Some("Action 'Fail' failed: boom °")
     });
 }

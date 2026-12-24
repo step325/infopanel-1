@@ -1,0 +1,53 @@
+[
+  {
+    "url": "https://api.github.com/repos/F3NN3X/InfoPanel.Spotify/releases/286996642",
+    "tag_name": "v1.2.3",
+    "name": "[1.2.3] - Feb 16, 2026",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-02-16T21:05:41Z",
+    "body": "### Fixed\n- **Security: token data in debug logs**: Removed raw token file content, access token substrings, and full access tokens from `Debug.WriteLine` output to prevent credential exposure. Also fixes a latent `Substring(0, 10)` bug that would throw on tokens shorter than 10 characters.\n- **Event handler leak on reentrant Initialize**: Converted lambda event handlers to named methods so they can be properly managed. Added cleanup of previous services before creating new instances on reentrant `Initialize()` calls.\n- **CancellationTokenSource never disposed**: Added `Dispose()` after `Cancel()` in both `Initialize()` and `Close()` to prevent resource leaks.\n- **CutString crash when MaxDisplayLength < 4**: `CutString` would produce a negative index when `_maxDisplayLength` was less than 4. Now gracefully truncates without the \"...\" suffix in that case.\n",
+    "assets": [
+      {
+        "name": "InfoPanel.Spotify-v1.2.3.zip",
+        "content_type": "application/zip",
+        "size": 660086,
+        "browser_download_url": "https://github.com/F3NN3X/InfoPanel.Spotify/releases/download/v1.2.3/InfoPanel.Spotify-v1.2.3.zip"
+      }
+    ]
+  },
+  {
+    "url": "https://api.github.com/repos/F3NN3X/InfoPanel.Spotify/releases/286976216",
+    "tag_name": "1.2.2",
+    "name": "[1.2.2] - Feb 16, 2026",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-02-16T19:40:33Z",
+    "body": "# InfoPanel.Spotify Plugin v1.2.2 Release\n\n## What's New in v1.2.2\n\n### Fix: OAuth Callback Server Stuck on Port 5000\nThe Spotify authorization flow would hang after the user authorized in the browser. The root cause was a `SocketException` when trying to bind to port 5000 — the error was silently swallowed as an unobserved task exception, leaving the callback server dead with no feedback.",
+    "assets": [
+      {
+        "name": "InfoPanel.Spotify-v1.2.2.zip",
+        "content_type": "application/x-zip-compressed",
+        "size": 638486,
+        "browser_download_url": "https://github.com/F3NN3X/InfoPanel.Spotify/releases/download/1.2.2/InfoPanel.Spotify-v1.2.2.zip"
+      }
+    ]
+  },
+  {
+    "url": "https://api.github.com/repos/F3NN3X/InfoPanel.Spotify/releases/248597105",
+    "tag_name": "1.2.1",
+    "name": "[1.2.1] - Sep 19, 2025",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2025-09-19T12:34:55Z",
+    "body": "# 🎵 InfoPanel.Spotify Plugin v1.2.1 Release\n\n## 🚀 What's New in v1.2.1\n\n### ✨ Playback State Sensor\n- **New PluginSensor**: Added real-time playback state monitoring with state values:",
+    "assets": [
+      {
+        "name": "InfoPanel.Spotify-v1.2.1.zip",
+        "content_type": "application/x-zip-compressed",
+        "size": 637762,
+        "browser_download_url": "https://github.com/F3NN3X/InfoPanel.Spotify/releases/download/1.2.1/InfoPanel.Spotify-v1.2.1.zip"
+      }
+    ]
+  }
+]

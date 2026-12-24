@@ -2,25 +2,36 @@
 
 use std::io::{BufReader, Read, Write};
 use std::marker::PhantomData;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::pending::{Calls, lock};
-use crate::{ConfigProperty, ConfigValue, Dispatcher, Pending, PluginMetadata, Result};
+use crate::{ConfigProperty, ConfigValue, Dispatcher, Error, Pending, PluginMetadata, Result};
 use crate::{framing, message};
 
 /// The writing side, used by the client and by the dispatcher's replies.
 pub(crate) struct Link<W> {
     writer: Mutex<W>,
     pub(crate) calls: Calls,
+    /// A write has failed, maybe with half a message out.
+    broken: AtomicBool,
 }
 
 impl<W: Write> Link<W> {
-    /// Writes one whole message.
+    /// Writes one whole message. After a failure nothing else is written, because it would
+    /// follow a fragment, and every call fails.
     pub(crate) fn send(&self, body: &[u8]) -> Result<()> {
-        framing::write_frame(&mut *lock(&self.writer), body)
+        let mut writer = lock(&self.writer);
+        if self.broken.load(Ordering::SeqCst) {
+            return Err(Error::Closed);
+        }
+        framing::write_frame(&mut *writer, body).inspect_err(|_| {
+            self.broken.store(true, Ordering::SeqCst);
+            self.calls.close();
+        })
     }
 }
 
@@ -30,6 +41,7 @@ pub fn connect<R: Read, W: Write>(reader: R, writer: W) -> (Client<W>, Dispatche
     let link = Arc::new(Link {
         writer: Mutex::new(writer),
         calls: Calls::default(),
+        broken: AtomicBool::new(false),
     });
     let client = Client { link: link.clone() };
     (client, Dispatcher::new(BufReader::new(reader), link))
@@ -48,6 +60,16 @@ impl<W> Clone for Client<W> {
 }
 
 impl<W: Write> Client<W> {
+    /// Whether a write has failed: the host has to be replaced.
+    pub(crate) fn is_broken(&self) -> bool {
+        self.link.broken.load(Ordering::SeqCst)
+    }
+
+    /// Whether both talk over the same connection.
+    pub(crate) fn is_same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.link, &other.link)
+    }
+
     /// `InitializeAsync`: loads the plugins. Not to be called twice on one host.
     pub fn initialize(&self) -> Result<Pending<Vec<PluginMetadata>>> {
         let no_arguments: [(); 0] = [];
