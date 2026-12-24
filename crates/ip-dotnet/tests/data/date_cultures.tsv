@@ -1,3 +1,4 @@
+	calendar	GregorianCalendar
 	day_names	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday
 	abbreviated_day_names	Sun	Mon	Tue	Wed	Thu	Fri	Sat
 	month_names	January	February	March	April	May	June	July	August	September	October	November	December
@@ -16,6 +17,7 @@
 	full_date_time_pattern	dddd, dd MMMM yyyy HH:mm:ss
 	month_day_pattern	MMMM dd
 	year_month_pattern	yyyy MMMM
+en-US	calendar	GregorianCalendar
 en-US	day_names	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday
 en-US	abbreviated_day_names	Sun	Mon	Tue	Wed	Thu	Fri	Sat
 en-US	month_names	January	February	March	April	May	June	July	August	September	October	November	December
@@ -34,6 +36,7 @@ en-US	long_time_pattern	h:mm:ss tt
 en-US	full_date_time_pattern	dddd, MMMM d, yyyy h:mm:ss tt
 en-US	month_day_pattern	MMMM d
 en-US	year_month_pattern	MMMM yyyy
+it-IT	calendar	GregorianCalendar
 it-IT	day_names	domenica	lunedì	martedì	mercoledì	giovedì	venerdì	sabato
 it-IT	abbreviated_day_names	dom	lun	mar	mer	gio	ven	sab
 it-IT	month_names	gennaio	febbraio	marzo	aprile	maggio	giugno	luglio	agosto	settembre	ottobre	novembre	dicembre
@@ -52,6 +55,7 @@ it-IT	long_time_pattern	HH:mm:ss
 it-IT	full_date_time_pattern	dddd d MMMM yyyy HH:mm:ss
 it-IT	month_day_pattern	d MMMM
 it-IT	year_month_pattern	MMMM yyyy
+de-DE	calendar	GregorianCalendar
 de-DE	day_names	Sonntag	Montag	Dienstag	Mittwoch	Donnerstag	Freitag	Samstag
 de-DE	abbreviated_day_names	So	Mo	Di	Mi	Do	Fr	Sa
 de-DE	month_names	Januar	Februar	März	April	Mai	Juni	Juli	August	September	Oktober	November	Dezember
@@ -70,6 +74,7 @@ de-DE	long_time_pattern	HH:mm:ss
 de-DE	full_date_time_pattern	dddd, d. MMMM yyyy HH:mm:ss
 de-DE	month_day_pattern	d. MMMM
 de-DE	year_month_pattern	MMMM yyyy
+fr-FR	calendar	GregorianCalendar
 fr-FR	day_names	dimanche	lundi	mardi	mercredi	jeudi	vendredi	samedi
 fr-FR	abbreviated_day_names	dim.	lun.	mar.	mer.	jeu.	ven.	sam.
 fr-FR	month_names	janvier	février	mars	avril	mai	juin	juillet	août	septembre	octobre	novembre	décembre
@@ -88,6 +93,7 @@ fr-FR	long_time_pattern	HH:mm:ss
 fr-FR	full_date_time_pattern	dddd d MMMM yyyy HH:mm:ss
 fr-FR	month_day_pattern	d MMMM
 fr-FR	year_month_pattern	MMMM yyyy
+x-test	calendar	GregorianCalendar
 x-test	day_names	Day1	Day2	Day3	Day4	Day5	Day6	Day7
 x-test	abbreviated_day_names	D1	D2	D3	D4	D5	D6	D7
 x-test	month_names	Month1	Month2	Month3	Month4	Month5	Month6	Month7	Month8	Month9	Month10	Month11	Month12
@@ -106,3 +112,41 @@ x-test	long_time_pattern	h:mm:ss t
 x-test	full_date_time_pattern	MMMM yyyy, HH:mm
 x-test	month_day_pattern	MMMM, d
 x-test	year_month_pattern	yyyy/MMM
+th-TH	calendar	ThaiBuddhistCalendar
+th-TH	day_names	วันอาทิตย์	วันจันทร์	วันอังคาร	วันพุธ	วันพฤหัสบดี	วันศุกร์	วันเสาร์
+th-TH	abbreviated_day_names	อาทิตย์	จันทร์	อังคาร	พุธ	พฤหัส	ศุกร์	เสาร์
+th-TH	month_names	มกราคม	กุมภาพันธ์	มีนาคม	เมษายน	พฤษภาคม	มิถุนายน	กรกฎาคม	สิงหาคม	กันยายน	ตุลาคม	พฤศจิกายน	ธันวาคม
+th-TH	month_genitive_names	มกราคม	กุมภาพันธ์	มีนาคม	เมษายน	พฤษภาคม	มิถุนายน	กรกฎาคม	สิงหาคม	กันยายน	ตุลาคม	พฤศจิกายน	ธันวาคม
+th-TH	abbreviated_month_names	ม.ค.	ก.พ.	มี.ค.	เม.ย.	พ.ค.	มิ.ย.	ก.ค.	ส.ค.	ก.ย.	ต.ค.	พ.ย.	ธ.ค.
+th-TH	abbreviated_month_genitive_names	ม.ค.	ก.พ.	มี.ค.	เม.ย.	พ.ค.	มิ.ย.	ก.ค.	ส.ค.	ก.ย.	ต.ค.	พ.ย.	ธ.ค.
+th-TH	am_designator	AM
+th-TH	pm_designator	PM
+th-TH	era_name	พ.ศ.
+th-TH	date_separator	/
+th-TH	time_separator	:
+th-TH	short_date_pattern	d/M/yyyy
+th-TH	long_date_pattern	ddddที่ d MMMM g yyyy
+th-TH	short_time_pattern	HH:mm
+th-TH	long_time_pattern	HH:mm:ss
+th-TH	full_date_time_pattern	ddddที่ d MMMM g yyyy HH:mm:ss
+th-TH	month_day_pattern	d MMMM
+th-TH	year_month_pattern	MMMM yyyy
+fa-IR	calendar	PersianCalendar
+fa-IR	day_names	یکشنبه	دوشنبه	سه‌شنبه	چهارشنبه	پنجشنبه	جمعه	شنبه
+fa-IR	abbreviated_day_names	یکشنبه	دوشنبه	سه‌شنبه	چهارشنبه	پنجشنبه	جمعه	شنبه
+fa-IR	month_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	شهریور	مهر	آبان	آذر	دی	بهمن	اسفند
+fa-IR	month_genitive_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	شهریور	مهر	آبان	آذر	دی	بهمن	اسفند
+fa-IR	abbreviated_month_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	شهریور	مهر	آبان	آذر	دی	بهمن	اسفند
+fa-IR	abbreviated_month_genitive_names	فروردین	اردیبهشت	خرداد	تیر	مرداد	شهریور	مهر	آبان	آذر	دی	بهمن	اسفند
+fa-IR	am_designator	ق.ظ.
+fa-IR	pm_designator	ب.ظ.
+fa-IR	era_name	ه‍.ش.
+fa-IR	date_separator	/
+fa-IR	time_separator	:
+fa-IR	short_date_pattern	yyyy/M/d
+fa-IR	long_date_pattern	yyyy MMMM d, dddd
+fa-IR	short_time_pattern	H:mm
+fa-IR	long_time_pattern	H:mm:ss
+fa-IR	full_date_time_pattern	yyyy MMMM d, dddd H:mm:ss
+fa-IR	month_day_pattern	d MMMM
+fa-IR	year_month_pattern	yyyy MMMM

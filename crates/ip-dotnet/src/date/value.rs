@@ -6,14 +6,20 @@ const MAX_YEAR: u16 = 9999;
 
 /// Day of the week, numbered as `System.DayOfWeek`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(missing_docs)]
 pub enum DayOfWeek {
+    /// Sunday, 0 in .NET.
     Sunday,
+    /// Monday, 1 in .NET.
     Monday,
+    /// Tuesday, 2 in .NET.
     Tuesday,
+    /// Wednesday, 3 in .NET.
     Wednesday,
+    /// Thursday, 4 in .NET.
     Thursday,
+    /// Friday, 5 in .NET.
     Friday,
+    /// Saturday, 6 in .NET.
     Saturday,
 }
 
@@ -131,10 +137,15 @@ impl DateTimeValue {
     }
 }
 
-fn days_in_month(year: u16, month: u8) -> u8 {
-    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+/// Whether a Gregorian year has a 29 February.
+pub(super) fn is_leap(year: u16) -> bool {
+    year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
+}
+
+/// Length of a Gregorian month.
+pub(super) fn days_in_month(year: u16, month: u8) -> u8 {
     match month {
-        2 => 28 + u8::from(leap),
+        2 => 28 + u8::from(is_leap(year)),
         4 | 6 | 9 | 11 => 30,
         _ => 31,
     }

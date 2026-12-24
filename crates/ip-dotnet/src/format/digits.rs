@@ -1,6 +1,10 @@
 //! Decimal digits of a finite, non negative double, rounded the way .NET rounds them.
 
+use super::MAX_PRECISION;
 use crate::{Culture, NumberFormat};
+
+/// Decimals after which every finite double has only zeros.
+const EXACT_DECIMALS: usize = 1074;
 
 /// Significant digits .NET keeps before applying a custom pattern.
 const PATTERN_PRECISION: usize = 15;
@@ -9,13 +13,8 @@ const PATTERN_PRECISION: usize = 15;
 pub(super) fn split(value: f64, format: &NumberFormat, culture: &Culture) -> (String, String) {
     match *format {
         NumberFormat::Fixed(precision) | NumberFormat::Number(precision) => {
-            let precision = precision.unwrap_or(culture.decimal_digits) as usize;
-            // Rust rounds the exact binary value, ties to even, like .NET's Dragon4.
-            let text = format!("{value:.precision$}");
-            match text.split_once('.') {
-                Some((integer, decimals)) => (integer.to_owned(), decimals.to_owned()),
-                None => (text, String::new()),
-            }
+            let precision = precision.unwrap_or(culture.decimal_digits);
+            fixed(value, precision.min(MAX_PRECISION) as usize)
         }
         NumberFormat::Pattern {
             integer_digits,
@@ -35,6 +34,20 @@ pub(super) fn split(value: f64, format: &NumberFormat, culture: &Culture) -> (St
             (integer, decimals)
         }
     }
+}
+
+/// The digits of `value` with `precision` decimals. The formatter of the standard library
+/// refuses precisions above 65535, so it is asked for the exact digits only.
+fn fixed(value: f64, precision: usize) -> (String, String) {
+    let exact = precision.min(EXACT_DECIMALS);
+    // Rust rounds the exact binary value, ties to even, like .NET's Dragon4.
+    let text = format!("{value:.exact$}");
+    let Some((integer, decimals)) = text.split_once('.') else {
+        return (text, String::new());
+    };
+    let mut decimals = decimals.to_owned();
+    decimals.extend(std::iter::repeat_n('0', precision - exact));
+    (integer.to_owned(), decimals)
 }
 
 /// Significant digits of `value` cut after `decimals` places, halves going up, and the

@@ -8,7 +8,8 @@ mod date_support;
 
 use std::collections::HashMap;
 
-use ip_dotnet::{DateTimeCulture, format_date_time, is_valid_date_format};
+use ip_dotnet::{Calendar, DateTimeCulture, DateTimeValue, DayOfWeek};
+use ip_dotnet::{format_date_time, is_valid_date_format};
 
 /// Compares every cell of a table, both the text and whether .NET accepts the format.
 fn check(table: &str) {
@@ -59,6 +60,46 @@ fn every_month_and_weekday_name_matches_the_oracle() {
 #[test]
 fn random_formats_match_the_oracle() {
     check("date_random.tsv");
+}
+
+/// th-TH and fa-IR, whose own calendars are not the Gregorian one.
+#[test]
+fn other_calendars_match_the_oracle() {
+    check("date_other_calendars.tsv");
+}
+
+/// Every Persian new year of the table, and the last day of the year before it.
+#[test]
+fn every_persian_new_year_matches_the_oracle() {
+    let culture = DateTimeCulture {
+        calendar: Calendar::Persian,
+        ..DateTimeCulture::INVARIANT
+    };
+    let show = |year, day| {
+        let value = DateTimeValue {
+            year,
+            month: 3,
+            day,
+            hour: 12,
+            minute: 0,
+            second: 0,
+            ticks: 0,
+            day_of_week: DayOfWeek::Sunday,
+            offset_minutes: 0,
+        };
+        format_date_time(&value, "yyyy-MM-dd", &culture).ok()
+    };
+    for (index, row) in common::rows("persian_new_year.tsv").iter().enumerate() {
+        let year: u16 = row[0].parse().unwrap();
+        let day: u8 = row[1].parse().unwrap();
+        let new_year = format!("{:04}-01-01", year - 621);
+        assert_eq!(show(year, day), Some(new_year), "{year}");
+        // The year before the first one is outside the table.
+        if index > 0 {
+            let last = format!("{:04}-12-{}", year - 622, row[2]);
+            assert_eq!(show(year, day - 1), Some(last), "{year}");
+        }
+    }
 }
 
 #[test]

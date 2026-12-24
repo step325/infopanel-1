@@ -13,6 +13,8 @@ internal static class ReadInputs
         "0x10", "1_000", "1 000", "- 1", "1.5.5", "1e400", "-1e400", "1e-400", "-1e-400",
         "4.9e-324", "00001", "1d", "1f", "12345678901234567890", "3.4028235e38", "3.4028236e38",
         "3.5e38", "0.1", "1E+15", "16777217", "1.00000017881393432617187499", "\u0661",
+        "\u00a0NaN", "\u2003Infinity", "\u00a0-Infinity\u00a0", "\u2028nan", "\u0085+NaN",
+        "\u3000-nan", "\u00a0INF", "\u00a0-INF", "\u200bNaN", "\u2003+Infinity\u2003",
     ];
 
     public static readonly string[] Booleans =
@@ -41,5 +43,15 @@ internal static class ReadInputs
         "b1480583-5510-4f08-9ecb-acc427ab1afe0", "g1480583-5510-4f08-9ecb-acc427ab1afe",
         "b14805835-510-4f08-9ecb-acc427ab1afe", "b1480583 5510 4f08 9ecb acc427ab1afe",
         "00000000-0000-0000-0000-000000000000", "", " ",
+        // A plus sign or "0x" in front of a group, which .NET reads.
+        "+1480583-5510-4f08-9ecb-acc427ab1afe", "0x480583-5510-4f08-9ecb-acc427ab1afe",
+        "+0X80583-5510-4f08-9ecb-acc427ab1afe", "b1480583-0x10-4f08-9ecb-acc427ab1afe",
+        "b1480583-5510-+f08-9ecb-acc427ab1afe", "b1480583-5510-4f08-+0xb-acc427ab1afe",
+        "b1480583-5510-4f08-9ecb-0xc427ab1afe", "b1480583-5510-4f08-9ecb-acc4+7ab1afe",
+        "b1480583-5510-4f08-9ecb-acc40xab1afe", "++480583-5510-4f08-9ecb-acc427ab1afe",
+        "0x+80583-5510-4f08-9ecb-acc427ab1afe", "0x0x0583-5510-4f08-9ecb-acc427ab1afe",
+        "-1480583-5510-4f08-9ecb-acc427ab1afe", "x1480583-5510-4f08-9ecb-acc427ab1afe",
+        "{+1480583-0x10-4f08-9ecb-acc427ab1afe}", "(0x480583-5510-4f08-9ecb-acc427ab1afe)",
+        "+48058355104f089ecbacc427ab1afe0", "0x48058355104f089ecbacc427ab1afe",
     ];
 }

@@ -83,8 +83,31 @@ fn formatting_matches_the_oracle() {
 #[test]
 fn formats_the_application_cannot_produce_are_rejected() {
     for pattern in [
-        "", "#,##0", "0,0", "#", "#.0", "0.0 MB", "X2", "G", "F-1", "F1101", "0.0.0",
+        "", "#,##0", "0,0", "#", "#.0", "0.0 MB", "X2", "G", "F-1", "0.0.0",
     ] {
         assert!(pattern.parse::<NumberFormat>().is_err(), "{pattern:?}");
     }
+}
+
+/// Precisions past the 1074 decimals a double can have, where .NET pads with zeros, and
+/// past the 999999999 where it throws (both observed).
+#[test]
+fn very_long_precisions_match_the_oracle() {
+    for row in common::rows("format_long.tsv") {
+        let (format, value) = (row[0].parse::<NumberFormat>(), common::double(&row[1]));
+        let Ok(length) = row[2].parse::<usize>() else {
+            assert!(format.is_err(), "{}", row[0]);
+            continue;
+        };
+        let ours = format_number(value, &format.unwrap(), &Culture::INVARIANT);
+        assert_eq!(ours.len(), length, "{} {value:e}", row[0]);
+        assert_eq!(ours.trim_end_matches('0'), row[3], "{} {value:e}", row[0]);
+    }
+}
+
+/// The variants are public: a precision that did not come through `parse` must not panic.
+#[test]
+fn a_precision_set_by_hand_does_not_panic() {
+    let text = format_number(1.5, &NumberFormat::Fixed(Some(70_000)), &Culture::INVARIANT);
+    assert_eq!(text.len(), 70_002);
 }

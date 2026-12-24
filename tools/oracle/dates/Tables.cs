@@ -6,10 +6,11 @@ namespace Oracle;
 /// where a result is "=" followed by the text, or "!" for a FormatException.
 internal static class Tables
 {
-    public static IEnumerable<string[]> Rows(Moment[] moments, IEnumerable<string> formats)
+    public static IEnumerable<string[]> Rows(
+        Moment[] moments, IEnumerable<string> formats, string[]? names = null)
     {
         var all = formats.ToArray();
-        var cultures = Cultures.Names.Select(n => (Name: n, Info: Cultures.Get(n))).ToArray();
+        var cultures = (names ?? Cultures.Names).Select(n => (Name: n, Info: Cultures.Get(n))).ToArray();
         var results = new string[cultures.Length, all.Length, moments.Length];
         for (var m = 0; m < moments.Length; m++)
         {

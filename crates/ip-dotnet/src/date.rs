@@ -1,12 +1,15 @@
 //! `DateTime.ToString(format, culture)` of .NET 8.
 
+mod calendar;
 mod culture;
 mod names;
 mod pattern;
+mod persian;
 mod render;
 mod standard;
 mod value;
 
+pub use calendar::Calendar;
 pub use culture::DateTimeCulture;
 pub use value::{DateTimeValue, DayOfWeek};
 
@@ -28,10 +31,11 @@ pub fn format_date_time(
 ) -> Result<String, DateFormatError> {
     let resolved = standard::resolve(format, culture)?;
     let tokens = pattern::parse(&resolved.pattern)?;
+    // .NET writes the universal time of `U` in the Gregorian calendar.
     let value = if resolved.universal {
         value.to_universal()
     } else {
-        *value
+        resolved.culture.calendar.convert(*value)
     };
     Ok(render::render(&tokens, &value, resolved.culture))
 }

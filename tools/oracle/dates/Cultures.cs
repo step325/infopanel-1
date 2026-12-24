@@ -11,14 +11,18 @@ internal static class Cultures
     public static string[] Names { get; private set; } =
         ["", "en-US", "it-IT", "de-DE", "fr-FR", Artificial];
 
-    /// Replaces the list with every culture of the machine that counts years the
-    /// Gregorian way: a wider check of the rules, too large to commit.
-    public static void UseEveryGregorian() => Names = CultureInfo
-        .GetCultures(CultureTypes.SpecificCultures)
-        .Where(c => c.DateTimeFormat.Calendar is GregorianCalendar)
-        .Select(c => c.Name)
-        .Append(Artificial)
-        .ToArray();
+    /// Cultures whose own calendar is not the Gregorian one.
+    public static string[] OtherCalendars { get; private set; } = ["th-TH", "fa-IR"];
+
+    /// Replaces the lists with every culture of the machine: a wider check of the rules,
+    /// too large to commit.
+    public static void UseEveryCulture()
+    {
+        var all = CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+            .ToLookup(c => c.DateTimeFormat.Calendar is GregorianCalendar, c => c.Name);
+        Names = [.. all[true], Artificial];
+        OtherCalendars = [.. all[false]];
+    }
 
     public static CultureInfo Get(string name)
     {
@@ -60,9 +64,10 @@ internal static class Cultures
     /// Rows of (culture, field, values...).
     public static IEnumerable<string[]> Rows()
     {
-        foreach (var name in Names)
+        foreach (var name in Names.Concat(OtherCalendars))
         {
             var info = Get(name).DateTimeFormat;
+            yield return [name, "calendar", info.Calendar.GetType().Name];
             yield return [name, "day_names", .. info.DayNames];
             yield return [name, "abbreviated_day_names", .. info.AbbreviatedDayNames];
             yield return [name, "month_names", .. info.MonthNames.Take(12)];

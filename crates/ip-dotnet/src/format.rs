@@ -4,8 +4,11 @@ use std::str::FromStr;
 
 use crate::{Culture, FormatError};
 
-/// Longest precision accepted: no double has more exact decimal digits than this.
-const MAX_PRECISION: usize = 1100;
+/// Longest precision of `F` and `N`: .NET throws above it.
+const MAX_PRECISION: u32 = 999_999_999;
+
+/// Longest custom pattern accepted.
+const MAX_PATTERN_LENGTH: usize = 1100;
 
 /// A numeric format string of .NET, limited to the kinds the application uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,7 +50,7 @@ fn precision(text: &str) -> Option<Option<u32>> {
         return None;
     }
     let value: u32 = text.parse().ok()?;
-    (value as usize <= MAX_PRECISION).then_some(Some(value))
+    (value <= MAX_PRECISION).then_some(Some(value))
 }
 
 fn pattern(format: &str) -> Option<NumberFormat> {
@@ -58,7 +61,7 @@ fn pattern(format: &str) -> Option<NumberFormat> {
     };
     let zeros = !integer.is_empty() && integer.bytes().all(|b| b == b'0');
     let digits = decimals.bytes().all(|b| b == b'0' || b == b'#');
-    if !zeros || !digits || format.len() > MAX_PRECISION {
+    if !zeros || !digits || format.len() > MAX_PATTERN_LENGTH {
         return None;
     }
     Some(NumberFormat::Pattern {

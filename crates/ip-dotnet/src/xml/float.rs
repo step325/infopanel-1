@@ -79,8 +79,13 @@ fn layout(scientific: &str, max_digits: i32) -> String {
     }
 }
 
-/// Reads a `double` with .NET's tolerance: `INF`, `-INF`, `NaN` and `Infinity` in any
-/// case, an exponent, no thousands separators. Too large a number reads as infinity.
+/// Reads a `double` with the tolerance `XmlSerializer` has: `INF`, `-INF`, `NaN` and
+/// `Infinity` in any case, an exponent, no thousands separators. Too large a number reads
+/// as infinity.
+///
+/// These are the rules of the XML files only. They are stricter than
+/// `double.TryParse(text, NumberStyles.Any, ...)`, which also takes thousands separators,
+/// parentheses, a trailing sign or a currency symbol.
 pub fn parse_f64(text: &str) -> Result<f64, XmlValueError> {
     parse(text).ok_or_else(|| XmlValueError::new("double", text))
 }
@@ -97,7 +102,8 @@ fn parse<T: FromStr + From<f32>>(text: &str) -> Option<T> {
         "-INF" => return Some(f32::NEG_INFINITY.into()),
         _ => {}
     }
-    match body.to_ascii_lowercase().as_str() {
+    // .NET trims any Unicode white space around these names, but not around digits.
+    match body.trim().to_ascii_lowercase().as_str() {
         "nan" | "+nan" | "-nan" => Some(f32::NAN.into()),
         "infinity" | "+infinity" => Some(f32::INFINITY.into()),
         "-infinity" => Some(f32::NEG_INFINITY.into()),

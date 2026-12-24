@@ -5,7 +5,7 @@
 
 use std::borrow::Cow;
 
-use ip_dotnet::{DateTimeCulture, DateTimeValue, DayOfWeek};
+use ip_dotnet::{Calendar, DateTimeCulture, DateTimeValue, DayOfWeek};
 
 use crate::common;
 
@@ -45,9 +45,16 @@ pub fn culture(name: &str) -> DateTimeCulture {
         row[2..].iter().map(|v| Cow::Owned(v.clone())).collect()
     };
     let one = |field: &str| values(field).remove(0);
+    let calendar = match one("calendar").as_ref() {
+        "GregorianCalendar" => Calendar::Gregorian,
+        "ThaiBuddhistCalendar" => Calendar::ThaiBuddhist,
+        "PersianCalendar" => Calendar::Persian,
+        other => panic!("no calendar {other}"),
+    };
     let week = |field: &str| <[_; 7]>::try_from(values(field)).unwrap();
     let year = |field: &str| <[_; 12]>::try_from(values(field)).unwrap();
     DateTimeCulture {
+        calendar,
         day_names: week("day_names"),
         abbreviated_day_names: week("abbreviated_day_names"),
         month_names: year("month_names"),

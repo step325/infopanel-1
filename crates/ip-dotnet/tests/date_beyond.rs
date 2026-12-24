@@ -4,10 +4,8 @@
 
 use std::borrow::Cow;
 
-use ip_dotnet::{
-    DateFormatError, DateTimeCulture, DateTimeValue, DayOfWeek, format_date_time,
-    is_valid_date_format,
-};
+use ip_dotnet::{Calendar, DateFormatError, DateTimeCulture, DateTimeValue, DayOfWeek};
+use ip_dotnet::{format_date_time, is_valid_date_format};
 
 const VALUE: DateTimeValue = DateTimeValue {
     year: 2026,
@@ -70,8 +68,46 @@ fn fields_out_of_range_never_panic() {
     for month in [0, 13, u8::MAX] {
         let value = DateTimeValue { month, ..broken };
         for format in formats {
-            assert!(format_date_time(&value, format, &DateTimeCulture::EN_US).is_ok());
+            for calendar in [
+                Calendar::Gregorian,
+                Calendar::ThaiBuddhist,
+                Calendar::Persian,
+            ] {
+                let culture = DateTimeCulture {
+                    calendar,
+                    ..DateTimeCulture::EN_US
+                };
+                assert!(format_date_time(&value, format, &culture).is_ok());
+            }
         }
+    }
+}
+
+fn under(calendar: Calendar, value: &DateTimeValue, format: &str) -> Option<String> {
+    let culture = DateTimeCulture {
+        calendar,
+        ..DateTimeCulture::INVARIANT
+    };
+    format_date_time(value, format, &culture).ok()
+}
+
+/// .NET switches `U` to the Gregorian calendar and loads the names that the culture has
+/// for it (observed with th-TH). The year is the same here; the names stay those of the
+/// culture's own calendar, which is the one difference.
+#[test]
+fn the_universal_full_format_is_gregorian_in_every_calendar() {
+    let gregorian = under(Calendar::Gregorian, &VALUE, "U");
+    assert_eq!(under(Calendar::ThaiBuddhist, &VALUE, "U"), gregorian);
+    assert_eq!(under(Calendar::Persian, &VALUE, "U"), gregorian);
+}
+
+/// The table of Persian new years covers 1800 to 2300; .NET goes further.
+#[test]
+fn a_date_outside_the_persian_table_stays_gregorian() {
+    for year in [1, 1799, 2301, 9999] {
+        let value = DateTimeValue { year, ..VALUE };
+        let text = under(Calendar::Persian, &value, "yyyy-MM-dd");
+        assert_eq!(text, Some(format!("{year:04}-12-24")));
     }
 }
 

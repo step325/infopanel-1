@@ -117,6 +117,22 @@ Ogni fase finisce con qualcosa di provato: test verdi qui, e dove serve una cons
 
 Le fasi 4, 5 e 6 non dipendono tra loro e possono andare in parallelo. Fino alla fase 7 i profili si disegnano con il programma originale: il formato resta lo stesso.
 
+## Da ricordare per `ip-dotnet`
+
+Cose che mancano, da aggiungere al crate quando servono:
+
+- **Testo dei sensori** (`ip-eval`): il separatore delle migliaia rilegge il valore con `double.TryParse(testo, NumberStyles.Any, InvariantCulture)` (`Models/SensorDisplayItem.cs:516`), che accetta migliaia, parentesi, segno in coda e valuta. `xml::parse_f64` vale solo per l'XML.
+- **Barra del video** (fase 9): il formato `hh\:mm\:ss\.fff` di `TimeSpan` (`Drawing/PanelDraw.cs:804`), con ore modulo 24 e millisecondi troncati; valore atteso da un oracolo.
+
+Come si usa: per `Uppercase` e per l'unità in minuscolo si chiamano `to_upper` e `to_lower` con il nome della lingua di sistema, non `str::to_uppercase`.
+
+Scostamenti noti da .NET:
+
+- Sotto un calendario non gregoriano il formato `U` dà la data gregoriana, ma con nomi ed era del calendario della lingua.
+- Il calendario persiano copre 1800-2300; fuori resta la data gregoriana.
+- I calendari che un utente può scegliere in Windows (Um al-Qura, Hijri, giapponese, ebraico) non sono riprodotti.
+- La forma `{0x...,{...}}` di un Guid, mai scritta da .NET, è rifiutata.
+
 ## Come si verifica senza hardware
 
 - **XML**: ogni file letto e riscritto deve tornare identico; i file scritti dal Rust vanno riaperti dal C# su una copia della cartella, mai sull'originale.

@@ -74,6 +74,16 @@ double	1E+15	ok	430c6bf526340000
 double	16777217	ok	4170000010000000
 double	1.00000017881393432617187499	ok	3ff0000030000000
 double	١	err	
+double	 NaN	ok	fff8000000000000
+double	 Infinity	ok	7ff0000000000000
+double	 -Infinity 	ok	fff0000000000000
+double	 nan	ok	fff8000000000000
+double	+NaN	ok	fff8000000000000
+double	　-nan	ok	fff8000000000000
+double	 INF	err	
+double	 -INF	err	
+double	​NaN	err	
+double	 +Infinity 	ok	7ff0000000000000
 float	1.5	ok	3fc00000
 float	 1.5 	ok	3fc00000
 float	\t1.5\r\n	ok	3fc00000
@@ -150,6 +160,16 @@ float	1E+15	ok	58635fa9
 float	16777217	ok	4b800000
 float	1.00000017881393432617187499	ok	3f800001
 float	١	err	
+float	 NaN	ok	ffc00000
+float	 Infinity	ok	7f800000
+float	 -Infinity 	ok	ff800000
+float	 nan	ok	ffc00000
+float	+NaN	ok	ffc00000
+float	　-nan	ok	ffc00000
+float	 INF	err	
+float	 -INF	err	
+float	​NaN	err	
+float	 +Infinity 	ok	7f800000
 bool	true	ok	true
 bool	false	ok	false
 bool	1	ok	true
@@ -334,3 +354,21 @@ guid	b1480583 5510 4f08 9ecb acc427ab1afe	err
 guid	00000000-0000-0000-0000-000000000000	ok	00000000-0000-0000-0000-000000000000
 guid		err	
 guid	 	err	
+guid	+1480583-5510-4f08-9ecb-acc427ab1afe	ok	01480583-5510-4f08-9ecb-acc427ab1afe
+guid	0x480583-5510-4f08-9ecb-acc427ab1afe	ok	00480583-5510-4f08-9ecb-acc427ab1afe
+guid	+0X80583-5510-4f08-9ecb-acc427ab1afe	ok	00080583-5510-4f08-9ecb-acc427ab1afe
+guid	b1480583-0x10-4f08-9ecb-acc427ab1afe	ok	b1480583-0010-4f08-9ecb-acc427ab1afe
+guid	b1480583-5510-+f08-9ecb-acc427ab1afe	ok	b1480583-5510-0f08-9ecb-acc427ab1afe
+guid	b1480583-5510-4f08-+0xb-acc427ab1afe	ok	b1480583-5510-4f08-000b-acc427ab1afe
+guid	b1480583-5510-4f08-9ecb-0xc427ab1afe	ok	b1480583-5510-4f08-9ecb-00c427ab1afe
+guid	b1480583-5510-4f08-9ecb-acc4+7ab1afe	err	
+guid	b1480583-5510-4f08-9ecb-acc40xab1afe	err	
+guid	++480583-5510-4f08-9ecb-acc427ab1afe	err	
+guid	0x+80583-5510-4f08-9ecb-acc427ab1afe	err	
+guid	0x0x0583-5510-4f08-9ecb-acc427ab1afe	err	
+guid	-1480583-5510-4f08-9ecb-acc427ab1afe	err	
+guid	x1480583-5510-4f08-9ecb-acc427ab1afe	err	
+guid	{+1480583-0x10-4f08-9ecb-acc427ab1afe}	ok	01480583-0010-4f08-9ecb-acc427ab1afe
+guid	(0x480583-5510-4f08-9ecb-acc427ab1afe)	ok	00480583-5510-4f08-9ecb-acc427ab1afe
+guid	+48058355104f089ecbacc427ab1afe0	err	
+guid	0x48058355104f089ecbacc427ab1afe	err	

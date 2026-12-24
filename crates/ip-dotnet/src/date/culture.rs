@@ -1,14 +1,16 @@
 use std::borrow::Cow;
 
-use super::names;
+use super::{Calendar, names};
 
-/// The parts of a .NET `DateTimeFormatInfo` that date formats depend on, for the
-/// Gregorian calendar.
+/// The parts of a .NET `DateTimeFormatInfo` that date formats depend on.
 ///
 /// The presets hold what .NET 8 reports with ICU and no user overrides; a locale read
 /// from the system is built field by field.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DateTimeCulture {
+    /// How years, months and days are counted. The names and the patterns below must
+    /// be those the culture has for this calendar.
+    pub calendar: Calendar,
     /// `dddd`, from Sunday.
     pub day_names: [Cow<'static, str>; 7],
     /// `ddd`, from Sunday.
@@ -50,6 +52,7 @@ pub struct DateTimeCulture {
 impl DateTimeCulture {
     /// `CultureInfo.InvariantCulture`.
     pub const INVARIANT: Self = Self {
+        calendar: Calendar::Gregorian,
         day_names: names::EN_DAYS,
         abbreviated_day_names: names::EN_SHORT_DAYS,
         month_names: names::EN_MONTHS,
@@ -72,6 +75,7 @@ impl DateTimeCulture {
 
     /// English, United States. Times have a narrow no-break space before AM and PM.
     pub const EN_US: Self = Self {
+        calendar: Calendar::Gregorian,
         day_names: names::EN_DAYS,
         abbreviated_day_names: names::EN_SHORT_DAYS,
         month_names: names::EN_MONTHS,
@@ -94,6 +98,7 @@ impl DateTimeCulture {
 
     /// Italian, Italy.
     pub const IT_IT: Self = Self {
+        calendar: Calendar::Gregorian,
         day_names: names::IT_DAYS,
         abbreviated_day_names: names::IT_SHORT_DAYS,
         month_names: names::IT_MONTHS,
@@ -116,6 +121,7 @@ impl DateTimeCulture {
 
     /// German, Germany: abbreviated months differ beside a day number.
     pub const DE_DE: Self = Self {
+        calendar: Calendar::Gregorian,
         day_names: names::DE_DAYS,
         abbreviated_day_names: names::DE_SHORT_DAYS,
         month_names: names::DE_MONTHS,
@@ -138,6 +144,7 @@ impl DateTimeCulture {
 
     /// French, France.
     pub const FR_FR: Self = Self {
+        calendar: Calendar::Gregorian,
         day_names: names::FR_DAYS,
         abbreviated_day_names: names::FR_SHORT_DAYS,
         month_names: names::FR_MONTHS,
