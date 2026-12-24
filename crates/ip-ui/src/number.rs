@@ -31,8 +31,12 @@ pub(crate) fn field(ui: &mut Ui, label: &str, rule: Rule, value: f64, target: Ta
         let held = draft::held(ui.ctx(), id);
         let mut text = held.clone().unwrap_or_else(|| rule.shown(value));
         let step_from = |text: &str, typed: bool, delta: f64| {
-            let from = typed.then(|| rule.accept(text)).flatten();
-            rule.shown(rule.stepped(from.unwrap_or(value), delta))
+            // An empty box counts as 0, as `Value ?? 0` of the original.
+            let from = typed.then(|| match text.trim() {
+                "" => Some(0.0),
+                text => rule.accept(text),
+            });
+            rule.shown(rule.stepped(from.flatten().unwrap_or(value), delta))
         };
         if typed_step != 0.0 {
             text = step_from(&text, held.is_some(), typed_step);
@@ -41,7 +45,7 @@ pub(crate) fn field(ui: &mut Ui, label: &str, rule: Rule, value: f64, target: Ta
         let edit = ui.add(edit).labelled_by(name);
         ui.ctx()
             .accesskit_node_builder(edit.id, |node| node.set_role(Role::SpinButton));
-        let clicked = steps::buttons(ui, label, &rule);
+        let (clicked, buttons) = steps::buttons(ui, label, &rule);
         if clicked != 0.0 {
             let typed = held.is_some() || edit.changed() || typed_step != 0.0;
             text = step_from(&text, typed, clicked);
@@ -54,8 +58,10 @@ pub(crate) fn field(ui: &mut Ui, label: &str, rule: Rule, value: f64, target: Ta
                 value,
                 changed,
                 stepped,
+                // A press on its own buttons does not leave the field.
+                area: edit.rect.union(buttons),
             };
-            draft::keep(ui, &edit, typed, (rule, target));
+            draft::keep(ui, edit.id, typed, (rule, target));
         }
     });
 }

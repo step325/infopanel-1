@@ -42,6 +42,20 @@ fn an_arrow_steps_what_was_typed_before_it() {
     assert_eq!(first(&ui).width, 778);
 }
 
+/// The autorepeat of a held arrow, faster than the frames: it stops with the release.
+#[test]
+fn a_held_arrow_takes_no_frame_of_its_own() {
+    let dir = TempDir::new();
+    let mut ui = detail(state(&dir, &["One"]), Fake::default());
+    write_number(&mut ui, "Width", "100");
+    enter(&mut ui, "Width");
+    for _ in 0..30 {
+        let up = key_pressed(Key::ArrowUp);
+        frame(&mut ui, vec![up.clone(), up]);
+    }
+    assert_eq!(first(&ui).width, 160);
+}
+
 #[test]
 fn a_click_applies_what_was_typed_before_it() {
     for button in ["Topmost", "Close Panel", "Home", "New Profile"] {

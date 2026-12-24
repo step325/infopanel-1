@@ -147,8 +147,8 @@ impl<B: Backend> UiApp<B> {
         number::after_drawing(&ctx, &mut self.state);
         self.drawn = (self.state.page(), self.state.selected());
         // A change made while drawing shows from the next frame.
-        let waiting = self.frames.drawn();
-        if waiting || !self.state.changes.is_empty() {
+        self.frames.drawn(&ctx);
+        if !self.state.changes.is_empty() {
             ui.ctx().request_repaint();
         }
         self.tell();

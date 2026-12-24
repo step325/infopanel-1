@@ -1,6 +1,6 @@
 //! What is typed and not yet in the model (see [`super::apply`] for when it gets there).
 
-use eframe::egui::{Context, Id, Rect, Response, Ui};
+use eframe::egui::{Context, Id, Rect, Ui};
 use ip_editor::ItemId;
 use ip_model::{DisplayItem, Guid, Profile, Settings};
 
@@ -34,6 +34,8 @@ pub(super) struct Typed {
     pub(super) changed: bool,
     /// A step was asked: to be applied at once.
     pub(super) stepped: bool,
+    /// The box and its buttons.
+    pub(super) area: Rect,
 }
 
 #[derive(Clone)]
@@ -46,8 +48,6 @@ pub(super) struct Draft {
     pub(super) rect: Rect,
     pub(super) rule: Rule,
     pub(super) target: Target,
-    /// The field was on the screen in the last frame.
-    pub(super) drawn: bool,
     /// A step was asked: to be applied at once.
     pub(super) stepped: bool,
 }
@@ -73,23 +73,22 @@ pub(super) fn held(ctx: &Context, id: Id) -> Option<String> {
 }
 
 /// Remembers the text of a field drawn in this frame.
-pub(super) fn keep(ui: &Ui, field: &Response, typed: Typed, (rule, target): (Rule, Target)) {
+pub(super) fn keep(ui: &Ui, id: Id, typed: Typed, (rule, target): (Rule, Target)) {
     let mut drafts = take(ui.ctx());
-    let before = drafts.iter().position(|draft| draft.id == field.id);
+    let before = drafts.iter().position(|draft| draft.id == id);
     let waited = before.map(|at| drafts.remove(at).unwritten);
     if waited.is_none() {
         // What was drawn before the field, such as Undo, has to hear of it.
         ui.ctx().request_repaint();
     }
     drafts.push(Draft {
-        id: field.id,
+        id,
         text: typed.text,
         value: typed.value,
         unwritten: typed.changed || waited == Some(true),
-        rect: field.rect,
+        rect: typed.area,
         rule,
         target,
-        drawn: true,
         stepped: typed.stepped,
     });
     put(ui.ctx(), drafts);

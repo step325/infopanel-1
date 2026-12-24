@@ -1,4 +1,4 @@
-use eframe::egui::{Event, Key, Modifiers, PointerButton, Pos2};
+use eframe::egui::{Context, Event, Key, Modifiers, PointerButton, Pos2};
 
 use super::{Frames, slices};
 
@@ -63,21 +63,72 @@ fn typing_and_an_event_that_closes_are_never_together() {
 }
 
 #[test]
+fn an_event_is_seen_with_the_modifiers_it_arrived_with() {
+    let moved = Event::PointerMoved(Pos2::ZERO);
+    let ctrl = Event::ModifiersChanged(Modifiers::CTRL);
+    let none = Event::ModifiersChanged(Modifiers::NONE);
+    let let_go = stroke(Key::ControlLeft, false);
+    let tab = stroke(Key::Tab, true);
+    let cases = [
+        (
+            vec![moved.clone(), ctrl.clone()],
+            vec![vec![moved], vec![ctrl.clone()]],
+        ),
+        (
+            vec![button(false), let_go.clone(), none.clone()],
+            vec![vec![button(false)], vec![let_go, none.clone()]],
+        ),
+        (vec![tab.clone(), none.clone()], vec![vec![tab], vec![none]]),
+        // Pressing a modifier types nothing: the press of the mouse goes with it.
+        (
+            vec![stroke(Key::ShiftLeft, true), ctrl.clone(), button(true)],
+            vec![vec![stroke(Key::ShiftLeft, true), ctrl, button(true)]],
+        ),
+    ];
+    for (events, expected) in cases {
+        assert_eq!(slices(events.clone()), expected, "{events:?}");
+    }
+}
+
+#[test]
+fn a_stepping_button_held_down_stays_in_one_frame() {
+    let (up, down) = (stroke(Key::ArrowUp, true), stroke(Key::ArrowDown, true));
+    let (page, tab) = (stroke(Key::PageDown, true), stroke(Key::Tab, true));
+    let cases = [
+        (
+            vec![up.clone(), up.clone(), down.clone()],
+            vec![vec![up.clone(), up.clone()], vec![down]],
+        ),
+        (
+            vec![text("7"), page.clone(), page.clone()],
+            vec![vec![text("7")], vec![page.clone(), page]],
+        ),
+        (
+            vec![tab.clone(), tab.clone()],
+            vec![vec![tab.clone()], vec![tab]],
+        ),
+    ];
+    for (events, expected) in cases {
+        assert_eq!(slices(events.clone()), expected, "{events:?}");
+    }
+}
+
+#[test]
 fn what_waits_goes_before_what_arrives_later() {
     let mut frames = Frames::default();
     let tab = stroke(Key::Tab, true);
     let mut events = vec![text("7"), tab.clone(), text("9")];
     frames.feed(&mut events);
     assert_eq!(events, [text("7")]);
-    assert!(frames.drawn());
+    assert!(frames.drawn(&Context::default()));
     let mut events = vec![text("1")];
     frames.feed(&mut events);
     assert_eq!(events, [tab]);
-    assert!(frames.drawn());
+    assert!(frames.drawn(&Context::default()));
     let mut events = Vec::new();
     frames.feed(&mut events);
     assert_eq!(events, [text("9"), text("1")]);
-    assert!(!frames.drawn());
+    assert!(!frames.drawn(&Context::default()));
 }
 
 /// A hidden window: `eframe` keeps the events not drawn and gives them again.
@@ -90,7 +141,7 @@ fn events_given_again_keep_their_place() {
     events.push(text("1"));
     frames.feed(&mut events);
     assert_eq!(events, [tab]);
-    assert!(frames.drawn());
+    assert!(frames.drawn(&Context::default()));
     let mut events = Vec::new();
     frames.feed(&mut events);
     assert_eq!(events, [text("9"), text("1")]);

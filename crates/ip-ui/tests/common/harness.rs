@@ -125,22 +125,36 @@ pub fn told(ui: &Ui) -> &[Change] {
     &ui.state().backend().changes
 }
 
-/// Gives the interface several events at once, through the hook of `eframe`, as the
-/// window does when they arrive between two frames.
-pub fn same_frame(ui: &mut Ui, mut events: Vec<Event>) {
+/// One frame of the window: what arrived since the last one goes through the hook of
+/// `eframe`. False if there is nothing to draw.
+pub fn frame(ui: &mut Ui, events: Vec<Event>) -> bool {
     let ctx = ui.ctx.clone();
-    loop {
-        let mut raw = RawInput {
-            events,
-            ..RawInput::default()
-        };
-        eframe::App::raw_input_hook(ui.state_mut(), &ctx, &mut raw);
-        if raw.events.is_empty() {
-            break;
+    let mut raw = RawInput {
+        events,
+        ..RawInput::default()
+    };
+    eframe::App::raw_input_hook(ui.state_mut(), &ctx, &mut raw);
+    if raw.events.is_empty() {
+        return false;
+    }
+    ui.input_mut().events = raw.events;
+    ui.step();
+    true
+}
+
+/// Gives the interface several events at once, as the window does when they arrive
+/// between two frames, and draws until none is left.
+pub fn same_frame(ui: &mut Ui, events: Vec<Event>) {
+    let mut more = frame(ui, events);
+    while more {
+        more = frame(ui, Vec::new());
+        if more {
+            // egui asks for a frame after any input, so only the cause tells who did:
+            // here, those of the frame before this one.
+            let causes = ui.ctx.repaint_causes();
+            let asked = causes.iter().any(|cause| cause.file.ends_with("frames.rs"));
+            assert!(asked, "events wait and no frame was asked for: {causes:?}");
         }
-        ui.input_mut().events = raw.events;
-        ui.step();
-        events = Vec::new();
     }
     ui.run();
 }

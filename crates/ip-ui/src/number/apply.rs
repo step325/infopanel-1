@@ -46,13 +46,6 @@ fn commit(state: &mut AppState, draft: &Draft) {
     }
 }
 
-/// Forgets that the fields were drawn: the next frame says it again.
-fn new_frame(ctx: &Context) {
-    let mut drafts = take(ctx);
-    drafts.iter_mut().for_each(|draft| draft.drawn = false);
-    put(ctx, drafts);
-}
-
 /// Applies the drafts `done` says are over; the others wait, those of the fields that
 /// follow the typing already written.
 fn apply(ctx: &Context, state: &mut AppState, done: impl Fn(&Draft) -> bool) {
@@ -91,9 +84,9 @@ pub(crate) fn before_drawing(ctx: &Context, state: &mut AppState, shown: (Page, 
     let moved = shown != (state.page(), state.selected());
     apply(ctx, state, |draft| {
         let focused = ctx.memory(|memory| memory.has_focus(draft.id));
-        moved || !draft.drawn || !focused || pressed_outside(ctx, draft.rect)
+        // A field no longer drawn has no focus either: egui takes it (`Focus::end_pass`).
+        moved || !focused || pressed_outside(ctx, draft.rect)
     });
-    new_frame(ctx);
 }
 
 /// To be called when everything is drawn: a box left with Enter or Tab, or stepped.
