@@ -1,6 +1,6 @@
 //! Errors of the drivers and of their lifecycle.
 
-use ip_frame::FrameError;
+use ip_frame::{FrameError, JpegError};
 use ip_transport::TransportError;
 
 /// Why a panel could not be driven.
@@ -15,6 +15,12 @@ pub enum PanelError {
     /// The frame cannot be sent as it is.
     #[error("frame: {0}")]
     Frame(#[from] FrameError),
+    /// The picture could not be encoded, or does not fit the limit of the panel.
+    #[error("JPEG: {0}")]
+    Jpeg(#[from] JpegError),
+    /// The panel answered with the wrong number of bytes.
+    #[error("answer of {0} bytes")]
+    Response(usize),
     /// The frame has the wrong pixel format or alpha type for this panel.
     #[error("frame pixel format not taken by this panel")]
     Format,

@@ -89,7 +89,7 @@ impl BeadaSession {
             let _ = session.say_goodbye(&context.farewell());
             return Err(PanelError::Stopped);
         }
-        session.set_brightness(brightness)?;
+        session.light(brightness)?;
         session.try_write(LINK_OUT, &start);
         session.streaming = true;
         Ok(session)
@@ -102,6 +102,13 @@ impl BeadaSession {
             1 => (LegacyCommand1, LegacyCommand2),
             _ => (StartMediaStream, EndMediaStream),
         }
+    }
+
+    fn light(&mut self, percent: u8) -> Result<(), PanelError> {
+        let level = backlight_level(self.link_version, percent);
+        let message = status_link(StatusLinkKind::SetBacklight, &[level])?;
+        self.try_write(STATUS_OUT, &message);
+        Ok(())
     }
 
     fn try_write(&mut self, endpoint: OutEndpoint, data: &[u8]) {
@@ -142,7 +149,7 @@ impl PanelSession for BeadaSession {
         &self.description
     }
 
-    fn send(&mut self, frame: &Frame) -> Result<(), PanelError> {
+    fn send(&mut self, frame: &Frame, _context: RunContext<'_>) -> Result<(), PanelError> {
         frame.require_size(self.description.width, self.description.height)?;
         if (frame.format(), frame.alpha()) != (PixelFormat::Rgb565Le, AlphaType::Opaque) {
             return Err(PanelError::Format);
@@ -151,11 +158,8 @@ impl PanelSession for BeadaSession {
         Ok(())
     }
 
-    fn set_brightness(&mut self, percent: u8) -> Result<(), PanelError> {
-        let level = backlight_level(self.link_version, percent);
-        let message = status_link(StatusLinkKind::SetBacklight, &[level])?;
-        self.try_write(STATUS_OUT, &message);
-        Ok(())
+    fn set_brightness(&mut self, percent: u8, _: RunContext<'_>) -> Result<(), PanelError> {
+        self.light(percent)
     }
 
     fn close(mut self: Box<Self>, budget: &ExitBudget<'_>) -> Result<(), PanelError> {

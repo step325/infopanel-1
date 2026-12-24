@@ -16,6 +16,8 @@ pub struct PanelSettings {
     pub rotation: Rotation,
     /// Wanted frames per second.
     pub target_fps: u32,
+    /// Quality of the JPEG, for the panels fed with it.
+    pub jpeg_quality: u8,
 }
 
 impl Default for PanelSettings {
@@ -25,6 +27,7 @@ impl Default for PanelSettings {
             brightness: 100,
             rotation: Rotation::None,
             target_fps: 15,
+            jpeg_quality: 90,
         }
     }
 }
@@ -52,6 +55,8 @@ pub enum PanelEvent<'a> {
         /// Mean time of a send.
         frame_time: Duration,
     },
+    /// A picture too large for the panel was not sent; the panel stays open.
+    Dropped(&'a PanelError),
     /// The panel failed; it will be opened again.
     Failed(&'a PanelError),
     /// The panel has been closed.

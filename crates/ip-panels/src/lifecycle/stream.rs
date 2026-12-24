@@ -4,20 +4,21 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::time::Duration;
 
-use ip_frame::{Frame, Rotation};
+use ip_frame::{Frame, JpegError, Rotation};
 
 use super::PanelJob;
 use super::backoff::Backoff;
 use crate::{
-    FpsCounter, FramePlan, PanelError, PanelEvent, PanelFeed, PanelSession, RepeatPolicy,
-    RunContext,
+    FpsCounter, FramePlan, PanelError, PanelEvent, PanelFeed, PanelSession, PanelSettings,
+    RepeatPolicy, RunContext,
 };
 
 /// What the panel has been told so far.
 struct Shown {
     brightness: u8,
     rotation: Rotation,
-    /// Version of the frame on the panel.
+    jpeg_quality: Option<u8>,
+    /// Version of the frame on the panel, or given up.
     version: Option<u64>,
 }
 
@@ -34,26 +35,28 @@ pub(super) fn stream(
     let mut shown = Shown {
         brightness,
         rotation: Rotation::None,
+        jpeg_quality: None,
         version: None,
     };
     while !context.stop.is_stopped() {
         let started = context.clock.now();
         let settings = job.feed.settings();
-        shown.apply(session, settings.brightness.min(100), settings.rotation)?;
+        shown.apply(session, settings, context)?;
         let plan = session.frame_plan(settings.rotation);
         if let Some(frame) = draw(job.feed, &plan)?
             && shown.is_due(session, &frame)
         {
-            let leaving = context.clock.now();
-            session.send(&frame)?;
             shown.version = Some(frame.version());
-            backoff.reset();
-            let now = context.clock.now();
-            counter.record(now, now.saturating_sub(leaving));
-            job.observer.event(PanelEvent::Sent {
-                fps: counter.frames_per_second(),
-                frame_time: counter.frame_time(),
-            });
+            let leaving = context.clock.now();
+            if delivered(job, session.send(&frame, context))? {
+                backoff.reset();
+                let now = context.clock.now();
+                counter.record(now, now.saturating_sub(leaving));
+                job.observer.event(PanelEvent::Sent {
+                    fps: counter.frames_per_second(),
+                    frame_time: counter.frame_time(),
+                });
+            }
         }
         let fps = settings.target_fps.min(max_fps);
         let period = session
@@ -70,21 +73,27 @@ pub(super) fn stream(
 }
 
 impl Shown {
-    /// Passes the changes of the live settings on; either makes the next frame
-    /// due even if its content is the same.
+    /// Passes the changes of the live settings on; any of them makes the next
+    /// frame due even if its content is the same.
     fn apply(
         &mut self,
         session: &mut dyn PanelSession,
-        brightness: u8,
-        rotation: Rotation,
+        settings: PanelSettings,
+        context: RunContext<'_>,
     ) -> Result<(), PanelError> {
+        let brightness = settings.brightness.min(100);
         if brightness != self.brightness {
-            session.set_brightness(brightness)?;
+            session.set_brightness(brightness, context)?;
             self.brightness = brightness;
             self.version = None;
         }
-        if rotation != self.rotation {
-            self.rotation = rotation;
+        if settings.rotation != self.rotation {
+            self.rotation = settings.rotation;
+            self.version = None;
+        }
+        if self.jpeg_quality != Some(settings.jpeg_quality) {
+            session.set_jpeg_quality(settings.jpeg_quality);
+            self.jpeg_quality = Some(settings.jpeg_quality);
             self.version = None;
         }
         Ok(())
@@ -93,6 +102,19 @@ impl Shown {
     fn is_due(&self, session: &dyn PanelSession, frame: &Frame) -> bool {
         let repeat = session.description().repeat;
         repeat == RepeatPolicy::Resend || self.version != Some(frame.version())
+    }
+}
+
+/// Whether the frame reached the panel. A picture that does not fit its limit is
+/// given up without a restart, which would draw the same one again for ever.
+fn delivered(job: &mut PanelJob<'_>, sent: Result<(), PanelError>) -> Result<bool, PanelError> {
+    match sent {
+        Ok(()) => Ok(true),
+        Err(error @ PanelError::Jpeg(JpegError::TooLarge { .. })) => {
+            job.observer.event(PanelEvent::Dropped(&error));
+            Ok(false)
+        }
+        Err(error) => Err(error),
     }
 }
 

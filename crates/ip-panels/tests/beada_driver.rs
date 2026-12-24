@@ -43,13 +43,16 @@ fn a_frame_of_another_size_or_format_is_not_sent() {
     let mut session = opened(&bench);
     let before = writes(&bench.panel).len();
     let small = solid(480, 1279, [0, 0]);
-    let refused = session.send(&small);
+    let refused = session.send(&small, bench.context());
     assert!(matches!(
         refused,
         Err(PanelError::Frame(FrameError::Size { .. }))
     ));
     let swapped = Frame::black(480, 1280, PixelFormat::Rgb565Be).unwrap();
-    assert_eq!(session.send(&swapped), Err(PanelError::Format));
+    assert_eq!(
+        session.send(&swapped, bench.context()),
+        Err(PanelError::Format)
+    );
     assert_eq!(writes(&bench.panel).len(), before);
 }
 
@@ -73,7 +76,7 @@ fn a_frame_that_does_not_leave_is_an_error() {
     let bench = Bench::new();
     let mut session = opened(&bench);
     bench.panel.fail_write(0, TIMED_OUT);
-    let failed = session.send(&solid(480, 1280, [1, 2]));
+    let failed = session.send(&solid(480, 1280, [1, 2]), bench.context());
     assert_eq!(failed, Err(PanelError::Transport(TIMED_OUT)));
 }
 
@@ -116,7 +119,11 @@ fn a_refused_reset_does_not_stop_the_opening() {
     let bench = Bench::new();
     bench.panel.fail_write(2, TIMED_OUT);
     let mut session = opened(&bench);
-    assert!(session.send(&solid(480, 1280, [1, 2])).is_ok());
+    assert!(
+        session
+            .send(&solid(480, 1280, [1, 2]), bench.context())
+            .is_ok()
+    );
 }
 
 #[test]

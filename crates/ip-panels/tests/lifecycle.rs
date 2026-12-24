@@ -6,8 +6,8 @@ mod fakes;
 use std::time::Duration;
 
 use fakes::{Journal, Plan, Step, picture, run};
-use ip_frame::Rotation;
-use ip_panels::RepeatPolicy;
+use ip_frame::{JpegError, Rotation};
+use ip_panels::{PanelError, RepeatPolicy};
 use ip_transport::StopSignal;
 
 fn show(value: u8) -> Step {
@@ -111,4 +111,54 @@ fn a_stop_during_the_start_delay_opens_nothing() {
     let context = ip_panels::RunContext::new(&journal.clock, &stop);
     ip_panels::run_panel(job, &ip_panels::LifecyclePolicy::default(), context);
     assert!(journal.lines().is_empty());
+}
+
+#[test]
+fn a_new_quality_reaches_the_driver_and_makes_the_picture_due() {
+    let journal = Journal::default();
+    let plan = Plan {
+        repeat: RepeatPolicy::Skip,
+        ..Plan::default()
+    };
+    let frame = picture(1);
+    let steps = vec![
+        Step::Show(frame.clone()),
+        Step::Quality(70),
+        Step::Show(frame),
+    ];
+    let lines = run(&journal, plan, steps);
+    assert_eq!(lines[2..4], ["432 quality 70", "432 send 1"]);
+}
+
+// The C# drops the picture and ends the panel, which is then opened again for
+// ever. Here the panel stays open and the next picture is tried.
+#[test]
+fn a_picture_too_large_is_dropped_without_a_restart() {
+    let journal = Journal::default();
+    let too_large = PanelError::Jpeg(JpegError::TooLarge {
+        max_bytes: 4,
+        size: 5,
+        quality: 10,
+    });
+    let plan = Plan {
+        repeat: RepeatPolicy::Skip,
+        sends: [Err(too_large)].into(),
+        ..Plan::default()
+    };
+    let first = picture(1);
+    let steps = vec![
+        Step::Show(first.clone()),
+        Step::Show(first),
+        Step::Show(picture(2)),
+    ];
+    let lines = run(&journal, plan, steps);
+    let dropped = "300 dropped JPEG: JPEG of 5 bytes at quality 10 exceeds the limit of 4";
+    let expected = [
+        "300 open 100",
+        "300 send 1",
+        dropped,
+        "432 send 2",
+        "498 close",
+    ];
+    assert_eq!(lines, expected);
 }

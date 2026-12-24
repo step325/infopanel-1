@@ -53,6 +53,7 @@ struct FakeSession {
     description: PanelDescription,
     sends: Arc<Mutex<VecDeque<Result<(), PanelError>>>>,
     send_takes: Duration,
+    jpeg_quality: u8,
 }
 
 impl FakeDriver {
@@ -76,6 +77,7 @@ impl FakeDriver {
             description,
             sends: Arc::new(Mutex::new(plan.sends)),
             send_takes: plan.send_takes,
+            jpeg_quality: 90,
         };
         Self {
             journal,
@@ -106,15 +108,22 @@ impl PanelSession for FakeSession {
         &self.description
     }
 
-    fn send(&mut self, frame: &Frame) -> Result<(), PanelError> {
+    fn send(&mut self, frame: &Frame, _context: RunContext<'_>) -> Result<(), PanelError> {
         self.journal.note(format_args!("send {}", frame.data()[0]));
         self.clock.advance(self.send_takes);
         self.sends.lock().unwrap().pop_front().unwrap_or(Ok(()))
     }
 
-    fn set_brightness(&mut self, percent: u8) -> Result<(), PanelError> {
+    fn set_brightness(&mut self, percent: u8, _: RunContext<'_>) -> Result<(), PanelError> {
         self.journal.note(format_args!("brightness {percent}"));
         Ok(())
+    }
+
+    fn set_jpeg_quality(&mut self, quality: u8) {
+        if quality != self.jpeg_quality {
+            self.journal.note(format_args!("quality {quality}"));
+            self.jpeg_quality = quality;
+        }
     }
 
     fn close(self: Box<Self>, _budget: &ExitBudget<'_>) -> Result<(), PanelError> {

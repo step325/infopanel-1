@@ -1,0 +1,11 @@
+turing REV_88INCH_USB 1cbe 0088 480 1920 Turing Smart Screen 8.8" Rev 1.1
+turing REV_8INCH_USB 1cbe 0080 800 1280 Turing Smart Screen 8"
+turing REV_92INCH_USB 1cbe 0092 464 1920 Turing Smart Screen 9.2"
+turing REV_46INCH_USB 1cbe 0046 320 960 Turing Smart Screen 4.6"
+turing REV_5INCH_USB 1cbe 0050 720 1280 Turing Smart Screen 5"
+turing REV_16INCH_USB 1cbe 0016 400 400 Turing Smart Screen 1.6"
+turing REV_21INCH_USB 1cbe 0021 480 480 Turing Smart Screen 2.1"
+lianli UniversalScreen88Inch 1cbe a088 480 1920 Lian Li Universal Screen 8.8"
+lianli UniversalScreen92Inch 1cbe a092 464 1920 Lian Li Universal Screen 9.2"
+lianli HydroShiftIIOledCurve 1cbe a068 2288 1080 Lian Li HydroShift II OLED Curve
+lianli HydroShiftIILcd 1cbe a034 480 480 Lian Li HydroShift II LCD

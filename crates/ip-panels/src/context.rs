@@ -57,6 +57,12 @@ impl<'a> ExitBudget<'a> {
         Self { clock, deadline }
     }
 
+    /// The clock the budget runs on.
+    #[cfg(any(feature = "lianli", feature = "turing-usb"))]
+    pub(crate) fn clock(&self) -> &'a dyn Clock {
+        self.clock
+    }
+
     /// The deadline of the next operation, at most `longest`; none once the
     /// budget is spent.
     #[must_use]

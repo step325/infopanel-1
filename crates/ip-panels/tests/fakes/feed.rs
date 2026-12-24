@@ -23,6 +23,7 @@ pub enum Step {
     Panic,
     /// Changes the live settings, seen from the next tick, and shows nothing.
     Brightness(u8),
+    Quality(u8),
     Rotate(Rotation),
 }
 
@@ -70,6 +71,7 @@ impl PanelFeed for ScriptFeed {
             Some(Step::Fail) => return Err("broken profile".to_owned()),
             Some(Step::Panic) => panic!("broken renderer"),
             Some(Step::Brightness(level)) => self.settings.brightness = level,
+            Some(Step::Quality(quality)) => self.settings.jpeg_quality = quality,
             Some(Step::Rotate(rotation)) => self.settings.rotation = rotation,
             None => self.stop.stop(),
         }
@@ -79,8 +81,10 @@ impl PanelFeed for ScriptFeed {
 
 impl PanelObserver for Journal {
     fn event(&mut self, event: PanelEvent<'_>) {
-        if let PanelEvent::Failed(error) = event {
-            self.note(format_args!("failed {error}"));
+        match event {
+            PanelEvent::Failed(error) => self.note(format_args!("failed {error}")),
+            PanelEvent::Dropped(error) => self.note(format_args!("dropped {error}")),
+            _ => {}
         }
     }
 }

@@ -86,11 +86,16 @@ pub trait PanelSession: Send {
         }
     }
 
-    /// Shows a frame. A frame of another size or format is an error.
-    fn send(&mut self, frame: &Frame) -> Result<(), PanelError>;
+    /// Shows a frame. A frame of another size or format is an error. A picture
+    /// that cannot be brought under the limit of the panel is
+    /// [`ip_frame::JpegError::TooLarge`] and leaves the panel as it was.
+    fn send(&mut self, frame: &Frame, context: RunContext<'_>) -> Result<(), PanelError>;
 
     /// Changes the brightness, in percent.
-    fn set_brightness(&mut self, percent: u8) -> Result<(), PanelError>;
+    fn set_brightness(&mut self, percent: u8, context: RunContext<'_>) -> Result<(), PanelError>;
+
+    /// Changes the quality of the pictures, for the panels fed with JPEG.
+    fn set_jpeg_quality(&mut self, _quality: u8) {}
 
     /// Sends the exit sequence within `budget` and closes the panel.
     fn close(self: Box<Self>, budget: &ExitBudget<'_>) -> Result<(), PanelError>;

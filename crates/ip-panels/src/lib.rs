@@ -15,8 +15,16 @@ mod threads;
 
 #[cfg(feature = "beada")]
 pub mod beada;
+#[cfg(any(feature = "lianli", feature = "turing-usb"))]
+mod des_usb;
+#[cfg(feature = "lianli")]
+pub mod lianli;
+#[cfg(feature = "turing-usb")]
+pub mod turing_usb;
 
 pub use context::{ExitBudget, RunContext};
+#[cfg(any(feature = "lianli", feature = "turing-usb"))]
+pub use des_usb::{DesUsbDriver, DesUsbModel, SharedEncoder, UsbLinks};
 pub use driver::{FramePlan, PanelDescription, PanelDriver, PanelSession, RepeatPolicy};
 pub use error::PanelError;
 pub use feed::{PanelEvent, PanelFeed, PanelObserver, PanelSettings};
