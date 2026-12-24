@@ -99,8 +99,8 @@ impl EditSession {
 
     /// Whether the list on disk was written after the copy offered, which would then
     /// replace newer work with older. Read from the dates of the two files, so that it
-    /// holds also after a restart; a file put back from its backup has a new date without
-    /// being newer, and is not counted while that is known.
+    /// holds also after a restart, also for a file put back from its backup, which keeps
+    /// the date of that. While a copy could not be compared, it is not counted as old.
     pub fn saved_after_copy(&self, store: &Store, which: CopyOffered) -> bool {
         let copy = self.copy_path(store);
         let copy = match which {

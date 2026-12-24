@@ -15,8 +15,12 @@ use common::*;
 
 /// Makes the copy an hour old, older than the file beside it.
 fn backdate(path: &Path) {
+    age(path, 1);
+}
+
+fn age(path: &Path, hours: u64) {
     let file = std::fs::File::options().write(true).open(path).unwrap();
-    let earlier = SystemTime::now() - Duration::from_secs(3600);
+    let earlier = SystemTime::now() - Duration::from_secs(3600 * hours);
     file.set_modified(earlier).unwrap();
 }
 
@@ -51,4 +55,22 @@ fn a_program_started_again_says_so_too() {
     assert!(says(&ui, "older list"));
     click(&mut ui, "Discard");
     assert_eq!(tree(&ui), "file");
+}
+
+/// The file put back from its backup is not newer than the copy, also after a restart.
+#[test]
+fn a_restored_file_does_not_make_the_copy_old() {
+    let dir = TempDir::new();
+    let state = design_state(&dir, vec![text_at("file", 0, 0)]);
+    let items = state.store.dir().items(&guid(1));
+    let backup = items.with_extension("xml.bak");
+    std::fs::copy(&items, &backup).unwrap();
+    age(&backup, 2);
+    backdate(&leave_a_copy(&state, "old"));
+    std::fs::write(&items, b"<broken").unwrap();
+    // The run that restored the file ended before the copy had an answer.
+    state.store.load_items(&guid(1)).unwrap();
+    let ui = design_on(state);
+    assert!(says(&ui, "never saved"));
+    assert!(!says(&ui, "older list"));
 }

@@ -53,6 +53,20 @@ impl<T> Loaded<T> {
     }
 }
 
+/// Gives `file` the date of the backup it was copied from: its content is no newer, and
+/// whoever compares dates must not think so. A date that cannot be set is no reason to
+/// fail a restore that has happened.
+fn keep_date(backup: &Path, file: &Path) {
+    let Ok(written) = std::fs::metadata(backup).and_then(|data| data.modified()) else {
+        return;
+    };
+    // Ignored on purpose, see above.
+    let _ = std::fs::File::options()
+        .write(true)
+        .open(file)
+        .and_then(|file| file.set_modified(written));
+}
+
 /// The backup, if it is usable, once copied over the file. A file that was `gone` leaves
 /// no damaged copy of itself, so an empty one is made, which stops the pruning.
 fn restore<T>(
@@ -71,6 +85,7 @@ fn restore<T>(
         replace(&aside_name(path), b"")?;
     }
     replace(path, &bytes)?;
+    keep_date(&backup_of(path), path);
     Ok(Some(value))
 }
 
