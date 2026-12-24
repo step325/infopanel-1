@@ -19,7 +19,8 @@ fn changes(ui: &mut Ui, releases: &[Release], latest: &Release) {
     }
     CollapsingHeader::new(text::PREVIOUS).show(ui, |ui| {
         for release in others {
-            ui.strong(text::release_name(&release.version, release.prerelease));
+            let name = text::release_name(&release.version, release.prerelease);
+            ui.strong(text::dated(&name, &release.published_at));
             notes::show(ui, &release.changelog);
         }
     });
@@ -62,7 +63,8 @@ pub(super) fn show(
         ui.label(text::NO_DOWNLOAD);
         return;
     };
-    ui.label(text::latest(&latest.version));
+    let version = text::latest(&latest.version);
+    ui.label(text::dated(&version, &latest.published_at));
     changes(ui, &releases, latest);
     let label = match status {
         Status::NotInstalled => text::INSTALL,

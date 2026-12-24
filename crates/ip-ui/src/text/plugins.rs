@@ -122,3 +122,26 @@ pub(crate) fn release_name(version: &str, test: bool) -> String {
         version.to_owned()
     }
 }
+
+const MONTHS: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+/// The day of a moment as GitHub writes it, `2026-12-05T23:30:00Z`, as `Dec 5, 2026`.
+/// The day is that of the text, in UTC: the interface has no time zone of its own.
+fn day(moment: &str) -> Option<String> {
+    let mut parts = moment.get(..10)?.split('-');
+    let (year, month, day) = (parts.next()?, parts.next()?, parts.next()?);
+    let month = MONTHS.get(month.parse::<usize>().ok()?.checked_sub(1)?)?;
+    let (year, day) = (year.parse::<u16>().ok()?, day.parse::<u8>().ok()?);
+    Some(format!("{month} {day}, {year}"))
+}
+
+/// `what` of a release, with when it was published; as written if that is no date.
+pub(crate) fn dated(what: &str, published_at: &str) -> String {
+    if published_at.is_empty() {
+        return what.to_owned();
+    }
+    let when = day(published_at).unwrap_or_else(|| published_at.to_owned());
+    format!("{what}, {when}")
+}
