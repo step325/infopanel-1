@@ -1,7 +1,10 @@
 //! Opening a folder, a file or an address with the program the system associates. The
 //! program has the rights of an administrator and the paths may come from a plugin, so
-//! only folders and text files of this computer, and a fixed list of addresses, pass,
-//! and on Windows they are opened by Explorer with the rights of the user.
+//! only folders and text files of this computer, and `https` addresses, pass, and on
+//! Windows they are opened by Explorer with the rights of the user.
+//!
+//! A limit that stays: with the user account control (UAC) turned off Explorer has the
+//! rights of an administrator, and so has what it opens.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -18,10 +21,10 @@ mod windows;
 /// Where the releases of this program are published.
 pub const RELEASES_PAGE: &str = "https://github.com/step325/infopanel-1/releases";
 
-/// The addresses that may be opened: the site of the PawnIO driver, the releases, the
-/// download of HWiNFO, the guide of the original, the site of HWiNFO, BeadaTools and the
-/// repositories of the original and of this fork. Addresses that vary, such as those of
-/// plugins and licenses, are not among them.
+/// The addresses the program itself proposes: the site of the PawnIO driver, the
+/// releases, the download of HWiNFO, the guide of the original, the site of HWiNFO,
+/// BeadaTools and the repositories of the original and of this fork. Others, such as
+/// those of plugins and licenses, are opened too if [`judge_target`] accepts them.
 pub const ADDRESSES: [&str; 8] = [
     "https://pawnio.eu/",
     RELEASES_PAGE,
@@ -33,6 +36,9 @@ pub const ADDRESSES: [&str; 8] = [
     "https://github.com/step325/infopanel-1",
 ];
 
+/// The longest address that is opened.
+const MAX_ADDRESS: usize = 2048;
+
 /// The files that may be opened: those of configuration and of text, which the system
 /// gives to an editor and never runs.
 const TEXT_FILES: [&str; 13] = [
@@ -42,8 +48,8 @@ const TEXT_FILES: [&str; 13] = [
 /// Why something is not opened.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum OpenRefusal {
-    /// An address that is not in [`ADDRESSES`].
-    #[error("the address is not one this program opens")]
+    /// An address that is not a well formed `https` one.
+    #[error("only plain https addresses are opened")]
     Address,
     /// Not the full path of something on this computer: relative, of a server or of a
     /// device.
@@ -63,8 +69,8 @@ pub enum OpenRefusal {
 /// What may be opened.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OpenTarget {
-    /// An address of the list.
-    Address(&'static str),
+    /// An `https` address.
+    Address(String),
     /// A folder, ending with a separator.
     Folder(PathBuf),
     /// A text file.
@@ -79,6 +85,21 @@ fn is_address(target: &str) -> bool {
             && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
             && scheme.chars().all(rest)
     })
+}
+
+/// Whether `target` is `https://`, written so, then a host of ASCII letters, digits,
+/// dots and dashes with nothing else before the path (no user, password or port), all of
+/// visible ASCII without quotes and no longer than [`MAX_ADDRESS`].
+fn is_https(target: &str) -> bool {
+    let visible = |c: char| c.is_ascii_graphic() && !matches!(c, '"' | '\'' | '`');
+    let in_host = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-');
+    let Some(rest) = target.strip_prefix("https://") else {
+        return false;
+    };
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let host = &rest[..end];
+    let formed = !host.is_empty() && host.chars().all(in_host);
+    formed && target.len() <= MAX_ADDRESS && target.chars().all(visible)
 }
 
 /// Windows drops the dots and spaces at the end of a name, and reads a colon in it as a
@@ -102,10 +123,8 @@ pub fn judge_target(target: &str) -> Result<OpenTarget, OpenRefusal> {
         return Err(OpenRefusal::Name);
     }
     if is_address(target) {
-        let listed = ADDRESSES.iter().find(|address| **address == target);
-        return listed
-            .map(|a| OpenTarget::Address(a))
-            .ok_or(OpenRefusal::Address);
+        let address = is_https(target).then(|| OpenTarget::Address(target.to_owned()));
+        return address.ok_or(OpenRefusal::Address);
     }
     // Before the disk is touched: looking at a path of a server logs in to it.
     let path = Path::new(target);

@@ -38,14 +38,15 @@ fn a_program_others_can_change_is_not_started_at_logon() {
     let refused = task.enable(&file, 0);
     let registered = task.is_enabled().unwrap();
     task.disable().unwrap();
+    // The folder of the test is not under `Program Files`.
     assert!(
-        matches!(&refused, Err(PlatformError::UnprotectedProgram(_))),
+        matches!(&refused, Err(PlatformError::OutsideProgramFiles(_))),
         "{refused:?}"
     );
     assert!(!registered);
     let judged = check_protected(&file);
     assert!(
-        matches!(judged, Err(PlatformError::UnprotectedProgram(_))),
+        matches!(judged, Err(PlatformError::OutsideProgramFiles(_))),
         "{judged:?}"
     );
     let missing = check_protected(&data.0.join("missing.exe"));

@@ -1,34 +1,33 @@
-//! The owner and the permission list of a file or a folder, and the judgement of the
-//! place a program runs from. What cannot be read or understood is refused.
+//! What Windows tells the judgement: paths, disks, the program folders, what a folder
+//! holds, attributes and permissions. What cannot be read is told as `None`.
 
-use std::ffi::c_void;
+use std::ffi::{OsString, c_void};
 use std::fs;
-use std::io;
-use std::os::windows::ffi::OsStrExt;
+use std::os::windows::ffi::{OsStrExt, OsStringExt};
+use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::ptr;
 
 use windows_sys::Win32::Foundation::LocalFree;
-use windows_sys::Win32::Security::Authorization::{
-    ConvertSidToStringSidW, GetNamedSecurityInfoW, SE_FILE_OBJECT,
-};
-use windows_sys::Win32::Security::{
-    ACCESS_ALLOWED_ACE, ACE_HEADER, ACL, DACL_SECURITY_INFORMATION, GetAce, INHERIT_ONLY_ACE,
-    OWNER_SECURITY_INFORMATION, PSID,
-};
 use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
-use windows_sys::Win32::System::SystemServices::{
-    ACCESS_ALLOWED_ACE_TYPE, ACCESS_ALLOWED_CALLBACK_ACE_TYPE, ACCESS_DENIED_ACE_TYPE,
-    ACCESS_DENIED_CALLBACK_ACE_TYPE, ACCESS_DENIED_CALLBACK_OBJECT_ACE_TYPE,
-    ACCESS_DENIED_OBJECT_ACE_TYPE,
-};
+use windows_sys::Win32::System::Com::CoTaskMemFree;
 use windows_sys::Win32::System::WindowsProgramming::DRIVE_FIXED;
+use windows_sys::Win32::UI::Shell::{
+    FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX64, SHGetKnownFolderPath,
+};
+use windows_sys::core::GUID;
 
-use super::{Grant, Security, first_unprotected, local_path};
+use super::{Disk, Element, MAX_ENTRIES, Security, local_path};
 use crate::PlatformError;
 use crate::error::system;
 
-/// Memory that the system allocated for us.
+mod acl;
+#[cfg(test)]
+mod system_tests;
+#[cfg(test)]
+mod tests;
+
+/// Memory that the system allocated with `LocalAlloc`.
 struct Local(*mut c_void);
 
 impl Drop for Local {
@@ -38,115 +37,80 @@ impl Drop for Local {
     }
 }
 
-/// # Safety
-/// `sid` is null or points to a valid identifier.
-unsafe fn text(sid: PSID) -> io::Result<String> {
-    let mut written = ptr::null_mut();
-    // SAFETY: by the contract above; `written` receives a new string.
-    if unsafe { ConvertSidToStringSidW(sid, &mut written) } == 0 {
-        return Err(io::Error::last_os_error());
+/// Memory that the shell allocated for COM.
+struct TaskMemory(*mut u16);
+
+impl Drop for TaskMemory {
+    fn drop(&mut self) {
+        // SAFETY: allocated by the shell for COM, freed once; null is ignored.
+        unsafe { CoTaskMemFree(self.0.cast()) };
     }
-    let _owned = Local(written.cast());
-    // SAFETY: a NUL terminated string, alive while `_owned` is.
-    let length = (0..).take_while(|&at| unsafe { *written.add(at) } != 0);
-    // SAFETY: `length` units were just read.
-    let units = unsafe { std::slice::from_raw_parts(written, length.count()) };
-    Ok(String::from_utf16_lossy(units))
 }
 
-/// The entry `index` of the list, if it grants; denials give `None`.
+/// The units of a string, without its NUL.
 ///
 /// # Safety
-/// `list` points to a valid permission list.
-unsafe fn grant(list: *const ACL, index: u32) -> io::Result<Option<Grant>> {
-    let mut entry = ptr::null_mut();
-    // SAFETY: by the contract above; `entry` receives a pointer into the list.
-    if unsafe { GetAce(list, index, &mut entry) } == 0 {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: every entry begins with a header.
-    let header = unsafe { *entry.cast::<ACE_HEADER>() };
-    match u32::from(header.AceType) {
-        ACCESS_ALLOWED_ACE_TYPE | ACCESS_ALLOWED_CALLBACK_ACE_TYPE => {}
-        ACCESS_DENIED_ACE_TYPE
-        | ACCESS_DENIED_CALLBACK_ACE_TYPE
-        | ACCESS_DENIED_OBJECT_ACE_TYPE
-        | ACCESS_DENIED_CALLBACK_OBJECT_ACE_TYPE => return Ok(None),
-        _ => return Err(io::Error::other("an entry of a kind that is not known")),
-    }
-    let allowed = entry.cast::<ACCESS_ALLOWED_ACE>();
-    // SAFETY: entries of these two kinds have this layout, with the identifier in place
-    // of `SidStart`.
-    let (mask, sid) = unsafe { ((*allowed).Mask, &raw mut (*allowed).SidStart) };
-    Ok(Some(Grant {
-        // SAFETY: the identifier of the entry, alive with the list.
-        sid: unsafe { text(sid.cast()) }?,
-        mask,
-        inherit_only: u32::from(header.AceFlags) & INHERIT_ONLY_ACE != 0,
-    }))
+/// `text` points to a NUL terminated string that lives as long as the result is used.
+unsafe fn units<'a>(text: *const u16) -> &'a [u16] {
+    // SAFETY: by the contract above no unit past the NUL is read.
+    let length = (0..).take_while(|&at| unsafe { *text.add(at) } != 0);
+    // SAFETY: `length` units were just read.
+    unsafe { std::slice::from_raw_parts(text, length.count()) }
 }
 
-fn wide(path: &Path) -> Vec<u16> {
-    path.as_os_str().encode_wide().chain([0]).collect()
+/// A folder as the system knows it, whatever the variables of the environment say.
+fn known_folder(id: &GUID) -> Option<PathBuf> {
+    let mut written = ptr::null_mut();
+    // SAFETY: a folder, no flags, the user of this process, and a place for the path.
+    let done = unsafe { SHGetKnownFolderPath(id, 0, ptr::null_mut(), &mut written) };
+    // It is to be freed also when the call fails.
+    let _owned = TaskMemory(written);
+    if done < 0 || written.is_null() {
+        return None;
+    }
+    // SAFETY: a NUL terminated path, alive while `_owned` is.
+    Some(OsString::from_wide(unsafe { units(written) }).into())
 }
 
-fn query(path: &Path) -> io::Result<Security> {
-    let name = wide(path);
-    let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
-    let mut descriptor = ptr::null_mut();
-    // SAFETY: a NUL terminated name, and places for what is asked; `owner` and `list`
-    // point into `descriptor`.
-    let code = unsafe {
-        GetNamedSecurityInfoW(
-            name.as_ptr(),
-            SE_FILE_OBJECT,
-            OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
-            &mut owner,
-            ptr::null_mut(),
-            &mut list,
-            ptr::null_mut(),
-            &mut descriptor,
-        )
-    };
-    if code != 0 {
-        return Err(io::Error::from_raw_os_error(code.cast_signed()));
+/// The disks of this computer.
+pub(super) struct System;
+
+impl Disk for System {
+    /// Links and junctions are followed: what is judged is what will be run.
+    fn resolve(&self, path: &Path) -> Option<PathBuf> {
+        fs::canonicalize(path).ok()?.to_str().and_then(local_path)
     }
-    let _owned = Local(descriptor);
-    // SAFETY: the owner in the descriptor, or null, which is refused.
-    let owner = unsafe { text(owner) }?;
-    let grants = match list.is_null() {
-        true => None,
-        false => {
-            // SAFETY: a list of the descriptor, alive while `_owned` is.
-            let count = u32::from(unsafe { (*list).AceCount });
-            // SAFETY: as above.
-            let entries = (0..count).filter_map(|at| unsafe { grant(list, at) }.transpose());
-            Some(entries.collect::<io::Result<_>>()?)
-        }
-    };
-    Ok(Security { owner, grants })
+
+    fn on_fixed_drive(&self, path: &Path) -> bool {
+        // `C:\`, of a path of the form `C:\...`.
+        let root: Vec<u16> = path.as_os_str().encode_wide().take(3).chain([0]).collect();
+        // SAFETY: a NUL terminated root.
+        unsafe { GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED }
+    }
+
+    fn program_folders(&self) -> Vec<PathBuf> {
+        let folders = [&FOLDERID_ProgramFiles, &FOLDERID_ProgramFilesX64];
+        let known = folders.into_iter().filter_map(known_folder);
+        known.filter_map(|folder| self.resolve(&folder)).collect()
+    }
+
+    fn list(&self, folder: &Path) -> Option<Vec<PathBuf>> {
+        let entries = fs::read_dir(folder).ok()?.take(MAX_ENTRIES + 1);
+        entries
+            .map(|entry| entry.ok().map(|found| found.path()))
+            .collect()
+    }
+
+    fn read(&self, path: &Path) -> Option<Element> {
+        let attributes = fs::symlink_metadata(path).ok()?.file_attributes();
+        let security = acl::query(path).ok()?;
+        Some(Element {
+            attributes,
+            security,
+        })
+    }
 }
 
 pub(super) fn read(path: &Path) -> Result<Security, PlatformError> {
-    query(path).map_err(system("read the permissions"))
-}
-
-/// Whether `path`, of the form `C:\...`, is on a disk fixed in this computer.
-fn on_fixed_drive(path: &Path) -> bool {
-    let root: Vec<u16> = path.as_os_str().encode_wide().take(3).chain([0]).collect();
-    // SAFETY: a NUL terminated root.
-    unsafe { GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED }
-}
-
-pub(super) fn check(program: &Path) -> Result<PathBuf, PlatformError> {
-    let refused = |path: &Path| PlatformError::UnprotectedProgram(path.to_path_buf());
-    // Links and junctions are followed: what is judged is what will be run.
-    let resolved = fs::canonicalize(program).map_err(|_| refused(program))?;
-    let local = resolved.to_str().and_then(local_path);
-    let local = local.filter(|path| on_fixed_drive(path));
-    let local = local.ok_or_else(|| refused(&resolved))?;
-    match first_unprotected(&local, |path| query(path).ok()) {
-        Some(path) => Err(refused(&path)),
-        None => Ok(local),
-    }
+    acl::query(path).map_err(system("read the permissions"))
 }

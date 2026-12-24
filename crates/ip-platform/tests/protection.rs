@@ -145,3 +145,21 @@ fn only_a_plain_path_of_a_drive_is_local() {
         assert_eq!(local_path(path), None, "{path}");
     }
 }
+
+/// An identifier that only begins like a trusted one, or is the beginning of one.
+#[test]
+fn a_identifier_is_trusted_only_as_a_whole() {
+    for sid in [
+        "S-1-5-32-5440",
+        "S-1-5-32-54",
+        "S-1-5-180",
+        "S-1-5-1",
+        "S-1-5-80-956008885-3418522649-1831038044-1853292631-22714784640",
+    ] {
+        let mut owned = usual(Path::new(PROGRAM));
+        owned.owner = sid.to_owned();
+        assert_eq!(judged(PROGRAM, Some(owned)), found(PROGRAM), "{sid}");
+        let granted = granting(usual(Path::new(PROGRAM)), sid, FULL, false);
+        assert_eq!(judged(PROGRAM, Some(granted)), found(PROGRAM), "{sid}");
+    }
+}

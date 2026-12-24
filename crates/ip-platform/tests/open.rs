@@ -1,5 +1,5 @@
 //! What may be opened with the program the system associates: folders and text files
-//! that exist on this computer, and the addresses of a fixed list.
+//! that exist on this computer, and `https` addresses.
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
@@ -11,7 +11,7 @@ use claim::Data;
 use ip_platform::{ADDRESSES, OpenRefusal, OpenTarget, judge_target};
 
 #[test]
-fn only_the_addresses_of_the_list_are_opened() {
+fn the_addresses_the_program_proposes_are_opened() {
     assert_eq!(
         ADDRESSES,
         [
@@ -27,26 +27,78 @@ fn only_the_addresses_of_the_list_are_opened() {
         ]
     );
     for address in ADDRESSES {
-        assert_eq!(judge_target(address), Ok(OpenTarget::Address(address)));
+        assert_eq!(judge_target(address), opened(address), "{address}");
     }
-    let refused = [
-        "http://pawnio.eu/",
+}
+
+fn opened(address: &str) -> Result<OpenTarget, OpenRefusal> {
+    Ok(OpenTarget::Address(address.to_owned()))
+}
+
+/// Explorer opens them with the rights of the user, so those of plugins and licenses,
+/// which are not known beforehand, pass too.
+#[test]
+fn any_well_formed_https_address_is_opened() {
+    let longest = format!("https://a.example/{}", "x".repeat(2048 - 18));
+    for address in [
         "https://pawnio.eu",
         "https://pawnio.eu/x",
-        "https://pawnio.eu/ ",
         "https://pawnio.eu.example.org/",
+        "https://localhost",
+        "https://xn--caf-dma.example/a%20b?c=d&e=f#g",
+        "https://example.org/a@b",
+        "https://example.org?mail=a@b.c",
+        longest.as_str(),
+    ] {
+        assert_eq!(judge_target(address), opened(address), "{address}");
+    }
+}
+
+#[test]
+fn any_other_address_is_refused() {
+    let too_long = format!("https://a.example/{}", "x".repeat(2048 - 17));
+    let refused = [
+        "http://pawnio.eu/",
+        "HTTPS://pawnio.eu/",
+        "https:/pawnio.eu/",
+        "https:pawnio.eu",
+        "https://",
+        "https:///etc/passwd",
+        "https://?q",
+        "https://user@pawnio.eu/",
+        "https://user:secret@pawnio.eu/",
+        "https://pawnio.eu:443/",
+        r"https://pawnio.eu\@example.org/",
+        "https://[::1]/",
+        "https://a_b.example/",
+        "https://pawnio.eu/ ",
+        "https://pawnio.eu/a b",
+        "https://pawnio.eu/\"",
+        "https://pawnio.eu/'",
+        "https://pawnio.eu/`",
+        "https://pawnio.eu/\r\n",
+        "https://pawnio.eu/\t",
+        "https://pawnio.eu/\u{7f}",
+        "https://pawnio.eu/caf\u{e9}",
+        "https://p\u{430}wnio.eu/",
         "ms-settings:display",
         "file:///etc/passwd",
         "javascript:alert(1)",
         "shell:startup",
+        too_long.as_str(),
     ];
     for address in refused {
         assert_eq!(
             judge_target(address),
             Err(OpenRefusal::Address),
-            "{address}"
+            "{address:?}"
         );
     }
+    // With a space ahead it is not an address, and is not a full path either.
+    assert_eq!(
+        judge_target(" https://pawnio.eu/"),
+        Err(OpenRefusal::NotLocal)
+    );
 }
 
 #[test]

@@ -54,7 +54,8 @@ pub use pressed::{PressedKey, is_system_chord, pressed_of, system_chord_of};
 pub use pressed::{held_system_chord, pressed_from_message};
 pub use privilege::is_elevated;
 pub use protection::{
-    Grant, Security, check_protected, first_unprotected, local_path, read_security,
+    Disk, Element, Grant, MAX_ENTRIES, Security, check_protected, first_unprotected, judge_program,
+    local_path, read_security,
 };
 pub use router::{Effect, RESUME_DELAY, Router, Signal};
 pub use service::{

@@ -6,9 +6,9 @@
 use std::path::Path;
 
 use crate::PlatformError;
-#[cfg(windows)]
-use crate::check_protected;
 
+#[cfg(any(windows, test))]
+mod refusal;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod windows;
@@ -89,18 +89,34 @@ impl Autostart {
     /// the original does, when the settings are loaded and when `AutoStart` or
     /// `AutoStartDelay` change.
     ///
-    /// The task is written only if [`check_protected`] accepts `program`, and with the
-    /// path it gives: the task runs it with the rights of an administrator unasked. When
-    /// it refuses, a task written before stays as it is.
+    /// The task is written only if [`crate::check_protected`] accepts `program`, and
+    /// with the path it gives: the task runs it with the rights of an administrator
+    /// unasked. When it refuses, the task written before is removed too and the refusal
+    /// is returned; [`PlatformError::TaskNotRemoved`] says that the task is still there.
     pub fn enable(&self, program: &Path, delay_seconds: i32) -> Result<(), PlatformError> {
         #[cfg(windows)]
         {
-            let program = check_protected(program)?;
-            windows::register(&self.name, &program, delay_seconds)
+            refusal::enable(self, program, delay_seconds)
         }
         #[cfg(not(windows))]
         {
             let _ = (program, delay_seconds);
+            Err(PlatformError::Unsupported("starting at logon"))
+        }
+    }
+
+    /// Removes the task if [`crate::check_protected`] refuses `program`, the executable
+    /// that is running, and tells whether it did. `ip-app` calls it at every start,
+    /// whatever the settings say, and after `true` shows the user why: what
+    /// [`crate::check_protected`] says of `program`. With no task nothing is judged.
+    pub fn revoke_unless_protected(&self, program: &Path) -> Result<bool, PlatformError> {
+        #[cfg(windows)]
+        {
+            refusal::revoke(self, program)
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = program;
             Err(PlatformError::Unsupported("starting at logon"))
         }
     }

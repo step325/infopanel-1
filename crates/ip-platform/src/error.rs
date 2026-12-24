@@ -1,6 +1,12 @@
 use std::io;
+use std::path::PathBuf;
 
 use thiserror::Error;
+
+/// What to do with a program that is not protected.
+const COPY_ADVICE: &str = "copy the folder of the program under C:\\Program Files, or \
+    unzip it there. Copy it, do not move it: a moved folder keeps its old owner and \
+    permissions";
 
 /// Why the system could not do what was asked.
 #[derive(Debug, Error)]
@@ -33,18 +39,46 @@ pub enum PlatformError {
     /// A scheduled task that is not one of this program.
     #[error("{0:?} is not a task of this program")]
     ForeignTask(String),
-    /// Others than administrators can change the program or a folder that leads to it,
-    /// so it is not to be started with their rights unasked.
+    /// Others than administrators can change the program, something in its folder or a
+    /// folder that leads to it, or it cannot be told: it is not to be started with their
+    /// rights unasked. It carries the first such element.
     #[error(
-        "{} can be changed without the rights of an administrator: move the folder of \
-         the program where only administrators can write, for example under \
-         C:\\Program Files",
-        .0.display()
+        "{} can be changed without the rights of an administrator, or cannot be \
+         checked: {}", .0.display(), COPY_ADVICE
     )]
-    UnprotectedProgram(std::path::PathBuf),
+    UnprotectedProgram(PathBuf),
+    /// The program is not in a folder of its own under the program folders of Windows.
+    #[error(
+        "{} is not in a folder of its own under Program Files: {}",
+        .0.display(), COPY_ADVICE
+    )]
+    OutsideProgramFiles(PathBuf),
+    /// The folder of the program holds more than [`crate::MAX_ENTRIES`] elements.
+    #[error(
+        "{} holds more than {} files and folders, too many to check at every start: {}",
+        .0.display(), crate::MAX_ENTRIES, COPY_ADVICE
+    )]
+    CrowdedProgramFolder(PathBuf),
+    /// The path holds a `%`, which the task scheduler reads as a variable.
+    #[error(
+        "the path {} holds a '%', which the task scheduler would replace: rename the \
+         folder", .0.display()
+    )]
+    PercentInPath(PathBuf),
+    /// A start was refused and the task written before could not be removed.
+    #[error(
+        "{refusal}. The task that starts the program at logon could not be removed \
+         either ({source}): remove it in the Task Scheduler"
+    )]
+    TaskNotRemoved {
+        /// Why the program is not to be started.
+        refusal: Box<PlatformError>,
+        /// Why the task is still there.
+        source: Box<PlatformError>,
+    },
     /// The path of the executable has no folder.
     #[error("the folder of the program cannot be told from {}", .0.display())]
-    NoProgramFolder(std::path::PathBuf),
+    NoProgramFolder(PathBuf),
 }
 
 /// Turns what the system said while doing `action` into a [`PlatformError`].

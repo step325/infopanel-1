@@ -18,9 +18,10 @@ use windows_sys::Win32::Security::Authentication::Identity::{GetUserNameExW, Nam
 #[cfg(test)]
 mod tests;
 
-use super::task_xml;
-use crate::PlatformError;
+use super::refusal::Scheduler;
+use super::{Autostart, task_xml};
 use crate::error::system;
+use crate::{PlatformError, check_protected};
 
 /// `ERROR_FILE_NOT_FOUND`: there is no task of that name.
 const NOT_FOUND: HRESULT = HRESULT::from_components(1, 7, 2);
@@ -122,4 +123,26 @@ pub(super) fn exists(name: &str) -> std::result::Result<bool, PlatformError> {
             Err(error) => Err(error),
         }
     })
+}
+
+impl Scheduler for Autostart {
+    fn check(&self, program: &Path) -> std::result::Result<std::path::PathBuf, PlatformError> {
+        check_protected(program)
+    }
+
+    fn register(
+        &self,
+        program: &Path,
+        delay_seconds: i32,
+    ) -> std::result::Result<(), PlatformError> {
+        register(&self.name, program, delay_seconds)
+    }
+
+    fn delete(&self) -> std::result::Result<(), PlatformError> {
+        delete(&self.name)
+    }
+
+    fn exists(&self) -> std::result::Result<bool, PlatformError> {
+        exists(&self.name)
+    }
 }

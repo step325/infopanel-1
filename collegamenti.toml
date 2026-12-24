@@ -83,7 +83,7 @@ cerca = "PanelFamily::{valore} =>"
 
 [[concetto]]
 id = "indirizzi_apribili"
-descrizione = "Indirizzi https che il programma può aprire (elenco fisso di ip-platform)"
+descrizione = "Indirizzi https che il programma propone di aprire (elenco di ip-platform; si apre ogni https ben formato)"
 quando = "Cambi l'indirizzo del sito di PawnIO"
 # Quando ip-ui sarà unito in questo ramo, vanno aggiunte qui come fonti anche le sue
 # costanti: GUIDE_URL, ORIGINAL_URL, FORK_URL, HWINFO_URL, HWINFO_LINK, BEADA_TOOLS_URL e

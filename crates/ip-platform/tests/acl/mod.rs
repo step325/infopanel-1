@@ -1,6 +1,8 @@
 //! Permission lists as Windows gives them, on paths that Linux can split too: `/`
 //! stands for the root of the disk.
 
+#![allow(dead_code)]
+
 use std::path::Path;
 
 use ip_platform::{Grant, Security};

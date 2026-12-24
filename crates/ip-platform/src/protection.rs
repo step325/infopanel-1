@@ -1,12 +1,18 @@
 //! Whether only administrators and the system can change what an elevated start runs.
+//! The rules are here and in [`judge_program`]; `windows.rs` only reads the system.
 
 use std::path::{Path, PathBuf};
 
 use crate::PlatformError;
 
+mod judge;
+mod tree;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod windows;
+
+pub use judge::{Disk, Element, judge_program};
+pub use tree::MAX_ENTRIES;
 
 /// An entry of a permission list that grants.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,14 +124,13 @@ pub fn read_security(path: &Path) -> Result<Security, PlatformError> {
     }
 }
 
-/// The resolved path of `program`, if only administrators and the system can change it
-/// and what leads to it: the only case in which it may be started with their rights
-/// unasked. Otherwise [`PlatformError::UnprotectedProgram`] names the first element that
-/// others could change, or that cannot be judged.
+/// The resolved path of `program`, if it may be started with the rights of an
+/// administrator unasked: [`judge_program`] on the disks of this computer. Otherwise the
+/// error names what did not pass. It walks the whole folder of the program.
 pub fn check_protected(program: &Path) -> Result<PathBuf, PlatformError> {
     #[cfg(windows)]
     {
-        windows::check(program)
+        judge_program(program, &windows::System)
     }
     #[cfg(not(windows))]
     {
