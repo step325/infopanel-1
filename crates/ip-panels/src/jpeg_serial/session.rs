@@ -68,7 +68,7 @@ impl PanelSession for JpegSerialSession {
 
     fn idle(&mut self, context: RunContext<'_>) -> Result<(), PanelError> {
         self.port.intact()?;
-        if !self.port.silent_for(QUIET, context.clock.now()) {
+        if context.clock.now() < self.port.silent_at(QUIET) {
             return Ok(());
         }
         if self.model.is_jl() {
@@ -78,6 +78,16 @@ impl PanelSession for JpegSerialSession {
             Some(jpeg) => self.write(&jpeg, context),
             None => Ok(()),
         }
+    }
+
+    fn idle_deadline(&self) -> Option<Duration> {
+        // A DS916 that has had no picture has nothing to repeat.
+        let speaks = self.model.is_jl() || self.last.is_some();
+        speaks.then(|| self.port.silent_at(QUIET))
+    }
+
+    fn blank_when_empty(&self) -> bool {
+        true
     }
 
     fn set_brightness(&mut self, percent: u8, context: RunContext<'_>) -> Result<(), PanelError> {

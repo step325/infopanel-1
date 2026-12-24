@@ -136,13 +136,21 @@ fn the_one_transfer_of_a_chizhu_picture_and_its_empty_packet() {
     let error = send(&bench, session.as_mut()).err().unwrap();
     assert_eq!(error, PanelError::Unfinished(412));
 
+    // The picture has arrived whole: as the C# (`out _`, `TDT:866-867`), the
+    // outcome of the empty packet is not looked at.
     let bench = Bench::chizhu(None);
     bench.encoder.sized(448);
     let mut session = bench.greeted();
     bench.panel.fail_write(1, TIMED_OUT);
-    // The C# does not look at the outcome of the empty packet.
-    let error = PanelError::Transport(TIMED_OUT);
-    assert_eq!(send(&bench, session.as_mut()), Err(error));
+    assert_eq!(send(&bench, session.as_mut()), Ok(()));
+    assert_eq!(send(&bench, session.as_mut()), Ok(()));
+
+    let bench = Bench::chizhu(None);
+    bench.encoder.sized(448);
+    let mut session = bench.greeted();
+    bench.panel.fail_write(1, TransportError::Disconnected);
+    let gone = PanelError::Transport(TransportError::Disconnected);
+    assert_eq!(send(&bench, session.as_mut()), Err(gone));
 }
 
 #[test]

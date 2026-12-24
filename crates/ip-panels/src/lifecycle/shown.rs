@@ -1,5 +1,7 @@
 //! What the panel has been told so far.
 
+use std::sync::Arc;
+
 use ip_frame::{Frame, Rotation};
 
 use crate::{PanelError, PanelSession, PanelSettings, RepeatPolicy, RunContext};
@@ -25,6 +27,8 @@ pub(super) struct Shown {
     given_up: bool,
     /// Whether the last frame offered was not encoded.
     failing: bool,
+    /// The black picture, the same frame every time so that it is made once.
+    blank: Option<Arc<Frame>>,
 }
 
 impl Shown {
@@ -37,6 +41,7 @@ impl Shown {
             version: None,
             given_up: false,
             failing: false,
+            blank: None,
         }
     }
 
@@ -64,6 +69,25 @@ impl Shown {
             self.version = None;
         }
         Ok(())
+    }
+
+    /// What to offer when the feed has nothing: black for the sessions that
+    /// want it, else nothing. It goes the way of any frame, where the C# encodes
+    /// its black at quality 50 (Thermaltake, serial JPEG) and past the mask and
+    /// the crop (Thermalright): other bytes, the same black screen.
+    pub(super) fn blank(
+        &mut self,
+        session: &dyn PanelSession,
+    ) -> Result<Option<Arc<Frame>>, PanelError> {
+        if !session.blank_when_empty() {
+            return Ok(None);
+        }
+        if self.blank.is_none() {
+            let shape = session.description();
+            let black = Frame::black(shape.width, shape.height, shape.format)?;
+            self.blank = Some(Arc::new(black));
+        }
+        Ok(self.blank.clone())
     }
 
     /// Whether `frame` is to be offered. One given up is not offered again,

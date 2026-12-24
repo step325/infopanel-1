@@ -56,7 +56,8 @@ pub struct DeviceInfo {
     pub instance_id: String,
     /// What to open: device path, COM name, `\\.\PhysicalDriveN`.
     pub path: String,
-    /// Physical position (`LocationInformation`).
+    /// Physical position (`LocationInformation`): that of the device, the same
+    /// for all its interfaces.
     pub location: Option<String>,
     /// USB serial number.
     pub serial_number: Option<String>,
@@ -90,6 +91,11 @@ impl DeviceInfo {
 }
 
 /// Lists the connected devices.
+///
+/// `Hid` lists what the driver of the system shows by itself. `Bulk` lists the
+/// interfaces reachable over bulk: whether one without a usable driver is among
+/// them depends on the system, so the absence of a bulk entry does not mean the
+/// device is absent.
 pub trait DeviceEnumerator: Send {
     /// The devices reached through `kind`, found within `timeout`.
     fn devices(

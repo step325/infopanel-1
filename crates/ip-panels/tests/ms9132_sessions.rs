@@ -3,6 +3,7 @@
 #![cfg(feature = "ms9132")]
 #![allow(clippy::unwrap_used, reason = "tests")]
 
+mod blank;
 mod ms9;
 
 use ip_panels::ms9132::Ms9132Kind;
@@ -123,4 +124,28 @@ fn closing_drops_both_channels() {
             .count()
     };
     assert_eq!(closed(&bench.panel), 2);
+}
+
+// `JonsboPanelDeviceTask.cs:424-428` and `VmaxPanelDeviceTask.cs:193`: black
+// pixels while there is no profile, without which the output of the DS339 is
+// never turned on.
+#[test]
+fn with_no_profile_black_pictures_leave_and_the_output_is_turned_on() {
+    for (kind, file, name) in [
+        (Ms9132Kind::Ds339, "ds339.txt", "native"),
+        (Ms9132Kind::Vmax46, "vmax.txt", "default"),
+    ] {
+        let bench = Bench::new(kind);
+        queue(&bench.panel, &bench.edid, &case(file, name));
+        blank::run_without_profile(&mut bench.driver(), bench.context(), 3);
+        let sent = bench.panel.sent();
+        let pictures: Vec<_> = sent.iter().filter(|data| data[0] == 0xff).collect();
+        assert_eq!(pictures.len(), 3, "{kind:?}");
+        for picture in pictures {
+            let pixels = &picture[8..picture.len() - 8];
+            assert!(pixels.iter().all(|&byte| byte == 0), "{kind:?}");
+        }
+        let turned_on = sent.iter().any(|data| data[..3] == [0xa6, 0x05, 0x01]);
+        assert!(turned_on, "{kind:?}");
+    }
 }

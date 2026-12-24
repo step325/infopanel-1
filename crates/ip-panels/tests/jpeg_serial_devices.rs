@@ -1,20 +1,15 @@
-//! Which port is taken, the compatible PIDs and the life of the panel when the
-//! renderer gives nothing.
+//! Which port is taken, the compatible PIDs and the policy of the panel.
 
 #![cfg(feature = "jpeg-serial")]
 #![allow(clippy::unwrap_used, reason = "tests")]
 
 mod js;
 
-use std::sync::Arc;
 use std::time::Duration;
 
-use ip_frame::Frame;
-use ip_panels::jpeg_serial::{JL_OEM_PIDS, JpegSerialModel, discover, jl_command, jl_envelope};
-use ip_panels::{
-    FramePlan, PanelDriver, PanelError, PanelFeed, PanelJob, PanelSettings, run_panel,
-};
-use js::{Bench, SAVED_ID, fitting, listed, pattern, writes};
+use ip_panels::jpeg_serial::{JL_OEM_PIDS, JpegSerialModel, discover};
+use ip_panels::{PanelDriver, PanelError};
+use js::{Bench, SAVED_ID, listed};
 
 #[test]
 fn the_saved_identifier_wins_over_the_saved_port() {
@@ -85,79 +80,6 @@ fn the_list_names_each_port_with_its_model() {
     ];
     assert_eq!(found(&mut links, false), plain);
     assert_eq!(found(&mut links, true).len(), 3);
-}
-
-/// Draws one picture, then nothing for `quiet` turns of a second each.
-struct Once {
-    frame: Option<Arc<Frame>>,
-    quiet: u32,
-    stop: ip_transport::StopSignal,
-}
-
-impl PanelFeed for Once {
-    fn settings(&mut self) -> PanelSettings {
-        PanelSettings {
-            target_fps: 2,
-            ..PanelSettings::default()
-        }
-    }
-
-    fn frame(&mut self, _plan: &FramePlan) -> Result<Option<Arc<Frame>>, String> {
-        if self.quiet == 0 {
-            self.stop.stop();
-        }
-        self.quiet = self.quiet.saturating_sub(1);
-        Ok(self.frame.take())
-    }
-}
-
-struct Deaf;
-
-impl ip_panels::PanelObserver for Deaf {
-    fn event(&mut self, _event: ip_panels::PanelEvent<'_>) {}
-}
-
-/// Runs a panel on a renderer that gives one picture and then nothing; returns
-/// what was written after the picture, without the close.
-fn starve(model: JpegSerialModel) -> Vec<Vec<u8>> {
-    let bench = Bench::new(model);
-    let probe = bench.open();
-    let frame = fitting(probe.as_ref(), 7);
-    drop(probe);
-    bench.greet();
-    let before = writes(&bench.port).len();
-    let mut driver = bench.driver();
-    let mut feed = Once {
-        frame: Some(frame),
-        quiet: 6,
-        stop: bench.stop.clone(),
-    };
-    let job = PanelJob {
-        driver: &mut driver,
-        feed: &mut feed,
-        observer: &mut Deaf,
-    };
-    run_panel(job, bench.context());
-    writes(&bench.port).split_off(before)
-}
-
-#[test]
-fn a_jl_with_nothing_to_show_gets_a_keep_alive_every_second() {
-    let after = starve(JpegSerialModel::ChillArc360);
-    let alive = jl_command(0x11, &[]);
-    let envelope = jl_envelope(&pattern(1000)).unwrap();
-    let at = after.iter().position(|write| *write == envelope).unwrap();
-    // Six turns of half a second after the picture: three seconds.
-    let rest = &after[at + 2..after.len() - 1];
-    assert_eq!(rest, [alive.clone(), alive.clone(), alive]);
-    assert_eq!(after.last(), Some(&jl_command(0x21, &[])));
-}
-
-#[test]
-fn a_ds916_with_nothing_to_show_gets_its_last_picture_every_second() {
-    let after = starve(JpegSerialModel::Ds916);
-    let pictures = after.iter().filter(|write| **write == pattern(1000));
-    assert_eq!(pictures.count(), 4);
 }
 
 #[test]

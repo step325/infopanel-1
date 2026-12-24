@@ -1,6 +1,7 @@
 //! What every panel family offers to the lifecycle.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
 use ip_transport::DeviceInfo;
@@ -94,6 +95,12 @@ pub trait PanelDriver: Send {
         LifecyclePolicy::default()
     }
 
+    /// The wait before the next opening, in place of that of the policy, when
+    /// the last opening failed in a way worth another one.
+    fn retry_delay(&self) -> Option<Duration> {
+        None
+    }
+
     /// Finds the configured panel, opens it and performs the handshake, with
     /// the `settings` of this moment. Answers [`PanelError::Stopped`] if the stop is
     /// raised meanwhile, after undoing what it had started on the panel.
@@ -149,6 +156,19 @@ pub trait PanelSession: Send {
     /// panels that go back to their own animation when left in silence.
     fn idle(&mut self, _context: RunContext<'_>) -> Result<(), PanelError> {
         Ok(())
+    }
+
+    /// The moment of the clock at which [`PanelSession::idle`] will have
+    /// something to say, so that the wait between two turns does not run past
+    /// it. None for the panels silence does not bother.
+    fn idle_deadline(&self) -> Option<Duration> {
+        None
+    }
+
+    /// Whether a black picture leaves in place of the missing one while the
+    /// feed has nothing to show, as the C# does for these panels.
+    fn blank_when_empty(&self) -> bool {
+        false
     }
 
     /// Changes the brightness, in percent.

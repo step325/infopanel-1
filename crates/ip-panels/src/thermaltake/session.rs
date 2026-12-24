@@ -93,6 +93,10 @@ impl PanelSession for ThermaltakeSession {
         self.port.picture(&jpeg, context)
     }
 
+    fn blank_when_empty(&self) -> bool {
+        true
+    }
+
     fn set_brightness(&mut self, percent: u8, _: RunContext<'_>) -> Result<(), PanelError> {
         // Software only: the pictures are dimmed.
         self.pictures

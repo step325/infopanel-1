@@ -70,10 +70,12 @@ pub(super) fn open(
     links: &mut ThermalrightLinks,
     config: &ThermalrightConfig,
     saved: &'static ThermalrightModel,
+    reached: &mut bool,
     context: RunContext<'_>,
 ) -> Result<Opened, PanelError> {
     let (device, claim) = links.bulk(ALI_USB_ID, &config.device_id)?;
     let bulk = links.opener.open_bulk(&device, 0, OPEN_TIMEOUT)?;
+    *reached = true;
     let (out, into) = endpoints(bulk.as_ref());
     let mut link = AliLink { bulk, out, into };
     let reply = link.introduce()?;

@@ -68,7 +68,8 @@ pub fn run_panel(mut job: PanelJob<'_>, context: RunContext<'_>) {
             Ok(()) | Err(PanelError::Stopped) => break,
             Err(error) => job.observer.event(PanelEvent::Failed(&error)),
         }
-        if !context.wait(backoff.next_delay()) {
+        let delay = backoff.next_delay();
+        if !context.wait(job.driver.retry_delay().unwrap_or(delay)) {
             break;
         }
     }

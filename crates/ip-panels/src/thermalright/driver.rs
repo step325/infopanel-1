@@ -1,21 +1,25 @@
 //! The driver of one saved panel.
 
+use std::time::Duration;
+
 use ip_transport::DeviceInfo;
 
-use super::discovery::{bulk_at, is_trofeo_hid, is_usblcd};
+use super::family::{Family, Ways};
 use super::opened::Opened;
+use super::options::PictureOptions;
 use super::picture::{Look, Picture};
 use super::session::ThermalrightSession;
-use super::{
-    ALI_USB_ID, CHIZHU_USB_ID, IdentitySlot, LyChip, MaskOverlays, Protocol, ThermalrightLinks,
-    ThermalrightModel, Transport, ali_link, chizhu_link, ly_link, scsi_link, trofeo_link,
-};
+use super::{IdentitySlot, MaskOverlays, ThermalrightLinks, ThermalrightModel};
 use crate::claims::Claim;
 use crate::prepared::Prepared;
 use crate::{
     LifecyclePolicy, PanelDriver, PanelError, PanelSession, PanelSettings, RunContext,
     SharedEncoder,
 };
+
+/// The ten seconds the C# waits when it cannot reach a panel (`TDT:47-48`), and
+/// the 1.3 s of its supervisor that follow.
+const UNREACHED_WAIT: Duration = Duration::from_millis(11_300);
 
 /// What the settings file holds of one panel.
 #[derive(Debug, Clone)]
@@ -32,34 +36,6 @@ pub struct ThermalrightConfig {
     pub flicker_fix: bool,
 }
 
-/// The protocol of a saved model; all but ChiZhu keep the model, which the
-/// answer may leave in place.
-#[derive(Clone, Copy)]
-enum Family {
-    ChiZhu,
-    Trofeo(&'static ThermalrightModel),
-    Ly(LyChip, &'static ThermalrightModel),
-    Ali(&'static ThermalrightModel),
-    Scsi(&'static ThermalrightModel),
-}
-
-impl Family {
-    fn of(model: Option<&'static ThermalrightModel>) -> Self {
-        let Some(model) = model else {
-            return Self::ChiZhu;
-        };
-        match (model.transport, model.protocol) {
-            (Transport::Scsi, _) => Self::Scsi(model),
-            (Transport::Hid, _) => Self::Trofeo(model),
-            (Transport::WinUsb, Protocol::TrofeoBulk) => Self::Ly(LyChip::Ly, model),
-            (Transport::WinUsb, Protocol::TrofeoBulkLy1) => Self::Ly(LyChip::Ly1, model),
-            (Transport::WinUsb, Protocol::Ali) => Self::Ali(model),
-            // No model speaks Trofeo over WinUSB alone (`TDT:883-954`).
-            (Transport::WinUsb, Protocol::ChiZhu | Protocol::Trofeo) => Self::ChiZhu,
-        }
-    }
-}
-
 /// Drives one Thermalright panel.
 pub struct ThermalrightDriver {
     config: ThermalrightConfig,
@@ -67,10 +43,10 @@ pub struct ThermalrightDriver {
     links: ThermalrightLinks,
     encoder: SharedEncoder,
     identity: IdentitySlot,
-    /// Whether a Trofeo moves to its bulk interface.
-    switches: bool,
-    /// Whether an LY picture leaves in one transfer.
-    whole: bool,
+    options: PictureOptions,
+    ways: Ways,
+    /// Whether the last opening could not reach the device.
+    unreached: bool,
     /// Keeps the saved path of a Trofeo or of a disk from being taken by
     /// another driver.
     _saved: Option<Claim>,
@@ -87,14 +63,20 @@ impl ThermalrightDriver {
         let family = Family::of(config.model);
         let by_path = matches!(family, Family::Trofeo(_) | Family::Scsi(_));
         let saved = by_path.then(|| links.claims.reserve(&config.location));
+        let options = PictureOptions::new(config.mask.clone(), config.flicker_fix);
+        let ways = Ways {
+            switches: true,
+            whole: false,
+        };
         Self {
             config,
             family,
             links,
             encoder,
             identity: IdentitySlot::default(),
-            switches: true,
-            whole: false,
+            options,
+            ways,
+            unreached: false,
             _saved: saved,
         }
     }
@@ -103,7 +85,7 @@ impl ThermalrightDriver {
     /// port always does, with a 6.86" verified on hardware.
     #[must_use]
     pub fn keeping_hid(mut self) -> Self {
-        self.switches = false;
+        self.ways.switches = false;
         self
     }
 
@@ -112,7 +94,7 @@ impl ThermalrightDriver {
     /// hardware. The bytes are the same; the LY1 is not changed by it.
     #[must_use]
     pub fn writing_whole(mut self) -> Self {
-        self.whole = true;
+        self.ways.whole = true;
         self
     }
 
@@ -122,36 +104,61 @@ impl ThermalrightDriver {
         self.identity.clone()
     }
 
+    /// The mask and the Flicker Fix, to change them while the panel runs.
+    #[must_use]
+    pub fn picture_options(&self) -> PictureOptions {
+        self.options.clone()
+    }
+
+    /// Opens the panel and remembers the model that answered, as the C# does by
+    /// saving it (`TDT:781`, `:1097`).
     fn reach(&mut self, context: RunContext<'_>) -> Result<Opened, PanelError> {
+        let mut reached = false;
         let (links, config) = (&mut self.links, &self.config);
-        match self.family {
-            Family::ChiZhu => chizhu_link::open(links, config, context),
-            Family::Trofeo(saved) => {
-                trofeo_link::open(links, config, saved, self.switches, context)
-            }
-            Family::Ly(chip, saved) => {
-                ly_link::open(links, config, (chip, saved), self.whole, context)
-            }
-            Family::Ali(saved) => ali_link::open(links, config, saved, context),
-            Family::Scsi(saved) => scsi_link::open(links, config, saved, context),
-        }
+        let opened = self
+            .family
+            .open(links, config, self.ways, &mut reached, context);
+        self.unreached = !reached;
+        let opened = opened?;
+        let model = opened.identity.model;
+        self.config.model = Some(model);
+        self.family = self.family.knowing(model);
+        Ok(opened)
+    }
+
+    /// What makes the bytes of the frames of this opening.
+    fn pictures(&self, opened: &Opened, settings: PanelSettings) -> Prepared<Picture> {
+        let model = opened.identity.model;
+        let picture = Picture {
+            encoder: self.encoder.clone(),
+            pixels: model.pixels,
+            half_turned: model.enum_name == "LevitaVision360",
+            limit: opened.shape.limit,
+            crop: opened.shape.crop,
+        };
+        let mut look = Look {
+            brightness: settings.brightness.min(100),
+            quality: settings.jpeg_quality,
+            rotation: settings.rotation,
+            mask: None,
+            flicker_fix: false,
+        };
+        self.options.apply(&mut look);
+        Prepared::new(picture, look)
     }
 }
 
 impl PanelDriver for ThermalrightDriver {
     fn recognizes(&self, info: &DeviceInfo) -> bool {
-        let id = &self.config.device_id;
-        match self.family {
-            Family::ChiZhu => bulk_at(info, CHIZHU_USB_ID, id),
-            Family::Trofeo(_) => is_trofeo_hid(info),
-            Family::Ly(chip, _) => bulk_at(info, chip.usb_id(), id),
-            Family::Ali(_) => bulk_at(info, ALI_USB_ID, id),
-            Family::Scsi(_) => is_usblcd(info),
-        }
+        self.family.recognizes(info, &self.config.device_id)
     }
 
     fn lifecycle_policy(&self) -> LifecyclePolicy {
         LifecyclePolicy::supervised()
+    }
+
+    fn retry_delay(&self) -> Option<Duration> {
+        self.unreached.then_some(UNREACHED_WAIT)
     }
 
     fn open(
@@ -163,28 +170,13 @@ impl PanelDriver for ThermalrightDriver {
             return Err(PanelError::Stopped);
         }
         let opened = self.reach(context)?;
-        let model = opened.identity.model;
-        self.identity.set(opened.identity);
-        let picture = Picture {
-            encoder: self.encoder.clone(),
-            pixels: model.pixels,
-            mask: self.config.mask.clone(),
-            half_turned: model.enum_name == "LevitaVision360",
-            limit: opened.shape.limit,
-            crop: opened.shape.crop.filter(|_| self.config.flicker_fix),
-        };
-        let look = Look {
-            brightness: settings.brightness.min(100),
-            quality: settings.jpeg_quality,
-            rotation: settings.rotation,
-        };
-        let pictures = Prepared::new(picture, look);
+        self.identity.set(opened.identity.clone());
+        self.options.opened(opened.shape.height, opened.shape.crop);
+        let pictures = self.pictures(&opened, settings);
         Ok(Box::new(ThermalrightSession::new(
-            opened.channel,
-            model,
-            opened.shape,
+            opened,
             pictures,
-            opened.claim,
+            self.options.clone(),
         )))
     }
 }

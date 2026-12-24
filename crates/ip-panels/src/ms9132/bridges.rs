@@ -1,0 +1,118 @@
+//! Which interfaces make up each of the connected bridges. The C# takes the
+//! first of each kind with the vendor and product (`MSD:142-184`), which with
+//! two bridges may be two of them.
+
+use ip_transport::DeviceInfo;
+
+use crate::siblings::{at_place, of_serial};
+
+/// One bridge: its video interface and the HID interfaces that go with it.
+pub(super) struct Candidate {
+    pub device_id: String,
+    /// None for a bridge of which no video interface is listed, as when its
+    /// driver is missing.
+    pub bulk: Option<DeviceInfo>,
+    pub hids: Vec<DeviceInfo>,
+}
+
+impl Candidate {
+    pub fn is(&self, saved: &str) -> bool {
+        let same = |id: &str| id.eq_ignore_ascii_case(saved);
+        let by_interface = match &self.bulk {
+            Some(bulk) => same(&bulk.instance_id),
+            None => self.hids.iter().any(|hid| same(&hid.instance_id)),
+        };
+        same(&self.device_id) || by_interface
+    }
+
+    pub fn location(&self) -> Option<String> {
+        let first = self.bulk.as_ref().or_else(|| self.hids.first());
+        first.and_then(|interface| interface.location.clone())
+    }
+}
+
+/// The `DeviceId` the C# builds from the serial number.
+fn device_id(interface: &DeviceInfo) -> String {
+    match &interface.serial_number {
+        Some(serial) => format!(r"USB\VID_345F&PID_9132\{serial}"),
+        None => interface.instance_id.clone(),
+    }
+}
+
+/// Whether the two say they are of different devices.
+fn apart(one: &DeviceInfo, other: &DeviceInfo) -> bool {
+    let differ = |a: &Option<String>, b: &Option<String>| a.is_some() && b.is_some() && a != b;
+    differ(&one.serial_number, &other.serial_number) || differ(&one.location, &other.location)
+}
+
+/// Gives each HID interface to the video interface at its place, else to the
+/// only one with its serial number, else to the only one there is. Returns what
+/// could not be given.
+fn share(bulks: &[DeviceInfo], hids: Vec<DeviceInfo>) -> (Vec<Vec<DeviceInfo>>, Vec<DeviceInfo>) {
+    let mut own = vec![Vec::new(); bulks.len()];
+    let mut rest = Vec::new();
+    for hid in hids {
+        match at_place(&hid, bulks) {
+            Some(at) => own[at].push(hid),
+            None => rest.push(hid),
+        }
+    }
+    let placed: Vec<bool> = own.iter().map(|hids| !hids.is_empty()).collect();
+    let mut left = Vec::new();
+    for hid in rest {
+        match of_serial(&hid, bulks).filter(|&at| !placed[at]) {
+            Some(at) => own[at].push(hid),
+            None => left.push(hid),
+        }
+    }
+    if let ([bulk], [mine]) = (bulks, own.as_mut_slice())
+        && mine.is_empty()
+    {
+        let other = |hid: &DeviceInfo| {
+            hid.serial_number.is_some()
+                && bulk.serial_number.is_some()
+                && hid.serial_number != bulk.serial_number
+        };
+        let (foreign, ours): (Vec<_>, Vec<_>) = left.into_iter().partition(other);
+        *mine = ours;
+        left = foreign;
+    }
+    (own, left)
+}
+
+/// The bridges seen by their HID interfaces alone.
+fn silent(hids: Vec<DeviceInfo>) -> Vec<Candidate> {
+    let mut bridges: Vec<Candidate> = Vec::new();
+    for hid in hids {
+        let same = |bridge: &&mut Candidate| {
+            let of = |other: &DeviceInfo| {
+                (&other.location, &other.serial_number) == (&hid.location, &hid.serial_number)
+            };
+            bridge.hids.iter().any(of)
+        };
+        match bridges.iter_mut().find(same) {
+            Some(bridge) => bridge.hids.push(hid),
+            None => bridges.push(Candidate {
+                device_id: device_id(&hid),
+                bulk: None,
+                hids: vec![hid],
+            }),
+        }
+    }
+    bridges
+}
+
+/// The bridges of the listed interfaces, those with video first. An interface
+/// that could be of two bridges is given to neither: a command never goes to
+/// one bridge and the pictures to another.
+pub(super) fn group(bulks: Vec<DeviceInfo>, hids: Vec<DeviceInfo>) -> Vec<Candidate> {
+    let (own, mut left) = share(&bulks, hids);
+    // What could be of a listed bridge is not another one.
+    left.retain(|hid| bulks.iter().all(|bulk| apart(hid, bulk)));
+    let shown = bulks.into_iter().zip(own).map(|(bulk, hids)| Candidate {
+        device_id: device_id(&bulk),
+        bulk: Some(bulk),
+        hids,
+    });
+    shown.chain(silent(left)).collect()
+}

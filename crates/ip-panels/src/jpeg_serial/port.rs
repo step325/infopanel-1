@@ -33,9 +33,9 @@ impl Port {
         self.broken.clone().map_or(Ok(()), Err)
     }
 
-    /// Whether nothing has been written for `period`.
-    pub fn silent_for(&self, period: Duration, now: Duration) -> bool {
-        now.saturating_sub(self.written) >= period
+    /// The moment at which nothing will have been written for `period`.
+    pub fn silent_at(&self, period: Duration) -> Duration {
+        self.written.saturating_add(period)
     }
 
     /// Sends one message of one or more writes, finished even across a stop.

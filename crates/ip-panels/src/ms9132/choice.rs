@@ -2,8 +2,9 @@
 
 use ip_transport::BulkTransport;
 
+use super::bridges::Candidate;
 use super::control::Control;
-use super::discovery::{Candidate, Ms9132Links, OPEN_TIMEOUT};
+use super::discovery::{Ms9132Links, OPEN_TIMEOUT};
 use super::edid::family;
 use super::{EdidFamily, Ms9132Kind, VIDEO_INTERFACE};
 use crate::claims::Claim;
@@ -44,17 +45,20 @@ fn open(
     candidate: &Candidate,
     context: RunContext<'_>,
 ) -> Result<Option<Taken>, PanelError> {
+    let Some(video) = &candidate.bulk else {
+        return Err(PanelError::NoVideoInterface);
+    };
     let Some(claim) = links.claims.hold(&candidate.device_id) else {
         return Ok(None);
     };
     let bulk = links
         .opener
-        .open_bulk(&candidate.bulk, VIDEO_INTERFACE, OPEN_TIMEOUT)?;
+        .open_bulk(video, VIDEO_INTERFACE, OPEN_TIMEOUT)?;
     let (control, size) = links.control(candidate, context)?;
     Ok(Some(Taken {
         bulk,
         control,
-        serial: candidate.bulk.serial_number.clone(),
+        serial: video.serial_number.clone(),
         size,
         claim,
     }))

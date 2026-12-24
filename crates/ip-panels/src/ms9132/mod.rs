@@ -6,6 +6,7 @@
 //! Commands are feature reports on the HID interface; pictures are raw pixels
 //! on the bulk endpoint of interface 3.
 
+mod bridges;
 mod choice;
 mod control;
 mod discovery;

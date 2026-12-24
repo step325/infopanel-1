@@ -4,14 +4,17 @@
 #![cfg(feature = "thermalright")]
 #![allow(clippy::unwrap_used, reason = "tests")]
 
+mod blank;
 mod tr;
 
 use std::sync::Arc;
 use std::time::Duration;
 
+use blank::run_without_profile;
 use ip_frame::Frame;
 use ip_panels::{
-    FramePlan, PanelEvent, PanelFeed, PanelJob, PanelObserver, PanelSettings, run_panel,
+    FramePlan, PanelDriver, PanelEvent, PanelFeed, PanelJob, PanelObserver, PanelSettings,
+    run_panel,
 };
 use ip_transport::{Clock, StopSignal, TransportError};
 use tr::{Bench, SlowOpener, frame, trofeo_reply};
@@ -106,9 +109,92 @@ fn a_cut_picture_is_told_and_the_next_opening_starts_from_the_init() {
     let told = run(&bench, Duration::ZERO, 2);
     let cut = "failed message cut short, 3072 bytes still expected by the panel";
     let opened = "opened Trofeo Vision 6.86\"";
-    assert_eq!(told, [opened, "closed", cut, opened, "sent", "closed"]);
+    // The second "sent" is the black of the turn that raises the stop.
+    assert_eq!(
+        told,
+        [opened, "closed", cut, opened, "sent", "sent", "closed"]
+    );
     let sent = bench.panel.sent();
-    // The init and two reports, then the init again and a whole picture.
-    assert_eq!(sent.len(), 4 + 1 + 8);
+    // The init and two reports, then the init again and two whole pictures.
+    assert_eq!(sent.len(), 4 + 1 + 2 * 8);
     assert_eq!(sent[4], sent[0]);
+}
+
+// `TDT:228-229` and `:264-265`: with no profile a black picture leaves at every
+// period.
+#[test]
+fn with_no_profile_a_black_picture_leaves_at_every_period() {
+    let bench = bench();
+    bench.encoder.sized(10);
+    run_without_profile(&mut bench.driver(), bench.context(), 3);
+    // The init, then one report for each black picture, encoded once.
+    assert_eq!(bench.panel.sent().len(), 1 + 3);
+    assert_eq!(*bench.encoder.shapes.lock().unwrap(), [(1280, 480, [0; 3])]);
+}
+
+/// The millisecond of each failure told.
+struct Failures {
+    clock: ip_transport::FakeClock,
+    at: Vec<u128>,
+}
+
+impl PanelObserver for Failures {
+    fn event(&mut self, event: PanelEvent<'_>) {
+        if matches!(event, PanelEvent::Failed(_)) {
+            self.at.push(self.clock.now().as_millis());
+        }
+    }
+}
+
+// `OPEN_FAILURE_BACKOFF_MS`, ten seconds (`TDT:47-48`), then the second and the
+// 300 ms of the supervisor.
+#[test]
+fn a_panel_that_cannot_be_reached_is_not_looked_for_every_second() {
+    let bench = Bench::chizhu(None);
+    bench.enumerator.set_devices(Vec::new());
+    bench.clock.stop_at(Duration::from_secs(25), &bench.stop);
+    let mut driver = bench.driver();
+    let mut feed = Still {
+        left: 0,
+        stop: bench.stop.clone(),
+        picture: None,
+    };
+    let mut told = Failures {
+        clock: bench.clock.clone(),
+        at: Vec::new(),
+    };
+    let job = PanelJob {
+        driver: &mut driver,
+        feed: &mut feed,
+        observer: &mut told,
+    };
+    run_panel(job, bench.context());
+    assert_eq!(told.at, [300, 11_600, 22_900]);
+}
+
+#[test]
+fn only_a_panel_not_reached_waits_long() {
+    let wait_after = |bench: Bench| {
+        let mut driver = bench.driver();
+        let opened = driver.open(PanelSettings::default(), bench.context());
+        (opened.is_ok(), driver.retry_delay())
+    };
+    let long = Some(Duration::from_millis(11_300));
+
+    let absent = Bench::trofeo("TrofeoVision");
+    absent.enumerator.set_devices(Vec::new());
+    assert_eq!(wait_after(absent), (false, long));
+    let denied = Bench::trofeo("TrofeoVision");
+    denied.opener.fail_next(TransportError::AccessDenied);
+    assert_eq!(wait_after(denied), (false, long));
+    // The init of a disk that fails, after five polls with no answer.
+    let disk = Bench::scsi();
+    disk.panel.fail_write(0, TransportError::AccessDenied);
+    assert_eq!(wait_after(disk), (false, long));
+    // The panel is there and did not answer as wanted.
+    assert_eq!(wait_after(Bench::chizhu(None)), (false, None));
+    assert_eq!(wait_after(Bench::trofeo("TrofeoVision")), (false, None));
+    let answering = Bench::trofeo("TrofeoVision");
+    answering.panel.push_read(&trofeo_reply(0x80));
+    assert_eq!(wait_after(answering), (true, None));
 }

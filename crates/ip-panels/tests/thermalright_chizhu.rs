@@ -10,7 +10,8 @@ use std::time::Duration;
 
 use ip_panels::thermalright::{Pixels, ThermalrightModel, chizhu_packet};
 use ip_panels::{PanelDriver, PanelError, PanelSettings};
-use tr::{Bench, CHIZHU, Case, cases, chizhu_reply, fitting, journal, line, pattern};
+use ip_transport::TransportError;
+use tr::{Bench, CHIZHU, Case, cases, chizhu_reply, fitting, journal, line, model, pattern};
 
 /// The sessions where the port does not do what the C# does.
 const CORRECTED: [&str; 4] = [
@@ -158,4 +159,19 @@ fn a_stop_during_the_wait_for_a_booting_panel_ends_the_opening() {
     bench.clock.stop_at(Duration::from_millis(100), &bench.stop);
     assert_eq!(bench.open().err(), Some(PanelError::Stopped));
     assert_eq!(bench.panel.sent().len(), 1);
+}
+
+// Deduced from `TDT:743` and `:842-846`: any error of the read only logs a
+// warning and keeps the saved model. An unplugged panel is an error here.
+#[test]
+fn an_answer_that_cannot_be_read_counts_as_no_answer() {
+    let bench = Bench::chizhu(Some(model("PeerlessVision360")));
+    bench.panel.push_read_error(TransportError::Stalled);
+    let session = bench.open().ok().unwrap();
+    assert_eq!(session.description().width, 480);
+
+    let bench = Bench::chizhu(Some(model("PeerlessVision360")));
+    bench.panel.push_read_error(TransportError::Disconnected);
+    let gone = PanelError::Transport(TransportError::Disconnected);
+    assert_eq!(bench.open().err(), Some(gone));
 }

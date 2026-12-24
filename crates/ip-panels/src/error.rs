@@ -9,6 +9,10 @@ pub enum PanelError {
     /// No connected device is the configured panel.
     #[error("panel not found")]
     NotFound,
+    /// The panel is there, but its video interface is not among the devices:
+    /// the driver of that interface may be missing.
+    #[error("video interface of the panel not found: its driver may be missing")]
+    NoVideoInterface,
     /// The transport failed.
     #[error("transport: {0}")]
     Transport(#[from] TransportError),

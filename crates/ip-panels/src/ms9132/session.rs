@@ -99,6 +99,10 @@ impl PanelSession for Ms9132Session {
         sent
     }
 
+    fn blank_when_empty(&self) -> bool {
+        true
+    }
+
     fn set_brightness(&mut self, percent: u8, _: RunContext<'_>) -> Result<(), PanelError> {
         // Software only.
         self.brightness = percent.min(100);

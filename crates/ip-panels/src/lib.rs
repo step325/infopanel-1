@@ -29,6 +29,8 @@ mod pacing;
     feature = "turing-usb"
 ))]
 mod prepared;
+#[cfg(any(feature = "ms9132", feature = "thermalright"))]
+mod siblings;
 #[cfg(any(feature = "jpeg-serial", feature = "ms9132"))]
 mod slot;
 mod threads;

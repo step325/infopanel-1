@@ -5,29 +5,19 @@
 use ip_transport::{BulkTransport, DeviceInfo, Endpoint, OutEndpoint, Timeout, TransportKind};
 
 use super::{TROFEO_USB_ID, ThermalrightLinks};
+use crate::siblings::{at_place, of_serial};
 
 const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
 /// The endpoint TRCC uses, when the device lists none.
 const DEFAULT_OUT: OutEndpoint = OutEndpoint::new(0x02);
 
-/// The one of `bulks` that belongs to the device of `hid`: the same serial
-/// number or the same place; failing both, the only one, when only one panel is
+/// The one of `bulks` that belongs to the device of `hid`: that at its place or
+/// with its serial number; failing both, the only one, when only one panel is
 /// connected.
 fn belonging(hid: &DeviceInfo, mut bulks: Vec<DeviceInfo>, panels: usize) -> Option<DeviceInfo> {
-    type Field = fn(&DeviceInfo) -> Option<&str>;
-    let fields: [Field; 2] = [|d| d.serial_number.as_deref(), |d| d.location.as_deref()];
-    for field in fields {
-        let Some(wanted) = field(hid).filter(|value| !value.is_empty()) else {
-            continue;
-        };
-        let same: Vec<usize> = (0..bulks.len())
-            .filter(|&at| field(&bulks[at]) == Some(wanted))
-            .collect();
-        if let [at] = same[..] {
-            return Some(bulks.swap_remove(at));
-        }
-    }
-    (panels == 1 && bulks.len() == 1).then(|| bulks.swap_remove(0))
+    let found = at_place(hid, &bulks).or_else(|| of_serial(hid, &bulks));
+    let alone = || (panels == 1 && bulks.len() == 1).then_some(0);
+    found.or_else(alone).map(|at| bulks.swap_remove(at))
 }
 
 /// The first OUT endpoint of the last interface that has one.

@@ -28,34 +28,43 @@ pub const MAX_LY_JPEG_BYTES: usize = 230_000;
 #[derive(Debug, Clone)]
 pub struct MaskOverlays(pub [Arc<Frame>; 4]);
 
+/// The same pictures, not pictures alike: enough to tell a change of choice.
+impl PartialEq for MaskOverlays {
+    fn eq(&self, other: &Self) -> bool {
+        let mut pairs = self.0.iter().zip(&other.0);
+        pairs.all(|(mine, theirs)| Arc::ptr_eq(mine, theirs))
+    }
+}
+
 /// The settings that change the bytes of a frame.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub(super) struct Look {
     pub brightness: u8,
     pub quality: u8,
     pub rotation: Rotation,
+    pub mask: Option<MaskOverlays>,
+    pub flicker_fix: bool,
 }
 
 pub(super) struct Picture {
     pub encoder: SharedEncoder,
     pub pixels: Pixels,
-    pub mask: Option<MaskOverlays>,
     /// The camera of the Levita is on the other side.
     pub half_turned: bool,
     /// Limit of the JPEG.
     pub limit: usize,
-    /// Rows kept by the flicker fix; the rest is cut from the bottom.
+    /// Rows kept when the flicker fix is on; the rest is cut from the bottom.
     pub crop: Option<u32>,
 }
 
 impl Picture {
-    fn jpeg(&self, mut frame: Frame, look: Look) -> Result<Vec<u8>, PanelError> {
+    fn jpeg(&self, mut frame: Frame, look: &Look) -> Result<Vec<u8>, PanelError> {
         // The overlays are those of the C#, drawn at the top left corner. They
         // are 1600x720 at 0 and 180 degrees and 720x1600 at 90 and 270, while
         // the picture stays 1600x720: turned, they cover only part of an edge,
         // and at 180 the other side of a hole that does not move. It looks like
         // a defect, which only a panel can tell; it is reproduced as it is.
-        if let Some(MaskOverlays(overlays)) = &self.mask {
+        if let Some(MaskOverlays(overlays)) = &look.mask {
             let turns = match look.rotation {
                 Rotation::None => 0,
                 Rotation::Deg90 => 1,
@@ -65,7 +74,8 @@ impl Picture {
             let turns = (turns + 2 * usize::from(self.half_turned)) % 4;
             frame.overlay(&overlays[turns])?;
         }
-        if let Some(rows) = self.crop.filter(|&rows| rows < frame.height()) {
+        let cut = self.crop.filter(|_| look.flicker_fix);
+        if let Some(rows) = cut.filter(|&rows| rows < frame.height()) {
             frame = frame.crop(Rect::new(0, 0, frame.width(), rows))?;
         }
         let settings = JpegSettings::new(look.quality);
@@ -83,7 +93,7 @@ impl Recipe for Picture {
         dimmed.dim(Dimming::ColorMatrix, look.brightness)?;
         // Neither mask nor limit on the raw pictures, as in the C#.
         let format = match self.pixels {
-            Pixels::Jpeg => return self.jpeg(dimmed, look),
+            Pixels::Jpeg => return self.jpeg(dimmed, &look),
             Pixels::Rgb565 => PixelFormat::Rgb565Le,
             Pixels::Rgb565BigEndian => PixelFormat::Rgb565Be,
         };

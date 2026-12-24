@@ -93,6 +93,7 @@ pub(super) fn open(
     links: &mut ThermalrightLinks,
     config: &ThermalrightConfig,
     saved: &'static ThermalrightModel,
+    reached: &mut bool,
     context: RunContext<'_>,
 ) -> Result<Opened, PanelError> {
     let (device, claim) = links.disk(&config.device_id, &config.location)?;
@@ -105,6 +106,7 @@ pub(super) fn open(
     send_message(&[&zeros], TIMEOUT, context, |data, timeout| {
         command(disk.as_mut(), INIT, data, timeout)
     })?;
+    *reached = true;
     let shape = Shape {
         width,
         height,

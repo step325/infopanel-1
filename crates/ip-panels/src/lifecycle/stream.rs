@@ -49,11 +49,28 @@ pub(super) fn stream(
             .period(fps, counter.frame_time());
         let spent = context.clock.now().saturating_sub(started);
         let rest = period.saturating_sub(spent);
-        if rest > Duration::ZERO && !context.wait(rest) {
+        if rest > Duration::ZERO && !pass(session, rest, context)? {
             break;
         }
     }
     Ok(())
+}
+
+/// Waits out the rest of a turn, letting the session speak if its silence runs
+/// out meanwhile. False if the stop ended the wait.
+fn pass(
+    session: &mut dyn PanelSession,
+    rest: Duration,
+    context: RunContext<'_>,
+) -> Result<bool, PanelError> {
+    let end = context.clock.now().saturating_add(rest);
+    if let Some(due) = session.idle_deadline().filter(|&due| due < end) {
+        if !context.wait(due.saturating_sub(context.clock.now())) {
+            return Ok(false);
+        }
+        session.idle(context)?;
+    }
+    Ok(context.wait(end.saturating_sub(context.clock.now())))
 }
 
 /// Draws and offers the picture of one turn; a turn that sends nothing lets the
@@ -66,7 +83,11 @@ fn show(
     context: RunContext<'_>,
 ) -> Result<Option<Duration>, PanelError> {
     let plan = session.frame_plan(rotation);
-    let took = match draw(job.feed, &plan)? {
+    let picture = match draw(job.feed, &plan)? {
+        Some(frame) => Some(frame),
+        None => shown.blank(session)?,
+    };
+    let took = match picture {
         Some(frame) if shown.is_due(session, &frame) => {
             offer(job.observer, session, shown, &frame, context)?
         }

@@ -1,9 +1,10 @@
-//! The connected bridges, their two interfaces and which panel each drives.
+//! The connected bridges and which panel each drives.
 
 use ip_transport::{
     DeviceEnumerator, DeviceInfo, DeviceOpener, Timeout, TransportError, TransportKind,
 };
 
+use super::bridges::{Candidate, group};
 use super::control::Control;
 use super::edid::family;
 use super::{EdidFamily, MS9132_USB_ID, Ms9132Kind, probe};
@@ -23,28 +24,6 @@ pub struct Ms9132Links {
     pub claims: Claims,
 }
 
-/// One bridge: its video interface and the HID interfaces that go with it.
-pub(super) struct Candidate {
-    pub device_id: String,
-    pub bulk: DeviceInfo,
-    pub hids: Vec<DeviceInfo>,
-}
-
-/// The `DeviceId` the C# builds from the serial number.
-fn device_id(bulk: &DeviceInfo) -> String {
-    match &bulk.serial_number {
-        Some(serial) => format!(r"USB\VID_345F&PID_9132\{serial}"),
-        None => bulk.instance_id.clone(),
-    }
-}
-
-impl Candidate {
-    pub fn is(&self, saved: &str) -> bool {
-        self.device_id.eq_ignore_ascii_case(saved)
-            || self.bulk.instance_id.eq_ignore_ascii_case(saved)
-    }
-}
-
 impl Ms9132Links {
     fn listed(&mut self, kind: TransportKind) -> Result<Vec<DeviceInfo>, TransportError> {
         let mut found = self.enumerator.devices(kind, LIST_TIMEOUT)?;
@@ -52,28 +31,11 @@ impl Ms9132Links {
         Ok(found)
     }
 
-    /// The HID interfaces of a bridge are those with its serial number, or all
-    /// of them when there is only one bridge: never those of another one.
+    /// The connected bridges, with their interfaces.
     pub(super) fn candidates(&mut self) -> Result<Vec<Candidate>, TransportError> {
         let bulks = self.listed(TransportKind::Bulk)?;
         let hids = self.listed(TransportKind::Hid)?;
-        let alone = bulks.len() == 1;
-        let found = bulks.into_iter().map(|bulk| {
-            let same = |hid: &&DeviceInfo| {
-                bulk.serial_number.is_some() && hid.serial_number == bulk.serial_number
-            };
-            let mut own: Vec<DeviceInfo> = hids.iter().filter(same).cloned().collect();
-            if own.is_empty() && alone {
-                own.clone_from(&hids);
-            }
-            let device_id = device_id(&bulk);
-            Candidate {
-                device_id,
-                bulk,
-                hids: own,
-            }
-        });
-        Ok(found.collect())
+        Ok(group(bulks, hids))
     }
 
     /// Opens the first HID interface that answers the probe.
@@ -122,7 +84,8 @@ fn kind_of(size: Option<(u32, u32)>) -> Option<Ms9132Kind> {
 }
 
 /// Lists the bridges not held by a running driver, each with the panel its EDID
-/// names. Nothing is programmed.
+/// names, those of which only the HID interface is seen included
+/// (`JonsboPanelHelper.cs:67-91`). Nothing is programmed.
 pub fn discover(
     links: &mut Ms9132Links,
     context: RunContext<'_>,
@@ -138,8 +101,8 @@ pub fn discover(
             Err(_) => None,
         };
         found.push(Ms9132Found {
+            location: candidate.location(),
             device_id: candidate.device_id,
-            location: candidate.bulk.location,
             kind: kind_of(size),
         });
     }

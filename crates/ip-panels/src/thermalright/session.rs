@@ -5,7 +5,8 @@ use std::sync::Arc;
 use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
 
 use super::channel::Channel;
-use super::opened::Shape;
+use super::opened::{Opened, Shape};
+use super::options::PictureOptions;
 use super::picture::Picture;
 use super::{Pixels, ThermalrightModel};
 use crate::claims::Claim;
@@ -21,6 +22,7 @@ pub(super) struct ThermalrightSession {
     model: &'static ThermalrightModel,
     description: PanelDescription,
     pictures: Arc<Prepared<Picture>>,
+    options: PictureOptions,
     /// The first failure of a write: nothing more is written.
     broken: Option<PanelError>,
     _claim: Claim,
@@ -47,20 +49,25 @@ fn describe(model: &ThermalrightModel, shape: Shape) -> PanelDescription {
 
 impl ThermalrightSession {
     pub(super) fn new(
-        channel: Channel,
-        model: &'static ThermalrightModel,
-        shape: Shape,
+        opened: Opened,
         pictures: Prepared<Picture>,
-        claim: Claim,
+        options: PictureOptions,
     ) -> Self {
+        let model = opened.identity.model;
         Self {
-            channel,
+            channel: opened.channel,
             model,
-            description: describe(model, shape),
+            description: describe(model, opened.shape),
             pictures: Arc::new(pictures),
+            options,
             broken: None,
-            _claim: claim,
+            _claim: opened.claim,
         }
+    }
+
+    /// The mask and the Flicker Fix of now, for the pictures that follow.
+    fn follow_options(&self) {
+        self.pictures.change(|look| self.options.apply(look));
     }
 }
 
@@ -72,6 +79,7 @@ impl PanelSession for ThermalrightSession {
     fn frame_plan(&self, rotation: Rotation) -> FramePlan {
         // The mask of the next frames is that of their rotation.
         self.pictures.change(|look| look.rotation = rotation);
+        self.follow_options();
         FramePlan {
             width: self.description.width,
             height: self.description.height,
@@ -83,6 +91,7 @@ impl PanelSession for ThermalrightSession {
 
     fn prepare(&mut self, frame: &Frame) -> Result<(), PanelError> {
         self.description.require_taken(frame)?;
+        self.follow_options();
         self.pictures.of(frame)?;
         Ok(())
     }
@@ -96,10 +105,15 @@ impl PanelSession for ThermalrightSession {
             return Err(error.clone());
         }
         self.description.require_taken(frame)?;
+        self.follow_options();
         let data = self.pictures.of(frame)?;
         let sent = self.channel.send(self.model, &data, context);
         self.broken = sent.clone().err();
         sent
+    }
+
+    fn blank_when_empty(&self) -> bool {
+        true
     }
 
     fn set_brightness(&mut self, percent: u8, _: RunContext<'_>) -> Result<(), PanelError> {

@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use ip_transport::{BulkTransport, HidTransport, OutEndpoint, ReportId, Timeout};
+use ip_transport::{BulkTransport, HidTransport, OutEndpoint, ReportId, Timeout, TransportError};
 
 use super::ali_link::AliLink;
 use super::ly_link::LyLink;
@@ -47,17 +47,18 @@ fn send_chizhu(
     packet: &[u8],
     context: RunContext<'_>,
 ) -> Result<(), PanelError> {
-    let mut writes = vec![packet];
-    // A transfer of whole packets ends with an empty one.
-    if packet.len().is_multiple_of(PACKET) {
-        writes.push(&[]);
+    send_message(&[packet], BULK_TIMEOUT, context, |data, timeout| {
+        bulk.write(out, data, timeout)
+    })?;
+    // A transfer of whole packets ends with an empty one. The picture has
+    // arrived by then: as the C# (`TDT:866-867`), a failure to send it is
+    // nothing, unless the panel is gone.
+    if packet.len().is_multiple_of(PACKET)
+        && let Err(TransportError::Disconnected) = bulk.write_zlp(out, BULK_TIMEOUT)
+    {
+        return Err(TransportError::Disconnected.into());
     }
-    send_message(&writes, BULK_TIMEOUT, context, |data, timeout| {
-        match data.is_empty() {
-            true => bulk.write_zlp(out, timeout),
-            false => bulk.write(out, data, timeout),
-        }
-    })
+    Ok(())
 }
 
 /// One report for each packet; `paced` for the raw pictures, whose many

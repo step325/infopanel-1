@@ -4,6 +4,7 @@
 #![cfg(feature = "thermaltake")]
 #![allow(clippy::unwrap_used, reason = "tests")]
 
+mod blank;
 mod tt;
 
 use std::time::Duration;
@@ -124,4 +125,20 @@ fn the_waits_are_those_of_the_original() {
     let seconds = Duration::from_secs;
     assert_eq!(policy.start_delay, Duration::ZERO);
     assert_eq!(policy.retry_delays, [1, 1, 1, 5].map(seconds));
+}
+
+// `ThermaltakePanelDeviceTask.cs:216-217`: a black JPEG while there is no
+// profile.
+#[test]
+fn with_no_profile_a_black_picture_leaves_at_every_period() {
+    let bench = Bench::new();
+    bench.encoder.sized(10);
+    bench.panel.push_read(&tt::accepted());
+    bench.panel.push_read(&tt::accepted());
+    let mut driver = bench.driver_saved(tt::DEVICE_ID);
+    blank::run_without_profile(&mut driver, bench.context(), 3);
+    let reports = bench.reports();
+    let pictures = reports.iter().filter(|report| report[0] == 0x5c);
+    assert_eq!(pictures.count(), 3);
+    assert_eq!(*bench.encoder.shapes.lock().unwrap(), [(1480, 720, [0; 3])]);
 }

@@ -16,7 +16,7 @@ pub type SharedEncoder = Arc<dyn JpegEncoder + Send + Sync>;
 /// How one family makes the bytes of a frame.
 pub(crate) trait Recipe: Send + Sync {
     /// The settings that change the bytes.
-    type Look: Copy + PartialEq + Send;
+    type Look: Clone + PartialEq + Send;
 
     /// The bytes to send for `frame`.
     fn make(&self, frame: &Frame, look: Self::Look) -> Result<Vec<u8>, PanelError>;
@@ -70,7 +70,7 @@ impl<R: Recipe> Prepared<R> {
     pub(crate) fn of(&self, frame: &Frame) -> Outcome {
         let key = {
             let cache = self.cache();
-            let key = (frame.version(), cache.look);
+            let key = (frame.version(), cache.look.clone());
             if let Some((_, outcome)) = cache.done.iter().find(|(of, _)| *of == key) {
                 return outcome.clone();
             }
@@ -78,7 +78,7 @@ impl<R: Recipe> Prepared<R> {
         };
         // Made without the lock: the transfer of one picture must not wait for
         // the encoding of the next.
-        let outcome: Outcome = self.make(frame, key.1).map(Arc::new);
+        let outcome: Outcome = self.make(frame, key.1.clone()).map(Arc::new);
         if matches!(outcome, Err(PanelError::Jpeg(JpegError::Encoder(_)))) {
             return outcome;
         }

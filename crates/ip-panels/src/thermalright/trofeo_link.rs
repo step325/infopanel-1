@@ -66,12 +66,13 @@ fn greet(
 pub(super) fn open(
     links: &mut ThermalrightLinks,
     config: &ThermalrightConfig,
-    saved: &'static ThermalrightModel,
-    switches: bool,
+    (saved, switches): (&'static ThermalrightModel, bool),
+    reached: &mut bool,
     context: RunContext<'_>,
 ) -> Result<Opened, PanelError> {
     let (device, panels, claim) = links.trofeo(&config.location)?;
     let mut hid = links.opener.open_hid(&device, OPEN_TIMEOUT)?;
+    *reached = true;
     let identity = greet(hid.as_mut(), saved, context)?;
     settle(context)?;
     let bulk = match switches {

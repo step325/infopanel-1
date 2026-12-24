@@ -106,12 +106,13 @@ impl LyLink {
 pub(super) fn open(
     links: &mut ThermalrightLinks,
     config: &ThermalrightConfig,
-    (chip, saved): (LyChip, &'static ThermalrightModel),
-    whole: bool,
+    (chip, saved, whole): (LyChip, &'static ThermalrightModel, bool),
+    reached: &mut bool,
     context: RunContext<'_>,
 ) -> Result<Opened, PanelError> {
     let (device, claim) = links.bulk(chip.usb_id(), &config.device_id)?;
     let mut bulk = links.opener.open_bulk(&device, 0, OPEN_TIMEOUT)?;
+    *reached = true;
     let (out, into) = endpoints(bulk.as_ref());
     match chip {
         // TRCC resets nothing: some units then flicker for good (`TDT:972`).
