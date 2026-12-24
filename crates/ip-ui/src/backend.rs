@@ -4,7 +4,9 @@ use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
-use ip_model::Guid;
+use ip_dotnet::DateTimeValue;
+use ip_editor::Bounds;
+use ip_model::{DisplayItem, Guid, Profile};
 use ip_platform::Monitor;
 use ip_sensors::pawnio;
 
@@ -23,6 +25,9 @@ pub enum Change {
     /// A profile just imported, already saved: its HWiNFO sensors may be those of another
     /// computer.
     Imported(Guid),
+    /// The items of the session of a profile changed, not saved yet: its window has to
+    /// follow (`EditSession::items`).
+    Items(Guid),
 }
 
 /// Wakes the interface from another thread, so that [`Backend::poll`] is called.
@@ -72,6 +77,17 @@ pub trait Backend {
 
     /// The PawnIO driver of this computer.
     fn pawnio_status(&mut self) -> pawnio::Status;
+
+    /// The rectangle an item covers on the canvas of its profile, before its rotation,
+    /// as whoever draws it knows; `None` if it covers nothing. It starts at the X and Y
+    /// of the item and, for a text, takes in the glow.
+    fn measure(&self, profile: &Profile, item: &DisplayItem) -> Option<Bounds>;
+
+    /// The date and time of now, for the preview of the formats.
+    fn local_time(&mut self) -> DateTimeValue;
+
+    /// The names of the styles of an installed family, in the order of the system.
+    fn font_styles(&mut self, family: &str) -> Vec<String>;
 
     /// Asks for a file with one of these extensions, without the dot.
     fn pick_file(&mut self, extensions: &[&str]) -> Option<PathBuf>;

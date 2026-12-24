@@ -2,11 +2,15 @@
 //! and then reaches it through [`crate::Backend::poll`].
 
 mod access;
+mod autosave;
+mod design;
 mod notice;
 mod page;
+mod sensors;
 
 use std::collections::HashMap;
 
+use ip_dotnet::{Culture, DateTimeCulture};
 use ip_editor::EditSession;
 use ip_frame::Frame;
 use ip_model::{Guid, Profiles, Settings};
@@ -14,6 +18,9 @@ use ip_store::Store;
 
 pub use notice::{Notice, NoticeKind, UiError, Warning};
 pub use page::Page;
+pub use sensors::Sensors;
+
+use autosave::Writer;
 
 use crate::Change;
 
@@ -43,6 +50,15 @@ pub struct AppState {
     pub sessions: HashMap<Guid, EditSession>,
     /// The last picture of each profile, filled by the program.
     pub previews: HashMap<Guid, Frame>,
+    /// The picture of a profile at its own size, for the canvas of the Design page,
+    /// filled by the program.
+    pub canvas: HashMap<Guid, Frame>,
+    /// What the sensor sources publish, for the trees of the Design page.
+    pub sensors: Sensors,
+    /// How the user's system writes dates and times.
+    pub dates: DateTimeCulture,
+    /// How the user's system writes numbers.
+    pub numbers: Culture,
     /// There is a notification icon, so that the window can be hidden.
     pub tray_available: bool,
     /// Version shown in the title.
@@ -50,6 +66,8 @@ pub struct AppState {
     pub(crate) page: Page,
     pub(crate) selected: Option<Guid>,
     pub(crate) wanted_previews: Vec<Guid>,
+    pub(crate) wanted_canvas: Option<Guid>,
+    pub(crate) autosave: Writer,
     pub(crate) changes: Vec<Change>,
     pub(crate) notices: Vec<Notice>,
     pub(crate) warnings: Vec<Warning>,
@@ -68,11 +86,17 @@ impl AppState {
             profiles,
             sessions: HashMap::new(),
             previews: HashMap::new(),
+            canvas: HashMap::new(),
+            sensors: Sensors::default(),
+            dates: DateTimeCulture::INVARIANT,
+            numbers: Culture::INVARIANT,
             tray_available: false,
             version: env!("CARGO_PKG_VERSION").to_owned(),
             page: Page::Home,
             selected: None,
             wanted_previews: Vec::new(),
+            wanted_canvas: None,
+            autosave: Writer::default(),
             changes: Vec::new(),
             notices: Vec::new(),
             warnings: Vec::new(),

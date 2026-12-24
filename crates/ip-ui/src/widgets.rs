@@ -38,8 +38,41 @@ pub(crate) fn number<N: Numeric>(
         let name = ui.label(label).id;
         let drag = DragValue::new(value)
             .range(range)
+            .custom_parser(typed_number)
             .clamp_existing_to_range(false);
         ui.add(drag).labelled_by(name);
+    });
+}
+
+/// A typed number, with a comma or a point before the decimals: the original reads it in
+/// the language of the system.
+pub(crate) fn typed_number(text: &str) -> Option<f64> {
+    let plain = text.trim().replace(',', ".").replace('\u{2212}', "-");
+    plain
+        .parse::<f64>()
+        .ok()
+        .filter(|number| number.is_finite())
+}
+
+/// A text box whose value changes only when it is left.
+pub(crate) fn lazy_text(ui: &mut Ui, label: &str, value: &mut String) {
+    let name = ui.label(label).id;
+    let id = ui.make_persistent_id(label);
+    let draft = ui.data_mut(|data| data.get_temp::<String>(id));
+    let mut text = draft.unwrap_or_else(|| value.clone());
+    let edit = ui.add(TextEdit::singleline(&mut text).desired_width(220.0));
+    let edit = edit.labelled_by(name);
+    if edit.lost_focus() {
+        value.clone_from(&text);
+    }
+    // Asked before the lock of `data_mut`, which `has_focus` takes too.
+    let typing = edit.has_focus();
+    ui.data_mut(|data| {
+        if typing {
+            data.insert_temp(id, text);
+        } else {
+            data.remove::<String>(id);
+        }
     });
 }
 

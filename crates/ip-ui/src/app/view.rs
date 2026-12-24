@@ -4,7 +4,7 @@ use ip_platform::Monitor;
 use ip_sensors::pawnio;
 
 use crate::dialog::Dialog;
-use crate::pages::settings_addresses;
+use crate::pages::{DesignView, settings_addresses};
 use crate::picture::Pictures;
 use crate::toast::Toasts;
 use crate::{Backend, Page};
@@ -15,6 +15,7 @@ pub(crate) struct View {
     pub toasts: Toasts,
     pub dialog: Option<Dialog>,
     pub pictures: Pictures,
+    pub design: DesignView,
     /// The properties of the selected profile are shown.
     pub detail_open: bool,
     pub monitors: Vec<Monitor>,
@@ -38,6 +39,9 @@ impl View {
                 if self.fonts.is_empty() {
                     self.fonts = backend.fonts();
                 }
+            }
+            Page::Design if self.fonts.is_empty() => {
+                self.fonts = backend.fonts();
             }
             Page::Settings => {
                 self.addresses = settings_addresses(&backend.listen_addresses());

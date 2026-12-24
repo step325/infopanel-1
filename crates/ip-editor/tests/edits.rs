@@ -111,3 +111,30 @@ fn every_item_has_the_kind_of_the_original() {
     }
     assert_eq!(kind(&item("G", true)), "Group");
 }
+
+/// The renderer keeps the animation of a chart by the identity of the model.
+#[test]
+fn a_duplicate_has_identities_of_its_own() {
+    let mut editor = session("a:graph G[b:bar]");
+    let ids = |editor: &ip_editor::EditSession| {
+        let mut all: Vec<_> = editor
+            .items()
+            .iter()
+            .flat_map(|item| match item {
+                ip_model::DisplayItem::Group(group) => group.items.clone(),
+                other => vec![other.clone()],
+            })
+            .filter_map(|item| item.base().map(|base| base.id))
+            .collect();
+        let count = all.len();
+        all.dedup();
+        all.sort_by_key(|id| format!("{id:?}"));
+        all.dedup();
+        (count, all.len())
+    };
+    let rows: Vec<_> = editor.nodes().iter().map(ip_editor::Node::id).collect();
+    editor.select(rows[0]);
+    editor.add_to_selection(rows[1]);
+    editor.duplicate_selected();
+    assert_eq!(ids(&editor), (4, 4));
+}

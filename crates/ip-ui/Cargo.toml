@@ -17,6 +17,7 @@ ip-dotnet.workspace = true
 ip-editor.workspace = true
 ip-frame.workspace = true
 ip-model.workspace = true
+ip-paths.workspace = true
 ip-platform.workspace = true
 ip-plugins.workspace = true
 ip-sensors.workspace = true

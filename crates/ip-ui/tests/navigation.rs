@@ -21,7 +21,7 @@ fn the_menu_changes_page() {
     assert!(shows(&ui, "Run on startup"));
     menu(&mut ui, "Profiles");
     assert!(shows(&ui, "New Profile"));
-    for later in ["Design", "USB Panels", "Logs"] {
+    for later in ["USB Panels", "Logs"] {
         menu(&mut ui, later);
         assert!(shows(&ui, "This page is not available yet."), "{later}");
     }

@@ -17,6 +17,7 @@ pub(crate) const PAWNIO_STATUS_TITLE: &str = "PawniO Status";
 pub(crate) const PAWNIO_DOWNLOAD: &str = "Open download page";
 
 pub(crate) const SAVE_FAILED: &str = "Not saved";
+pub(crate) const AUTOSAVE_FAILED: &str = "Automatic copy not written";
 
 pub(crate) fn restored(file: &str, damaged: Option<&Path>) -> String {
     let kept = damaged.map_or_else(String::new, |path| {

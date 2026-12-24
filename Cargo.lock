@@ -1477,6 +1477,7 @@ dependencies = [
  "ip-editor",
  "ip-frame",
  "ip-model",
+ "ip-paths",
  "ip-platform",
  "ip-plugins",
  "ip-sensors",

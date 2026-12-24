@@ -4,10 +4,10 @@
 use eframe::egui::{ScrollArea, Ui};
 use ip_model::Guid;
 
+use crate::Notice;
 use crate::pages::Screen;
 use crate::pages::profiles::{appearance, placement};
 use crate::text::{dialogs, profiles as text};
-use crate::{Change, Notice};
 
 fn save(screen: &mut Screen<'_>, guid: Guid) {
     match screen.state.save_profile(guid) {
@@ -39,15 +39,8 @@ fn fields(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     let mut profile = before.clone();
     placement::show(ui, screen, &mut profile);
     appearance::show(ui, screen, &mut profile);
-    if profile == before {
-        return;
-    }
-    if let Some(session) = screen.state.sessions.get_mut(&guid) {
-        session.set_profile(profile.clone());
-    }
-    if let Some(stored) = screen.state.profile_mut(&guid) {
-        *stored = profile;
-        screen.state.record(Change::Profile(guid));
+    if profile != before {
+        screen.state.apply_profile(profile);
     }
 }
 

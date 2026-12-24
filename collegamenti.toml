@@ -27,6 +27,11 @@ file = "crates/ip-editor/src/item.rs"
 cerca = "DisplayItem::{valore}"
 
 [[concetto.consumatore]]
+nome = "Interfaccia: pannello delle proprietà per tipo"
+file = "crates/ip-ui/src/pages/design/properties.rs"
+cerca = "DisplayItem::{valore}"
+
+[[concetto.consumatore]]
 nome = "Modello: normalizzazione alla lettura"
 file = "crates/ip-model/src/item/normalize.rs"
 cerca = "{valore}"

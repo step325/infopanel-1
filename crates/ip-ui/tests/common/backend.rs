@@ -3,10 +3,11 @@
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
 
-use ip_model::Guid;
+use ip_dotnet::{DateTimeValue, DayOfWeek};
+use ip_model::{DisplayItem, Guid, Profile};
 use ip_platform::{Monitor, Rect};
 use ip_sensors::pawnio;
-use ip_ui::{AppState, Backend, Change};
+use ip_ui::{AppState, Backend, Bounds, Change};
 
 /// A monitor without scaling.
 pub fn monitor(number: u8, x: i32, width: i32, height: i32, primary: bool) -> Monitor {
@@ -90,6 +91,41 @@ impl Backend for Fake {
 
     fn pawnio_status(&mut self) -> pawnio::Status {
         self.pawnio
+    }
+
+    /// Every item but a group covers 100 by 20 from its position; a shape its size.
+    fn measure(&self, _profile: &Profile, item: &DisplayItem) -> Option<Bounds> {
+        let base = item.base()?;
+        let (width, height) = match item {
+            DisplayItem::Group(_) => return None,
+            DisplayItem::Shape(shape) => (shape.width, shape.height),
+            _ => (100, 20),
+        };
+        let (left, top) = (base.x as f32, base.y as f32);
+        let (right, bottom) = (left + width as f32, top + height as f32);
+        Some(Bounds::new(left, top, right, bottom))
+    }
+
+    fn local_time(&mut self) -> DateTimeValue {
+        DateTimeValue {
+            year: 2024,
+            month: 12,
+            day: 25,
+            hour: 15,
+            minute: 45,
+            second: 30,
+            ticks: 0,
+            day_of_week: DayOfWeek::Wednesday,
+            offset_minutes: 0,
+        }
+    }
+
+    fn font_styles(&mut self, family: &str) -> Vec<String> {
+        match family {
+            "Arial" => vec!["Regular".into(), "Bold".into(), "Italic".into()],
+            "Consolas" => vec!["Regular".into(), "Bold".into()],
+            _ => Vec::new(),
+        }
     }
 
     fn pick_file(&mut self, extensions: &[&str]) -> Option<PathBuf> {

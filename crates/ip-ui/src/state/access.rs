@@ -80,6 +80,12 @@ impl AppState {
         &self.wanted_previews
     }
 
+    /// The profile whose picture the canvas shows: the program renders it at the size
+    /// of the profile into [`AppState::canvas`]. `None` away from the Design page.
+    pub fn wanted_canvas(&self) -> Option<Guid> {
+        self.wanted_canvas
+    }
+
     /// Brings the window back and to the front ("Open" of the notification icon).
     pub fn show_window(&mut self) {
         self.window_request = Some(WindowRequest::Show);

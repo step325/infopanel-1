@@ -4,6 +4,8 @@
 mod menu;
 mod view;
 
+use std::time::Instant;
+
 use eframe::egui::{CentralPanel, Context, Theme, Ui};
 
 pub(crate) use view::View;
@@ -12,7 +14,7 @@ use crate::pages::{self, Screen};
 use crate::state::AppState;
 use crate::text::menu::APP_NAME;
 use crate::window::{Facts, Window, viewport};
-use crate::{Backend, UiError, Waker, dialog};
+use crate::{Backend, Page, UiError, Waker, dialog};
 
 /// The interface over a state and a backend.
 pub struct UiApp<B> {
@@ -74,6 +76,14 @@ impl<B: Backend> UiApp<B> {
         &self.backend
     }
 
+    fn screen(&mut self) -> Screen<'_> {
+        Screen {
+            state: &mut self.state,
+            view: &mut self.view,
+            backend: &mut self.backend,
+        }
+    }
+
     fn window_round(&mut self, ctx: &Context) {
         let facts = facts(ctx);
         let request = self.state.window_request.take();
@@ -88,6 +98,11 @@ impl<B: Backend> UiApp<B> {
         // Nothing is on the screen: no preview is needed.
         if facts.minimized || self.window.hidden() {
             self.state.wanted_previews.clear();
+            self.state.wanted_canvas = None;
+        }
+        // The original drops the selection when the window is minimized.
+        if facts.minimized {
+            pages::leave(&mut self.screen());
         }
     }
 
@@ -107,6 +122,9 @@ impl<B: Backend> UiApp<B> {
         ctx.set_theme(theme);
         ctx.set_zoom_factor(zoom(self.state.settings.ui.ui_scale));
         self.window_round(ctx);
+        if let Some(wait) = self.state.autosave_round(Instant::now()) {
+            ctx.request_repaint_after(wait);
+        }
         self.tell();
     }
 
@@ -119,12 +137,12 @@ impl<B: Backend> UiApp<B> {
     /// Draws the window.
     pub fn show(&mut self, ui: &mut Ui) {
         self.state.wanted_previews.clear();
+        self.state.wanted_canvas = None;
         menu::show(ui, &mut self.state);
-        let mut screen = Screen {
-            state: &mut self.state,
-            view: &mut self.view,
-            backend: &mut self.backend,
-        };
+        let mut screen = self.screen();
+        if screen.state.page() != Page::Design && screen.view.design.shown.is_some() {
+            pages::leave(&mut screen);
+        }
         screen.view.enter(screen.state.page(), screen.backend);
         CentralPanel::default().show(ui, |ui| pages::show(ui, &mut screen));
         dialog::show(ui.ctx(), &mut screen);
@@ -148,6 +166,7 @@ impl<B: Backend> eframe::App for UiApp<B> {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.state.settle_autosave();
         self.backend.closing(&self.state);
     }
 }

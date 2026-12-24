@@ -3,12 +3,13 @@
 pub(crate) mod processes;
 
 use eframe::egui::{Context, Id, Modal, Ui};
+use ip_editor::CopyOffered;
 use ip_model::Guid;
 use ip_sensors::pawnio;
 
-use crate::pages::Screen;
+use crate::pages::{self, Screen};
 use crate::text::{dialogs as text, profiles};
-use crate::{Change, Notice, Warning};
+use crate::{Notice, Warning};
 
 use processes::{Picked, Picker, append};
 
@@ -18,6 +19,12 @@ pub(crate) enum Dialog {
     Processes(Picker),
     Warning(Warning),
     PawnIo(pawnio::Status),
+    /// The automatic copy of a profile can be restored.
+    Restore(Guid, CopyOffered),
+    /// The items of a profile cannot be read.
+    DamagedItems(Guid),
+    /// The glow costs; the box silences the warning.
+    Glow(bool),
 }
 
 /// The buttons of a question; `Some(true)` for yes, `Some(false)` for no.
@@ -80,10 +87,7 @@ fn add_trigger(screen: &mut Screen<'_>, guid: Guid, process: &str) {
     let triggers = append(profile.trigger_process_names.as_deref(), process);
     profile.trigger_process_names = Some(triggers);
     let (name, changed) = (profile.name.clone(), profile.clone());
-    if let Some(session) = screen.state.sessions.get_mut(&guid) {
-        session.set_profile(changed);
-    }
-    screen.state.record(Change::Profile(guid));
+    screen.state.apply_profile(changed);
     let message = profiles::added_trigger(process, &name);
     screen
         .state
@@ -114,10 +118,14 @@ pub(crate) fn show(ctx: &Context, screen: &mut Screen<'_>) {
             Dialog::Processes(open) => picker(ui, screen, open),
             Dialog::Warning(shown) => warning(ui, screen, shown),
             Dialog::PawnIo(status) => pawnio_dialog(ui, screen, *status),
+            Dialog::Restore(guid, which) => pages::restore_question(ui, screen, *guid, *which),
+            Dialog::DamagedItems(guid) => pages::damaged_question(ui, screen, *guid),
+            Dialog::Glow(silence) => pages::glow_question(ui, screen, silence),
         }
     });
-    // Escape and a click outside answer "no".
-    if response.inner && !response.should_close() {
+    // Escape and a click outside answer "no", except where "no" deletes something.
+    let dismissed = response.should_close() && !matches!(dialog, Dialog::Restore(..));
+    if response.inner && !dismissed {
         screen.view.dialog = Some(dialog);
         return;
     }

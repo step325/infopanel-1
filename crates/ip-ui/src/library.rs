@@ -92,6 +92,7 @@ impl AppState {
             return Err(UiError::LastProfile);
         }
         let keep = |listed: &Listed<Profile>| listed.known().is_none_or(|p| p.guid != guid);
+        self.settle_autosave();
         self.commit(|list| list.retain(keep))?;
         self.sessions.remove(&guid);
         self.previews.remove(&guid);
@@ -116,6 +117,7 @@ impl AppState {
     /// The "Save" button: the list, and the items if the profile is being edited.
     pub fn save_profile(&mut self, guid: Guid) -> Result<(), UiError> {
         self.existing(guid)?;
+        self.settle_autosave();
         match self.sessions.get_mut(&guid) {
             Some(session) => session.save(&self.store, &self.profiles)?,
             None => self.store.save_profiles(&self.profiles)?,

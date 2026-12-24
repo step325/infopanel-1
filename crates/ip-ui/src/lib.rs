@@ -7,7 +7,8 @@
 //! interface without one, which the tests drive.
 //!
 //! No other crate sees a type of `egui`, and this one draws no profile: the previews
-//! arrive as [`ip_frame::Frame`]s.
+//! arrive as [`ip_frame::Frame`]s, and the size of each item is asked to
+//! [`Backend::measure`].
 
 mod app;
 mod backend;
@@ -24,5 +25,6 @@ mod window;
 
 pub use app::{UiApp, run};
 pub use backend::{Backend, Change, Waker};
-pub use state::{AppState, Notice, NoticeKind, PREVIEW_SIZE, Page, UiError, Warning};
+pub use ip_editor::{Bounds, HwInfoRow, PluginRow};
+pub use state::{AppState, Notice, NoticeKind, PREVIEW_SIZE, Page, Sensors, UiError, Warning};
 pub use text::GUIDE_URL;

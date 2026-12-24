@@ -3,11 +3,13 @@
 #![allow(dead_code, unused_imports, clippy::unwrap_used, clippy::panic)]
 
 mod backend;
+mod design;
 mod folder;
 mod harness;
 mod pages;
 
 pub use backend::{Fake, monitor};
+pub use design::*;
 pub use folder::TempDir;
 pub use harness::{
     Ui, choose, click, click_last, harness, menu, on_page, says, shows, told, write, write_number,
