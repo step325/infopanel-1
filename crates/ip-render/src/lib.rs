@@ -12,6 +12,11 @@
 //! next to them go. Marks placed without the help of the font may sit a fraction of a
 //! pixel higher or lower.
 //!
+//! A variable font is shaped at the instance its index names, as HarfBuzz does with what
+//! the C# passes it. fontconfig names one (observed). DirectWrite is expected not to
+//! (deduced): on Windows the glyphs would be those of the style, at the advances of the
+//! default instance, as in the original.
+//!
 //! Graphs, bars, donuts and tables are drawn as `GraphDraw.cs` and `PanelDraw.cs` do, the
 //! odd parts included: the newest sample is at the left of a graph, and a scale that does
 //! not start at 0 flattens the line or lets it out of its box, because the C# cuts the

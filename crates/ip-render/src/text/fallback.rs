@@ -34,8 +34,10 @@ fn push(spans: &mut Vec<Span>, start: usize, end: usize, typeface: Typeface) {
 
 impl FontLibrary {
     /// The system font for a character `base` lacks. Newlines and other controls get
-    /// none, as with the fontconfig of the oracle; nor does a font that cannot be
-    /// shaped, such as the bitmap fonts of X11.
+    /// none, by choice: the oracle can find one for them, which then counts in the
+    /// height of the line, but which one depends on the machine (on Linux the bitmap
+    /// `Misc Fixed`) and what Windows does is not known. A font that cannot be shaped,
+    /// such as the bitmap fonts of X11, is not taken either.
     fn match_character(&mut self, base: &Typeface, character: u32) -> Option<Typeface> {
         if char::from_u32(character).is_none_or(char::is_control) {
             return None;

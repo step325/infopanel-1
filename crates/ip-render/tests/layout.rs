@@ -112,5 +112,5 @@ fn every_case_is_laid_out_as_richtextkit_does_observed() {
         close(layout.offset_x, &head[9], "shift to the left of X", id);
         compare_lines(&layout, &block[1..], id);
     }
-    assert_eq!(cases.len(), 191);
+    assert_eq!(cases.len(), 199);
 }

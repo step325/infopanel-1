@@ -190,3 +190,11 @@ bidi-zwnj-latin	DejaVu Sans	-	20	1.33	we	0	CPU می‌شود
 bidi-soft-hyphen	Liberation Sans	-	20	1.33	we	0	ש­45
 bidi-override	DejaVu Sans	-	20	1.33	we	0	‮45
 bidi-embedded-space	DejaVu Sans	-	20	1.33	e	220	‭ 
+var-adwaita-bold	Adwaita Sans	Bold	20	1.33	we	0	CPU 45 °C AVATAR
+var-adwaita-flags	Adwaita Sans	-	20	1.33	web	0	CPU 45 °C AVATAR
+var-adwaita-black-italic	Adwaita Sans	Black Italic	33	1.33	we	0	1,234.5 MB/s 100%
+var-adwaita-thin	Adwaita Sans	Thin	20	1.33	we	0	Grumpy wizards 0123
+var-cantarell-bold	Cantarell	Bold	20	1.33	we	0	CPU 45 °C AVATAR
+var-cantarell-light	Cantarell	Light	33	1.33	we	0	Grumpy wizards 0123
+var-cantarell-wrap	Cantarell	Extra Bold	20	1.33	e	120	The quick brown fox jumps over
+var-fallback	Noto Sans Arabic UI	Bold	20	1.33	we	0	CPU 45 load

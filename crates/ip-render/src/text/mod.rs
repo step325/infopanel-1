@@ -11,6 +11,7 @@ mod draw;
 mod ellipsis;
 mod face;
 mod fallback;
+mod instance;
 mod item;
 mod library;
 mod lines;

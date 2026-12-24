@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use harfrust::{Buffer, Direction, ShapeOptions, ShaperFont};
+use harfrust::{Buffer, Direction};
 
 use super::face::{Face, OVER_SCALE};
 use super::run::{GlyphRun, RunKind};
@@ -23,7 +23,6 @@ pub(super) struct Piece<'a> {
 
 fn harfbuzz(face: &Face, piece: &Piece<'_>) -> Result<Buffer, RenderError> {
     let error = || RenderError::Shaping(face.typeface.family_name());
-    let font = ShaperFont::new(&face.shaping).with_scale(OVER_SCALE);
     let mut buffer = Buffer::new();
     buffer.push_codepoints(piece.characters);
     buffer.set_direction(match piece.rtl {
@@ -31,7 +30,7 @@ fn harfbuzz(face: &Face, piece: &Piece<'_>) -> Result<Buffer, RenderError> {
         false => Direction::LeftToRight,
     });
     buffer.guess_segment_properties();
-    harfrust::shape(&font, &mut buffer, ShapeOptions::new()).map_err(|_| error())?;
+    face.shaping.shape(&mut buffer).map_err(|_| error())?;
     Ok(buffer)
 }
 
