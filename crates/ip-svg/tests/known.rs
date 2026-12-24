@@ -17,6 +17,7 @@ use look::{BACKGROUND, CANVAS, composed, expected, unmatched};
 
 /// The cases known to differ, as `lib.rs` says. All the others look alike.
 const DIFFERENT: &[&str] = &[
+    "a_display_none_sheet",
     "alpha_in_eight_digits",
     "animate_at_its_start",
     "baseline_sub",
@@ -45,6 +46,7 @@ const DIFFERENT: &[&str] = &[
     "root_display_none_sheet",
     "root_view_box_of_five",
     "small_caps",
+    "use_of_hidden_symbol_sheet",
     "writing_mode_tb",
     "xml_1_1",
 ];

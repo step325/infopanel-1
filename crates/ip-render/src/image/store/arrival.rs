@@ -32,11 +32,16 @@ impl ImageStore {
     /// A drawing, or why there is none: then what is on screen stays.
     fn sized(&mut self, key: String, ticket: u64, picture: Result<Picture, String>, now: Duration) {
         // Anything else was asked of a file or of a size no longer held.
-        let Some(reserved) = self.vector(&key).and_then(|v| v.reserved(ticket)) else {
+        let Some(vector) = self.vector(&key) else {
+            return;
+        };
+        let replaced = vector.waited_bytes(ticket);
+        let Some(reserved) = vector.reserved(ticket) else {
             return;
         };
         let taken = picture.and_then(|picture| {
-            let free = self.room(picture.pixels.len().saturating_sub(reserved), now);
+            let more = picture.pixels.len().saturating_sub(reserved);
+            let free = self.room(more, replaced, now);
             let vector: Option<&mut Vector> = self.vector(&key);
             let room = free.saturating_add(reserved);
             vector.map_or(Ok(()), |vector| vector.accept(ticket, &picture, room))

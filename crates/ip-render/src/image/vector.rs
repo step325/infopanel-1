@@ -139,17 +139,16 @@ impl Vector {
         let Some(slot) = self.waited(ticket) else {
             return;
         };
-        // A refusal of the file as it was says nothing of the new one.
-        let stale = slot.stale();
-        slot.state = if may_pass || stale {
-            State::Due
-        } else {
-            State::Failed
-        };
+        // What became of the file as it was says nothing of the new one.
+        if slot.stale() {
+            slot.state = State::Due;
+            return;
+        }
+        slot.state = if may_pass { State::Due } else { State::Failed };
         if may_pass {
             self.not_before = now + pause(self.passed);
             self.passed = self.passed.saturating_add(1);
-        } else if !stale {
+        } else {
             self.refused = self.refused.saturating_add(1);
         }
     }

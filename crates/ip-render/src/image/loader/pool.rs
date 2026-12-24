@@ -10,7 +10,7 @@ use std::thread;
 
 use super::Loaded;
 use super::job::{Job, Task};
-use super::room::Waiting;
+use super::room::{Turn, Waiting};
 
 /// The most threads reading the disk, and as many downloading.
 pub(crate) const THREADS: usize = 8;
@@ -48,7 +48,7 @@ pub(super) struct Pool {
     disk: Line,
     web: Line,
     svg: Line,
-    /// The downloaded files in the SVG line.
+    /// The downloaded files that wait for the helper.
     waiting: Waiting,
 }
 
@@ -99,15 +99,27 @@ impl Pool {
     }
 
     /// Puts the job that follows in its line. A downloaded SVG with no room to wait
-    /// there is measured by the thread that has it, which downloads nothing meanwhile.
+    /// there is measured by the thread that has it, or dropped for now (`room`).
     fn follow(&self, mut next: Job, answers: &Sender<Loaded>) -> Option<Loaded> {
+        let again = next.then(Task::First { from_assets: false });
         if let Task::Measure(bytes, room) = &mut next.task {
-            *room = self.waiting.take(bytes.len());
-            if room.is_none() {
-                return self.run(next, answers);
+            match self.waiting.turn(bytes.len(), again) {
+                Turn::Wait(taken) => *room = Some(taken),
+                Turn::Measure(_place) => return self.run(next, answers),
+                Turn::Later => return None,
             }
         }
         self.submit(next, answers).err()
+    }
+
+    /// Starts again the downloads whose turn has come.
+    fn resume(&self, answers: &Sender<Loaded>) {
+        for job in self.waiting.due() {
+            if let Err(failed) = self.submit(job, answers) {
+                // Nobody left to tell when the renderer is gone.
+                let _ = answers.send(failed);
+            }
+        }
     }
 
     fn work(&self, lane: Lane, answers: &Sender<Loaded>) {
@@ -122,6 +134,7 @@ impl Pool {
                 job
             };
             let answer = self.run(job, answers);
+            self.resume(answers);
             if answer.is_some_and(|answer| answers.send(answer).is_err()) {
                 // The renderer is gone, and nobody wants any answer.
                 let mut queue = line.lock();

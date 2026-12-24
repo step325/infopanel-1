@@ -128,16 +128,23 @@ impl ImageStore {
     }
 
     fn ask(&mut self, key: &str, size: (u32, u32), now: Duration) {
-        let free = self.room(bytes_of(size), now);
+        let Some(vector) = self.vector(key) else {
+            return;
+        };
+        // A reduced drawing is replaced only by a whole one, and nothing is dropped for
+        // a try that would not give it.
+        let reduced = vector.reduced(size);
+        let replaced = if reduced { vector.drawn_bytes(size) } else { 0 };
+        if reduced && !self.would_fit(bytes_of(size), replaced, now) {
+            return;
+        }
+        let free = self.room(bytes_of(size), replaced, now);
         let Some(asked) = budget::within(size, free) else {
             return;
         };
         let Some(vector) = self.vector(key) else {
             return;
         };
-        if asked != size && vector.reduced(size) {
-            return;
-        }
         let file = vector.file();
         let ticket = self.loader.redraw(key, file, asked);
         if let Some(vector) = self.vector(key) {

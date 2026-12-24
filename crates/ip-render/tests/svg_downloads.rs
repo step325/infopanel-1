@@ -1,5 +1,6 @@
 //! Downloaded SVG files wait for the helper in bounded memory, in a process of its own:
-//! its peak memory is that of this test only.
+//! its peak memory is that of this test only. Those with no room to wait are dropped and
+//! downloaded once more, so that the other downloads go on.
 
 #![cfg(target_os = "linux")]
 #![allow(clippy::unwrap_used, clippy::print_stdout)]
@@ -57,7 +58,7 @@ fn settled_downloads(web: &Endless) -> usize {
 }
 
 #[test]
-fn downloads_stop_while_the_helper_is_behind() {
+fn files_behind_the_helper_stay_bounded() {
     let (program, _) = helper(
         "behind",
         "i=0\nwhile [ ! -e \"$MARK\" ] && [ $i -lt 1000 ]; do sleep 0.01; i=$((i + 1)); done\n\
@@ -75,8 +76,9 @@ fn downloads_stop_while_the_helper_is_behind() {
     let downloaded = settled_downloads(&web);
     let grown = peak() - before;
     println!("{downloaded} downloads, grew by {grown} KiB");
-    // 32 MiB that wait, and one file in the hands of each of the 8 threads of the web.
-    assert!(downloaded <= 16, "{downloaded}");
+    // 32 MiB wait, 4 threads of the web hold a file each; the others are downloaded
+    // once and dropped: none again while nothing is given back.
+    assert_eq!(downloaded, ADDRESSES);
     assert!(grown < 200 * 1024, "{grown} KiB");
     fs::write(folder().join("behind.mark"), "").unwrap();
     // The others follow, frame after frame.
@@ -85,5 +87,8 @@ fn downloads_stop_while_the_helper_is_behind() {
         assert!(started.elapsed() < Duration::from_secs(60));
         studio.draw(&items);
     }
-    assert_eq!(web.0.load(Ordering::SeqCst), ADDRESSES);
+    // Twice at most: once more for each that was dropped.
+    let calls = web.0.load(Ordering::SeqCst);
+    println!("{calls} downloads in all");
+    assert!((ADDRESSES..=2 * ADDRESSES).contains(&calls), "{calls}");
 }

@@ -57,7 +57,8 @@ impl Job {
         })
     }
 
-    fn then(&self, task: Task) -> Self {
+    /// The same request at another step.
+    pub(super) fn then(&self, task: Task) -> Self {
         Self {
             key: self.key.clone(),
             ticket: self.ticket,

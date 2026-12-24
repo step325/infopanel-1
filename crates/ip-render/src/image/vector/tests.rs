@@ -147,6 +147,17 @@ fn a_refusal_of_the_older_file_is_not_held_against_the_new_one() {
     }
 }
 
+/// Nor what only may pass: the new file has not been tried.
+#[test]
+fn a_timeout_of_the_older_file_does_not_delay_the_new_one() {
+    let mut old = vector();
+    assert!(asks(&mut old, 8, 0, false));
+    let mut new = vector();
+    new.adopt(&mut old);
+    new.fail(8, true, at(0));
+    assert!(asks(&mut new, 8, 10, false));
+}
+
 /// Each pause is twice the one before.
 #[test]
 fn what_may_pass_is_asked_again_after_pauses_that_double() {

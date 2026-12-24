@@ -58,16 +58,18 @@ impl ImageStore {
     }
 
     /// Drops the drawings longest unseen until `wanted` more bytes fit, as far as there
-    /// are any to drop, and returns what is free.
-    pub(super) fn room(&mut self, wanted: usize, now: Duration) -> usize {
+    /// are any to drop, and returns what is free. `replaced` bytes are of a drawing that
+    /// goes when the wanted one comes: they count as free.
+    pub(super) fn room(&mut self, wanted: usize, replaced: usize, now: Duration) -> usize {
         let limit = self.budget.pixels;
-        while self.held().saturating_add(wanted) > limit {
+        let kept = |store: &Self| store.held().saturating_sub(replaced);
+        while kept(self).saturating_add(wanted) > limit {
             let Some(before) = now.checked_sub(IDLE) else {
                 break;
             };
             let idle = self.vectors().flat_map(|(key, vector)| {
                 let idle = vector.idle(before);
-                idle.map(move |(used, size)| (used, size, key))
+                idle.map(move |(used, size, _)| (used, size, key))
             });
             let Some((_, size, key)) = idle.min_by_key(|&(used, ..)| used) else {
                 break;
@@ -77,7 +79,17 @@ impl ImageStore {
                 vector.drop_drawing(size);
             }
         }
-        limit.saturating_sub(self.held())
+        limit.saturating_sub(kept(self))
+    }
+
+    /// Whether [`Self::room`] would find `wanted` bytes, without dropping anything.
+    pub(super) fn would_fit(&self, wanted: usize, replaced: usize, now: Duration) -> bool {
+        let idle: usize = now.checked_sub(IDLE).map_or(0, |before| {
+            let idle = self.vectors().flat_map(|(_, vector)| vector.idle(before));
+            idle.map(|(.., bytes)| bytes).sum()
+        });
+        let kept = self.held().saturating_sub(replaced).saturating_sub(idle);
+        kept.saturating_add(wanted) <= self.budget.pixels
     }
 
     /// Whether the file of `length` bytes of `key` can be held with the others.

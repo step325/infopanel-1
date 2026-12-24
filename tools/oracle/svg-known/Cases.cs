@@ -14,6 +14,13 @@ internal static class Cases
     private const string Out = "<rect x=\"-10\" y=\"5\" width=\"30\" height=\"10\" fill=\"#22aa44\"/>";
     private const string Png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR42mP4z8AAREDw/z8DAwAd8AP9ueg5QQAAAABJRU5ErkJggg==";
 
+    private const string Hidden = "<svg display=\"none\" width=\"20\" height=\"20\">";
+
+    private static string Inheriting => Box.Replace("/>", " display=\"inherit\"/>");
+
+    private static string Used(string symbol) =>
+        $"<symbol id=\"s\"{symbol}>{Box}</symbol><use xlink:href=\"#s\"/>" + Out;
+
     private static string Text(string attributes) => string.Format(Letters, attributes);
 
     private static string Filtered(string primitives, string space = "") =>
@@ -107,5 +114,19 @@ internal static class Cases
         ("mask_type_alpha", Sized, "<mask id=\"m\" mask-type=\"alpha\"><rect width=\"20\" height=\"30\" fill=\"#000000\"/></mask><g mask=\"url(#m)\">" + Box + "</g>"),
         ("image_rendering_speed", Sized, $"<image x=\"5\" y=\"5\" width=\"20\" height=\"20\" image-rendering=\"optimizeSpeed\" xlink:href=\"data:image/png;base64,{Png}\"/>"),
         ("pattern_transform", Sized, "<pattern id=\"p\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\" patternTransform=\"translate(3 0) rotate(30)\"><rect width=\"5\" height=\"5\" fill=\"#22aa44\"/></pattern>" + Box.Replace("#dd2222", "url(#p)")),
+        ("a_display_none", Sized, "<a display=\"none\">" + Box + "</a>" + Out),
+        ("a_display_none_style", Sized, "<a style=\"display:none\">" + Box + "</a>" + Out),
+        ("a_display_none_sheet", Sized, "<style>a{display:none}</style><a>" + Box + "</a>" + Out),
+        ("a_display_none_in_text", Sized, "<text x=\"2\" y=\"20\" font-size=\"14\" font-family=\"Liberation Sans\" fill=\"#dddddd\">A<a display=\"none\">gg</a></text>"),
+        ("a_display_none_inherited", Sized, "<a display=\"none\">" + Inheriting + "</a>" + Out),
+        ("use_of_hidden_symbol", Sized, Used(" display=\"none\"")),
+        ("use_of_hidden_symbol_style", Sized, Used(" style=\"display:none\"")),
+        ("use_of_hidden_symbol_sheet", Sized, "<style>symbol{display:none}</style>" + Used("")),
+        ("nested_display_none_after_comment", Sized, "<svg style=\"/*a*/display:none\" width=\"20\" height=\"20\">" + Box + "</svg>" + Out),
+        ("blend_mode_after_comment", Sized, Box + "<rect x=\"15\" y=\"10\" width=\"20\" height=\"15\" fill=\"#22aa44\" style=\"/*a*/mix-blend-mode:screen\"/>"),
+        ("nested_display_none_inherited", Sized, Hidden + Inheriting + "</svg>" + Out),
+        ("nested_display_none_inherited_twice", Sized, Hidden + "<g style=\"display:inherit\">" + Inheriting + "</g></svg>" + Out),
+        ("nested_display_none_not_inherited", Sized, Hidden + "<g>" + Inheriting + "</g></svg>" + Out),
+        ("root_display_none_inherited", Sized + " display=\"none\"", Inheriting + Out),
     };
 }

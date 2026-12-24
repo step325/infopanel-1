@@ -1,7 +1,7 @@
 //! Reading files, downloading and asking the SVG helper on threads of their own, so that
 //! a frame never waits. Each of the three has its line and its threads (`pool`), so that
-//! what stalls one holds up nothing of the others; but downloads wait for the helper once
-//! the SVG files waiting for it take too much (`room`).
+//! what stalls one holds up nothing of the others; downloaded SVG files wait for the
+//! helper within bounds, and some threads of the web stay free of it (`room`).
 
 mod fetch;
 mod job;

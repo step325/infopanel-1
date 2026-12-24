@@ -101,6 +101,51 @@ fn a_reduced_drawing_is_asked_again_once_there_is_room() {
     }
 }
 
+/// The room of the reduced drawing is there for the whole one that replaces it.
+#[test]
+fn a_reduced_drawing_counts_as_room_for_the_whole_one() {
+    let mut store = store();
+    store.budget.pixels = FULL + FULL / 10;
+    let sources = ["j", "k"].map(file);
+    for source in &sources {
+        loaded(&mut store, source);
+    }
+    let start = Duration::ZERO;
+    assert_eq!(width(&mut store, &sources[0], 90, start), Some(90));
+    assert_eq!(width(&mut store, &sources[1], 100, start), Some(50));
+    store.invalidate(&sources[0]);
+    let later = Duration::from_secs(3);
+    assert_eq!(width(&mut store, &sources[1], 100, later), Some(100));
+    assert!(store.held() <= store.budget.pixels, "{}", store.held());
+    for source in sources {
+        std::fs::remove_file(source).unwrap();
+    }
+}
+
+/// Idle drawings, as those of a gauge not on screen, are not lost to a try that fails.
+#[test]
+fn nothing_is_dropped_for_a_whole_drawing_that_would_not_fit() {
+    let mut store = store();
+    store.budget.pixels = FULL + FULL / 2;
+    let sources = ["l", "m", "n"].map(file);
+    for source in &sources {
+        loaded(&mut store, source);
+    }
+    let start = Duration::ZERO;
+    assert_eq!(width(&mut store, &sources[0], 50, start), Some(50));
+    assert_eq!(width(&mut store, &sources[1], 100, start), Some(100));
+    assert_eq!(width(&mut store, &sources[2], 100, start), Some(50));
+    // The first is no longer shown, the others are.
+    let later = Duration::from_secs(3);
+    let _ = store.svg(&sources[1], (100, 100), later);
+    let _ = store.svg(&sources[2], (100, 100), later);
+    assert!(!store.loader.pending());
+    assert_eq!(store.held(), store.budget.pixels);
+    for source in sources {
+        std::fs::remove_file(source).unwrap();
+    }
+}
+
 #[test]
 fn the_files_held_stay_within_their_budget() {
     let mut store = store();

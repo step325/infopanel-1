@@ -181,3 +181,6 @@ fn svgs_that_stall_hold_up_no_other_picture() {
         std::fs::remove_file(file).unwrap();
     }
 }
+
+#[cfg(unix)]
+mod room;
