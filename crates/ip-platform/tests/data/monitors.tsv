@@ -1,0 +1,299 @@
+# Written by tools/oracle/monitors: do not edit.
+monitor	one	\\.\DISPLAY1		0	0	1920	1080	1
+choose	one	none	1920	1080	0	0	30	-7
+choose	one	none	1920	1080	1	-1	0	0
+choose	one	none	2560	1440	0	0	30	-7
+choose	one	none	2560	1440	1	-1	0	0
+choose	one	none	801	481	0	0	30	-7
+choose	one	none	801	481	1	-1	0	0
+choose	one	none	1024	600	0	0	30	-7
+choose	one	none	1024	600	1	-1	0	0
+choose	one	null	1920	1080	0	0	30	-7
+choose	one	null	1920	1080	1	-1	0	0
+choose	one	null	2560	1440	0	0	30	-7
+choose	one	null	2560	1440	1	-1	0	0
+choose	one	null	801	481	0	0	30	-7
+choose	one	null	801	481	1	-1	0	0
+choose	one	null	1024	600	0	0	30	-7
+choose	one	null	1024	600	1	-1	0	0
+choose	one	\\.\DISPLAY1	1920	1080	0	0	30	-7
+choose	one	\\.\DISPLAY1	1920	1080	1	0	30	-7
+choose	one	\\.\DISPLAY1	2560	1440	0	0	30	-7
+choose	one	\\.\DISPLAY1	2560	1440	1	-1	0	0
+choose	one	\\.\DISPLAY1	801	481	0	0	30	-7
+choose	one	\\.\DISPLAY1	801	481	1	-1	0	0
+choose	one	\\.\DISPLAY1	1024	600	0	0	30	-7
+choose	one	\\.\DISPLAY1	1024	600	1	-1	0	0
+choose	one	\\.\DISPLAY2	1920	1080	0	0	30	-7
+choose	one	\\.\DISPLAY2	1920	1080	1	-1	0	0
+choose	one	\\.\DISPLAY2	2560	1440	0	0	30	-7
+choose	one	\\.\DISPLAY2	2560	1440	1	-1	0	0
+choose	one	\\.\DISPLAY2	801	481	0	0	30	-7
+choose	one	\\.\DISPLAY2	801	481	1	-1	0	0
+choose	one	\\.\DISPLAY2	1024	600	0	0	30	-7
+choose	one	\\.\DISPLAY2	1024	600	1	-1	0	0
+choose	one	\\.\display2	1920	1080	0	0	30	-7
+choose	one	\\.\display2	1920	1080	1	-1	0	0
+choose	one	\\.\display2	2560	1440	0	0	30	-7
+choose	one	\\.\display2	2560	1440	1	-1	0	0
+choose	one	\\.\display2	801	481	0	0	30	-7
+choose	one	\\.\display2	801	481	1	-1	0	0
+choose	one	\\.\display2	1024	600	0	0	30	-7
+choose	one	\\.\display2	1024	600	1	-1	0	0
+choose	one	\\.\DISPLAY10	1920	1080	0	0	30	-7
+choose	one	\\.\DISPLAY10	1920	1080	1	-1	0	0
+choose	one	\\.\DISPLAY10	2560	1440	0	0	30	-7
+choose	one	\\.\DISPLAY10	2560	1440	1	-1	0	0
+choose	one	\\.\DISPLAY10	801	481	0	0	30	-7
+choose	one	\\.\DISPLAY10	801	481	1	-1	0	0
+choose	one	\\.\DISPLAY10	1024	600	0	0	30	-7
+choose	one	\\.\DISPLAY10	1024	600	1	-1	0	0
+choose	one	\\.\DISPLAY7	1920	1080	0	0	30	-7
+choose	one	\\.\DISPLAY7	1920	1080	1	-1	0	0
+choose	one	\\.\DISPLAY7	2560	1440	0	0	30	-7
+choose	one	\\.\DISPLAY7	2560	1440	1	-1	0	0
+choose	one	\\.\DISPLAY7	801	481	0	0	30	-7
+choose	one	\\.\DISPLAY7	801	481	1	-1	0	0
+choose	one	\\.\DISPLAY7	1024	600	0	0	30	-7
+choose	one	\\.\DISPLAY7	1024	600	1	-1	0	0
+at	one	0	0	0	0	0
+at	one	10	20	0	10	20
+at	one	-1	0	0	-1	0
+at	one	1919	1079	0	1919	1079
+at	one	1920	0	0	1920	0
+at	one	1920	-200	0	1920	-200
+at	one	-801	300	0	-801	300
+at	one	-802	300	0	-802	300
+at	one	-400	781	0	-400	781
+at	one	5000	5000	0	5000	5000
+at	one	-5000	-5000	0	-5000	-5000
+at	one	960	-100	0	960	-100
+at	one	960	3000	0	960	3000
+label	one	0	DISPLAY1  1920x1080 @ 0,0  (primary)
+monitor	primary-second	\\.\DISPLAY1	LG ULTRAGEAR	-2560	0	2560	1440	0
+monitor	primary-second	\\.\DISPLAY2		0	0	1920	1080	1
+choose	primary-second	none	1920	1080	0	0	-2530	-7
+choose	primary-second	none	1920	1080	1	-1	0	0
+choose	primary-second	none	2560	1440	0	0	-2530	-7
+choose	primary-second	none	2560	1440	1	-1	0	0
+choose	primary-second	none	801	481	0	0	-2530	-7
+choose	primary-second	none	801	481	1	-1	0	0
+choose	primary-second	none	1024	600	0	0	-2530	-7
+choose	primary-second	none	1024	600	1	-1	0	0
+choose	primary-second	null	1920	1080	0	1	30	-7
+choose	primary-second	null	1920	1080	1	-1	0	0
+choose	primary-second	null	2560	1440	0	0	-2530	-7
+choose	primary-second	null	2560	1440	1	-1	0	0
+choose	primary-second	null	801	481	0	0	-2530	-7
+choose	primary-second	null	801	481	1	-1	0	0
+choose	primary-second	null	1024	600	0	0	-2530	-7
+choose	primary-second	null	1024	600	1	-1	0	0
+choose	primary-second	\\.\DISPLAY1	1920	1080	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY1	1920	1080	1	-1	0	0
+choose	primary-second	\\.\DISPLAY1	2560	1440	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY1	2560	1440	1	0	-2530	-7
+choose	primary-second	\\.\DISPLAY1	801	481	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY1	801	481	1	-1	0	0
+choose	primary-second	\\.\DISPLAY1	1024	600	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY1	1024	600	1	-1	0	0
+choose	primary-second	\\.\DISPLAY2	1920	1080	0	1	30	-7
+choose	primary-second	\\.\DISPLAY2	1920	1080	1	1	30	-7
+choose	primary-second	\\.\DISPLAY2	2560	1440	0	1	30	-7
+choose	primary-second	\\.\DISPLAY2	2560	1440	1	-1	0	0
+choose	primary-second	\\.\DISPLAY2	801	481	0	1	30	-7
+choose	primary-second	\\.\DISPLAY2	801	481	1	-1	0	0
+choose	primary-second	\\.\DISPLAY2	1024	600	0	1	30	-7
+choose	primary-second	\\.\DISPLAY2	1024	600	1	-1	0	0
+choose	primary-second	\\.\display2	1920	1080	0	1	30	-7
+choose	primary-second	\\.\display2	1920	1080	1	-1	0	0
+choose	primary-second	\\.\display2	2560	1440	0	0	-2530	-7
+choose	primary-second	\\.\display2	2560	1440	1	-1	0	0
+choose	primary-second	\\.\display2	801	481	0	0	-2530	-7
+choose	primary-second	\\.\display2	801	481	1	-1	0	0
+choose	primary-second	\\.\display2	1024	600	0	0	-2530	-7
+choose	primary-second	\\.\display2	1024	600	1	-1	0	0
+choose	primary-second	\\.\DISPLAY10	1920	1080	0	1	30	-7
+choose	primary-second	\\.\DISPLAY10	1920	1080	1	-1	0	0
+choose	primary-second	\\.\DISPLAY10	2560	1440	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY10	2560	1440	1	-1	0	0
+choose	primary-second	\\.\DISPLAY10	801	481	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY10	801	481	1	-1	0	0
+choose	primary-second	\\.\DISPLAY10	1024	600	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY10	1024	600	1	-1	0	0
+choose	primary-second	\\.\DISPLAY7	1920	1080	0	1	30	-7
+choose	primary-second	\\.\DISPLAY7	1920	1080	1	-1	0	0
+choose	primary-second	\\.\DISPLAY7	2560	1440	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY7	2560	1440	1	-1	0	0
+choose	primary-second	\\.\DISPLAY7	801	481	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY7	801	481	1	-1	0	0
+choose	primary-second	\\.\DISPLAY7	1024	600	0	0	-2530	-7
+choose	primary-second	\\.\DISPLAY7	1024	600	1	-1	0	0
+at	primary-second	0	0	1	0	0
+at	primary-second	10	20	1	10	20
+at	primary-second	-1	0	0	2559	0
+at	primary-second	1919	1079	1	1919	1079
+at	primary-second	1920	0	1	1920	0
+at	primary-second	1920	-200	1	1920	-200
+at	primary-second	-801	300	0	1759	300
+at	primary-second	-802	300	0	1758	300
+at	primary-second	-400	781	0	2160	781
+at	primary-second	5000	5000	1	5000	5000
+at	primary-second	-5000	-5000	0	-2440	-5000
+at	primary-second	960	-100	1	960	-100
+at	primary-second	960	3000	1	960	3000
+label	primary-second	1	DISPLAY2  1920x1080 @ 0,0  (primary)
+label	primary-second	0	LG ULTRAGEAR  2560x1440 @ -2560,0  [DISPLAY1]
+monitor	three	\\.\DISPLAY2	DELL U2415	0	0	1920	1080	1
+monitor	three	\\.\DISPLAY10	Beada	1920	-200	1920	1080	0
+monitor	three	\\.\DISPLAY1		-801	300	801	481	0
+choose	three	none	1920	1080	0	0	30	-7
+choose	three	none	1920	1080	1	-1	0	0
+choose	three	none	2560	1440	0	0	30	-7
+choose	three	none	2560	1440	1	-1	0	0
+choose	three	none	801	481	0	0	30	-7
+choose	three	none	801	481	1	-1	0	0
+choose	three	none	1024	600	0	0	30	-7
+choose	three	none	1024	600	1	-1	0	0
+choose	three	null	1920	1080	0	0	30	-7
+choose	three	null	1920	1080	1	-1	0	0
+choose	three	null	2560	1440	0	0	30	-7
+choose	three	null	2560	1440	1	-1	0	0
+choose	three	null	801	481	0	2	-771	293
+choose	three	null	801	481	1	-1	0	0
+choose	three	null	1024	600	0	0	30	-7
+choose	three	null	1024	600	1	-1	0	0
+choose	three	\\.\DISPLAY1	1920	1080	0	2	-771	293
+choose	three	\\.\DISPLAY1	1920	1080	1	-1	0	0
+choose	three	\\.\DISPLAY1	2560	1440	0	2	-771	293
+choose	three	\\.\DISPLAY1	2560	1440	1	-1	0	0
+choose	three	\\.\DISPLAY1	801	481	0	2	-771	293
+choose	three	\\.\DISPLAY1	801	481	1	2	-771	293
+choose	three	\\.\DISPLAY1	1024	600	0	2	-771	293
+choose	three	\\.\DISPLAY1	1024	600	1	-1	0	0
+choose	three	\\.\DISPLAY2	1920	1080	0	0	30	-7
+choose	three	\\.\DISPLAY2	1920	1080	1	0	30	-7
+choose	three	\\.\DISPLAY2	2560	1440	0	0	30	-7
+choose	three	\\.\DISPLAY2	2560	1440	1	-1	0	0
+choose	three	\\.\DISPLAY2	801	481	0	0	30	-7
+choose	three	\\.\DISPLAY2	801	481	1	-1	0	0
+choose	three	\\.\DISPLAY2	1024	600	0	0	30	-7
+choose	three	\\.\DISPLAY2	1024	600	1	-1	0	0
+choose	three	\\.\display2	1920	1080	0	0	30	-7
+choose	three	\\.\display2	1920	1080	1	-1	0	0
+choose	three	\\.\display2	2560	1440	0	0	30	-7
+choose	three	\\.\display2	2560	1440	1	-1	0	0
+choose	three	\\.\display2	801	481	0	2	-771	293
+choose	three	\\.\display2	801	481	1	-1	0	0
+choose	three	\\.\display2	1024	600	0	0	30	-7
+choose	three	\\.\display2	1024	600	1	-1	0	0
+choose	three	\\.\DISPLAY10	1920	1080	0	1	1950	-207
+choose	three	\\.\DISPLAY10	1920	1080	1	1	1950	-207
+choose	three	\\.\DISPLAY10	2560	1440	0	1	1950	-207
+choose	three	\\.\DISPLAY10	2560	1440	1	-1	0	0
+choose	three	\\.\DISPLAY10	801	481	0	1	1950	-207
+choose	three	\\.\DISPLAY10	801	481	1	-1	0	0
+choose	three	\\.\DISPLAY10	1024	600	0	1	1950	-207
+choose	three	\\.\DISPLAY10	1024	600	1	-1	0	0
+choose	three	\\.\DISPLAY7	1920	1080	0	0	30	-7
+choose	three	\\.\DISPLAY7	1920	1080	1	-1	0	0
+choose	three	\\.\DISPLAY7	2560	1440	0	0	30	-7
+choose	three	\\.\DISPLAY7	2560	1440	1	-1	0	0
+choose	three	\\.\DISPLAY7	801	481	0	2	-771	293
+choose	three	\\.\DISPLAY7	801	481	1	-1	0	0
+choose	three	\\.\DISPLAY7	1024	600	0	0	30	-7
+choose	three	\\.\DISPLAY7	1024	600	1	-1	0	0
+at	three	0	0	0	0	0
+at	three	10	20	0	10	20
+at	three	-1	0	2	800	-300
+at	three	1919	1079	0	1919	1079
+at	three	1920	0	1	0	200
+at	three	1920	-200	1	0	0
+at	three	-801	300	2	0	0
+at	three	-802	300	2	-1	0
+at	three	-400	781	2	401	481
+at	three	5000	5000	1	3080	5200
+at	three	-5000	-5000	2	-4199	-5300
+at	three	960	-100	0	960	-100
+at	three	960	3000	0	960	3000
+label	three	0	DELL U2415  1920x1080 @ 0,0  (primary)  [DISPLAY2]
+label	three	2	DISPLAY1  801x481 @ -801,300
+label	three	1	Beada  1920x1080 @ 1920,-200  [DISPLAY10]
+choose	none	none	1920	1080	0	-1	0	0
+choose	none	none	1920	1080	1	-1	0	0
+choose	none	none	2560	1440	0	-1	0	0
+choose	none	none	2560	1440	1	-1	0	0
+choose	none	none	801	481	0	-1	0	0
+choose	none	none	801	481	1	-1	0	0
+choose	none	none	1024	600	0	-1	0	0
+choose	none	none	1024	600	1	-1	0	0
+choose	none	null	1920	1080	0	-1	0	0
+choose	none	null	1920	1080	1	-1	0	0
+choose	none	null	2560	1440	0	-1	0	0
+choose	none	null	2560	1440	1	-1	0	0
+choose	none	null	801	481	0	-1	0	0
+choose	none	null	801	481	1	-1	0	0
+choose	none	null	1024	600	0	-1	0	0
+choose	none	null	1024	600	1	-1	0	0
+choose	none	\\.\DISPLAY1	1920	1080	0	-1	0	0
+choose	none	\\.\DISPLAY1	1920	1080	1	-1	0	0
+choose	none	\\.\DISPLAY1	2560	1440	0	-1	0	0
+choose	none	\\.\DISPLAY1	2560	1440	1	-1	0	0
+choose	none	\\.\DISPLAY1	801	481	0	-1	0	0
+choose	none	\\.\DISPLAY1	801	481	1	-1	0	0
+choose	none	\\.\DISPLAY1	1024	600	0	-1	0	0
+choose	none	\\.\DISPLAY1	1024	600	1	-1	0	0
+choose	none	\\.\DISPLAY2	1920	1080	0	-1	0	0
+choose	none	\\.\DISPLAY2	1920	1080	1	-1	0	0
+choose	none	\\.\DISPLAY2	2560	1440	0	-1	0	0
+choose	none	\\.\DISPLAY2	2560	1440	1	-1	0	0
+choose	none	\\.\DISPLAY2	801	481	0	-1	0	0
+choose	none	\\.\DISPLAY2	801	481	1	-1	0	0
+choose	none	\\.\DISPLAY2	1024	600	0	-1	0	0
+choose	none	\\.\DISPLAY2	1024	600	1	-1	0	0
+choose	none	\\.\display2	1920	1080	0	-1	0	0
+choose	none	\\.\display2	1920	1080	1	-1	0	0
+choose	none	\\.\display2	2560	1440	0	-1	0	0
+choose	none	\\.\display2	2560	1440	1	-1	0	0
+choose	none	\\.\display2	801	481	0	-1	0	0
+choose	none	\\.\display2	801	481	1	-1	0	0
+choose	none	\\.\display2	1024	600	0	-1	0	0
+choose	none	\\.\display2	1024	600	1	-1	0	0
+choose	none	\\.\DISPLAY10	1920	1080	0	-1	0	0
+choose	none	\\.\DISPLAY10	1920	1080	1	-1	0	0
+choose	none	\\.\DISPLAY10	2560	1440	0	-1	0	0
+choose	none	\\.\DISPLAY10	2560	1440	1	-1	0	0
+choose	none	\\.\DISPLAY10	801	481	0	-1	0	0
+choose	none	\\.\DISPLAY10	801	481	1	-1	0	0
+choose	none	\\.\DISPLAY10	1024	600	0	-1	0	0
+choose	none	\\.\DISPLAY10	1024	600	1	-1	0	0
+choose	none	\\.\DISPLAY7	1920	1080	0	-1	0	0
+choose	none	\\.\DISPLAY7	1920	1080	1	-1	0	0
+choose	none	\\.\DISPLAY7	2560	1440	0	-1	0	0
+choose	none	\\.\DISPLAY7	2560	1440	1	-1	0	0
+choose	none	\\.\DISPLAY7	801	481	0	-1	0	0
+choose	none	\\.\DISPLAY7	801	481	1	-1	0	0
+choose	none	\\.\DISPLAY7	1024	600	0	-1	0	0
+choose	none	\\.\DISPLAY7	1024	600	1	-1	0	0
+at	none	0	0	-1	0	0
+at	none	10	20	-1	0	0
+at	none	-1	0	-1	0	0
+at	none	1919	1079	-1	0	0
+at	none	1920	0	-1	0	0
+at	none	1920	-200	-1	0	0
+at	none	-801	300	-1	0	0
+at	none	-802	300	-1	0	0
+at	none	-400	781	-1	0	0
+at	none	5000	5000	-1	0	0
+at	none	-5000	-5000	-1	0	0
+at	none	960	-100	-1	0	0
+at	none	960	3000	-1	0	0
+found	\\.\DISPLAY1	  LG ULTRAWIDE 
+found	\\.\display1	Second name
+found	\\.\DISPLAY2	   
+found	\\.\DISPLAY2	DELL
+found		Nameless
+found	 \\.\DISPLAY3 	Trimmed
+found	\\.\DISPLAY4	
+named	\\.\DISPLAY1	LG ULTRAWIDE
+named	\\.\DISPLAY2	DELL
+named	\\.\DISPLAY3	Trimmed

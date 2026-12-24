@@ -1,0 +1,30 @@
+use std::io;
+
+use thiserror::Error;
+
+/// Why the system could not do what was asked.
+#[derive(Debug, Error)]
+pub enum PlatformError {
+    /// Not available on this system, or not written for it yet.
+    #[error("{0} is not supported on this system")]
+    Unsupported(&'static str),
+    /// The system refused an operation.
+    #[error("cannot {action}: {source}")]
+    System {
+        /// What was being done.
+        action: &'static str,
+        /// What the system said.
+        source: io::Error,
+    },
+    /// The data folders cannot be told.
+    #[error(transparent)]
+    Folders(#[from] ip_store::StoreError),
+    /// The path of the executable has no folder.
+    #[error("the folder of the program cannot be told from {}", .0.display())]
+    NoProgramFolder(std::path::PathBuf),
+}
+
+/// Turns what the system said while doing `action` into a [`PlatformError`].
+pub(crate) fn system(action: &'static str) -> impl FnOnce(io::Error) -> PlatformError {
+    move |source| PlatformError::System { action, source }
+}

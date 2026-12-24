@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for crates/ip-platform: the choice of the monitor of a profile, the monitor
+       under a window, the label of the display picker and the map of friendly names, cut
+       out of the original by extract.sh.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-platform/tests/data/monitors.tsv -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- SKRect and SKPoint only: managed code, no native library. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+  </ItemGroup>
+</Project>

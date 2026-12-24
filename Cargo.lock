@@ -622,6 +622,16 @@ name = "ip-paths"
 version = "0.1.0"
 
 [[package]]
+name = "ip-platform"
+version = "0.1.0"
+dependencies = [
+ "ip-model",
+ "ip-store",
+ "thiserror",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "ip-plugins"
 version = "0.1.0"
 dependencies = [
