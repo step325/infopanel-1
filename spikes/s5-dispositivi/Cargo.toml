@@ -1,0 +1,20 @@
+[package]
+name = "s5-dispositivi"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Prova usa e getta: resta fuori da ogni workspace.
+[workspace]
+
+[dependencies]
+nusb = "0.2.10"
+hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
+serialport = { version = "4.10", default-features = false }
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Devices_DeviceAndDriverInstallation",
+] }
+
+[profile.release]
+debug = false

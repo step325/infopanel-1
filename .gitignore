@@ -203,3 +203,6 @@ InnoSetup/Output/
 
 # Rust
 /target/
+
+# Pacchetti di prova generati
+/dist/

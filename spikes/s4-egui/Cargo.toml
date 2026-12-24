@@ -1,0 +1,14 @@
+[package]
+name = "s4-egui"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Prova usa e getta: resta fuori da ogni workspace.
+[workspace]
+
+[dependencies]
+eframe = { version = "=0.38.1", default-features = false, features = ["glow", "default_fonts"] }
+
+[profile.release]
+debug = false

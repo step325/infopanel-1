@@ -1,12 +1,15 @@
 //! Prova S1: Skia già compilata, collegata con cargo-xwin, disegna testo e scrive un PNG.
 
-use std::{env, error::Error, fs, process::ExitCode};
+use std::{error::Error, fs, path::Path, process::ExitCode};
 
-use skia_safe::{surfaces, Color, EncodedImageFormat, Font, FontMgr, FontStyle, Paint};
+use skia_safe::{Color, EncodedImageFormat, Font, FontMgr, FontStyle, Paint, surfaces};
+
+#[path = "../../comune.rs"]
+mod comune;
 
 const TESTO: &str = "CPU 42 °C — InfoPanel";
 
-fn disegna(percorso: &str) -> Result<(), Box<dyn Error>> {
+fn disegna(percorso: &Path) -> Result<Vec<String>, Box<dyn Error>> {
     let mut superficie = surfaces::raster_n32_premul((640, 200)).ok_or("superficie non creata")?;
     let tela = superficie.canvas();
     tela.clear(Color::from_argb(255, 24, 26, 32));
@@ -34,18 +37,41 @@ fn disegna(percorso: &str) -> Result<(), Box<dyn Error>> {
         .ok_or("PNG non codificato")?;
     fs::write(percorso, dati.as_bytes())?;
 
-    println!("famiglie di font: {}", gestore.count_families());
-    println!("font usato: {famiglia}, larghezza del testo: {larghezza:.2} px");
-    println!("scritto {percorso} ({} byte)", dati.len());
-    Ok(())
+    Ok(vec![
+        format!("famiglie di font: {}", gestore.count_families()),
+        format!("font usato: {famiglia}, larghezza del testo: {larghezza:.2} px"),
+        format!("scritto {} ({} byte)", percorso.display(), dati.len()),
+    ])
+}
+
+fn esegui() -> Result<String, Box<dyn Error>> {
+    let cartella = comune::cartella_risultati()?;
+    let rapporto = comune::Rapporto::nuovo("1-disegno.txt")?;
+    match disegna(&cartella.join("1-disegno.png")) {
+        Ok(righe) => {
+            for riga in righe {
+                println!("{riga}");
+                rapporto.riga(riga);
+            }
+            Ok(format!("Fatto. Risultati in:\n{}", cartella.display()))
+        }
+        Err(errore) => {
+            rapporto.riga(format!("errore: {errore}"));
+            Err(errore)
+        }
+    }
 }
 
 fn main() -> ExitCode {
-    let percorso = env::args().nth(1).unwrap_or_else(|| "s1.png".to_owned());
-    match disegna(&percorso) {
-        Ok(()) => ExitCode::SUCCESS,
+    comune::segnala_panico("1-disegno");
+    match esegui() {
+        Ok(testo) => {
+            comune::avviso("Prova 1 - disegno", &testo, false);
+            ExitCode::SUCCESS
+        }
         Err(errore) => {
             eprintln!("errore: {errore}");
+            comune::avviso("Prova 1 - disegno", &format!("Errore: {errore}"), true);
             ExitCode::FAILURE
         }
     }

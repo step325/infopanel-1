@@ -1,0 +1,63 @@
+KIT DI PROVA DI INFOPANEL
+=========================
+
+Sono quattro piccoli programmi di prova. Non si installano, non chiedono i
+privilegi di amministratore e non usano la rete. Scrivono solo nella cartella
+"risultati" che compare accanto a loro.
+
+
+PRIMA DI COMINCIARE
+-------------------
+1. Non aprire i programmi da dentro il file .zip: clic destro sullo zip,
+   "Estrai tutto", e lavora nella cartella estratta (per esempio sul Desktop).
+
+2. Windows potrebbe mostrare "Windows ha protetto il PC" (SmartScreen), perché
+   i programmi non sono firmati. Premi "Ulteriori informazioni" e poi
+   "Esegui comunque". Se l'antivirus li blocca, scrivicelo e fermati lì.
+
+
+I PROGRAMMI, IN QUESTO ORDINE (doppio clic su ciascuno)
+-------------------------------------------------------
+
+1-disegno.exe
+  Disegna un'immagine e la salva. Appare per un attimo una finestra nera, poi
+  un messaggio "Fatto".
+  Se invece Windows dice che manca VCRUNTIME140.dll o MSVCP140.dll, installa
+  "Microsoft Visual C++ Redistributable 2015-2022 x64" dal sito di Microsoft
+  (cerca quel nome, scarica vc_redist.x64.exe solo da microsoft.com) e riprova.
+  Annota se è stato necessario. (L'installazione di quel pacchetto è l'unica
+  cosa che può chiedere i privilegi di amministratore.)
+
+2-overlay.exe
+  Mostra un cerchio colorato sopra lo schermo. Si chiude con il tasto Esc (se
+  non funziona, clicca prima sul cerchio) oppure da solo dopo 60 secondi.
+  Prima di lanciarlo apri una cartella o il Blocco note al centro dello
+  schermo, per avere qualcosa "sotto".
+  Controlla e annota:
+  - il bordo sfumato del cerchio è pulito, senza un alone scuro o chiaro e
+    senza un quadrato attorno?
+  - cliccando nel vuoto subito accanto al cerchio si attiva la finestra sotto?
+  - cliccando sul cerchio, cambia colore?
+  - tenendo premuto sul cerchio si riesce a trascinarlo?
+  - se clicchi su un'altra finestra, il cerchio resta sopra?
+  - nella barra delle applicazioni NON deve comparire: è così?
+  Se hai due monitor, trascinalo anche sul secondo.
+
+3-interfaccia.exe
+  Apre una finestra con campi, un lungo elenco e un'immagine che si muove.
+  Si chiude da sola dopo 30 secondi. Non ridurla a icona e non coprirla.
+  Nel frattempo prova a scorrere l'elenco a destra e a cliccare i colori.
+  Annota: l'immagine si muove in modo fluido? Si vede tutto bene? Qualcosa va
+  a scatti?
+
+4-dispositivi.exe
+  Non apre finestre: elenca i dispositivi USB e le porte collegati al PC, poi
+  mostra "Fatto". Prima di lanciarlo collega lo schermetto LCD USB (se lo hai).
+  L'elenco contiene nomi e numeri di serie dei dispositivi collegati, nient'altro.
+
+
+ALLA FINE
+---------
+Clic destro sulla cartella "risultati", "Comprimi in file ZIP" (su Windows 10:
+"Invia a" > "Cartella compressa") e rimandaci il file, insieme alle tue note.
+Se hai uno schermetto LCD, scrivici anche marca e modello.

@@ -1,0 +1,4 @@
+# Runtime C statico: sul PC di prova non servono le DLL di Visual C++.
+# /ignore:4099 = mancano i PDB delle librerie C di xwin, avviso senza effetti.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/ignore:4099"]
