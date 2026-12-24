@@ -6,7 +6,7 @@ use ip_model::ModelError;
 
 use crate::StoreError;
 use crate::aside::{aside_name, kept_aside, set_aside};
-use crate::atomic::{backup_of, read_optional, replace};
+use crate::atomic::{backup_of, keep_date, read_optional, replace};
 
 /// Why a file cannot be used.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,20 +51,6 @@ impl<T> Loaded<T> {
             Self::Missing | Self::Damaged { .. } => None,
         }
     }
-}
-
-/// Gives `file` the date of the backup it was copied from: its content is no newer, and
-/// whoever compares dates must not think so. A date that cannot be set is no reason to
-/// fail a restore that has happened.
-fn keep_date(backup: &Path, file: &Path) {
-    let Ok(written) = std::fs::metadata(backup).and_then(|data| data.modified()) else {
-        return;
-    };
-    // Ignored on purpose, see above.
-    let _ = std::fs::File::options()
-        .write(true)
-        .open(file)
-        .and_then(|file| file.set_modified(written));
 }
 
 /// The backup, if it is usable, once copied over the file. A file that was `gone` leaves

@@ -1,6 +1,8 @@
 //! Writing: atomic, faithful, with the previous version kept.
 mod common;
 
+use std::time::{Duration, SystemTime};
+
 use common::{guid, model_data, profiles, put, read, starting, store};
 use ip_model::Profiles;
 use ip_store::{Loaded, StoreError};
@@ -169,4 +171,25 @@ fn only_the_damaged_automatic_copies_of_a_profile_are_removed() {
     assert!(kept.iter().all(|path| path.is_file()));
     #[cfg(unix)]
     assert!(link.is_symlink() && folder.join("elsewhere").is_file());
+}
+
+/// The backup is as old as what it holds, not as the save that made it: a file restored
+/// from it must not pass for newer than an automatic copy made in between.
+#[test]
+fn the_backup_keeps_the_date_of_what_it_holds() {
+    let (folder, store) = store();
+    store.save_profiles(&profiles(&[1])).unwrap();
+    let file = folder.join("profiles.xml");
+    let written = SystemTime::now() - Duration::from_secs(7200);
+    let opened = std::fs::File::options().write(true).open(&file);
+    opened.unwrap().set_modified(written).unwrap();
+    let copied = SystemTime::now() - Duration::from_secs(3600);
+
+    store.save_profiles(&profiles(&[1, 2])).unwrap();
+    let date = |path| std::fs::metadata(path).unwrap().modified().unwrap();
+    assert_eq!(date(folder.join("profiles.xml.bak")), written);
+
+    put(&file, b"<ArrayOfProfile><Prof");
+    assert!(matches!(store.load_profiles(), Ok(Loaded::Restored { .. })));
+    assert!(date(file) < copied);
 }
