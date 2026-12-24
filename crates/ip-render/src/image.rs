@@ -4,9 +4,17 @@
 //! The pictures are cached by path or address, loaded on threads of their own and drawn
 //! by the thread that owns the renderer. Time is that of [`crate::ChartClock::now`].
 //!
+//! Nothing here reads or draws an SVG: the `infopanel-svg` helper does all of that work
+//! in a process with a limit on memory and on time, and gives back pixels, which are a
+//! picture like any other. An SVG built to stall or to end whoever draws it costs its
+//! own picture only.
+//!
+//! What the program itself guards: which files and addresses are opened (below), that
+//! only regular files are read, how large they are and how many are read at once.
+//!
 //! Unlike the original, which opens whatever path an element names, a relative one has to
-//! be a plain file name of the assets, and a path to another computer or to a device is
-//! never opened. Profiles are passed between people: `..` would reach any file of the
+//! be a plain file name of the assets, an element of the web or of a stream goes to the
+//! network only, and a path to another computer or to a device is never opened. Profiles are passed between people: `..` would reach any file of the
 //! user, and opening `\\server\share` logs in there by itself, handing over the
 //! credentials of the user.
 
@@ -25,7 +33,7 @@ mod plugin;
 mod settings;
 mod source;
 mod store;
-mod svg;
+mod vector;
 
 use std::collections::HashMap;
 use std::path::PathBuf;

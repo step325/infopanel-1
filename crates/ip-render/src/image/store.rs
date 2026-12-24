@@ -2,13 +2,15 @@
 //! background, dropped when not asked for, downloaded again at the interval of whoever
 //! draws them.
 
+mod arrival;
 mod entry;
 
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use super::asset::Asset;
-use super::loader::{Loaded, Loader};
+use super::loader::Loader;
+use super::vector::Rendition;
 use entry::Entry;
 
 /// Failures kept for whoever writes the log.
@@ -85,40 +87,16 @@ impl ImageStore {
         self.entries.get_mut(key).map(|entry| &mut entry.asset)
     }
 
-    /// Takes what has been loaded since the last frame.
-    pub(crate) fn receive(&mut self, now: Duration) {
-        for loaded in self.loader.take() {
-            self.accept(loaded, now);
-        }
-    }
-
-    fn accept(&mut self, loaded: Loaded, now: Duration) {
-        let Loaded {
-            key,
-            ticket,
-            content,
-        } = loaded;
-        let mut asset = content.and_then(|content| Asset::decode(content, now));
-        let first = self.pending.get(&key).filter(|p| p.ticket == ticket);
-        let failure = if let Some(pending) = first {
-            let (asked, persistent) = (pending.asked, pending.persistent);
-            self.pending.remove(&key);
-            // A picture cut short keeps its size, as in the C#, and draws nothing.
-            let failure = match &mut asset {
-                Ok(asset) => (!asset.is_whole()).then(|| "cut short".to_owned()),
-                Err(reason) => Some(reason.clone()),
-            };
-            let entry = Entry::new(asset.unwrap_or(Asset::Failed), asked, now, persistent);
-            self.entries.insert(key.clone(), entry);
-            failure
-        } else {
-            // Anything else was asked before the picture was dropped or invalidated.
-            let entry = self.entries.get_mut(&key);
-            entry.and_then(|entry| entry.replace(ticket, asset))
+    /// What to show of the SVG of `key` in a box of `size`, asking for a drawing at that
+    /// size when there is none.
+    pub(crate) fn svg(&mut self, key: &str, size: (u32, u32), now: Duration) -> Option<&Rendition> {
+        let Asset::Svg(vector) = &mut self.entries.get_mut(key)?.asset else {
+            return None;
         };
-        if let Some(reason) = failure {
-            self.report(key, reason);
+        if let Some(bytes) = vector.want(size, now) {
+            vector.asked(size, self.loader.redraw(key, bytes, size));
         }
+        Some(vector.shown(size))
     }
 
     fn report(&mut self, source: String, reason: String) {

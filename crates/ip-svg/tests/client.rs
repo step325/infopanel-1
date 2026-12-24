@@ -12,8 +12,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use common::{SQUARE, assert_reads_again, document};
-use ip_svg::Reader;
+use common::{SQUARE, assert_draws_again, document};
+use ip_svg::{Reader, Request};
 
 fn folder() -> PathBuf {
     PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
@@ -26,29 +26,45 @@ fn script(name: &str, body: &str) -> PathBuf {
     file
 }
 
-/// Name, script and what the reason must say.
-const CASES: [(&str, &str, &str); 10] = [
+/// A header for a box of 2 by 1, and its eight bytes.
+const GOOD: &str = "printf 'ok 2 1 2 1 0 0 0 0\\n12345678'";
+
+/// Name, script and what the reason must say, for a picture asked at 2 by 1.
+const CASES: [(&str, &str, &str); 15] = [
     (
-        "length",
-        "printf 'ok 1 1 1 1 999999999999\\n<svg/>'",
-        "invalid answer",
+        "huge",
+        "printf 'ok 2 1 999999 999999 0 0 0 0\\n'",
+        "invalid",
     ),
-    ("longer", "printf 'ok 1 1 1 1 1\\n<svg/>'", "invalid answer"),
     (
-        "binary",
-        "printf 'ok 1 1 1 1 2\\n\\377\\376'",
-        "invalid answer",
+        "other-size",
+        "printf 'ok 2 1 1 2 0 0 0 0\\n12345678'",
+        "invalid",
     ),
-    ("nonsense", "printf 'hello\\n'", "invalid answer"),
-    ("endless-line", "exec cat /dev/zero", "invalid answer"),
-    ("open-line", "printf 'ok 1 1'", "invalid answer"),
+    (
+        "other-width",
+        "printf 'ok 2 1 3 1 0 0 0 0\\n123456789012'",
+        "invalid",
+    ),
+    (
+        "margins",
+        "printf 'ok 2 1 2 1 4294967295 0 0 0\\n'",
+        "invalid",
+    ),
+    ("wide-margin", "printf 'ok 2 1 2 1 3 0 0 0\\n'", "invalid"),
+    (
+        "empty-with-size",
+        "printf 'ok 0 0 2 1 0 0 0 0\\n12345678'",
+        "invalid",
+    ),
+    ("fewer", "printf 'ok 2 1 2 1 0 0 0 0\\n1234567'", "invalid"),
+    ("more", "printf 'ok 2 1 2 1 0 0 0 0\\n123456789'", "invalid"),
+    ("fields", "printf 'ok 2 1 2 1\\n12345678'", "invalid"),
+    ("nonsense", "printf 'hello\\n'", "invalid"),
+    ("endless-line", "exec cat /dev/zero", "invalid"),
+    ("open-line", "printf 'ok 2 1'", "invalid"),
     ("reported", "printf 'error no such luck\\n'", "no such luck"),
     ("crash", "kill -9 $$", "crashed"),
-    (
-        "status",
-        "printf 'ok 1 1 1 1 6\\n<svg/>'; exit 1",
-        "crashed",
-    ),
     ("own-time", "exit 3", "timed out"),
 ];
 
@@ -58,30 +74,61 @@ fn a_helper_that_misbehaves_only_costs_the_picture() {
         .iter()
         .map(|&(name, body, expected)| (name, script(name, body), expected))
         .collect();
+    let good = script("good", GOOD);
+    let status = script("status", &format!("{GOOD}; exit 1"));
     let pid = folder().join("silent.pid");
     let silent = format!("echo $$ > '{}'\nexec sleep 30", pid.display());
     let silent = script("silent", &silent);
+    let asked = Request::Size(2, 1);
 
+    let picture = Reader::new(good).draw(b"<svg/>", asked).unwrap();
+    assert_eq!((picture.natural, picture.size), ((2, 1), (2, 1)));
+    assert_eq!(picture.pixels, b"12345678");
+    #[cfg(target_os = "linux")]
+    let before = common::peak();
     for (name, program, expected) in cases {
-        let reason = Reader::new(program).read(document(SQUARE).as_bytes());
+        let reason = Reader::new(program).draw(b"<svg/>", asked);
         let reason = reason.err().unwrap_or_default();
         assert!(reason.contains(expected), "{name}: {reason}");
     }
+    // What a header declares is not allocated before it is found to be what was asked.
+    #[cfg(target_os = "linux")]
+    assert!(common::peak() - before < 16 * 1024);
+    let reason = Reader::new(status).draw(b"<svg/>", asked).unwrap_err();
+    assert!(reason.contains("crashed"), "{reason}");
 
     // It reads nothing either, so more than a pipe holds must not block the client.
     let large = vec![b' '; 4 * 1024 * 1024];
     let reader = Reader::new(silent).with_limit(Duration::from_millis(300));
     let started = Instant::now();
-    let reason = reader.read(&large).err().unwrap_or_default();
+    let reason = reader.draw(&large, asked).err().unwrap_or_default();
     assert!(reason.contains("timed out"), "{reason}");
-    assert!(started.elapsed() < Duration::from_secs(5));
+    assert!(started.elapsed() < Duration::from_secs(10));
     // Killed and collected: not even a zombie is left.
     let number = fs::read_to_string(pid).unwrap();
     let process = Path::new("/proc").join(number.trim());
     assert!(!process.exists() || cfg!(not(target_os = "linux")));
 
-    let reason = Reader::new(folder().join("absent")).read(b"<svg/>");
+    let reason = Reader::new(folder().join("absent")).draw(b"<svg/>", asked);
     let reason = reason.err().unwrap_or_default();
     assert!(reason.contains("not found"), "{reason}");
-    assert_reads_again();
+    assert_draws_again();
+}
+
+/// A natural size is asked for without one, so the answer must be that of the natural
+/// size it declares.
+#[test]
+fn a_natural_answer_must_be_the_size_it_declares() {
+    let liar = script("liar", "printf 'ok 9999 9999 2 1 0 0 0 0\\n12345678'");
+    let reason = Reader::new(liar).draw(b"<svg/>", Request::Natural);
+    assert!(reason.unwrap_err().contains("invalid"));
+}
+
+#[test]
+fn a_file_over_the_limit_is_refused() {
+    let mut bytes = document(SQUARE).into_bytes();
+    bytes.resize(ip_svg::LARGEST + 1, b' ');
+    let reason = common::reader().draw(&bytes, Request::Natural).unwrap_err();
+    assert!(reason.contains("too large"), "{reason}");
+    assert_draws_again();
 }

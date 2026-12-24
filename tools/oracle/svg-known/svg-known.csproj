@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What Svg.Skia draws of the SVG files where crates/ip-svg is known, or was once
+       known, to differ: each case is written as a file and drawn by the DrawPicture of
+       CanvasExtensions.cs, taken as it is, at its natural size.
+       Run from the workspace root:
+       dotnet run -c Release (with this project) crates/ip-svg/tests/data/known -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel/Extensions/CanvasExtensions.cs" Link="CanvasExtensions.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.2" />
+    <PackageReference Include="Svg.Skia" Version="4.3.0" />
+  </ItemGroup>
+</Project>

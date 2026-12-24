@@ -63,7 +63,10 @@ impl Entry {
             whole.then_some(asset).ok_or("cut short".to_owned())
         });
         match whole {
-            Ok(asset) => {
+            Ok(mut asset) => {
+                if let (Asset::Svg(old), Asset::Svg(new)) = (&mut self.asset, &mut asset) {
+                    new.adopt(old);
+                }
                 self.asset = asset;
                 None
             }

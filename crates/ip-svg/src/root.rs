@@ -5,7 +5,7 @@
 
 use std::ops::Range;
 
-use usvg::roxmltree::{Document, Node};
+use resvg::usvg::roxmltree::{Document, Node};
 
 use super::splice;
 

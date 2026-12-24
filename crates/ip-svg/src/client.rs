@@ -1,5 +1,6 @@
 //! The side of the program: starts the helper for one file and does not trust what it
-//! says.
+//! says. The program never parses nor draws an SVG: it gets pixels, of a size it has
+//! checked, or an error.
 
 mod answer;
 mod process;
@@ -8,12 +9,13 @@ mod turn;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use crate::{LARGEST, Plain};
+use crate::LARGEST;
+use crate::protocol::{Picture, Request};
 
-/// How long a helper may take before it is killed.
-const PATIENCE: Duration = Duration::from_secs(10);
+/// How long a helper may take before it is killed, when not told otherwise.
+pub const DEFAULT_LIMIT: Duration = Duration::from_secs(5);
 
-/// Reads SVG files through the `infopanel-svg` helper.
+/// Draws SVG files through the `infopanel-svg` helper.
 #[derive(Debug, Clone)]
 pub struct Reader {
     program: PathBuf,
@@ -26,12 +28,13 @@ impl Reader {
     pub fn new(program: PathBuf) -> Self {
         Self {
             program,
-            limit: PATIENCE,
+            limit: DEFAULT_LIMIT,
             family: None,
         }
     }
 
-    /// The same, giving the helper `limit` for each file.
+    /// The same, giving the helper `limit` for each picture. A helper ends by itself
+    /// after 15 s whatever the limit.
     pub fn with_limit(self, limit: Duration) -> Self {
         Self { limit, ..self }
     }
@@ -46,16 +49,37 @@ impl Reader {
         }
     }
 
-    /// Reads a file, which may take long: not for the drawing thread. No more than two
-    /// helpers run at once in the whole program: the others wait here, and their time
-    /// starts when their helper does.
-    pub fn read(&self, bytes: &[u8]) -> Result<Plain, String> {
-        if bytes.len() > LARGEST {
-            return Err("the SVG is too large".to_owned());
+    /// Draws a file, which may take long: not for the drawing thread. See
+    /// [`draw_from`](Reader::draw_from).
+    pub fn draw(&self, bytes: &[u8], request: Request) -> Result<Picture, String> {
+        let drawn = self.draw_from(|| Ok(bytes), request);
+        drawn.map(|(_, picture)| picture)
+    }
+
+    /// Draws the file `source` gives, and hands it back with the picture. No more than
+    /// two helpers run at once in the whole program: the others wait their turn here, in
+    /// the order they came, and their time starts when their helper does. `source` is
+    /// called once the turn has come, so that nobody waiting holds a file.
+    pub fn draw_from<B: AsRef<[u8]>>(
+        &self,
+        source: impl FnOnce() -> Result<B, String>,
+        request: Request,
+    ) -> Result<(B, Picture), String> {
+        if !request.within_limits() {
+            return Err("the size asked for is out of limits".to_owned());
         }
         let _turn = turn::take();
+        let bytes = source()?;
+        if bytes.as_ref().len() > LARGEST {
+            return Err("the SVG is too large".to_owned());
+        }
         let family = self.family.as_deref();
-        let output = process::run(&self.program, family, bytes, self.limit)?;
-        answer::parse(output)
+        let run = process::Run {
+            program: &self.program,
+            family,
+            limit: self.limit,
+        };
+        let picture = run.draw(bytes.as_ref(), request)?;
+        Ok((bytes, picture))
     }
 }

@@ -13,11 +13,12 @@ use std::fs;
 use std::path::PathBuf;
 
 use image_common::{BLUE, Studio, file_image, pixel, solid, web_image};
-use ip_model::{DisplayItem, ImageItem, Profile};
+use ip_model::{DisplayItem, ImageItem, ImageType, Profile};
 
 const NOT_PLAIN: &str = "the image name is not a plain file name";
 const NOT_LOCAL: &str = "network and device paths are not opened; use a drive letter";
 const NOT_WEB: &str = "only http and https addresses are downloaded";
+const NOT_STREAM: &str = "only rtsp, rtsps, http and https addresses are opened";
 
 /// A folder of its own with `assets/<profile>` inside.
 fn folder(name: &str) -> (PathBuf, PathBuf) {
@@ -119,6 +120,28 @@ fn a_web_image_reads_nothing_from_the_disk() {
     ];
     for address in addresses {
         assert_refused(&root, web_image(address), address, NOT_WEB);
+    }
+}
+
+/// An element of a stream goes to the network only, as one of the web does.
+#[test]
+fn a_stream_element_reads_nothing_from_the_disk() {
+    let (root, assets) = folder("stream");
+    let file = assets.join("a.png");
+    fs::write(&file, solid(BLUE)).unwrap();
+    let local = file.display().to_string();
+    let addresses = [
+        local.as_str(),
+        &format!("file://{local}"),
+        "\\\\server\\share\\a.png",
+        "a.png",
+        "/dev/zero",
+    ];
+    for address in addresses {
+        let mut item = web_image("");
+        item.image.image_type = ImageType::Rtsp;
+        item.image.rtsp_url = Some(address.to_owned());
+        assert_refused(&root, item, address, NOT_STREAM);
     }
 }
 

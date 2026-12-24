@@ -166,7 +166,7 @@ FEATURES = {
     "marker": (SIZED, MARKER),
     "style": (SIZED, '<style>.a{fill:#00ff00}</style><rect class="a" x="5" y="5" width="20" height="20"/>'),
     "nested": (SIZED, '<svg x="5" y="5" width="20" height="10" viewBox="0 0 2 2"><rect width="4" height="4" fill="#dd2222"/></svg>'),
-    "data": (SIZED, '<image x="4" y="4" width="20" height="20" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8AARAwMDP//MzAwAAAf7gP9y5pJpwAAAABJRU5ErkJggg=="/>'),
+    "data": (SIZED, '<image x="4" y="4" width="20" height="20" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR42mP4z8AAREDw/z8DAwAd8AP9ueg5QQAAAABJRU5ErkJggg=="/>'),
     "words": (SIZED, '<text x="2" y="20" font-family="Liberation Sans" font-size="14" fill="#dddddd">Abg 1</text>'),
 }
 # The sizes `Svg.Skia` gives a document.

@@ -1,36 +1,69 @@
 //! What the helper answers, checked before anything is made of it.
 
-use crate::{LARGEST, Plain};
+use std::io::{BufRead, BufReader, Read};
 
-pub(super) const INVALID: &str = "the SVG reader gave an invalid answer";
+use crate::protocol::{Header, Picture, Request};
+
 /// The longest first line: numbers, or a reason.
-const HEADER: usize = 4096;
-/// The longest answer.
-pub(super) const LONGEST: usize = HEADER + LARGEST;
+const HEADER: u64 = 4096;
 
-fn numbers(line: &str, length: usize) -> Option<((i32, i32), (f32, f32))> {
-    let mut fields = line.strip_prefix("ok ")?.split(' ');
-    let size = (fields.next()?.parse().ok()?, fields.next()?.parse().ok()?);
-    let side = |field: &str| field.parse::<f32>().ok().filter(|side| side.is_finite());
-    let canvas = (side(fields.next()?)?, side(fields.next()?)?);
-    let declared: usize = fields.next()?.parse().ok()?;
-    let fits = declared == length && length <= LARGEST && fields.next().is_none();
-    fits.then_some((size, canvas))
+/// What came out of a helper.
+pub(super) enum Answer {
+    /// The picture asked for, whole and nothing after it.
+    Drawn(Picture),
+    /// The helper says why there is none.
+    Refused(String),
+    /// What no helper says.
+    Wrong,
+    /// The output ended before the answer did.
+    Short,
 }
 
-pub(super) fn parse(mut said: Vec<u8>) -> Result<Plain, String> {
-    let head = &said[..said.len().min(HEADER)];
-    let end = head.iter().position(|&byte| byte == b'\n').ok_or(INVALID)?;
-    let line = std::str::from_utf8(&head[..end]).map_err(|_| INVALID)?;
-    if let Some(reason) = line.strip_prefix("error ") {
-        return Err(format!("the SVG reader: {reason}"));
+/// Reads the answer to `request`. The pixels are not allocated before the header has
+/// been found to declare no more than was asked for.
+pub(super) fn read(output: impl Read, request: Request) -> Answer {
+    let mut output = BufReader::new(output);
+    let mut line = Vec::new();
+    if (&mut output)
+        .take(HEADER)
+        .read_until(b'\n', &mut line)
+        .is_err()
+    {
+        return Answer::Short;
     }
-    let (size, canvas) = numbers(line, said.len() - end - 1).ok_or(INVALID)?;
-    said.drain(..=end);
-    let document = String::from_utf8(said).map_err(|_| INVALID)?;
-    Ok(Plain {
-        document,
-        canvas,
-        size,
-    })
+    if line.last() != Some(&b'\n') {
+        return match line.len() as u64 {
+            HEADER => Answer::Wrong,
+            _ => Answer::Short,
+        };
+    }
+    line.pop();
+    let Ok(line) = std::str::from_utf8(&line) else {
+        return Answer::Wrong;
+    };
+    if let Some(reason) = line.strip_prefix("error ") {
+        return Answer::Refused(reason.to_owned());
+    }
+    match Header::parse(line, request) {
+        Some(header) => pixels(&mut output, header),
+        None => Answer::Wrong,
+    }
+}
+
+/// Exactly the pixels of `header`, and then the end.
+fn pixels(output: &mut impl Read, header: Header) -> Answer {
+    let mut pixels = vec![0; header.length()];
+    if output.read_exact(&mut pixels).is_err() {
+        return Answer::Short;
+    }
+    match output.read(&mut [0]) {
+        Ok(0) => Answer::Drawn(Picture {
+            natural: header.natural,
+            size: header.size,
+            margins: header.margins,
+            pixels,
+        }),
+        Ok(_) => Answer::Wrong,
+        Err(_) => Answer::Short,
+    }
 }

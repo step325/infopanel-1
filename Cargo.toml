@@ -43,12 +43,13 @@ windows-sys = "0.61.2"
 ureq = { version = "3.6", default-features = false }
 base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 # Skia solo in ip-render. "no-compile": senza binario pronto la compilazione si ferma.
+# "svg" non è usata (gli SVG li disegna ip-svg), ma senza di lei non c'è un binario pronto.
 skia-safe = { version = "=0.159.0", features = ["ganesh", "vulkan", "svg", "textlayout", "webp", "no-compile"] }
 harfrust = "0.16"
 unicode-linebreak = "0.1.5"
-# Normalizza gli SVG prima del modulo di Skia, che ne legge solo una parte. Sta in
-# ip-svg, che gira in un processo a parte con un tetto di memoria (cap).
-usvg = { version = "0.49", default-features = false, features = ["writer", "text", "system-fonts", "memmap-fonts"] }
+# Legge e disegna gli SVG. Sta in ip-svg, il cui aiutante gira in un processo a parte con
+# un tetto di memoria (cap); porta con sé usvg e tiny-skia.
+resvg = { version = "0.51", default-features = false, features = ["text", "system-fonts", "memmap-fonts", "raster-images"] }
 unicode-segmentation = "1.14"
 cap = "0.1.2"
 # L'aiutante degli SVG non lascia core dump.
@@ -74,6 +75,20 @@ print_stderr = "deny"
 
 [profile.dev]
 debug = "line-tables-only"
+
+# Le librerie che disegnano gli SVG nell'aiutante, ottimizzate anche in debug: senza, un
+# disegno di molte forme supera il tempo dato all'aiutante.
+[profile.dev.package.resvg]
+opt-level = 3
+
+[profile.dev.package.usvg]
+opt-level = 3
+
+[profile.dev.package.tiny-skia]
+opt-level = 3
+
+[profile.dev.package.tiny-skia-path]
+opt-level = 3
 
 [profile.release]
 debug = false

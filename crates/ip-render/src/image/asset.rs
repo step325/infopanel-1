@@ -1,31 +1,39 @@
 //! A loaded picture: which of the decoders of `LockedImage` took it.
 
+use std::sync::Arc;
 use std::time::Duration;
 
-use super::animation::Animation;
-use ip_svg::{Plain, Reader};
+use ip_svg::{Picture, Reader, Request};
 
-use super::svg::Drawing;
+use super::animation::Animation;
+use super::vector::Vector;
 
 /// What the C# looks at to take a file for an SVG.
-const HEAD: usize = 512;
+pub(crate) const HEAD: usize = 512;
+
+/// Why an SVG is not drawn when the program has set no helper.
+pub(crate) const NO_READER: &str = "no SVG reader is set";
 
 /// What the loader thread hands to the drawing thread.
 pub(crate) enum Prepared {
     /// For the codecs of Skia.
     Raster(Vec<u8>),
-    /// An SVG already resolved into a plain document.
-    Svg(Box<Plain>),
+    /// An SVG the helper has drawn, with its file for the sizes to come.
+    Svg { bytes: Arc<[u8]>, picture: Picture },
 }
 
 impl Prepared {
-    /// Reading an SVG may take long: not for the drawing thread.
+    /// Drawing an SVG may take long: not for the drawing thread.
     pub(crate) fn new(bytes: Vec<u8>, svg: Option<&Reader>) -> Result<Self, String> {
-        if is_svg(&bytes) {
-            let svg = svg.ok_or("no SVG reader is set")?;
-            return svg.read(&bytes).map(|plain| Self::Svg(Box::new(plain)));
+        if !is_svg(&bytes) {
+            return Ok(Self::Raster(bytes));
         }
-        Ok(Self::Raster(bytes))
+        let svg = svg.ok_or(NO_READER)?;
+        let picture = svg.draw(&bytes, Request::Natural)?;
+        Ok(Self::Svg {
+            bytes: bytes.into(),
+            picture,
+        })
     }
 }
 
@@ -33,13 +41,13 @@ impl Prepared {
 pub(crate) enum Asset {
     /// Anything the codecs of Skia read, still or animated.
     Raster(Box<Animation>),
-    Svg(Box<Drawing>),
+    Svg(Box<Vector>),
     /// The load failed, and the entry says so instead of being tried again.
     Failed,
 }
 
 /// `IsSvgContent`: the file is at least 512 bytes long and its first 512 name an SVG.
-fn is_svg(bytes: &[u8]) -> bool {
+pub(crate) fn is_svg(bytes: &[u8]) -> bool {
     let Some(head) = bytes.get(..HEAD) else {
         return false;
     };
@@ -51,7 +59,10 @@ fn is_svg(bytes: &[u8]) -> bool {
 impl Asset {
     pub(crate) fn decode(prepared: Prepared, now: Duration) -> Result<Self, String> {
         match prepared {
-            Prepared::Svg(plain) => Drawing::new(&plain).map(|svg| Self::Svg(Box::new(svg))),
+            Prepared::Svg { bytes, picture } => {
+                let vector = Vector::new(bytes, &picture);
+                vector.map(|vector| Self::Svg(Box::new(vector)))
+            }
             Prepared::Raster(bytes) => {
                 let animation = Animation::new(&bytes, now);
                 animation.map(|animation| Self::Raster(Box::new(animation)))
@@ -63,7 +74,7 @@ impl Asset {
     pub(crate) fn size(&self) -> (i32, i32) {
         match self {
             Self::Raster(animation) => animation.size(),
-            Self::Svg(drawing) => drawing.size(),
+            Self::Svg(vector) => vector.size(),
             Self::Failed => (0, 0),
         }
     }
@@ -77,10 +88,12 @@ impl Asset {
         }
     }
 
-    /// Drops the resized frames nobody has drawn for a while.
+    /// Drops the resized frames and sizes nobody has drawn for a while.
     pub(crate) fn sweep(&mut self, now: Duration) {
-        if let Self::Raster(animation) = self {
-            animation.sweep(now);
+        match self {
+            Self::Raster(animation) => animation.sweep(now),
+            Self::Svg(vector) => vector.sweep(now),
+            Self::Failed => {}
         }
     }
 }

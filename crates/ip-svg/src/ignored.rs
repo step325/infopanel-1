@@ -1,21 +1,23 @@
 //! The properties `usvg` obeys and `Svg.Skia` does not (observed with
-//! `tools/oracle/images`): they are renamed to names nobody knows, wherever they are
-//! written, so that texts and shapes stay where the original puts them. Some are hidden
-//! only for the values the original does not read.
+//! `tools/oracle/images` and `tools/oracle/svg-known`): they are renamed to names nobody
+//! knows, wherever they are written, so that texts and shapes stay where and as the
+//! original draws them. Some are hidden only for the values the original does not read.
 
 use std::collections::HashSet;
 use std::ops::Range;
 
-use usvg::roxmltree::{Document, Node};
+use resvg::usvg::roxmltree::{Document, Node};
 
 mod value;
 
 /// Never read.
-const IGNORED: [&str; 4] = [
+const IGNORED: [&str; 6] = [
     "dominant-baseline",
     "alignment-baseline",
     "transform-origin",
     "background-color",
+    "mix-blend-mode",
+    "paint-order",
 ];
 /// Read, but not when written in percent: the element is then opaque.
 const OPACITIES: [&str; 3] = ["opacity", "fill-opacity", "stroke-opacity"];

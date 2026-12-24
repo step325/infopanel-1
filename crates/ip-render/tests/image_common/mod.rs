@@ -141,8 +141,11 @@ impl Studio {
         assert!(self.renderer.wait_for_images(Duration::from_secs(20)));
     }
 
-    /// Draws, waits for the images and draws again.
+    /// Draws, waits for the images and draws again: then once more, for the SVG shown
+    /// at another size than its own, which is asked for when first drawn.
     pub fn loaded(&mut self, items: &[DisplayItem]) -> Rendered {
+        self.draw(items);
+        self.settle();
         self.draw(items);
         self.settle();
         self.draw(items)

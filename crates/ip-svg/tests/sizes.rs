@@ -26,7 +26,8 @@ fn the_natural_size_is_that_of_svg_skia_observed() {
         let side = |text: &str| text.parse::<f32>().unwrap() as i32;
         let expected = (side(fields[3]), side(fields[4]));
         let bytes = fs::read(folder.join(fields[0])).unwrap();
-        let found = reader().read(&bytes).map(|plain| plain.size);
+        let drawn = reader().draw(&bytes, ip_svg::Request::Natural);
+        let found = drawn.map(|picture| picture.natural);
         if found != Ok(expected) {
             wrong.push(format!("{}: {expected:?}, found {found:?}", fields[0]));
         }
