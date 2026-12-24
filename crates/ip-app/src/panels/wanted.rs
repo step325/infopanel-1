@@ -35,6 +35,11 @@ impl Identity {
         Self { family, id, place }
     }
 
+    /// Whether the two, of any family, are saved entries of one device.
+    pub(crate) fn same_device(&self, other: &Self) -> bool {
+        self.id == other.id && self.place == other.place
+    }
+
     /// The name of the thread of the panel.
     pub(crate) fn name(&self) -> String {
         format!("panel {:?} {} {}", self.family, self.id, self.place)

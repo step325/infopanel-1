@@ -2,6 +2,7 @@
 //! what was published.
 #![allow(clippy::unwrap_used)]
 
+use std::path::Path;
 use std::sync::Arc;
 
 use ip_editor::EditSession;
@@ -19,11 +20,10 @@ fn picture(name: &str) -> DisplayItem {
     DisplayItem::Image(item)
 }
 
-#[test]
-fn a_session_is_published_without_the_file_and_a_new_picture_is_read_again() {
-    let folder = std::env::temp_dir().join(format!("ip-app-publish-{}", std::process::id()));
-    drop(std::fs::remove_dir_all(&folder));
-    let store = Store::new(DataDir::new(&folder));
+/// A saved profile with one picture, in a data folder of its own.
+fn saved(folder: &Path) -> (Store, Profile) {
+    drop(std::fs::remove_dir_all(folder));
+    let store = Store::new(DataDir::new(folder));
     let profile = Profile {
         guid: Guid::from_bytes([3; 16]),
         ..Profile::default()
@@ -33,6 +33,13 @@ fn a_session_is_published_without_the_file_and_a_new_picture_is_read_again() {
         ..DisplayItems::default()
     };
     store.save_items(&profile.guid, &list).unwrap();
+    (store, profile)
+}
+
+#[test]
+fn a_session_is_published_without_the_file_and_a_new_picture_is_read_again() {
+    let folder = std::env::temp_dir().join(format!("ip-app-publish-{}", std::process::id()));
+    let (store, profile) = saved(&folder);
     let assets = folder.join("assets");
     let mut publisher = Publisher::new(assets.clone(), Log::silent());
     let published = |publisher: &Publisher| publisher.scenes.get(profile.guid).unwrap();

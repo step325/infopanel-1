@@ -49,7 +49,7 @@ fn plain(driver: impl PanelDriver + 'static, told: Told) -> (Box<dyn PanelDriver
 }
 
 /// The families that keep a saved panel from others from the moment their driver
-/// is made, running or not; one is made before the panel starts only if it is on.
+/// is made, running or not.
 pub(super) fn claims(spec: &Spec) -> bool {
     matches!(
         spec,
@@ -93,12 +93,32 @@ fn simple(spec: &Spec, links: &Links) -> Option<(Box<dyn PanelDriver>, Told, Han
     })
 }
 
-fn chosen(
-    spec: &Spec,
-    live: &Live,
-    links: &Links,
-    masks: &Masks,
-) -> Option<(Box<dyn PanelDriver>, Told, Handles)> {
+type Made = (Box<dyn PanelDriver>, Told, Handles);
+
+fn thermalright(config: ThermalrightConfig, links: &Links) -> Made {
+    let driver = ThermalrightDriver::new(config, links.thermalright(), Links::encoder());
+    let told = Told::Thermalright(driver.identity());
+    let handles = Handles {
+        pictures: Some(driver.picture_options()),
+        screen: None,
+    };
+    (Box::new(driver), told, handles)
+}
+
+fn bridge(config: Ms9132Config, screen_on: bool, links: &Links) -> Made {
+    let driver = Ms9132Driver::new(config, links.ms9132());
+    let told = Told::Bridge(driver.identity());
+    let screen = driver.screen_switch();
+    screen.set(screen_on);
+    let handles = Handles {
+        pictures: None,
+        screen: Some(screen),
+    };
+    (Box::new(driver), told, handles)
+}
+
+/// The drivers with choices changed while they run, and the Thermaltake.
+fn chosen(spec: &Spec, live: &Live, links: &Links, masks: &Masks) -> Option<Made> {
     Some(match spec {
         Spec::Thermalright {
             model,
@@ -112,14 +132,7 @@ fn chosen(
                 mask: masks.of(&live.mask),
                 flicker_fix: live.flicker_fix,
             };
-            let links_of = links.thermalright();
-            let driver = ThermalrightDriver::new(config, links_of, Links::encoder());
-            let told = Told::Thermalright(driver.identity());
-            let handles = Handles {
-                pictures: Some(driver.picture_options()),
-                screen: None,
-            };
-            (Box::new(driver), told, handles)
+            thermalright(config, links)
         }
         Spec::Thermaltake { model, id } => {
             let config = ThermaltakeConfig {
@@ -134,15 +147,7 @@ fn chosen(
                 kind: *kind,
                 device_id: id.clone(),
             };
-            let driver = Ms9132Driver::new(config, links.ms9132());
-            let told = Told::Bridge(driver.identity());
-            let screen = driver.screen_switch();
-            screen.set(live.screen_on);
-            let handles = Handles {
-                pictures: None,
-                screen: Some(screen),
-            };
-            (Box::new(driver), told, handles)
+            bridge(config, live.screen_on, links)
         }
         _ => return None,
     })

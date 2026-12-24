@@ -2,7 +2,7 @@
 //! of `wanted`, which tell which entries are on and have no drivers.
 
 // The devices have fields that are kept of the file: they are changed, not built.
-#![allow(clippy::field_reassign_with_default)]
+#![allow(clippy::field_reassign_with_default, clippy::panic)]
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -16,6 +16,8 @@ use crate::logging::Log;
 use crate::mail::mailbox;
 use crate::panels::Hardware;
 use crate::panels::wanted::entries;
+
+const BRIDGE: &str = r"USB\VID_345F&PID_9132\SER1";
 
 #[derive(Debug, Default)]
 struct Nothing {
@@ -37,32 +39,71 @@ impl Hardware for Nothing {
     }
 }
 
-/// One bridge saved as a DS339 and as a VMAX: only an entry that is on, of a family
-/// that is on, keeps the bridge from the other.
+fn bridge_settings(family_on: bool, entry_on: bool) -> Settings {
+    let mut settings = Settings::default();
+    let mut ds339 = JonsboDevice::default();
+    ds339.model = JonsboPanelModel::DS339;
+    ds339.base.device_id = BRIDGE.to_owned();
+    ds339.base.enabled = entry_on;
+    settings.devices.jonsbo.push(Listed::Known(ds339));
+    settings.multi_device.jonsbo = family_on;
+    settings
+}
+
+fn with_vmax(mut settings: Settings) -> Settings {
+    let mut vmax = VmaxDevice::default();
+    vmax.base.device_id = BRIDGE.to_owned();
+    vmax.base.enabled = true;
+    settings.devices.vmax.push(Listed::Known(vmax));
+    settings.multi_device.vmax = true;
+    settings
+}
+
+fn panels() -> Panels {
+    let (mail, _inbox) = mailbox();
+    let hardware = Arc::new(Nothing::default());
+    Panels::new(hardware, SharedFrames::new(), Log::silent(), mail)
+}
+
+/// The names of the panels that keep their device without running, and how many run.
+fn supervised(panels: &mut Panels, settings: &Settings) -> (Vec<String>, usize) {
+    panels.supervise(entries(settings, &HashSet::new()));
+    let held = panels.held.keys().map(|identity| identity.name()).collect();
+    (held, panels.running.len())
+}
+
+/// One bridge saved as a DS339 and as a VMAX: the entry that is off, or of a family
+/// that is off, leaves the bridge to the one that is on, also if it kept it before.
 #[test]
-fn an_entry_that_is_off_does_not_keep_its_device() {
-    let id = r"USB\VID_345F&PID_9132\SER1";
+fn an_entry_that_is_off_leaves_its_device_to_one_that_is_on() {
     for (family_on, entry_on) in [(true, false), (false, true)] {
-        let mut settings = Settings::default();
-        let mut ds339 = JonsboDevice::default();
-        ds339.model = JonsboPanelModel::DS339;
-        ds339.base.device_id = id.to_owned();
-        ds339.base.enabled = entry_on;
-        settings.devices.jonsbo.push(Listed::Known(ds339));
-        settings.multi_device.jonsbo = family_on;
-        let mut vmax = VmaxDevice::default();
-        vmax.base.device_id = id.to_owned();
-        vmax.base.enabled = true;
-        settings.devices.vmax.push(Listed::Known(vmax));
-        settings.multi_device.vmax = true;
-        let (mail, _inbox) = mailbox();
-        let hardware = Arc::new(Nothing::default());
-        let mut panels = Panels::new(hardware, SharedFrames::new(), Log::silent(), mail);
-        panels.supervise(entries(&settings, &HashSet::new()));
-        let held: Vec<_> = panels.held.keys().map(|identity| identity.name()).collect();
-        let running = panels.running.len();
+        let off = bridge_settings(family_on, entry_on);
+        let mut panels = panels();
+        let (held, running) = supervised(&mut panels, &off);
+        assert_eq!((held.len(), running), (1, 0), "{held:?}");
+        let (held, running) = supervised(&mut panels, &with_vmax(off));
         panels.shutdown();
         assert_eq!(held, Vec::<String>::new(), "{family_on} {entry_on}");
         assert_eq!(running, 1, "the VMAX");
     }
+}
+
+/// With no other entry that is on for its device, an entry that is off keeps it, so
+/// that the driver of another saved panel does not take it for its own.
+#[test]
+fn an_entry_that_is_off_keeps_the_device_nobody_else_names() {
+    let mut panels = panels();
+    let (held, running) = supervised(&mut panels, &bridge_settings(true, true));
+    assert_eq!((held.len(), running), (0, 1));
+    let (held, running) = supervised(&mut panels, &bridge_settings(true, false));
+    assert_eq!((held.len(), running), (1, 0), "switched off: {held:?}");
+    // An entry that is on for another device changes nothing.
+    let mut other = with_vmax(bridge_settings(true, false));
+    let Listed::Known(vmax) = &mut other.devices.vmax[0] else {
+        panic!("unreadable");
+    };
+    vmax.base.device_id = r"USB\VID_345F&PID_9132\SER2".to_owned();
+    let (held, running) = supervised(&mut panels, &other);
+    panels.shutdown();
+    assert_eq!((held.len(), running), (1, 1), "{held:?}");
 }

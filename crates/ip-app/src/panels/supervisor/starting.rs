@@ -16,17 +16,24 @@ use crate::panels::thread::Job;
 use crate::panels::told::Told;
 use crate::panels::wanted::{Entry, Identity};
 
+/// Whether `entry` is off and another that is on names its device.
+fn yields(entry: &Entry, wanted: &HashMap<&Identity, &Entry>) -> bool {
+    let names = |other: &&&Entry| other.enabled && other.identity.same_device(&entry.identity);
+    !entry.enabled && wanted.values().any(|other| names(&other))
+}
+
 impl Panels {
-    /// Makes, before any panel starts, the drivers that keep the panels that are on:
-    /// their own switch and that of their family.
+    /// Makes, before any panel starts, the drivers that keep the saved ones, on or off,
+    /// so that none takes the device of another for its own. One that is off leaves its
+    /// device to another that is on and names it.
     pub(super) fn reserve(&mut self, wanted: &HashMap<&Identity, &Entry>) {
         self.held.retain(|identity, built| {
             let asked = wanted.get(identity);
-            asked.is_some_and(|entry| entry.enabled && entry.spec == built.spec)
+            asked.is_some_and(|entry| entry.spec == built.spec && !yields(entry, wanted))
         });
         for (identity, entry) in wanted {
             let spoken = self.running.contains_key(identity) || self.held.contains_key(identity);
-            if !entry.enabled || spoken || !claims(&entry.spec) {
+            if spoken || !claims(&entry.spec) || yields(entry, wanted) {
                 continue;
             }
             if let Some(built) = build(&entry.spec, &entry.live, &self.links, &self.masks) {
