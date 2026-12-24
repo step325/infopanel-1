@@ -31,10 +31,15 @@ pub fn replies(fake: &FakeDevice, block: &str, kind: Ms9132Kind) {
         "vmax" => Ms9132Kind::Vmax46,
         _ => kind,
     });
-    // A probe that gets no reply, the startup then reading a DS339.
-    if block == "silent" {
+    // A probe that gets no reply, the startup then reading a DS339 or a VMAX.
+    let mute = match block {
+        "silent" => Some("ds339"),
+        "mute-vmax" => Some("vmax"),
+        _ => None,
+    };
+    if let Some(read) = mute {
         fake.push_read_error(TransportError::Timeout { transferred: 0 });
-        queue_startup(fake, &edid("ds339"), &startup);
+        queue_startup(fake, &edid(read), &startup);
     } else {
         queue(fake, &block_of(block), &startup);
     }

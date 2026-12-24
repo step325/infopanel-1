@@ -79,9 +79,10 @@ pub(super) fn open(
         // Who holds it has told whose panel it is, or it may be this one.
         let noted = candidate.noted_size(&links.claims);
         let lent = candidate.is_used_by_another_panel(&links.claims, kind);
+        // A size known to be of this driver makes it its bridge, whoever has it.
         return Ok(match edid_of(kind, noted) {
             Edid::Foreign => Opened::Foreign,
-            _ if lent => Opened::Lent,
+            Edid::Unknown if lent => Opened::Lent,
             _ => Opened::Held,
         });
     };

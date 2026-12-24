@@ -92,7 +92,11 @@ impl Ms9132Found {
     /// Whether the panel saved as `saved` is this bridge. Use this and not the
     /// equality with `device_id`: without serial numbers the name changes when
     /// the video driver is installed. A name that is the identifier of an
-    /// interface of one listed bridge is of that bridge alone.
+    /// interface of one listed bridge is of that bridge alone. Other names may
+    /// be of several: with a shared name imported, such as that of two twins
+    /// without serial number, this is true of each. A page listing the panels
+    /// must then show them all and let the user choose, not hide them as already
+    /// saved.
     #[must_use]
     pub fn is(&self, saved: &str) -> bool {
         is_one_of(&self.names, saved)

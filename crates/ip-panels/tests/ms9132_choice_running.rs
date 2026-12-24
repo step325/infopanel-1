@@ -140,6 +140,35 @@ fn a_bridge_in_use_by_the_other_panel_is_left_out() {
 }
 
 #[test]
+fn a_bridge_known_to_be_of_the_driver_is_busy_and_not_lent() {
+    // A DS339 driver runs the mute VMAX, alone; a DS339 of a third size then
+    // comes in. The VMAX driver knows its own panel by what the startup read.
+    let edids = ["mute-vmax", "480x480"];
+    let mut own = beside("its own, run by a DS339 driver", [VMAX, DS339], edids, 0);
+    own.expected = Err(Busy);
+    own.held_sees = Some(twins()[..2].to_vec());
+    check(vec![own]);
+}
+
+#[test]
+fn two_entries_that_name_the_interfaces_of_one_bridge_do_not_shut_it_out() {
+    let one = || vec![hid(1, "SER1", "p1"), video(1, "SER1", "p1")];
+    let by_hid = r"HID\VID_345F&PID_9132\SER1\hid-1".to_owned();
+    let by_video = format!(r"{BARE}SER1\usb-1");
+    let mut first = row(
+        "the first of two precise entries",
+        one(),
+        by_hid.clone(),
+        Ok(1),
+    );
+    first.reserved = vec![by_video.clone()];
+    let mut second = row("the second, the panel in use", one(), by_hid, Err(Busy));
+    second.reserved = vec![by_video.clone()];
+    second.held = Some(by_video);
+    check(vec![first, second]);
+}
+
+#[test]
 fn every_homonym_is_judged() {
     let orphan = vec![
         hid(1, "SAME", "p1"),

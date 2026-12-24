@@ -111,8 +111,11 @@ fn survey(
         left.retain(|(candidate, _)| !candidate.is_saved_by_another(&links.claims, saved));
         survey.reserved = left.is_empty();
     }
-    // One not surely put together is `Ambiguous` whoever saved it.
+    // One not surely put together is `Ambiguous` whoever saved it. A driver
+    // that names an interface of the bridge is as precise as the peer: the
+    // first to open has it.
     if let [(candidate, Some(_))] = left.as_slice()
+        && !candidate.has_interface(saved)
         && candidate.is_saved_by_a_peer(&links.claims, saved, kind)
     {
         survey.reserved = true;

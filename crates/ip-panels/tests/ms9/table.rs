@@ -43,6 +43,8 @@ pub struct Row {
     pub held_as: Option<Ms9132Kind>,
     /// The first opening of an interface fails.
     pub broken: bool,
+    /// What is listed when that session is opened, if not all of it.
+    pub held_sees: Option<Vec<DeviceInfo>>,
     /// The fake that must get nothing at all, 1 or 2.
     pub untouched: Option<usize>,
 }
@@ -64,6 +66,7 @@ pub fn row(
         reserved_as: None,
         held: None,
         held_as: None,
+        held_sees: None,
         broken: false,
         untouched: None,
     }
@@ -90,7 +93,8 @@ impl Row {
     fn run(&self) -> Result<usize, PanelError> {
         let bench = Bench::new(self.kind);
         let fakes = [bench.panel.clone(), second_fake(&bench)];
-        bench.enumerator.set_devices(self.listed.clone());
+        let first = self.held_sees.as_ref().unwrap_or(&self.listed);
+        bench.enumerator.set_devices(first.clone());
         let holder = self.held_as.unwrap_or(self.kind);
         for (fake, block) in fakes.iter().zip(self.edids) {
             replies(fake, block, holder);
@@ -102,6 +106,7 @@ impl Row {
             let opened = bench.open_with(driver(&bench, holder, id), 100);
             let session = opened.ok().unwrap();
             self.queue_again(&bench, &fakes);
+            bench.enumerator.set_devices(self.listed.clone());
             session
         });
         if self.broken {
