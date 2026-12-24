@@ -1,6 +1,6 @@
 [package]
 name = "ip-editor"
-description = "Logica dell'editor di InfoPanel senza interfaccia: selezione, modifiche, gruppi, annulla e ripeti, salvataggio."
+description = "Logica dell'editor di InfoPanel senza interfaccia: selezione, modifiche, gruppi, annulla, salvataggio, mouse e tastiera, alberi dei sensori, profili per programma."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+ip-dotnet.workspace = true
 ip-model.workspace = true
+ip-sensors.workspace = true
 ip-store.workspace = true
 thiserror.workspace = true

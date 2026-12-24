@@ -9,7 +9,12 @@ using InfoPanel.Models;
 
 namespace System.Windows
 {
-    public struct Point { public double X; public double Y; }
+    public struct Point
+    {
+        public double X;
+        public double Y;
+        public Point(double x, double y) { X = x; Y = y; }
+    }
     public class RoutedEventArgs { }
 }
 
@@ -90,7 +95,7 @@ namespace InfoPanel.Drawing
 
 namespace InfoPanel.Models
 {
-    public class Profile
+    public partial class Profile
     {
         public Guid Guid { get; set; }
         public float FontScale { get; set; }

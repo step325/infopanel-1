@@ -5,7 +5,11 @@
 
 mod build;
 mod folder;
+mod measure;
 pub mod saved;
+pub mod sizes;
+pub mod trees;
 
 pub use build::{dump, id, item, items, named, profile, select, session, tree};
 pub use folder::TempDir;
+pub use measure::{measure, point, turned};

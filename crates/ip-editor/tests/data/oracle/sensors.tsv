@@ -1,0 +1,321 @@
+hwinfo	-1	4026532096	0	0	16777216	Temperature	CPU [#0]: AMD Ryzen 7	reading 0.0
+hwinfo	-1	4026532096	0	0	16777217	Temperature	CPU [#0]: AMD Ryzen 7	reading 0.1
+hwinfo	-1	4026532096	0	0	16777218	Other	CPU [#0]: AMD Ryzen 7	reading 0.2
+hwinfo	-1	4026532096	0	0	16777219	Other	CPU [#0]: AMD Ryzen 7	reading 0.3
+hwinfo	-1	4026532099	1	1	16777232	Current	GPU [#0]: NVIDIA GeForce RTX	reading 1.0
+hwinfo	-1	4026532099	1	1	16777233	Current	GPU [#0]: NVIDIA GeForce RTX	reading 1.1
+hwinfo	-1	4026532099	1	1	16777234	Temperature	GPU [#0]: NVIDIA GeForce RTX	reading 1.2
+hwinfo	-1	4026532099	1	1	16777235	Temperature	GPU [#0]: NVIDIA GeForce RTX	reading 1.3
+hwinfo	-1	4026532102	0	2	16777248	Usage	Radeon RX 7800	reading 2.0
+hwinfo	-1	4026532102	0	2	16777249	Usage	Radeon RX 7800	reading 2.1
+hwinfo	-1	4026532102	0	2	16777250	Current	Radeon RX 7800	reading 2.2
+hwinfo	-1	4026532102	0	2	16777251	Current	Radeon RX 7800	reading 2.3
+hwinfo	-1	4026532105	1	3	16777264	Unknown	AMD Integrated GPU	reading 3.0
+hwinfo	-1	4026532105	1	3	16777265	Unknown	AMD Integrated GPU	reading 3.1
+hwinfo	-1	4026532105	1	3	16777266	Usage	AMD Integrated GPU	reading 3.2
+hwinfo	-1	4026532105	1	3	16777267	Usage	AMD Integrated GPU	reading 3.3
+hwinfo	-1	4026532108	0	4	16777280	Fan	Intel Arc A770	reading 4.0
+hwinfo	-1	4026532108	0	4	16777281	Fan	Intel Arc A770	reading 4.1
+hwinfo	-1	4026532108	0	4	16777282	Unknown	Intel Arc A770	reading 4.2
+hwinfo	-1	4026532108	0	4	16777283	Unknown	Intel Arc A770	reading 4.3
+hwinfo	-1	4026532111	1	5	16777296	Frequency	Intel UHD GPU	reading 5.0
+hwinfo	-1	4026532111	1	5	16777297	Frequency	Intel UHD GPU	reading 5.1
+hwinfo	-1	4026532111	1	5	16777298	Fan	Intel UHD GPU	reading 5.2
+hwinfo	-1	4026532111	1	5	16777299	Fan	Intel UHD GPU	reading 5.3
+hwinfo	-1	4026532114	0	6	16777312	None	Drive: Samsung SSD 990	reading 6.0
+hwinfo	-1	4026532114	0	6	16777313	None	Drive: Samsung SSD 990	reading 6.1
+hwinfo	-1	4026532114	0	6	16777314	Frequency	Drive: Samsung SSD 990	reading 6.2
+hwinfo	-1	4026532114	0	6	16777315	Frequency	Drive: Samsung SSD 990	reading 6.3
+hwinfo	-1	4026532117	1	7	16777328	Voltage	S.M.A.R.T.: WD NVMe	reading 7.0
+hwinfo	-1	4026532117	1	7	16777329	Voltage	S.M.A.R.T.: WD NVMe	reading 7.1
+hwinfo	-1	4026532117	1	7	16777330	None	S.M.A.R.T.: WD NVMe	reading 7.2
+hwinfo	-1	4026532117	1	7	16777331	None	S.M.A.R.T.: WD NVMe	reading 7.3
+hwinfo	-1	4026532120	0	8	16777344	Power	Seagate HDD	reading 8.0
+hwinfo	-1	4026532120	0	8	16777345	Power	Seagate HDD	reading 8.1
+hwinfo	-1	4026532120	0	8	16777346	Voltage	Seagate HDD	reading 8.2
+hwinfo	-1	4026532120	0	8	16777347	Voltage	Seagate HDD	reading 8.3
+hwinfo	-1	4026532123	1	9	16777360	Other	Motherboard: ASUS	reading 9.0
+hwinfo	-1	4026532123	1	9	16777361	Other	Motherboard: ASUS	reading 9.1
+hwinfo	-1	4026532123	1	9	16777362	Power	Motherboard: ASUS	reading 9.2
+hwinfo	-1	4026532123	1	9	16777363	Power	Motherboard: ASUS	reading 9.3
+hwinfo	-1	4026532126	0	10	16777376	Temperature	MSI Mainboard	reading 10.0
+hwinfo	-1	4026532126	0	10	16777377	Temperature	MSI Mainboard	reading 10.1
+hwinfo	-1	4026532126	0	10	16777378	Other	MSI Mainboard	reading 10.2
+hwinfo	-1	4026532126	0	10	16777379	Other	MSI Mainboard	reading 10.3
+hwinfo	-1	4026532129	1	11	16777392	Current	Memory Timings	reading 11.0
+hwinfo	-1	4026532129	1	11	16777393	Current	Memory Timings	reading 11.1
+hwinfo	-1	4026532129	1	11	16777394	Temperature	Memory Timings	reading 11.2
+hwinfo	-1	4026532129	1	11	16777395	Temperature	Memory Timings	reading 11.3
+hwinfo	-1	4026532132	0	12	16777408	Usage	DIMM RAM	reading 12.0
+hwinfo	-1	4026532132	0	12	16777409	Usage	DIMM RAM	reading 12.1
+hwinfo	-1	4026532132	0	12	16777410	Current	DIMM RAM	reading 12.2
+hwinfo	-1	4026532132	0	12	16777411	Current	DIMM RAM	reading 12.3
+hwinfo	-1	4026532135	1	13	16777424	Unknown	Network: Realtek	reading 13.0
+hwinfo	-1	4026532135	1	13	16777425	Unknown	Network: Realtek	reading 13.1
+hwinfo	-1	4026532135	1	13	16777426	Usage	Network: Realtek	reading 13.2
+hwinfo	-1	4026532135	1	13	16777427	Usage	Network: Realtek	reading 13.3
+hwinfo	-1	4026532138	0	14	16777440	Fan	Intel NIC	reading 14.0
+hwinfo	-1	4026532138	0	14	16777441	Fan	Intel NIC	reading 14.1
+hwinfo	-1	4026532138	0	14	16777442	Unknown	Intel NIC	reading 14.2
+hwinfo	-1	4026532138	0	14	16777443	Unknown	Intel NIC	reading 14.3
+hwinfo	-1	4026532141	1	15	16777456	Frequency	ethernet 2	reading 15.0
+hwinfo	-1	4026532141	1	15	16777457	Frequency	ethernet 2	reading 15.1
+hwinfo	-1	4026532141	1	15	16777458	Fan	ethernet 2	reading 15.2
+hwinfo	-1	4026532141	1	15	16777459	Fan	ethernet 2	reading 15.3
+hwinfo	-1	4026532144	0	16	16777472	None	Wi-Fi 6E	reading 16.0
+hwinfo	-1	4026532144	0	16	16777473	None	Wi-Fi 6E	reading 16.1
+hwinfo	-1	4026532144	0	16	16777474	Frequency	Wi-Fi 6E	reading 16.2
+hwinfo	-1	4026532144	0	16	16777475	Frequency	Wi-Fi 6E	reading 16.3
+hwinfo	-1	4026532147	1	17	16777488	Voltage	Front Fan Hub	reading 17.0
+hwinfo	-1	4026532147	1	17	16777489	Voltage	Front Fan Hub	reading 17.1
+hwinfo	-1	4026532147	1	17	16777490	None	Front Fan Hub	reading 17.2
+hwinfo	-1	4026532147	1	17	16777491	None	Front Fan Hub	reading 17.3
+hwinfo	-1	4026532150	0	18	16777504	Power	Cooler Master	reading 18.0
+hwinfo	-1	4026532150	0	18	16777505	Power	Cooler Master	reading 18.1
+hwinfo	-1	4026532150	0	18	16777506	Voltage	Cooler Master	reading 18.2
+hwinfo	-1	4026532150	0	18	16777507	Voltage	Cooler Master	reading 18.3
+hwinfo	-1	4026532153	1	19	16777520	Other	Arctic AIO	reading 19.0
+hwinfo	-1	4026532153	1	19	16777521	Other	Arctic AIO	reading 19.1
+hwinfo	-1	4026532153	1	19	16777522	Power	Arctic AIO	reading 19.2
+hwinfo	-1	4026532153	1	19	16777523	Power	Arctic AIO	reading 19.3
+hwinfo	-1	4026532156	0	20	16777536	Temperature	Battery: ACPI	reading 20.0
+hwinfo	-1	4026532156	0	20	16777537	Temperature	Battery: ACPI	reading 20.1
+hwinfo	-1	4026532156	0	20	16777538	Other	Battery: ACPI	reading 20.2
+hwinfo	-1	4026532156	0	20	16777539	Other	Battery: ACPI	reading 20.3
+hwinfo	-1	4026532159	1	21	16777552	Current	Corsair PSU	reading 21.0
+hwinfo	-1	4026532159	1	21	16777553	Current	Corsair PSU	reading 21.1
+hwinfo	-1	4026532159	1	21	16777554	Temperature	Corsair PSU	reading 21.2
+hwinfo	-1	4026532159	1	21	16777555	Temperature	Corsair PSU	reading 21.3
+hwinfo	-1	4026532162	0	22	16777568	Usage	Power Supply Unit	reading 22.0
+hwinfo	-1	4026532162	0	22	16777569	Usage	Power Supply Unit	reading 22.1
+hwinfo	-1	4026532162	0	22	16777570	Current	Power Supply Unit	reading 22.2
+hwinfo	-1	4026532162	0	22	16777571	Current	Power Supply Unit	reading 22.3
+hwinfo	-1	4026532165	1	23	16777584	Unknown	System: Desktop	reading 23.0
+hwinfo	-1	4026532165	1	23	16777585	Unknown	System: Desktop	reading 23.1
+hwinfo	-1	4026532165	1	23	16777586	Usage	System: Desktop	reading 23.2
+hwinfo	-1	4026532165	1	23	16777587	Usage	System: Desktop	reading 23.3
+hwinfo	-1	4026532168	0	24	16777600	Fan	[PC-2] Nuvoton NCT	reading 24.0
+hwinfo	-1	4026532168	0	24	16777601	Fan	[PC-2] Nuvoton NCT	reading 24.1
+hwinfo	-1	4026532168	0	24	16777602	Unknown	[PC-2] Nuvoton NCT	reading 24.2
+hwinfo	-1	4026532168	0	24	16777603	Unknown	[PC-2] Nuvoton NCT	reading 24.3
+hwinfo	-1	4026532171	1	25	16777616	Frequency	[] empty prefix	reading 25.0
+hwinfo	-1	4026532171	1	25	16777617	Frequency	[] empty prefix	reading 25.1
+hwinfo	-1	4026532171	1	25	16777618	Fan	[] empty prefix	reading 25.2
+hwinfo	-1	4026532171	1	25	16777619	Fan	[] empty prefix	reading 25.3
+hwinfo	-1	4026532174	0	26	16777632	None	[no bracket	reading 26.0
+hwinfo	-1	4026532174	0	26	16777633	None	[no bracket	reading 26.1
+hwinfo	-1	4026532174	0	26	16777634	Frequency	[no bracket	reading 26.2
+hwinfo	-1	4026532174	0	26	16777635	Frequency	[no bracket	reading 26.3
+hwinfo	-1	4026532177	1	27	16777648	Voltage	Program Files	reading 27.0
+hwinfo	-1	4026532177	1	27	16777649	Voltage	Program Files	reading 27.1
+hwinfo	-1	4026532177	1	27	16777650	None	Program Files	reading 27.2
+hwinfo	-1	4026532177	1	27	16777651	None	Program Files	reading 27.3
+hwinfo	1	4026532096	0	0	16777216	Temperature	[DESKTOP-9] CPU [#0]: AMD Ryzen 7	reading 0.0
+hwinfo	1	4026532096	0	0	16777217	Temperature	[DESKTOP-9] CPU [#0]: AMD Ryzen 7	reading 0.1
+hwinfo	1	4026532096	0	0	16777218	Other	[DESKTOP-9] CPU [#0]: AMD Ryzen 7	reading 0.2
+hwinfo	1	4026532096	0	0	16777219	Other	[DESKTOP-9] CPU [#0]: AMD Ryzen 7	reading 0.3
+hwinfo	1	4026532099	1	1	16777232	Current	GPU [#0]: NVIDIA GeForce RTX	reading 1.0
+hwinfo	1	4026532099	1	1	16777233	Current	GPU [#0]: NVIDIA GeForce RTX	reading 1.1
+hwinfo	1	4026532099	1	1	16777234	Temperature	GPU [#0]: NVIDIA GeForce RTX	reading 1.2
+hwinfo	1	4026532099	1	1	16777235	Temperature	GPU [#0]: NVIDIA GeForce RTX	reading 1.3
+hwinfo	1	4026532102	0	2	16777248	Usage	[DESKTOP-9] Radeon RX 7800	reading 2.0
+hwinfo	1	4026532102	0	2	16777249	Usage	[DESKTOP-9] Radeon RX 7800	reading 2.1
+hwinfo	1	4026532102	0	2	16777250	Current	[DESKTOP-9] Radeon RX 7800	reading 2.2
+hwinfo	1	4026532102	0	2	16777251	Current	[DESKTOP-9] Radeon RX 7800	reading 2.3
+hwinfo	1	4026532105	1	3	16777264	Unknown	AMD Integrated GPU	reading 3.0
+hwinfo	1	4026532105	1	3	16777265	Unknown	AMD Integrated GPU	reading 3.1
+hwinfo	1	4026532105	1	3	16777266	Usage	AMD Integrated GPU	reading 3.2
+hwinfo	1	4026532105	1	3	16777267	Usage	AMD Integrated GPU	reading 3.3
+hwinfo	1	4026532108	0	4	16777280	Fan	[DESKTOP-9] Intel Arc A770	reading 4.0
+hwinfo	1	4026532108	0	4	16777281	Fan	[DESKTOP-9] Intel Arc A770	reading 4.1
+hwinfo	1	4026532108	0	4	16777282	Unknown	[DESKTOP-9] Intel Arc A770	reading 4.2
+hwinfo	1	4026532108	0	4	16777283	Unknown	[DESKTOP-9] Intel Arc A770	reading 4.3
+hwinfo	1	4026532111	1	5	16777296	Frequency	Intel UHD GPU	reading 5.0
+hwinfo	1	4026532111	1	5	16777297	Frequency	Intel UHD GPU	reading 5.1
+hwinfo	1	4026532111	1	5	16777298	Fan	Intel UHD GPU	reading 5.2
+hwinfo	1	4026532111	1	5	16777299	Fan	Intel UHD GPU	reading 5.3
+hwinfo	1	4026532114	0	6	16777312	None	[DESKTOP-9] Drive: Samsung SSD 990	reading 6.0
+hwinfo	1	4026532114	0	6	16777313	None	[DESKTOP-9] Drive: Samsung SSD 990	reading 6.1
+hwinfo	1	4026532114	0	6	16777314	Frequency	[DESKTOP-9] Drive: Samsung SSD 990	reading 6.2
+hwinfo	1	4026532114	0	6	16777315	Frequency	[DESKTOP-9] Drive: Samsung SSD 990	reading 6.3
+hwinfo	1	4026532117	1	7	16777328	Voltage	S.M.A.R.T.: WD NVMe	reading 7.0
+hwinfo	1	4026532117	1	7	16777329	Voltage	S.M.A.R.T.: WD NVMe	reading 7.1
+hwinfo	1	4026532117	1	7	16777330	None	S.M.A.R.T.: WD NVMe	reading 7.2
+hwinfo	1	4026532117	1	7	16777331	None	S.M.A.R.T.: WD NVMe	reading 7.3
+hwinfo	1	4026532120	0	8	16777344	Power	[DESKTOP-9] Seagate HDD	reading 8.0
+hwinfo	1	4026532120	0	8	16777345	Power	[DESKTOP-9] Seagate HDD	reading 8.1
+hwinfo	1	4026532120	0	8	16777346	Voltage	[DESKTOP-9] Seagate HDD	reading 8.2
+hwinfo	1	4026532120	0	8	16777347	Voltage	[DESKTOP-9] Seagate HDD	reading 8.3
+hwinfo	1	4026532123	1	9	16777360	Other	Motherboard: ASUS	reading 9.0
+hwinfo	1	4026532123	1	9	16777361	Other	Motherboard: ASUS	reading 9.1
+hwinfo	1	4026532123	1	9	16777362	Power	Motherboard: ASUS	reading 9.2
+hwinfo	1	4026532123	1	9	16777363	Power	Motherboard: ASUS	reading 9.3
+hwinfo	1	4026532126	0	10	16777376	Temperature	[DESKTOP-9] MSI Mainboard	reading 10.0
+hwinfo	1	4026532126	0	10	16777377	Temperature	[DESKTOP-9] MSI Mainboard	reading 10.1
+hwinfo	1	4026532126	0	10	16777378	Other	[DESKTOP-9] MSI Mainboard	reading 10.2
+hwinfo	1	4026532126	0	10	16777379	Other	[DESKTOP-9] MSI Mainboard	reading 10.3
+hwinfo	1	4026532129	1	11	16777392	Current	Memory Timings	reading 11.0
+hwinfo	1	4026532129	1	11	16777393	Current	Memory Timings	reading 11.1
+hwinfo	1	4026532129	1	11	16777394	Temperature	Memory Timings	reading 11.2
+hwinfo	1	4026532129	1	11	16777395	Temperature	Memory Timings	reading 11.3
+hwinfo	1	4026532132	0	12	16777408	Usage	[DESKTOP-9] DIMM RAM	reading 12.0
+hwinfo	1	4026532132	0	12	16777409	Usage	[DESKTOP-9] DIMM RAM	reading 12.1
+hwinfo	1	4026532132	0	12	16777410	Current	[DESKTOP-9] DIMM RAM	reading 12.2
+hwinfo	1	4026532132	0	12	16777411	Current	[DESKTOP-9] DIMM RAM	reading 12.3
+hwinfo	1	4026532135	1	13	16777424	Unknown	Network: Realtek	reading 13.0
+hwinfo	1	4026532135	1	13	16777425	Unknown	Network: Realtek	reading 13.1
+hwinfo	1	4026532135	1	13	16777426	Usage	Network: Realtek	reading 13.2
+hwinfo	1	4026532135	1	13	16777427	Usage	Network: Realtek	reading 13.3
+hwinfo	1	4026532138	0	14	16777440	Fan	[DESKTOP-9] Intel NIC	reading 14.0
+hwinfo	1	4026532138	0	14	16777441	Fan	[DESKTOP-9] Intel NIC	reading 14.1
+hwinfo	1	4026532138	0	14	16777442	Unknown	[DESKTOP-9] Intel NIC	reading 14.2
+hwinfo	1	4026532138	0	14	16777443	Unknown	[DESKTOP-9] Intel NIC	reading 14.3
+hwinfo	1	4026532141	1	15	16777456	Frequency	ethernet 2	reading 15.0
+hwinfo	1	4026532141	1	15	16777457	Frequency	ethernet 2	reading 15.1
+hwinfo	1	4026532141	1	15	16777458	Fan	ethernet 2	reading 15.2
+hwinfo	1	4026532141	1	15	16777459	Fan	ethernet 2	reading 15.3
+hwinfo	1	4026532144	0	16	16777472	None	[DESKTOP-9] Wi-Fi 6E	reading 16.0
+hwinfo	1	4026532144	0	16	16777473	None	[DESKTOP-9] Wi-Fi 6E	reading 16.1
+hwinfo	1	4026532144	0	16	16777474	Frequency	[DESKTOP-9] Wi-Fi 6E	reading 16.2
+hwinfo	1	4026532144	0	16	16777475	Frequency	[DESKTOP-9] Wi-Fi 6E	reading 16.3
+hwinfo	1	4026532147	1	17	16777488	Voltage	Front Fan Hub	reading 17.0
+hwinfo	1	4026532147	1	17	16777489	Voltage	Front Fan Hub	reading 17.1
+hwinfo	1	4026532147	1	17	16777490	None	Front Fan Hub	reading 17.2
+hwinfo	1	4026532147	1	17	16777491	None	Front Fan Hub	reading 17.3
+hwinfo	1	4026532150	0	18	16777504	Power	[DESKTOP-9] Cooler Master	reading 18.0
+hwinfo	1	4026532150	0	18	16777505	Power	[DESKTOP-9] Cooler Master	reading 18.1
+hwinfo	1	4026532150	0	18	16777506	Voltage	[DESKTOP-9] Cooler Master	reading 18.2
+hwinfo	1	4026532150	0	18	16777507	Voltage	[DESKTOP-9] Cooler Master	reading 18.3
+hwinfo	1	4026532153	1	19	16777520	Other	Arctic AIO	reading 19.0
+hwinfo	1	4026532153	1	19	16777521	Other	Arctic AIO	reading 19.1
+hwinfo	1	4026532153	1	19	16777522	Power	Arctic AIO	reading 19.2
+hwinfo	1	4026532153	1	19	16777523	Power	Arctic AIO	reading 19.3
+hwinfo	1	4026532156	0	20	16777536	Temperature	[DESKTOP-9] Battery: ACPI	reading 20.0
+hwinfo	1	4026532156	0	20	16777537	Temperature	[DESKTOP-9] Battery: ACPI	reading 20.1
+hwinfo	1	4026532156	0	20	16777538	Other	[DESKTOP-9] Battery: ACPI	reading 20.2
+hwinfo	1	4026532156	0	20	16777539	Other	[DESKTOP-9] Battery: ACPI	reading 20.3
+hwinfo	1	4026532159	1	21	16777552	Current	Corsair PSU	reading 21.0
+hwinfo	1	4026532159	1	21	16777553	Current	Corsair PSU	reading 21.1
+hwinfo	1	4026532159	1	21	16777554	Temperature	Corsair PSU	reading 21.2
+hwinfo	1	4026532159	1	21	16777555	Temperature	Corsair PSU	reading 21.3
+hwinfo	1	4026532162	0	22	16777568	Usage	[DESKTOP-9] Power Supply Unit	reading 22.0
+hwinfo	1	4026532162	0	22	16777569	Usage	[DESKTOP-9] Power Supply Unit	reading 22.1
+hwinfo	1	4026532162	0	22	16777570	Current	[DESKTOP-9] Power Supply Unit	reading 22.2
+hwinfo	1	4026532162	0	22	16777571	Current	[DESKTOP-9] Power Supply Unit	reading 22.3
+hwinfo	1	4026532165	1	23	16777584	Unknown	System: Desktop	reading 23.0
+hwinfo	1	4026532165	1	23	16777585	Unknown	System: Desktop	reading 23.1
+hwinfo	1	4026532165	1	23	16777586	Usage	System: Desktop	reading 23.2
+hwinfo	1	4026532165	1	23	16777587	Usage	System: Desktop	reading 23.3
+hwinfo	1	4026532168	0	24	16777600	Fan	[DESKTOP-9] [PC-2] Nuvoton NCT	reading 24.0
+hwinfo	1	4026532168	0	24	16777601	Fan	[DESKTOP-9] [PC-2] Nuvoton NCT	reading 24.1
+hwinfo	1	4026532168	0	24	16777602	Unknown	[DESKTOP-9] [PC-2] Nuvoton NCT	reading 24.2
+hwinfo	1	4026532168	0	24	16777603	Unknown	[DESKTOP-9] [PC-2] Nuvoton NCT	reading 24.3
+hwinfo	1	4026532171	1	25	16777616	Frequency	[] empty prefix	reading 25.0
+hwinfo	1	4026532171	1	25	16777617	Frequency	[] empty prefix	reading 25.1
+hwinfo	1	4026532171	1	25	16777618	Fan	[] empty prefix	reading 25.2
+hwinfo	1	4026532171	1	25	16777619	Fan	[] empty prefix	reading 25.3
+hwinfo	1	4026532174	0	26	16777632	None	[DESKTOP-9] [no bracket	reading 26.0
+hwinfo	1	4026532174	0	26	16777633	None	[DESKTOP-9] [no bracket	reading 26.1
+hwinfo	1	4026532174	0	26	16777634	Frequency	[DESKTOP-9] [no bracket	reading 26.2
+hwinfo	1	4026532174	0	26	16777635	Frequency	[DESKTOP-9] [no bracket	reading 26.3
+hwinfo	1	4026532177	1	27	16777648	Voltage	Program Files	reading 27.0
+hwinfo	1	4026532177	1	27	16777649	Voltage	Program Files	reading 27.1
+hwinfo	1	4026532177	1	27	16777650	None	Program Files	reading 27.2
+hwinfo	1	4026532177	1	27	16777651	None	Program Files	reading 27.3
+hardware	0	/motherboard/0	Motherboard	-1	Motherboard device
+hardware	1	/superio/1	SuperIO	-1	SuperIO device
+hardware	2	/cpu/2	Cpu	-1	Cpu device
+hardware	3	/memory/3	Memory	-1	Memory device
+hardware	4	/gpunvidia/4	GpuNvidia	-1	GpuNvidia device
+hardware	5	/gpuamd/5	GpuAmd	-1	GpuAmd device
+hardware	6	/gpuintel/6	GpuIntel	-1	GpuIntel device
+hardware	7	/storage/7	Storage	-1	Storage device
+hardware	8	/network/8	Network	-1	Network device
+hardware	9	/cooler/9	Cooler	-1	Cooler device
+hardware	10	/embeddedcontroller/10	EmbeddedController	-1	EmbeddedController device
+hardware	11	/psu/11	Psu	-1	Psu device
+hardware	12	/battery/12	Battery	-1	Battery device
+hardware	13	/superio/13	SuperIO	0	Nuvoton
+hardware	14	/embeddedcontroller/14	EmbeddedController	0	EC
+libre	/motherboard/0/voltage/0	0	Voltage	Voltage #0
+libre	/superio/1/fan/1	1	Fan	Fan #1
+libre	/cpu/2/throughput/2	2	Throughput	Throughput #2
+libre	/memory/3/current/3	3	Current	Current #3
+libre	/gpunvidia/4/flow/4	4	Flow	Flow #4
+libre	/gpuamd/5/timespan/5	5	TimeSpan	TimeSpan #5
+libre	/gpuintel/6/power/6	6	Power	Power #6
+libre	/storage/7/control/7	7	Control	Control #7
+libre	/network/8/energy/8	8	Energy	Energy #8
+libre	/cooler/9/clock/9	9	Clock	Clock #9
+libre	/embeddedcontroller/10/level/10	10	Level	Level #10
+libre	/psu/11/noise/11	11	Noise	Noise #11
+libre	/battery/12/temperature/12	12	Temperature	Temperature #12
+libre	/superio/13/factor/13	13	Factor	Factor #13
+libre	/embeddedcontroller/14/conductivity/14	14	Conductivity	Conductivity #14
+libre	/motherboard/0/load/15	0	Load	Load #15
+libre	/superio/1/data/16	1	Data	Data #16
+libre	/cpu/2/humidity/17	2	Humidity	Humidity #17
+libre	/memory/3/frequency/18	3	Frequency	Frequency #18
+libre	/gpunvidia/4/smalldata/19	4	SmallData	SmallData #19
+libre	/gpuamd/5/voltage/20	5	Voltage	Voltage #20
+libre	/gpuintel/6/fan/21	6	Fan	Fan #21
+libre	/storage/7/throughput/22	7	Throughput	Throughput #22
+libre	/network/8/current/23	8	Current	Current #23
+libre	/cooler/9/flow/24	9	Flow	Flow #24
+libre	/embeddedcontroller/10/timespan/25	10	TimeSpan	TimeSpan #25
+libre	/psu/11/power/26	11	Power	Power #26
+libre	/battery/12/control/27	12	Control	Control #27
+libre	/superio/13/energy/28	13	Energy	Energy #28
+libre	/embeddedcontroller/14/clock/29	14	Clock	Clock #29
+libre	/motherboard/0/level/30	0	Level	Level #30
+libre	/superio/1/noise/31	1	Noise	Noise #31
+libre	/cpu/2/temperature/32	2	Temperature	Temperature #32
+libre	/memory/3/factor/33	3	Factor	Factor #33
+libre	/gpunvidia/4/conductivity/34	4	Conductivity	Conductivity #34
+libre	/gpuamd/5/load/35	5	Load	Load #35
+libre	/gpuintel/6/data/36	6	Data	Data #36
+libre	/storage/7/humidity/37	7	Humidity	Humidity #37
+libre	/network/8/frequency/38	8	Frequency	Frequency #38
+libre	/cooler/9/smalldata/39	9	SmallData	SmallData #39
+libre	/embeddedcontroller/10/voltage/40	10	Voltage	Voltage #40
+libre	/psu/11/fan/41	11	Fan	Fan #41
+libre	/battery/12/throughput/42	12	Throughput	Throughput #42
+libre	/superio/13/current/43	13	Current	Current #43
+libre	/embeddedcontroller/14/flow/44	14	Flow	Flow #44
+libre	/motherboard/0/timespan/45	0	TimeSpan	TimeSpan #45
+libre	/superio/1/power/46	1	Power	Power #46
+libre	/cpu/2/control/47	2	Control	Control #47
+libre	/memory/3/energy/48	3	Energy	Energy #48
+libre	/gpunvidia/4/clock/49	4	Clock	Clock #49
+libre	/gpuamd/5/level/50	5	Level	Level #50
+libre	/gpuintel/6/noise/51	6	Noise	Noise #51
+libre	/storage/7/temperature/52	7	Temperature	Temperature #52
+libre	/network/8/factor/53	8	Factor	Factor #53
+libre	/cooler/9/conductivity/54	9	Conductivity	Conductivity #54
+libre	/embeddedcontroller/10/load/55	10	Load	Load #55
+libre	/psu/11/data/56	11	Data	Data #56
+libre	/battery/12/humidity/57	12	Humidity	Humidity #57
+libre	/superio/13/frequency/58	13	Frequency	Frequency #58
+libre	/embeddedcontroller/14/smalldata/59	14	SmallData	SmallData #59
+libre	/motherboard/0/voltage/60	0	Voltage	Voltage #60
+libre	/superio/1/fan/61	1	Fan	Fan #61
+libre	/cpu/2/throughput/62	2	Throughput	Throughput #62
+libre	/memory/3/current/63	3	Current	Current #63
+plugin	plugin-0	Plugin 0	box-0	Box 0 of 0	/plugin-0/box-0/0	Value 0
+plugin	plugin-1	Plugin 1	box-0	Box 0 of 1	/plugin-1/box-0/1	Value 1
+plugin	plugin-2	Plugin 2	box-0	Box 0 of 2	/plugin-2/box-0/2	Value 2
+plugin	plugin-0	Plugin 0	box-1	Box 1 of 0	/plugin-0/box-1/3	Value 3
+plugin	plugin-1	Plugin 1	box-1	Box 1 of 1	/plugin-1/box-1/4	Value 4
+plugin	plugin-2	Plugin 2	box-1	Box 1 of 2	/plugin-2/box-1/5	Value 5
+plugin	plugin-0	Plugin 0	box-0	Box 0 of 0	/plugin-0/box-0/6	Value 6
+plugin	plugin-1	Plugin 1	box-0	Box 0 of 1	/plugin-1/box-0/7	Value 7
+plugin	plugin-2	Plugin 2	box-0	Box 0 of 2	/plugin-2/box-0/8	Value 8
+plugin	plugin-0	Plugin 0	box-1	Box 1 of 0	/plugin-0/box-1/9	Value 9
+plugin	plugin-1	Plugin 1	box-1	Box 1 of 1	/plugin-1/box-1/10	Value 10
+plugin	plugin-2	Plugin 2	box-1	Box 1 of 2	/plugin-2/box-1/11	Value 11
+plugin	plugin-0	Plugin 0	box-0	Box 0 of 0	/plugin-0/box-0/12	Value 12
+plugin	plugin-1	Plugin 1	box-0	Box 0 of 1	/plugin-1/box-0/13	Value 13
+plugin	plugin-2	Plugin 2	box-0	Box 0 of 2	/plugin-2/box-0/14	Value 14
+plugin	plugin-0	Plugin 0	box-1	Box 1 of 0	/plugin-0/box-1/15	Value 15
+plugin	plugin-1	Plugin 1	box-1	Box 1 of 1	/plugin-1/box-1/16	Value 16
+plugin	plugin-2	Plugin 2	box-1	Box 1 of 2	/plugin-2/box-1/17	Value 17

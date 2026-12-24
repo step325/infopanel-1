@@ -1,55 +1,12 @@
 //! Moving items on the canvas, and in and out of groups by dragging them
-//! (`DisplayWindow.xaml.cs`). Snapping is left to whoever turns the pointer into a
-//! movement; the size of an item to whoever draws it.
+//! (`DisplayWindow.xaml.cs`). Turning the pointer into a movement is in
+//! [`crate::Pointer`]; the size of an item is up to whoever draws it.
 
 mod regroup;
 
 use std::time::Instant;
 
 use crate::session::EditSession;
-
-/// The rectangle an item covers on the canvas.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Bounds {
-    /// Left side.
-    pub left: f32,
-    /// Top side.
-    pub top: f32,
-    /// Right side.
-    pub right: f32,
-    /// Bottom side.
-    pub bottom: f32,
-}
-
-impl Bounds {
-    /// From its four sides.
-    pub fn new(left: f32, top: f32, right: f32, bottom: f32) -> Self {
-        Self {
-            left,
-            top,
-            right,
-            bottom,
-        }
-    }
-
-    /// The smallest rectangle holding both.
-    pub(crate) fn union(self, other: Self) -> Self {
-        Self::new(
-            self.left.min(other.left),
-            self.top.min(other.top),
-            self.right.max(other.right),
-            self.bottom.max(other.bottom),
-        )
-    }
-
-    /// Whether they overlap; touching sides do not (`SKRect.IntersectsWith`).
-    pub(crate) fn intersects(self, other: Self) -> bool {
-        self.left < other.right
-            && self.right > other.left
-            && self.top < other.bottom
-            && self.bottom > other.top
-    }
-}
 
 impl EditSession {
     /// Moves the selected items that are visible and not locked. Movements closer than
@@ -68,5 +25,16 @@ impl EditSession {
                 }
             }
         });
+    }
+
+    /// Whether a drag or a resize is under way; undo ends it.
+    pub(crate) fn in_gesture(&self) -> bool {
+        self.drag_origin.is_some()
+    }
+
+    /// Closes the step of a gesture without changing groups.
+    pub(crate) fn finish_gesture(&mut self) {
+        self.drag_origin = None;
+        self.history.end_gesture();
     }
 }

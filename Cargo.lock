@@ -202,7 +202,9 @@ dependencies = [
 name = "ip-editor"
 version = "0.1.0"
 dependencies = [
+ "ip-dotnet",
  "ip-model",
+ "ip-sensors",
  "ip-store",
  "thiserror",
 ]

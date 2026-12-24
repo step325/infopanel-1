@@ -7,7 +7,7 @@ use crate::node::ItemId;
 use crate::session::EditSession;
 
 /// The identity of a sensor in its source.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum SensorKey {
     /// An HWiNFO reading.
     HwInfo {
@@ -24,6 +24,24 @@ pub enum SensorKey {
     Libre(String),
     /// A plugin sensor identifier.
     Plugin(String),
+}
+
+impl SensorKey {
+    /// The identifiers written under the tree, each with its label; the numbers of
+    /// HWiNFO are in hexadecimal.
+    pub fn identifiers(&self) -> Vec<(&'static str, String)> {
+        match self {
+            Self::HwInfo {
+                id,
+                instance,
+                entry,
+                ..
+            } => [("Id", id), ("Instance", instance), ("Entry Id", entry)]
+                .map(|(label, number)| (label, format!("0x{number:x}")))
+                .into(),
+            Self::Libre(id) | Self::Plugin(id) => vec![("Sensor Id", id.clone())],
+        }
+    }
 }
 
 /// What a row of a sensor tree says about its sensor.
@@ -99,7 +117,28 @@ fn replace(item: &mut DisplayItem, pick: &SensorPick) {
     pick.bind(binding);
 }
 
+/// Whether "replace sensor" would change the item.
+fn takes(item: &DisplayItem, pick: &SensorPick) -> bool {
+    match item {
+        DisplayItem::TableSensor(_) => matches!(pick.key, SensorKey::Plugin(_)),
+        DisplayItem::Sensor(_)
+        | DisplayItem::Graph(_)
+        | DisplayItem::Bar(_)
+        | DisplayItem::Donut(_)
+        | DisplayItem::Gauge(_)
+        | DisplayItem::SensorImage(_)
+        | DisplayItem::HttpImage(_) => true,
+        _ => false,
+    }
+}
+
 impl EditSession {
+    /// Whether the first selected item can take this sensor.
+    pub fn can_replace(&self, pick: &SensorPick) -> bool {
+        let first = self.first_selected().and_then(|id| self.tree.find(id));
+        first.is_some_and(|node| takes(&node.item, pick))
+    }
+
     /// Gives the first selected item another sensor, as one step of the history.
     pub fn replace_sensor(&mut self, pick: &SensorPick) {
         let first: Option<ItemId> = self.first_selected();

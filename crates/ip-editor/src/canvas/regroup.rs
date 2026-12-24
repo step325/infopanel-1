@@ -1,14 +1,9 @@
 //! Where the dragged items end up when the pointer is let go.
 
-use ip_model::DisplayItem;
-
-use super::Bounds;
+use crate::geometry::{Bounds, Measure};
 use crate::node::{ItemId, Node};
 use crate::session::EditSession;
 use crate::tree::Tree;
-
-/// The size of an item, `None` if it covers nothing.
-type Measure<'a> = &'a dyn Fn(&DisplayItem) -> Option<Bounds>;
 
 fn union(all: impl Iterator<Item = Bounds>) -> Option<Bounds> {
     all.reduce(Bounds::union)
