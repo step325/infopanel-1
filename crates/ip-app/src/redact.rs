@@ -5,10 +5,13 @@ use ip_render::ImageLoadError;
 
 const HIDDEN: &str = "***";
 
+/// What ends an address in running text; a password may hold any of them too.
+const SEPARATORS: [char; 10] = [',', ';', '"', '\'', '(', ')', '[', ']', '{', '}'];
+
 /// `message` with no user, password, query or fragment in the addresses it holds.
 pub(crate) fn words(message: &str) -> String {
-    let words: Vec<String> = message.split(' ').map(word).collect();
-    words.join(" ")
+    let words = message.split_inclusive(char::is_whitespace);
+    words.map(addresses).collect()
 }
 
 /// The line that tells a picture that was not loaded, with no user, password, query or
@@ -19,12 +22,42 @@ pub(crate) fn picture_not_loaded(error: &ImageLoadError) -> String {
     format!("picture not loaded: {source}: {}", words(&reason))
 }
 
-fn word(word: &str) -> String {
-    if word.contains("://") {
-        address(word)
-    } else {
-        word.to_owned()
+/// `text` with every `scheme://` address in it redacted. Where there is no telling where
+/// one ends, nothing is written from it on.
+fn addresses(text: &str) -> String {
+    let mut written = String::new();
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once("://") {
+        written.push_str(before);
+        written.push_str("://");
+        let Some(end) = end_of(after) else {
+            written.push_str(HIDDEN);
+            return written;
+        };
+        let (body, next) = after.split_at(end);
+        written.push_str(&bare(body));
+        rest = next;
     }
+    written.push_str(rest);
+    written
+}
+
+/// Where the address `after` starts with ends: at the end, or after the separator that
+/// stands before the next scheme.
+fn end_of(after: &str) -> Option<usize> {
+    let Some(at) = after.find("://") else {
+        return Some(after.len());
+    };
+    let scheme = |c: char| c.is_ascii_alphanumeric() || "+.-".contains(c);
+    let before = after[..at].trim_end_matches(scheme);
+    before.ends_with(SEPARATORS).then_some(before.len())
+}
+
+/// What follows `://`, redacted; the punctuation around it stays.
+fn bare(body: &str) -> String {
+    let around = |c: char| c.is_whitespace() || SEPARATORS.contains(&c) || c == ':' || c == '.';
+    let (address, punctuation) = body.split_at(body.trim_end_matches(around).len());
+    format!("{}{punctuation}", after_scheme(address))
 }
 
 /// Whether what has no `scheme://` is the path of a file rather than an address written
@@ -36,11 +69,18 @@ fn is_file(source: &str) -> bool {
 }
 
 fn address(source: &str) -> String {
-    match source.split_once("://") {
-        Some((scheme, rest)) => format!("{scheme}://{}", after_scheme(rest)),
-        None if is_file(source) => source.to_owned(),
-        None => after_scheme(source),
+    match source.contains("://") {
+        true => addresses(source),
+        false if is_file(source) => source.to_owned(),
+        false => after_scheme(source),
     }
+}
+
+/// Whether what reads as a port is none: a password cut by a space or a line.
+fn cut(authority: &str) -> bool {
+    let named = !authority.contains('@') && !authority.starts_with('[');
+    let port = authority.split_once(':').map(|(_, port)| port);
+    named && port.is_some_and(|port| !port.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// `user:password@host/path?query#fragment` as `host/path?***`.
@@ -50,7 +90,7 @@ fn after_scheme(rest: &str) -> String {
     // A password with `/`, `?` or `#` that was not escaped runs past what reads as the
     // host: with an `@` further on there is no telling where it ends.
     let user = authority.contains('@') || authority.contains(':') && !authority.ends_with(']');
-    if user && tail.contains('@') {
+    if user && tail.contains('@') || cut(authority) {
         return HIDDEN.to_owned();
     }
     let host = authority
@@ -63,79 +103,4 @@ fn after_scheme(rest: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use ip_render::ImageLoadError;
-
-    use super::picture_not_loaded;
-
-    fn told(source: &str, reason: &str) -> String {
-        picture_not_loaded(&ImageLoadError {
-            source: source.to_owned(),
-            reason: reason.to_owned(),
-        })
-    }
-
-    fn written(source: &str) -> String {
-        let line = told(source, "why");
-        let line = line.strip_prefix("picture not loaded: ");
-        line.and_then(|l| l.strip_suffix(": why"))
-            .unwrap_or_default()
-            .to_owned()
-    }
-
-    #[test]
-    fn an_address_loses_its_user_its_query_and_its_fragment() {
-        for (source, expected) in [
-            ("http://u:pw@cam/a.png?token=abc", "http://cam/a.png?***"),
-            ("HTTPS://u@cam:81/a.png#key", "HTTPS://cam:81/a.png#***"),
-            ("http://cam?token=a@b", "http://cam?***"),
-            ("rtsp://u:p@ss@10.0.0.2/live", "rtsp://10.0.0.2/live"),
-            ("http://[::1]:80/a@2x.png", "http://***"),
-            ("http://[::1]/a@2x.png", "http://[::1]/a@2x.png"),
-            ("http://cam/a@2x.png", "http://cam/a@2x.png"),
-            // Written without a scheme, as only a file edited by hand can have it.
-            ("u:pw@cam/a.png", "cam/a.png"),
-            ("cam/a.png?token=abc", "cam/a.png?***"),
-        ] {
-            assert_eq!(written(source), expected, "{source}");
-        }
-    }
-
-    #[test]
-    fn a_password_that_was_not_escaped_is_not_written_in_part() {
-        for source in [
-            "http://admin:pa#ss@cam/a.png",
-            "http://admin:pa?ss@cam/a.png",
-            "http://admin:12/34@cam/a.png",
-            "http://admin:p@ss/w@cam/a.png",
-        ] {
-            assert_eq!(written(source), "http://***", "{source}");
-        }
-    }
-
-    #[test]
-    fn the_path_of_a_file_stays_whole() {
-        for path in [
-            r"C:\panel\pictures #1\me@home.png",
-            "D:/a?b.png",
-            "/home/me/cover#2.png",
-            r"\\server\share\a.png",
-            "..\\up.png",
-            "photo@2x.png",
-        ] {
-            assert_eq!(written(path), path);
-        }
-    }
-
-    #[test]
-    fn what_went_wrong_does_not_repeat_the_secrets() {
-        let source = "http://u:pw@cam/a.png?token=abc";
-        let reason = format!("bad uri: {source} is missing host");
-        let line = told(source, &reason);
-        assert!(!line.contains("pw") && !line.contains("abc"), "{line}");
-        assert!(line.ends_with("is missing host"), "{line}");
-        // Another address, as of a redirection.
-        let line = told("http://cam/a.png", "to https://k:s3@cdn/b?sig=xyz failed");
-        assert!(line.ends_with("to https://cdn/b?*** failed"), "{line}");
-    }
-}
+mod tests;

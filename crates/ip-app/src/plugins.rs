@@ -74,7 +74,9 @@ fn hosts(
     mut listening: events::Listening,
 ) -> Result<HostManager, String> {
     let folders = start.folders;
-    let inner = start.system.launcher(&folders.program, &folders.data)?;
+    let inner = start
+        .system
+        .launcher(&folders.program, &folders.host_data)?;
     let judged = launcher::Judged {
         inner,
         places: places.clone(),
@@ -103,6 +105,7 @@ impl Plugins {
             external: start.folders.plugins.clone(),
             protected: start.folders.protected_plugins,
             data: start.store.dir().clone(),
+            hosts: start.folders.host_data.clone(),
             guard: start.system.guard(),
         };
         let listening = events::Listening {

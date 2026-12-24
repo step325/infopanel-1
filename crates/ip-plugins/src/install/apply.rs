@@ -33,9 +33,48 @@ pub fn install_archive<R: Read + Seek>(
     archive: R,
     fallback: Option<&str>,
 ) -> Result<Installed, InstallError> {
-    let limits = Limits::default();
-    let mut archive = ZipArchive::new(archive)?;
-    let plan = plan(&mut archive, fallback, limits)?;
+    OpenedArchive::new(archive, fallback)?.apply(external)
+}
+
+/// An archive read once: the folder it tells is the one it installs.
+pub struct OpenedArchive<R> {
+    archive: ZipArchive<R>,
+    plan: ArchivePlan,
+}
+
+impl<R: Read + Seek> OpenedArchive<R> {
+    /// Reads and checks `archive`, without writing anything; `fallback` as in
+    /// [`install_archive`].
+    pub fn new(archive: R, fallback: Option<&str>) -> Result<Self, InstallError> {
+        let mut archive = ZipArchive::new(archive)?;
+        let plan = plan(&mut archive, fallback, Limits::default())?;
+        Ok(Self { archive, plan })
+    }
+
+    /// The name of the folder it installs.
+    pub fn folder_name(&self) -> &str {
+        &self.plan.folder_name
+    }
+
+    /// Like [`install_archive`], only if its folder is `judged`, the one that was found
+    /// fit to be written in; the case of the letters aside, as Windows does.
+    pub fn install(self, external: &Path, judged: &str) -> Result<Installed, InstallError> {
+        if !self.plan.folder_name.eq_ignore_ascii_case(judged) {
+            return Err(InstallError::OtherFolder(self.plan.folder_name));
+        }
+        self.apply(external)
+    }
+
+    fn apply(mut self, external: &Path) -> Result<Installed, InstallError> {
+        install_planned(&mut self.archive, self.plan, external)
+    }
+}
+
+fn install_planned<R: Read + Seek>(
+    archive: &mut ZipArchive<R>,
+    plan: ArchivePlan,
+    external: &Path,
+) -> Result<Installed, InstallError> {
     fs::create_dir_all(external)?;
     let previous = previous_version(external, &plan.folder_name)?;
     let replaced = previous.is_some();
@@ -45,7 +84,7 @@ pub fn install_archive<R: Read + Seek>(
     };
     let staging = unused_folder(external, STAGING, &folder_name);
     let done = build(
-        &mut archive,
+        archive,
         &plan,
         external,
         &folder_name,

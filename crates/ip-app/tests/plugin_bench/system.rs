@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -107,6 +107,7 @@ pub struct FakeSystem {
     launcher: Arc<FakeLauncher>,
     net: Arc<Net>,
     pub said: Said,
+    told: Arc<Mutex<Option<PathBuf>>>,
 }
 
 impl std::fmt::Debug for FakeSystem {
@@ -124,7 +125,13 @@ impl FakeSystem {
             launcher: Arc::new(launcher),
             net: Arc::default(),
             said,
+            told: Arc::default(),
         }
+    }
+
+    /// The folder the hosts were told to write in.
+    pub fn host_data(&self) -> Option<PathBuf> {
+        self.told.lock().unwrap().clone()
     }
 
     /// A catalogue with the clock, whose one release is `archive`.
@@ -144,7 +151,8 @@ impl FakeSystem {
 }
 
 impl PluginSystem for FakeSystem {
-    fn launcher(&self, _: &Path, _: &Path) -> Result<Arc<dyn HostLauncher>, String> {
+    fn launcher(&self, _: &Path, data: &Path) -> Result<Arc<dyn HostLauncher>, String> {
+        *self.told.lock().unwrap() = Some(data.to_path_buf());
         Ok(self.launcher.clone())
     }
 

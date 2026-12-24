@@ -66,8 +66,8 @@ impl HostProgram {
     }
 
     /// The host shipped with the program installed in `app_folder`. It writes the settings
-    /// and the logs of the plugins under `data_folder`, the data folder of this program:
-    /// never in the one of the original.
+    /// and the logs of the plugins under `data_folder`, a folder of this program (that of
+    /// the hosts, protected where it is elevated): never in the one of the original.
     ///
     /// A relative `data_folder` is resolved from the current folder, because the host
     /// ignores a path that is not fully qualified. An empty one is an error.

@@ -1,9 +1,9 @@
 //! The folders of the plugins and the rule before anything there is run or written.
 //!
-//! Where the program is elevated, the folder of the added plugins is judged by the
-//! permissions of Windows ([`Guard`]); elsewhere it is inside the data folder and follows
-//! the rule about links of [`DataDir`]. The hosts write in the data folder with the rights
-//! of the program: their two folders are looked at before every launch.
+//! Where the program is elevated, the folder of the added plugins and the one the hosts
+//! write in are judged by the permissions of Windows ([`Guard`]); elsewhere both are in
+//! the data folder and follow the rule about links of [`DataDir`]. The hosts write with
+//! the rights of the program: where they do is looked at before every launch.
 
 use std::fs::{self, File};
 use std::io;
@@ -28,6 +28,8 @@ pub(super) struct Places {
     /// Whether it is the protected folder of an elevated program.
     pub(super) protected: bool,
     pub(super) data: DataDir,
+    /// Where the hosts of an elevated program write.
+    pub(super) hosts: PathBuf,
     pub(super) guard: Arc<dyn Guard>,
 }
 
@@ -104,9 +106,20 @@ impl Places {
         }
     }
 
-    /// The hosts keep settings and logs in the data folder, which a program without
-    /// rights can write: a link left there would send their writes elsewhere.
+    /// The folder the hosts keep settings and logs in. Where the program is elevated it
+    /// is one only administrators change.
     fn vet_host(&self) -> Result<(), String> {
+        if self.protected {
+            let prepared = self.guard.prepare(&self.hosts);
+            let judged = prepared.and_then(|()| self.guard.tree(&self.hosts));
+            return judged.map_err(|why| format!("the folder of the plugin hosts: {why}"));
+        }
+        self.vet_data()
+    }
+
+    /// Elsewhere they keep them in the data folder, which other programs of the user
+    /// write too: a link left there would send their writes elsewhere.
+    fn vet_data(&self) -> Result<(), String> {
         let root = self.data.root();
         let logs = root.join("InfoPanel").join("logs");
         for folder in [host_settings_folder(root), logs] {

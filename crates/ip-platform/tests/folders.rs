@@ -14,6 +14,9 @@ use ip_store::Platform;
 /// Where the added plugins of an elevated program are: only administrators write there.
 const PROTECTED: &str = "/all/infopanel-rs/plugins";
 
+/// Where its plugin hosts write: beside the plugins, not where a user can.
+const HOSTS: &str = "/all/infopanel-rs/hosts";
+
 #[test]
 fn windows_keeps_the_added_plugins_in_program_data_and_not_in_the_data_folder() {
     let folders = found(Platform::Windows, &WINDOWS).unwrap();
@@ -21,6 +24,7 @@ fn windows_keeps_the_added_plugins_in_program_data_and_not_in_the_data_folder() 
     assert_eq!(folders.original, Path::new("/local/InfoPanel"));
     assert_eq!(folders.logs, Path::new("/local/infopanel-rs/logs"));
     assert_eq!(folders.plugins, Path::new(PROTECTED));
+    assert_eq!(folders.host_data, Path::new(HOSTS));
     assert_eq!(folders.program, Path::new("/apps/infopanel-rs"));
 }
 
@@ -45,6 +49,7 @@ fn linux_keeps_the_added_plugins_in_its_data_folder() {
     let folders = found(Platform::Linux, &set).unwrap();
     assert_eq!(folders.data, Path::new("/home/x/.local/share/infopanel-rs"));
     assert_eq!(folders.plugins, folders.data.join("plugins"));
+    assert_eq!(folders.host_data, folders.data);
 }
 
 #[test]
@@ -54,8 +59,10 @@ fn another_data_folder_takes_the_logs_and_never_the_protected_plugins() {
     assert_eq!(moved.data, elsewhere);
     assert_eq!(moved.logs, Path::new("/elsewhere/logs"));
     assert_eq!(moved.plugins, Path::new(PROTECTED));
+    assert_eq!(moved.host_data, Path::new(HOSTS));
     let moved = found_at(Platform::Linux, &[("HOME", "/home/x")], elsewhere).unwrap();
     assert_eq!(moved.plugins, Path::new("/elsewhere/plugins"));
+    assert_eq!(moved.host_data, elsewhere);
 }
 
 /// The program writes in its data folder and copies the original one into it: it is

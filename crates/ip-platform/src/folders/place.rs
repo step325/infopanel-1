@@ -168,6 +168,7 @@ mod tests {
             original: "/local/InfoPanel".into(),
             logs: "/own/data/logs".into(),
             plugins: "/all/infopanel-rs/plugins".into(),
+            host_data: "/all/infopanel-rs/hosts".into(),
             program: "/apps/infopanel-rs".into(),
             protected_plugins: true,
             data_leads: None,

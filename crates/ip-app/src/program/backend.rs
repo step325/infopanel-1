@@ -125,6 +125,6 @@ impl Backend for Program {
     }
 
     fn open_file(&mut self, path: &Path) {
-        self.open_target(path.to_string_lossy().into_owned());
+        self.open_named(path);
     }
 }

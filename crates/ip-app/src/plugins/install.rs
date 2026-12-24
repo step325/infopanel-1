@@ -5,8 +5,8 @@ use std::io::BufReader;
 use std::path::Path;
 
 use ip_plugins::{
-    CatalogError, Installed, Limits, PluginPackage, RegistryEntry, Release, inspect_archive,
-    install_zip, installed_package, uninstall_plugin,
+    CatalogError, Installed, OpenedArchive, PluginPackage, RegistryEntry, Release,
+    installed_package, uninstall_plugin,
 };
 use ip_ui::{Notice, PluginReplacement};
 
@@ -52,20 +52,20 @@ fn give_back(shared: &Shared) {
     shared.refresh();
 }
 
-/// The name of the folder an archive installs.
-fn folder_of(zip: &Path) -> Result<String, String> {
+/// The archive the user chose, opened once: what is judged is what gets installed.
+fn opened(zip: &Path) -> Result<OpenedArchive<BufReader<File>>, String> {
     let file = File::open(zip).map_err(|error| error.to_string())?;
     let stem = zip.file_stem().and_then(|stem| stem.to_str());
-    let plan = inspect_archive(BufReader::new(file), stem, Limits::default());
-    plan.map(|plan| plan.folder_name)
-        .map_err(|error| error.to_string())
+    OpenedArchive::new(BufReader::new(file), stem).map_err(|error| error.to_string())
 }
 
 fn imported(shared: &Shared, zip: &Path) -> Result<Installed, String> {
-    let name = folder_of(zip)?;
+    let archive = opened(zip)?;
+    let name = archive.folder_name().to_owned();
     shared.places.may_write(&[&name])?;
     take(shared, &added(shared, &[&name]))?;
-    install_zip(&shared.places.external, zip).map_err(|error| error.to_string())
+    let done = archive.install(&shared.places.external, &name);
+    done.map_err(|error| error.to_string())
 }
 
 /// Installs the archive the user chose.

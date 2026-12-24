@@ -71,6 +71,7 @@ pub fn folders(scratch: &Scratch) -> AppFolders {
     AppFolders {
         logs: data.join("logs"),
         plugins: data.join("plugins"),
+        host_data: data.clone(),
         data,
         original: scratch.path().join("original"),
         program: built_programs(),

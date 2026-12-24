@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use ip_plugins::{Fetch, HostLauncher, HttpFetch, ImageOpener, Timings};
 
-/// Judges the folder of the added plugins of an elevated program, whose hosts run with
-/// its rights (`PIANO.md`, the elevated program).
+/// Judges the folders of the added plugins and of the hosts of an elevated program,
+/// whose hosts run with its rights (`PIANO.md`, the elevated program).
 pub trait Guard: fmt::Debug + Send + Sync {
     /// Creates the folder, if it is not there, with permissions of its own, and judges it
     /// with all it holds.
@@ -51,7 +51,7 @@ pub trait PluginSystem: fmt::Debug + Send + Sync {
         Arc::new(HttpFetch::new())
     }
 
-    /// Judges the folder of the added plugins where the program is elevated.
+    /// Judges those folders where the program is elevated.
     fn guard(&self) -> Arc<dyn Guard> {
         Arc::new(Protected)
     }

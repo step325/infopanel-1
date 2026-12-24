@@ -64,32 +64,6 @@ fn an_added_plugin_that_others_can_write_is_not_loaded() {
     assert!(logged(&wiring.folders.logs).contains("InfoPanel.Loose.dll is not loaded"));
 }
 
-/// The hosts write in the data folder with the rights of the program: a file left there
-/// that is also somewhere else keeps every host from starting.
-#[test]
-fn a_file_with_another_name_where_the_hosts_write_keeps_them_from_starting() {
-    let _turn = alone();
-    let scratch = Scratch::new();
-    let system = FakeSystem::new();
-    let mut wiring = program(&scratch, &system, &["InfoPanel.StopWatch"]);
-    protect(&scratch, &mut wiring);
-    let logs = scratch.path().join("data/InfoPanel/logs");
-    fs::create_dir_all(&logs).unwrap();
-    let elsewhere = scratch.path().join("elsewhere");
-    fs::write(&elsewhere, b"kept").unwrap();
-    fs::hard_link(&elsewhere, logs.join("plugin.log")).unwrap();
-    play(&wiring, |window, _| {
-        until(window, "refused", |state| {
-            card(state, "InfoPanel.StopWatch")
-                .is_some_and(|card| matches!(card.state, HostState::Failed { .. }))
-        });
-        let why = failed(window, "InfoPanel.StopWatch");
-        assert!(why.contains("another name elsewhere"), "{why}");
-    });
-    assert_eq!(said(&system.said, "InfoPanel.StopWatch"), [""; 0]);
-    assert_eq!(fs::read(&elsewhere).unwrap(), b"kept");
-}
-
 /// Switches off the one added plugin and removes it, confirming.
 fn remove(window: &mut Window, name: &str) {
     window.get_by_label("Enabled").click();

@@ -4,8 +4,8 @@
 //! The plugins the user adds are run by their hosts with the rights of the program. On
 //! Windows, where it is elevated, they are kept where only administrators write, made
 //! and judged by [`crate::ensure_protected_folder`] and
-//! [`crate::check_protected_tree`]. Those of the C# program are not taken from there:
-//! the user adds them again.
+//! [`crate::check_protected_tree`], and so is the folder the hosts write in. Those of
+//! the C# program are not taken from there: the user adds them again.
 
 use std::env;
 use std::ffi::OsString;
@@ -31,6 +31,10 @@ pub struct AppFolders {
     /// Plugins added by the user: on Windows `<ProgramData>\infopanel-rs\plugins`,
     /// outside the data folder.
     pub plugins: PathBuf,
+    /// Where the plugin hosts keep the settings and the logs of the plugins: on Windows
+    /// `<ProgramData>\infopanel-rs\hosts`, protected as `plugins`; elsewhere the data
+    /// folder.
+    pub host_data: PathBuf,
     /// Folder of the executable, with the helpers and the bundled plugins.
     pub program: PathBuf,
     /// Whether `plugins` is the protected folder of an elevated program, which the data
@@ -97,14 +101,16 @@ impl AppFolders {
         } = Folders::find(platform, &variable)?;
         let asked = data.is_some();
         let data = data.unwrap_or(usual);
-        let plugins = match platform {
-            Platform::Windows => variable("ProgramData")
-                .map(PathBuf::from)
-                .filter(|path| path.has_root())
-                .ok_or(PlatformError::NoProgramData)?
-                .join("infopanel-rs")
-                .join("plugins"),
-            Platform::Linux => data.join("plugins"),
+        let (plugins, host_data) = match platform {
+            Platform::Windows => {
+                let shared = variable("ProgramData")
+                    .map(PathBuf::from)
+                    .filter(|path| path.has_root())
+                    .ok_or(PlatformError::NoProgramData)?
+                    .join("infopanel-rs");
+                (shared.join("plugins"), shared.join("hosts"))
+            }
+            Platform::Linux => (data.join("plugins"), data.clone()),
         };
         let program = executable
             .parent()
@@ -113,6 +119,7 @@ impl AppFolders {
         let mut folders = Self {
             logs: data.join("logs"),
             plugins,
+            host_data,
             data,
             original,
             program: program.to_path_buf(),

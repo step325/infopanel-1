@@ -29,6 +29,9 @@ pub enum InstallError {
     /// Too many entries or too many bytes.
     #[error("the archive is too large")]
     TooLarge,
+    /// It would install a folder other than the one judged fit to be written in.
+    #[error("the archive installs {0}, not the folder that was checked")]
+    OtherFolder(String),
     /// A bundled plugin cannot be removed.
     #[error("a bundled plugin cannot be removed")]
     Bundled,

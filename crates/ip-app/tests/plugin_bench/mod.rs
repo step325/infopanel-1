@@ -48,6 +48,7 @@ pub fn program(scratch: &Scratch, system: &FakeSystem, bundled: &[&str]) -> Wiri
 pub fn protect(scratch: &Scratch, wiring: &mut Wiring) -> PathBuf {
     let external = scratch.path().join("ProgramData/infopanel-rs/plugins");
     wiring.folders.plugins = external.clone();
+    wiring.folders.host_data = external.with_file_name("hosts");
     wiring.folders.protected_plugins = true;
     external
 }

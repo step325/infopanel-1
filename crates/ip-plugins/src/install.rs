@@ -20,7 +20,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-pub use apply::{Installed, install_archive, install_pending_zips, install_zip};
+pub use apply::{Installed, OpenedArchive, install_archive, install_pending_zips, install_zip};
 pub use error::InstallError;
 pub use plan::{ArchivePlan, HOST_RUNTIME, Limits, inspect_archive};
 pub use remove::{recover_installs, uninstall_plugin};

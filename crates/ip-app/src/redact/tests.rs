@@ -1,0 +1,110 @@
+//! What is hidden of the addresses, and what stays.
+
+use ip_render::ImageLoadError;
+
+use super::{picture_not_loaded, words};
+
+fn told(source: &str, reason: &str) -> String {
+    picture_not_loaded(&ImageLoadError {
+        source: source.to_owned(),
+        reason: reason.to_owned(),
+    })
+}
+
+fn written(source: &str) -> String {
+    let line = told(source, "why");
+    let line = line.strip_prefix("picture not loaded: ");
+    line.and_then(|l| l.strip_suffix(": why"))
+        .unwrap_or_default()
+        .to_owned()
+}
+
+#[test]
+fn an_address_loses_its_user_its_query_and_its_fragment() {
+    for (source, expected) in [
+        ("http://u:pw@cam/a.png?token=abc", "http://cam/a.png?***"),
+        ("HTTPS://u@cam:81/a.png#key", "HTTPS://cam:81/a.png#***"),
+        ("http://cam?token=a@b", "http://cam?***"),
+        ("rtsp://u:p@ss@10.0.0.2/live", "rtsp://10.0.0.2/live"),
+        ("http://[::1]:80/a@2x.png", "http://***"),
+        ("http://[::1]/a@2x.png", "http://[::1]/a@2x.png"),
+        ("http://cam/a@2x.png", "http://cam/a@2x.png"),
+        // Written without a scheme, as only a file edited by hand can have it.
+        ("u:pw@cam/a.png", "cam/a.png"),
+        ("cam/a.png?token=abc", "cam/a.png?***"),
+    ] {
+        assert_eq!(written(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_password_that_was_not_escaped_is_not_written_in_part() {
+    for source in [
+        "http://admin:pa#ss@cam/a.png",
+        "http://admin:pa?ss@cam/a.png",
+        "http://admin:12/34@cam/a.png",
+        "http://admin:p@ss/w@cam/a.png",
+    ] {
+        assert_eq!(written(source), "http://***", "{source}");
+    }
+}
+
+#[test]
+fn every_address_of_a_message_loses_its_secrets() {
+    for (message, expected) in [
+        // Several in one word.
+        ("http://a/x,http://u:pw@b/y", "http://a/x,http://b/y"),
+        (
+            "http://a/x?t=abc;rtsp://u:pw@b/y",
+            "http://a/x?***;rtsp://b/y",
+        ),
+        // Over lines and tabs, which stay.
+        (
+            "one\nhttp://u:pw@a/x\tat\r\nhttp://b/y?t=abc\n",
+            "one\nhttp://a/x\tat\r\nhttp://b/y?***\n",
+        ),
+        // Between quotes and brackets.
+        (
+            "bad uri \"http://u:pw@a/x?t=abc\".",
+            "bad uri \"http://a/x?***\".",
+        ),
+        (
+            "(http://u:pw@a), {https://k:s@b}",
+            "(http://a), {https://b}",
+        ),
+        ("[http://[::1]:80],", "[http://[::1]:80],"),
+        // No telling where the first ends: nothing of the word is written.
+        ("see http://h/http://u:pw@b", "see http://***"),
+        ("http://h?next=http://u:pw@b", "http://***"),
+        // Cut by a space in the password.
+        ("http://admin:pa ss@cam", "http://*** ss@cam"),
+    ] {
+        assert_eq!(words(message), expected, "{message:?}");
+    }
+}
+
+#[test]
+fn the_path_of_a_file_stays_whole() {
+    for path in [
+        r"C:\panel\pictures #1\me@home.png",
+        "D:/a?b.png",
+        "/home/me/cover#2.png",
+        r"\\server\share\a.png",
+        "..\\up.png",
+        "photo@2x.png",
+    ] {
+        assert_eq!(written(path), path);
+    }
+}
+
+#[test]
+fn what_went_wrong_does_not_repeat_the_secrets() {
+    let source = "http://u:pw@cam/a.png?token=abc";
+    let reason = format!("bad uri: {source} is missing host");
+    let line = told(source, &reason);
+    assert!(!line.contains("pw") && !line.contains("abc"), "{line}");
+    assert!(line.ends_with("is missing host"), "{line}");
+    // Another address, as of a redirection.
+    let line = told("http://cam/a.png", "to https://k:s3@cdn/b?sig=xyz failed");
+    assert!(line.ends_with("to https://cdn/b?*** failed"), "{line}");
+}

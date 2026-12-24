@@ -8,7 +8,7 @@ mod files_common;
 use std::io::Cursor;
 
 use files_common::{TempDir, data, zip_of};
-use ip_plugins::{install_archive, install_pending_zips, install_zip};
+use ip_plugins::{InstallError, OpenedArchive, install_archive, install_pending_zips, install_zip};
 
 const DLL: &str = "InfoPanel.A/InfoPanel.A.dll";
 
@@ -137,6 +137,14 @@ fn a_refused_or_failed_archive_leaves_the_installed_plugin_as_it_was() {
         assert_eq!(root.names("plugins"), ["InfoPanel.A"]);
     }
     assert!(!root.path().join("escaped").exists());
+    // Judged under another name than the one it installs: nothing is written.
+    let opened = OpenedArchive::new(zip_of(&[(DLL, "new")]), None).unwrap();
+    assert_eq!(opened.folder_name(), "InfoPanel.A");
+    let refused = opened.install(&external, "InfoPanel.B");
+    let other = matches!(refused, Err(InstallError::OtherFolder(_)));
+    assert!(other, "{refused:?}");
+    assert_eq!(root.read("plugins/InfoPanel.A/InfoPanel.A.dll"), "old");
+    assert_eq!(root.names("plugins"), ["InfoPanel.A"]);
 }
 
 #[test]

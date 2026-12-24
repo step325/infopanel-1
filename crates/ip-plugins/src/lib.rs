@@ -67,8 +67,8 @@ pub use image::{
 };
 pub use info::PluginInfo;
 pub use install::{
-    ArchivePlan, HOST_RUNTIME, InstallError, Installed, Limits, inspect_archive, install_archive,
-    install_pending_zips, install_zip, recover_installs, uninstall_plugin,
+    ArchivePlan, HOST_RUNTIME, InstallError, Installed, Limits, OpenedArchive, inspect_archive,
+    install_archive, install_pending_zips, install_zip, recover_installs, uninstall_plugin,
 };
 pub use ip_sensors::libre::DOTNET_FOLDER;
 pub use notification::Notification;

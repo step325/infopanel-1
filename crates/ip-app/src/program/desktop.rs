@@ -12,6 +12,9 @@ use super::online::Answer;
 /// What is said of a choice on a server or on a device.
 const NOT_LOCAL: &str = "Only files and folders of this computer can be chosen.";
 
+/// What is said of a file, named by a plugin, on a server or on a device.
+const NOT_OPENED: &str = "A file on a server or a device is not opened.";
+
 /// The choices of the user: the windows of Windows, none elsewhere; the tests answer in
 /// their place.
 pub(super) trait Dialogs {
@@ -74,6 +77,15 @@ impl Program {
             self.reply().send(refused);
         }
         chosen
+    }
+
+    /// Opens a file that something else than the program names, as a plugin does.
+    pub(super) fn open_named(&mut self, path: &Path) {
+        if !local(path) {
+            let refused = Answer::Failed("Not opened", NOT_OPENED.to_owned());
+            return self.reply().send(refused);
+        }
+        self.open_target(path.to_string_lossy().into_owned());
     }
 
     /// Opens a folder, a file or an address. The system may be slow to answer.
