@@ -18,6 +18,7 @@ Pausa del 24/12/2026 (01:25-02:05 circa, ordine del titolare) terminata: corsie 
 | 2 | `.worktrees/pannelli` | `rust-pannelli` | fase 5: `ip-frame`, `ip-transport`, `ip-panels` | in corso (workflow `wf_a9a10747-6df`); fatti fotogrammi, trasporti, Beada, Turing USB, Lian Li, Turing seriale |
 | 3 | `.worktrees/sensori` | `rust-sensori` | fasi 4 e 6: `ip-sensors`, `ip-plugins`, progetti `dotnet/` | in corso (workflow `wf_54a2ba17-b9f`); fatti HWiNFO, LibreHardwareMonitor nei due modi, protocollo dei plugin |
 | 4 | radice del repo | `rust` | fasi 2 e 3: `ip-eval`, `ip-render`, `ip-platform`, `ip-overlay`, `ip-app` | in corso dal 24/12 (workflow `wf_45036b44-13e`, parametri in `corsie/disegno-app.json`) |
+| 5 | `.worktrees/indipendenti` | `rust-indipendenti` | parti delle fasi 7, 8, 9 che non dipendono dal disegno: `ip-editor`, `ip-web`, `ip-video` | in corso dal 24/12 (workflow `wf_6f170e40-a31`, parametri in `corsie/logica-indipendente.json`) |
 
 Unioni parziali: il 24/12 i rami `rust-pannelli` e `rust-sensori` sono stati uniti in `rust` allo stato in cui erano (commit `f64d934` e `04fafb3`), perché la corsia 4 ha bisogno di `ip-frame` e `ip-sensors`. Gli otto crate risultano verdi sul ramo unito. `ip-panels` e `ip-plugins` sono quindi in `rust` in forma parziale e non ancora del tutto revisionata. Alla fine delle corsie 2 e 3 i rami vanno uniti di nuovo: farlo tra un compito e l'altro della corsia 4, mai mentre un suo agente sta compilando.
 
@@ -45,6 +46,7 @@ I valori attesi dei test vengono, dove possibile, da un «oracolo»: un piccolo 
 |---|---|---|
 | `ip-frame` (5.1) | il codificatore JPEG in Rust puro scrive un'intestazione diversa dall'originale e file più grandi | i pannelli usano il codificatore di Skia; quello in Rust resta per test e ripiego |
 | `ip-sensors` (4.3, 4.4) | lettura di un'istanza esterna: pagina senza identificativi data per «connessa» con zero sensori | corretto con un agente dedicato (`160313a`) e verificato a mano |
+| `ip-panels` (5.3, 5.4, 5.5) | Turing seriale: il registro dei byte «dovuti» mandava zeri di riempimento a un pannello ricollegato | meccanismo tolto per decisione dell'orchestratore (in `PIANO.md`): un messaggio tagliato chiude la sessione, nessun riallineamento tra sessioni, tetto di 30 s allo stop. Commit `4844547`, `a22bb99`, `bdc2cec`, `6af7dc8` su `rust-pannelli`; revisione Opus in due passate, superata; runner rieseguito a mano (149 test, 0 falliti) |
 
 ## Kit di prova per l'amico
 
@@ -58,3 +60,7 @@ I valori attesi dei test vengono, dove possibile, da un «oracolo»: un piccolo 
 - PNG dei suoi profili dal server web del programma originale.
 
 Nessuna di queste blocca le fasi in corso.
+
+## DLL di Visual C++ nel pacchetto
+
+Verificato il 24/12/2026: il runtime C non si può collegare staticamente. `skia-bindings` 0.159.0 con `+crt-static` cerca un pacchetto di binari «static» che per `x86_64-pc-windows-msvc` non è pubblicato (404; l'elenco delle release di `rust-skia/skia-binaries` non ne contiene nessuno per Windows), e compilare Skia è escluso. Le DLL che l'eseguibile importa vanno quindi nello zip, prese solo dal pacchetto ufficiale Microsoft Visual C++ Redistributable; in alternativa l'amico installa quel pacchetto. La scelta per una release pubblica (DLL accanto all'eseguibile o solo il rimando a Microsoft) resta al titolare.

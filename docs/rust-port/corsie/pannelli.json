@@ -1,119 +1,120 @@
 {
- "radice": "/home/step325/Projects/infopanelrust/.worktrees/pannelli",
- "corsia": "pannelli USB (fase 5)",
- "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito).",
- "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Non esiste hardware per provare: ogni comando e ogni pacchetto ha un test sui byte, con valori attesi presi dall'oracolo (la funzione C# originale eseguita davvero).\n- I difetti del C# elencati nei documenti come «da non copiare» si correggono: sequenza di uscita attesa prima di chiudere, ripartenza dopo un errore, limite rigido alla dimensione del JPEG, scadenza su ogni lettura e scrittura, arresto con limite di tempo.\n- Dove Windows e port Linux divergono sul protocollo si segue Windows, e la variante Linux resta selezionabile se il documento la descrive come provata su hardware vero.\n- I crate di questa corsia (ip-frame, ip-transport, ip-panels) NON dipendono da ip-model, ip-dotnet o ip-store, che un'altra corsia sta scrivendo: i driver ricevono la loro configurazione in strutture proprie.\n- I driver ricevono un fotogramma (ip-frame) e parlano con un trasporto astratto (ip-transport): nessun driver apre direttamente USB o porte seriali, così tutto si prova con trasporti finti.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente (campi presi dal workspace, [lints] workspace = true).",
- "compiti": [
-  {
-   "id": "5.1",
-   "crate": "ip-frame",
-   "effort": "high",
-   "titolo": "Fotogramma in memoria, conversioni di pixel e codifica JPEG con limite di dimensione",
-   "fonti": "docs/rust-port/analisi/12-ecosistema-rust.md §3.4 e §6.1; docs/rust-port/analisi/05-pannelli-beada-turing.md §3.2 (RGB565), §3.12; 06-pannelli-thermalright-thermaltake.md §3.12 (preparazione dell'immagine, limiti JPEG, qualità che scende); 07-pannelli-jonsbo-lianli-jl-vmax.md §3.3 (BGR888 e UYVY per MS9132) e §3.11; docs/rust-port/analisi/03-disegno.md dove parla dei formati dei pixel in uscita.",
-   "cosa": "Crea il crate ip-frame, senza dipendenze pesanti: (a) tipo Frame con larghezza, altezza, formato dei pixel dichiarato e buffer, e una versione numerata per sapere se è cambiato; (b) conversioni usate dai pannelli: RGB565 nei due ordini di byte, BGR888, RGB888, UYVY, con e senza alfa premoltiplicato come le fa il C#; (c) rotazione di 0, 90, 180, 270 gradi e luminosità software come nel C#; (d) ritaglio in tessere e confronto tra due fotogrammi per trovare le zone cambiate; (e) trait JpegEncoder con qualità e sottocampionamento, una funzione che codifica restando sotto un limite di byte abbassando la qualità come fa il C# ma con limite rigido (errore esplicito se non ci si riesce), e un'implementazione in Rust puro (valuta il crate jpeg-encoder con context7 e cargo audit). Valori attesi delle conversioni dall'oracolo."
-  },
-  {
-   "id": "5.2",
-   "crate": "ip-transport",
-   "effort": "high",
-   "titolo": "Trasporti astratti e trasporti finti per i test",
-   "fonti": "docs/rust-port/analisi/12-ecosistema-rust.md §3.6; 05-pannelli-beada-turing.md §3.2, §3.5, §3.10; 06-pannelli-thermalright-thermaltake.md §3.3, §3.4, §3.11; 07-pannelli-jonsbo-lianli-jl-vmax.md §3.1, §3.8. Guarda quali operazioni i driver C# chiedono davvero a WinUSB, HidSharp, SerialPort e SCSI.",
-   "cosa": "Crea il crate ip-transport con SOLO astrazioni e versioni finte (i collegamenti veri a USB arrivano in un compito successivo): trait per USB bulk (scrittura e lettura su endpoint, trasferimenti di controllo, pacchetto di lunghezza zero), HID (rapporti in uscita, in ingresso e feature, con la questione del byte del numero di rapporto resa esplicita nel tipo), seriale (velocità, DTR/RTS, svuotamento), SCSI pass-through (comando, direzione, dati); ogni operazione ha una scadenza obbligatoria. Tipi per identità del dispositivo (VID, PID, numero di serie, percorso, posizione) e per l'elenco dei dispositivi. Versioni finte: registrano tutto ciò che viene scritto, rispondono con letture preparate, simulano errori, scadenze e scollegamento. Un orologio astratto per provare attese e ritardi senza dormire davvero."
-  },
-  {
-   "id": "5.3",
-   "crate": "ip-panels",
-   "effort": "high",
-   "titolo": "Interfaccia comune dei pannelli, ciclo di vita e BeadaPanel",
-   "fonti": "docs/rust-port/analisi/07-pannelli-jonsbo-lianli-jl-vmax.md §3.1 (struttura comune), §3.7, §3.12; 05-pannelli-beada-turing.md §3.1, §3.2, §3.10, §3.11, §3.12 e la sezione 9. C#: InfoPanel/BeadaPanel/, InfoPanel/Services/BeadaPanel*.cs, BackgroundTask.cs.",
-   "cosa": "Crea il crate ip-panels (dipende da ip-frame e ip-transport): (a) trait comune dei driver: riconoscimento, apertura con handshake, invio di un fotogramma, luminosità, rotazione, chiusura con sequenza di uscita; descrizione del modello (risoluzione, formato, limiti); (b) ciclo di vita unico per tutte le famiglie, provabile con l'orologio finto: cadenza dei fotogrammi, salto dei fotogrammi uguali dove il pannello lo permette, riconnessione dopo errore con attese crescenti, ripartenza se il disegno fallisce, arresto con limite di tempo; (c) famiglia BeadaPanel completa: tabella dei modelli, messaggi PanelLink e StatusLink con le somme di controllo, canali separati per comandi e immagini, svuotamento iniziale, sequenza di uscita. Una feature Cargo per famiglia."
-  },
-  {
-   "id": "5.4",
-   "crate": "ip-panels",
-   "effort": "high",
-   "titolo": "Turing USB e Lian Li: comandi cifrati DES-CBC e immagini JPEG",
-   "fonti": "docs/rust-port/analisi/05-pannelli-beada-turing.md §3.3, §3.4 (con i 17 vettori), sezione 9; 07-pannelli-jonsbo-lianli-jl-vmax.md §3.6, §3.7, §3.12. C#: InfoPanel/TuringPanel/TuringDevice.cs, InfoPanel/Services/TuringPanelUsbDeviceTask.cs, InfoPanel/LianLiPanel/, InfoPanel/Services/LianLiPanel*.cs.",
-   "cosa": "Aggiungi a ip-panels le famiglie Turing USB (VID 1cbe) e Lian Li, che condividono il meccanismo: intestazione dei comandi cifrata con DES-CBC (crate des e cbc: verifica con context7 e audit), riempimento come nel C#, comando e immagine nello stesso trasferimento dove il pannello lo richiede, limite di 512.000 byte per Lian Li senza riavvii continui, luminosità, rotazione, sequenza di avvio e di uscita, tabella dei modelli. Scrivi il nucleo comune una volta sola. La gestione della memoria dei Turing (video, file) è rimandata: non farla. Tutti i blocchi cifrati attesi vengono dall'oracolo che esegue il C# originale."
-  },
-  {
-   "id": "5.5",
-   "crate": "ip-panels",
-   "effort": "high",
-   "titolo": "Turing seriale: revisioni A, C ed E",
-   "fonti": "docs/rust-port/analisi/05-pannelli-beada-turing.md §3.5, §3.6, §3.7, §3.8, §3.9, sezione 9. Sorgente della libreria: /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux/src/TuringSmartScreenLib (attenzione: diverge dalla DLL Windows nei punti elencati al §3.8; segui Windows). C#: InfoPanel/Services/TuringPanelSerialTask.cs.",
-   "cosa": "Aggiungi a ip-panels il driver seriale Turing per le revisioni A (3,5\"), C (5\") ed E (8,8\" Rev 1.0 e 2,1\"): parametri della porta, saluto iniziale e riconoscimento della revisione, comandi, invio a blocchi o a tessere con solo le zone cambiate, luminosità, orientamento, attese e scadenze come nella DLL Windows, con le differenze dal sorgente Linux rese esplicite come opzioni. La revisione B (XuanFang) è rimandata: non farla."
-  },
-  {
-   "id": "5.6",
-   "crate": "ip-panels",
-   "effort": "high",
-   "titolo": "Thermalright parte 1: ChiZhu e Trofeo su HID con passaggio al bulk",
-   "fonti": "docs/rust-port/analisi/06-pannelli-thermalright-thermaltake.md §3.1, §3.2, §3.3, §3.4, §3.5, §3.6, §3.7, §3.12, §3.13, §3.14, sezione 9. C#: InfoPanel/ThermalrightPanel/, InfoPanel/Services/ThermalrightPanelDeviceTask.cs (2058 righe: leggi le parti di questi protocolli per intero).",
-   "cosa": "Aggiungi a ip-panels la famiglia Thermalright, prima parte: tabella completa dei modelli (tutti e 69, con risoluzione e protocollo), riconoscimento del modello dalla risposta all'init, protocollo ChiZhu (87AD:70DB), protocollo Trofeo su HID (0416:5302) con frammentazione dei rapporti, il byte del numero di rapporto trattato in modo esplicito, limite rigido di 400.000 byte al fotogramma, passaggio dal canale HID al bulk, chiusura che completa il fotogramma in corso. Con due pannelli uguali collegati ognuno deve essere distinguibile."
-  },
-  {
-   "id": "5.7",
-   "crate": "ip-panels",
-   "effort": "high",
-   "titolo": "Thermalright parte 2 (LY, LY1, Ali, SCSI) e Thermaltake",
-   "fonti": "docs/rust-port/analisi/06-pannelli-thermalright-thermaltake.md §3.8, §3.9, §3.10, §3.11, §3.12, §3.15, §3.16, sezione 9 e i rischi sul SCSI. C#: InfoPanel/Services/ThermalrightPanelDeviceTask.cs per questi protocolli, InfoPanel/ThermaltakePanel/, InfoPanel/Services/ThermaltakePanel*.cs.",
-   "cosa": "Completa in ip-panels la famiglia Thermalright con i protocolli TrofeoBulk LY (0416:5408) e LY1 (0416:5409) con limite di 230.000 byte, Ali (0416:5406, che il C# non trova mai: qui la ricerca deve trovarlo) e SCSI pass-through (comandi, CRC con il valore noto di controllo, e il dubbio sui comandi da 20 byte scritto chiaramente nel codice e nel resoconto). Aggiungi la famiglia Thermaltake/ASRock a comandi testuali. Maschera dei Vision 360: riproduci il C# e segna il dubbio sulla rotazione."
-  },
-  {
-   "id": "5.8",
-   "crate": "ip-panels",
-   "effort": "high",
-   "titolo": "MS9132 (Jonsbo DS339, VMAX) e pannelli seriali JPEG (Jonsbo DS916, Jungle Leopard)",
-   "fonti": "docs/rust-port/analisi/07-pannelli-jonsbo-lianli-jl-vmax.md §3.2, §3.3, §3.4, §3.5, §3.8, §3.11, §3.12, sezione 9; JL-PROTOCOL.md alla radice (attenzione: la somma del segnale di vita lì è sbagliata, vale il codice). C#: InfoPanel/JonsboPanel/, InfoPanel/VmaxPanel/, InfoPanel/JlPanel/ e i relativi InfoPanel/Services/*PanelDeviceTask.cs.",
-   "cosa": "Aggiungi a ip-panels: (a) un motore unico MS9132 per Jonsbo DS339 e VMAX 4.6\", con le sequenze scritte come tabelle di dati, lettura e analisi dell'EDID corretta (1600 non deve diventare 576), scelta della risoluzione, formato BGR888 come Windows e UYVY selezionabile, accensione del video dopo due fotogrammi con le attese del documento, cadenza di invio, distinzione dei due pannelli tramite EDID; (b) i pannelli seriali che ricevono JPEG: Jonsbo DS916 e Jungle Leopard/Hongtai, con intestazioni, segnale di vita, luminosità, limite di dimensione, PID compatibili elencati come opzione. Chiudi con un elenco, nel resoconto, di ogni famiglia e di ciò che resta da provare solo su hardware."
-  },
-  {
-   "id": "5.9",
-   "crate": "ip-transport",
-   "effort": "high",
-   "titolo": "Trasporti veri: USB, HID, seriale e SCSI su Windows e Linux",
-   "fonti": "docs/rust-port/analisi/12-ecosistema-rust.md §3.0, §3.6, §6.5 e i rischi su nusb e hidapi; 05-pannelli-beada-turing.md §3.10 e i rischi su DeviceId e DeviceLocation; 06-pannelli-thermalright-thermaltake.md §3.3, §3.4, §3.11; 07-pannelli-jonsbo-lianli-jl-vmax.md §3.8.",
-   "cosa": "Aggiungi a ip-transport le implementazioni vere dei trait, ciascuna dietro una feature Cargo: USB bulk con nusb, HID con hidapi (backend nativo di Windows e di Linux), seriale con serialport, SCSI pass-through su Windows con DeviceIoControl e su Linux con SG_IO. Solo per il modulo SCSI e per le chiamate dirette al sistema è autorizzato unsafe, limitato a quel modulo, con un commento SAFETY per ogni blocco e il divieto del workspace rilassato solo lì. Aggiungi l'elenco dei dispositivi collegati con VID, PID, numero di serie, percorso e, su Windows, le stringhe che il C# salva nelle impostazioni (identificativo PnP e posizione). Versioni e API controllate con context7. Queste parti non si possono provare qui: il controllo è che compilino per Linux e per Windows («cargo xwin check -p ip-transport --target x86_64-pc-windows-msvc --all-features -j 4») oltre ai test delle parti pure. Elenca nel resoconto ciò che va provato sul PC Windows."
-  }
- ],
- "gruppi": [
-  {
-   "crate": "ip-frame",
-   "ids": [
-    "5.1"
-   ]
-  },
-  {
-   "crate": "ip-transport",
-   "ids": [
-    "5.2"
-   ]
-  },
-  {
-   "crate": "ip-panels",
-   "ids": [
-    "5.3",
-    "5.4",
-    "5.5"
-   ]
-  },
-  {
-   "crate": "ip-panels",
-   "ids": [
-    "5.6",
-    "5.7",
-    "5.8"
-   ]
-  },
-  {
-   "crate": "ip-transport",
-   "ids": [
-    "5.9"
-   ]
-  }
- ],
- "accettati": [
-  "ip-frame:5.1"
- ]
+  "radice": "/home/step325/Projects/infopanelrust/.worktrees/pannelli",
+  "corsia": "pannelli USB (fase 5)",
+  "riferimenti": "Il port Linux C# di riferimento è in /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux (sola lettura; con rg passa il percorso in modo esplicito).",
+  "regole_extra": "\nDECISIONI GIÀ PRESE PER QUESTA CORSIA\n- Non esiste hardware per provare: ogni comando e ogni pacchetto ha un test sui byte, con valori attesi presi dall'oracolo (la funzione C# originale eseguita davvero).\n- I difetti del C# elencati nei documenti come «da non copiare» si correggono: sequenza di uscita attesa prima di chiudere, ripartenza dopo un errore, limite rigido alla dimensione del JPEG, scadenza su ogni lettura e scrittura, arresto con limite di tempo.\n- Dove Windows e port Linux divergono sul protocollo si segue Windows, e la variante Linux resta selezionabile se il documento la descrive come provata su hardware vero.\n- I crate di questa corsia (ip-frame, ip-transport, ip-panels) NON dipendono da ip-model, ip-dotnet o ip-store, che un'altra corsia sta scrivendo: i driver ricevono la loro configurazione in strutture proprie.\n- I driver ricevono un fotogramma (ip-frame) e parlano con un trasporto astratto (ip-transport): nessun driver apre direttamente USB o porte seriali, così tutto si prova con trasporti finti.\n- Crate nuovi: creali in crates/<nome>/ copiando la forma del Cargo.toml di un crate esistente (campi presi dal workspace, [lints] workspace = true).",
+  "compiti": [
+    {
+      "id": "5.1",
+      "crate": "ip-frame",
+      "effort": "high",
+      "titolo": "Fotogramma in memoria, conversioni di pixel e codifica JPEG con limite di dimensione",
+      "fonti": "docs/rust-port/analisi/12-ecosistema-rust.md §3.4 e §6.1; docs/rust-port/analisi/05-pannelli-beada-turing.md §3.2 (RGB565), §3.12; 06-pannelli-thermalright-thermaltake.md §3.12 (preparazione dell'immagine, limiti JPEG, qualità che scende); 07-pannelli-jonsbo-lianli-jl-vmax.md §3.3 (BGR888 e UYVY per MS9132) e §3.11; docs/rust-port/analisi/03-disegno.md dove parla dei formati dei pixel in uscita.",
+      "cosa": "Crea il crate ip-frame, senza dipendenze pesanti: (a) tipo Frame con larghezza, altezza, formato dei pixel dichiarato e buffer, e una versione numerata per sapere se è cambiato; (b) conversioni usate dai pannelli: RGB565 nei due ordini di byte, BGR888, RGB888, UYVY, con e senza alfa premoltiplicato come le fa il C#; (c) rotazione di 0, 90, 180, 270 gradi e luminosità software come nel C#; (d) ritaglio in tessere e confronto tra due fotogrammi per trovare le zone cambiate; (e) trait JpegEncoder con qualità e sottocampionamento, una funzione che codifica restando sotto un limite di byte abbassando la qualità come fa il C# ma con limite rigido (errore esplicito se non ci si riesce), e un'implementazione in Rust puro (valuta il crate jpeg-encoder con context7 e cargo audit). Valori attesi delle conversioni dall'oracolo."
+    },
+    {
+      "id": "5.2",
+      "crate": "ip-transport",
+      "effort": "high",
+      "titolo": "Trasporti astratti e trasporti finti per i test",
+      "fonti": "docs/rust-port/analisi/12-ecosistema-rust.md §3.6; 05-pannelli-beada-turing.md §3.2, §3.5, §3.10; 06-pannelli-thermalright-thermaltake.md §3.3, §3.4, §3.11; 07-pannelli-jonsbo-lianli-jl-vmax.md §3.1, §3.8. Guarda quali operazioni i driver C# chiedono davvero a WinUSB, HidSharp, SerialPort e SCSI.",
+      "cosa": "Crea il crate ip-transport con SOLO astrazioni e versioni finte (i collegamenti veri a USB arrivano in un compito successivo): trait per USB bulk (scrittura e lettura su endpoint, trasferimenti di controllo, pacchetto di lunghezza zero), HID (rapporti in uscita, in ingresso e feature, con la questione del byte del numero di rapporto resa esplicita nel tipo), seriale (velocità, DTR/RTS, svuotamento), SCSI pass-through (comando, direzione, dati); ogni operazione ha una scadenza obbligatoria. Tipi per identità del dispositivo (VID, PID, numero di serie, percorso, posizione) e per l'elenco dei dispositivi. Versioni finte: registrano tutto ciò che viene scritto, rispondono con letture preparate, simulano errori, scadenze e scollegamento. Un orologio astratto per provare attese e ritardi senza dormire davvero."
+    },
+    {
+      "id": "5.3",
+      "crate": "ip-panels",
+      "effort": "high",
+      "titolo": "Interfaccia comune dei pannelli, ciclo di vita e BeadaPanel",
+      "fonti": "docs/rust-port/analisi/07-pannelli-jonsbo-lianli-jl-vmax.md §3.1 (struttura comune), §3.7, §3.12; 05-pannelli-beada-turing.md §3.1, §3.2, §3.10, §3.11, §3.12 e la sezione 9. C#: InfoPanel/BeadaPanel/, InfoPanel/Services/BeadaPanel*.cs, BackgroundTask.cs.",
+      "cosa": "Crea il crate ip-panels (dipende da ip-frame e ip-transport): (a) trait comune dei driver: riconoscimento, apertura con handshake, invio di un fotogramma, luminosità, rotazione, chiusura con sequenza di uscita; descrizione del modello (risoluzione, formato, limiti); (b) ciclo di vita unico per tutte le famiglie, provabile con l'orologio finto: cadenza dei fotogrammi, salto dei fotogrammi uguali dove il pannello lo permette, riconnessione dopo errore con attese crescenti, ripartenza se il disegno fallisce, arresto con limite di tempo; (c) famiglia BeadaPanel completa: tabella dei modelli, messaggi PanelLink e StatusLink con le somme di controllo, canali separati per comandi e immagini, svuotamento iniziale, sequenza di uscita. Una feature Cargo per famiglia."
+    },
+    {
+      "id": "5.4",
+      "crate": "ip-panels",
+      "effort": "high",
+      "titolo": "Turing USB e Lian Li: comandi cifrati DES-CBC e immagini JPEG",
+      "fonti": "docs/rust-port/analisi/05-pannelli-beada-turing.md §3.3, §3.4 (con i 17 vettori), sezione 9; 07-pannelli-jonsbo-lianli-jl-vmax.md §3.6, §3.7, §3.12. C#: InfoPanel/TuringPanel/TuringDevice.cs, InfoPanel/Services/TuringPanelUsbDeviceTask.cs, InfoPanel/LianLiPanel/, InfoPanel/Services/LianLiPanel*.cs.",
+      "cosa": "Aggiungi a ip-panels le famiglie Turing USB (VID 1cbe) e Lian Li, che condividono il meccanismo: intestazione dei comandi cifrata con DES-CBC (crate des e cbc: verifica con context7 e audit), riempimento come nel C#, comando e immagine nello stesso trasferimento dove il pannello lo richiede, limite di 512.000 byte per Lian Li senza riavvii continui, luminosità, rotazione, sequenza di avvio e di uscita, tabella dei modelli. Scrivi il nucleo comune una volta sola. La gestione della memoria dei Turing (video, file) è rimandata: non farla. Tutti i blocchi cifrati attesi vengono dall'oracolo che esegue il C# originale."
+    },
+    {
+      "id": "5.5",
+      "crate": "ip-panels",
+      "effort": "high",
+      "titolo": "Turing seriale: revisioni A, C ed E",
+      "fonti": "docs/rust-port/analisi/05-pannelli-beada-turing.md §3.5, §3.6, §3.7, §3.8, §3.9, sezione 9. Sorgente della libreria: /home/step325/Projects/infopanelrust/.reference/InfoPanel-linux/src/TuringSmartScreenLib (attenzione: diverge dalla DLL Windows nei punti elencati al §3.8; segui Windows). C#: InfoPanel/Services/TuringPanelSerialTask.cs.",
+      "cosa": "Aggiungi a ip-panels il driver seriale Turing per le revisioni A (3,5\"), C (5\") ed E (8,8\" Rev 1.0 e 2,1\"): parametri della porta, saluto iniziale e riconoscimento della revisione, comandi, invio a blocchi o a tessere con solo le zone cambiate, luminosità, orientamento, attese e scadenze come nella DLL Windows, con le differenze dal sorgente Linux rese esplicite come opzioni. La revisione B (XuanFang) è rimandata: non farla."
+    },
+    {
+      "id": "5.6",
+      "crate": "ip-panels",
+      "effort": "high",
+      "titolo": "Thermalright parte 1: ChiZhu e Trofeo su HID con passaggio al bulk",
+      "fonti": "docs/rust-port/analisi/06-pannelli-thermalright-thermaltake.md §3.1, §3.2, §3.3, §3.4, §3.5, §3.6, §3.7, §3.12, §3.13, §3.14, sezione 9. C#: InfoPanel/ThermalrightPanel/, InfoPanel/Services/ThermalrightPanelDeviceTask.cs (2058 righe: leggi le parti di questi protocolli per intero).",
+      "cosa": "Aggiungi a ip-panels la famiglia Thermalright, prima parte: tabella completa dei modelli (tutti e 69, con risoluzione e protocollo), riconoscimento del modello dalla risposta all'init, protocollo ChiZhu (87AD:70DB), protocollo Trofeo su HID (0416:5302) con frammentazione dei rapporti, il byte del numero di rapporto trattato in modo esplicito, limite rigido di 400.000 byte al fotogramma, passaggio dal canale HID al bulk, chiusura che completa il fotogramma in corso. Con due pannelli uguali collegati ognuno deve essere distinguibile. REGOLA SUI TRASFERIMENTI INTERROTTI (decisione dell'orchestratore del 24/12/2026 in docs/rust-port/PIANO.md, leggila): allo stop si finisce il messaggio in corso; se una scrittura fallisce o scade a metà di un messaggio la sessione finisce lì, non si scrive più nulla su quella connessione (nemmeno lo spegnimento) e si riporta PanelError::Unfinished o l'errore di trasporto; nessun registro tra una sessione e l'altra e nessun riempimento alla riapertura. Guarda crates/ip-panels/src/turing_serial/message.rs e riusa lo stesso schema invece di inventarne un altro."
+    },
+    {
+      "id": "5.7",
+      "crate": "ip-panels",
+      "effort": "high",
+      "titolo": "Thermalright parte 2 (LY, LY1, Ali, SCSI) e Thermaltake",
+      "fonti": "docs/rust-port/analisi/06-pannelli-thermalright-thermaltake.md §3.8, §3.9, §3.10, §3.11, §3.12, §3.15, §3.16, sezione 9 e i rischi sul SCSI. C#: InfoPanel/Services/ThermalrightPanelDeviceTask.cs per questi protocolli, InfoPanel/ThermaltakePanel/, InfoPanel/Services/ThermaltakePanel*.cs.",
+      "cosa": "Completa in ip-panels la famiglia Thermalright con i protocolli TrofeoBulk LY (0416:5408) e LY1 (0416:5409) con limite di 230.000 byte, Ali (0416:5406, che il C# non trova mai: qui la ricerca deve trovarlo) e SCSI pass-through (comandi, CRC con il valore noto di controllo, e il dubbio sui comandi da 20 byte scritto chiaramente nel codice e nel resoconto). Aggiungi la famiglia Thermaltake/ASRock a comandi testuali. Maschera dei Vision 360: riproduci il C# e segna il dubbio sulla rotazione. REGOLA SUI TRASFERIMENTI INTERROTTI (decisione dell'orchestratore del 24/12/2026 in docs/rust-port/PIANO.md, leggila): allo stop si finisce il messaggio in corso; se una scrittura fallisce o scade a metà di un messaggio la sessione finisce lì, non si scrive più nulla su quella connessione (nemmeno lo spegnimento) e si riporta PanelError::Unfinished o l'errore di trasporto; nessun registro tra una sessione e l'altra e nessun riempimento alla riapertura. Guarda crates/ip-panels/src/turing_serial/message.rs e riusa lo stesso schema invece di inventarne un altro."
+    },
+    {
+      "id": "5.8",
+      "crate": "ip-panels",
+      "effort": "high",
+      "titolo": "MS9132 (Jonsbo DS339, VMAX) e pannelli seriali JPEG (Jonsbo DS916, Jungle Leopard)",
+      "fonti": "docs/rust-port/analisi/07-pannelli-jonsbo-lianli-jl-vmax.md §3.2, §3.3, §3.4, §3.5, §3.8, §3.11, §3.12, sezione 9; JL-PROTOCOL.md alla radice (attenzione: la somma del segnale di vita lì è sbagliata, vale il codice). C#: InfoPanel/JonsboPanel/, InfoPanel/VmaxPanel/, InfoPanel/JlPanel/ e i relativi InfoPanel/Services/*PanelDeviceTask.cs.",
+      "cosa": "Aggiungi a ip-panels: (a) un motore unico MS9132 per Jonsbo DS339 e VMAX 4.6\", con le sequenze scritte come tabelle di dati, lettura e analisi dell'EDID corretta (1600 non deve diventare 576), scelta della risoluzione, formato BGR888 come Windows e UYVY selezionabile, accensione del video dopo due fotogrammi con le attese del documento, cadenza di invio, distinzione dei due pannelli tramite EDID; (b) i pannelli seriali che ricevono JPEG: Jonsbo DS916 e Jungle Leopard/Hongtai, con intestazioni, segnale di vita, luminosità, limite di dimensione, PID compatibili elencati come opzione. Chiudi con un elenco, nel resoconto, di ogni famiglia e di ciò che resta da provare solo su hardware. REGOLA SUI TRASFERIMENTI INTERROTTI (decisione dell'orchestratore del 24/12/2026 in docs/rust-port/PIANO.md, leggila): allo stop si finisce il messaggio in corso; se una scrittura fallisce o scade a metà di un messaggio la sessione finisce lì, non si scrive più nulla su quella connessione (nemmeno lo spegnimento) e si riporta PanelError::Unfinished o l'errore di trasporto; nessun registro tra una sessione e l'altra e nessun riempimento alla riapertura. Guarda crates/ip-panels/src/turing_serial/message.rs e riusa lo stesso schema invece di inventarne un altro."
+    },
+    {
+      "id": "5.9",
+      "crate": "ip-transport",
+      "effort": "high",
+      "titolo": "Trasporti veri: USB, HID, seriale e SCSI su Windows e Linux",
+      "fonti": "docs/rust-port/analisi/12-ecosistema-rust.md §3.0, §3.6, §6.5 e i rischi su nusb e hidapi; 05-pannelli-beada-turing.md §3.10 e i rischi su DeviceId e DeviceLocation; 06-pannelli-thermalright-thermaltake.md §3.3, §3.4, §3.11; 07-pannelli-jonsbo-lianli-jl-vmax.md §3.8.",
+      "cosa": "Aggiungi a ip-transport le implementazioni vere dei trait, ciascuna dietro una feature Cargo: USB bulk con nusb, HID con hidapi (backend nativo di Windows e di Linux), seriale con serialport, SCSI pass-through su Windows con DeviceIoControl e su Linux con SG_IO. Solo per il modulo SCSI e per le chiamate dirette al sistema è autorizzato unsafe, limitato a quel modulo, con un commento SAFETY per ogni blocco e il divieto del workspace rilassato solo lì. Aggiungi l'elenco dei dispositivi collegati con VID, PID, numero di serie, percorso e, su Windows, le stringhe che il C# salva nelle impostazioni (identificativo PnP e posizione). Versioni e API controllate con context7. Queste parti non si possono provare qui: il controllo è che compilino per Linux e per Windows («cargo xwin check -p ip-transport --target x86_64-pc-windows-msvc --all-features -j 4») oltre ai test delle parti pure. Elenca nel resoconto ciò che va provato sul PC Windows."
+    }
+  ],
+  "gruppi": [
+    {
+      "crate": "ip-frame",
+      "ids": [
+        "5.1"
+      ]
+    },
+    {
+      "crate": "ip-transport",
+      "ids": [
+        "5.2"
+      ]
+    },
+    {
+      "crate": "ip-panels",
+      "ids": [
+        "5.3",
+        "5.4",
+        "5.5"
+      ]
+    },
+    {
+      "crate": "ip-panels",
+      "ids": [
+        "5.6",
+        "5.7",
+        "5.8"
+      ]
+    },
+    {
+      "crate": "ip-transport",
+      "ids": [
+        "5.9"
+      ]
+    }
+  ],
+  "accettati": [
+    "ip-frame:5.1",
+    "ip-panels:5.3,5.4,5.5"
+  ]
 }
