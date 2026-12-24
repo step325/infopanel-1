@@ -15,9 +15,9 @@ Pausa del 24/12/2026 (01:25-02:05 circa, ordine del titolare) terminata: corsie 
 | Corsia | Copia di lavoro | Ramo | Contenuto | Stato al 24/12 |
 |---|---|---|---|---|
 | 1 | radice del repo | `rust` | fase 1: `ip-dotnet`, `ip-model`, `ip-store` | **chiusa**, verificata dall'orchestratore, pushata (esito in `PIANO.md`) |
-| 2 | `.worktrees/pannelli` | `rust-pannelli` | fase 5: `ip-frame`, `ip-transport`, `ip-panels` | in corso; fatti fotogrammi, trasporti, Beada, Turing USB, Lian Li, Turing seriale |
-| 3 | `.worktrees/sensori` | `rust-sensori` | fasi 4 e 6: `ip-sensors`, `ip-plugins`, progetti `dotnet/` | in corso; fatti HWiNFO, LibreHardwareMonitor nei due modi, protocollo dei plugin |
-| 4 | radice del repo | `rust` | fasi 2 e 3: `ip-eval`, `ip-render`, `ip-platform`, `ip-overlay`, `ip-app` | lanciata dopo la chiusura della fase 1 |
+| 2 | `.worktrees/pannelli` | `rust-pannelli` | fase 5: `ip-frame`, `ip-transport`, `ip-panels` | in corso (workflow `wf_a9a10747-6df`); fatti fotogrammi, trasporti, Beada, Turing USB, Lian Li, Turing seriale |
+| 3 | `.worktrees/sensori` | `rust-sensori` | fasi 4 e 6: `ip-sensors`, `ip-plugins`, progetti `dotnet/` | in corso (workflow `wf_54a2ba17-b9f`); fatti HWiNFO, LibreHardwareMonitor nei due modi, protocollo dei plugin |
+| 4 | radice del repo | `rust` | fasi 2 e 3: `ip-eval`, `ip-render`, `ip-platform`, `ip-overlay`, `ip-app` | in corso dal 24/12 (workflow `wf_45036b44-13e`, parametri in `corsie/disegno-app.json`) |
 
 Unioni parziali: il 24/12 i rami `rust-pannelli` e `rust-sensori` sono stati uniti in `rust` allo stato in cui erano (commit `f64d934` e `04fafb3`), perché la corsia 4 ha bisogno di `ip-frame` e `ip-sensors`. Gli otto crate risultano verdi sul ramo unito. `ip-panels` e `ip-plugins` sono quindi in `rust` in forma parziale e non ancora del tutto revisionata. Alla fine delle corsie 2 e 3 i rami vanno uniti di nuovo: farlo tra un compito e l'altro della corsia 4, mai mentre un suo agente sta compilando.
 
