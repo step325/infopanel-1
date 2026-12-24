@@ -1,6 +1,6 @@
 //! What the editor draws over the picture (`PanelDraw.cs:50-198`): the grid and the
-//! blinking boxes of the selection while something is selected, the group a drag would enter,
-//! and the handles of the item that can be resized.
+//! blinking boxes while a selected item is drawn, the group a drag would enter, and the
+//! handles of the item that can be resized.
 
 use eframe::egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
 use ip_editor::{Bounds, EditSession, Node};
@@ -109,7 +109,9 @@ impl Drawing<'_> {
         self.backend.measure(self.profile, node.item())
     }
 
-    fn boxes(&self, rows: &[Node], stroke: Stroke) {
+    /// The boxes of the selected items that are drawn, each with its rotation: a group
+    /// has none of its own, a hidden one none at all.
+    fn boxes(&self, rows: &[Node], found: &mut Vec<(Bounds, i32)>) {
         for node in rows {
             let base = node.item().base().filter(|base| !base.hidden);
             let Some(base) = base else {
@@ -120,9 +122,9 @@ impl Drawing<'_> {
                 && self.session.is_selected(node.id())
                 && let Some(bounds) = self.bounds(node)
             {
-                outline(&self.painter, self.view, bounds, base.rotation, stroke);
+                found.push((bounds, base.rotation));
             }
-            self.boxes(node.children(), stroke);
+            self.boxes(node.children(), found);
         }
     }
 
@@ -155,12 +157,19 @@ pub(super) fn paint(ui: &Ui, screen: &mut Screen<'_>, guid: Guid, rect: Rect, zo
     let chosen = parse(&settings.selected_item_color);
     let selected = Stroke::new(2.0, color(&settings.selected_item_color, Color32::GREEN));
     if !session.selected_ids().is_empty() {
-        if settings.show_grid_lines {
-            grid(&drawing.painter, rect, settings, zoom);
-        }
-        // As the original, no box for a color that cannot be read.
-        if chosen.is_some() && lit(ui) {
-            drawing.boxes(session.nodes(), selected);
+        let mut boxes = Vec::new();
+        drawing.boxes(session.nodes(), &mut boxes);
+        // As the original, the grid comes with the boxes (`PanelDraw.cs:50`).
+        if !boxes.is_empty() {
+            if settings.show_grid_lines {
+                grid(&drawing.painter, rect, settings, zoom);
+            }
+            // No box for a color that cannot be read.
+            if chosen.is_some() && lit(ui) {
+                for (bounds, rotation) in boxes {
+                    outline(&drawing.painter, drawing.view, bounds, rotation, selected);
+                }
+            }
         }
         drawing.handles(selected);
     }

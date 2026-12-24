@@ -5,28 +5,15 @@
 
 mod common;
 
-use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use common::*;
 use eframe::egui::{Key, Modifiers};
 use ip_editor::AutosaveState;
-use ip_model::{DisplayItems, write_display_items};
-use ip_ui::{AppState, Page};
+use ip_ui::Page;
 
 fn saved(ui: &Ui) -> Vec<String> {
     item_names(ui.state().state(), &guid(1))
-}
-
-fn leave_a_copy(state: &AppState, name: &str) -> PathBuf {
-    let copy = state.store.dir().autosave_items(&guid(1));
-    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
-    let list = DisplayItems {
-        items: vec![text_at(name, 0, 0)],
-        ..DisplayItems::default()
-    };
-    std::fs::write(&copy, write_display_items(&list)).unwrap();
-    copy
 }
 
 #[test]
@@ -51,6 +38,7 @@ fn a_copy_left_behind_is_offered_and_taken() {
     leave_a_copy(&state, "kept");
     let mut ui = design_on(state);
     assert!(says(&ui, "copied automatically"));
+    assert!(!says(&ui, "older list"), "the copy is the newer work");
     // Escape is not an answer: it would delete the copy.
     ui.key_press(Key::Escape);
     ui.run();

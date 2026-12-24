@@ -1,10 +1,12 @@
 //! The Design page over one profile with the items a test chooses.
 
+use std::path::PathBuf;
+
 use eframe::egui::accesskit::Role;
 use eframe::egui::{Event, Modifiers, PointerButton, Pos2, Shape, TextureId, pos2, vec2};
 use egui_kittest::kittest::Queryable;
 use ip_editor::{EditSession, Node};
-use ip_model::{DisplayItem, DisplayItems, GroupItem, ShapeItem, TextItem};
+use ip_model::{DisplayItem, DisplayItems, GroupItem, ShapeItem, TextItem, write_display_items};
 use ip_ui::{AppState, Page};
 
 use super::{Fake, TempDir, Ui, guid, harness, state};
@@ -182,4 +184,16 @@ pub fn pointer_button(ui: &mut Ui, pos: Pos2, button: PointerButton, pressed: bo
         modifiers: Modifiers::NONE,
     });
     ui.run();
+}
+
+/// An automatic copy left on disk, holding one text.
+pub fn leave_a_copy(state: &AppState, name: &str) -> PathBuf {
+    let copy = state.store.dir().autosave_items(&guid(1));
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    let list = DisplayItems {
+        items: vec![text_at(name, 0, 0)],
+        ..DisplayItems::default()
+    };
+    std::fs::write(&copy, write_display_items(&list)).unwrap();
+    copy
 }

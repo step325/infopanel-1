@@ -5,7 +5,7 @@ use std::fmt::Display;
 use std::ops::RangeInclusive;
 
 use eframe::egui::emath::Numeric;
-use eframe::egui::{ComboBox, DragValue, RichText, TextEdit, Ui};
+use eframe::egui::{ComboBox, DragValue, Id, RichText, TextEdit, Ui};
 
 use crate::color::{format, parse, typed};
 
@@ -76,10 +76,37 @@ pub(crate) fn fine_number<N: Numeric + Display>(
     labelled(ui, label, drag(value, range, f64::MIN).speed(0.01));
 }
 
-/// A size: as the setters of `Models/Profile.cs`, one of zero or less is not taken and
-/// the last one stays.
+/// A size taken while it is typed: as the setters of the models, one of zero or less is
+/// not taken and the last one stays.
 pub(crate) fn size(ui: &mut Ui, label: &str, value: &mut i32, largest: i32) {
     labelled(ui, label, drag(value, 1..=largest, 1.0));
+}
+
+/// A [`size`] taken only when its box is left or with Enter, not at every digit: as a
+/// `NumberBox` of `ProfilesPage.xaml`, whose binding waits for the focus to go.
+pub(crate) fn size_on_leaving(ui: &mut Ui, label: &str, value: &mut i32, largest: i32) {
+    ui.horizontal(|ui| {
+        let name = ui.label(label).id;
+        leave_on_press_outside(ui, ui.next_auto_id());
+        let field = drag(value, 1..=largest, 1.0).update_while_editing(false);
+        ui.add(field).labelled_by(name);
+    });
+}
+
+/// egui takes the focus away when a click ends, and by then the click may have taken the
+/// box off the screen, with what was typed. The press takes it away, while the box is
+/// still there to hand that over.
+fn leave_on_press_outside(ui: &Ui, id: Id) {
+    let Some(shown) = ui.ctx().read_response(id) else {
+        return;
+    };
+    let outside = ui.input(|input| {
+        let at = input.pointer.interact_pos();
+        input.pointer.any_pressed() && at.is_some_and(|at| !shown.rect.contains(at))
+    });
+    if outside {
+        ui.memory_mut(|memory| memory.surrender_focus(id));
+    }
 }
 
 /// A typed number, with a comma or a point before the decimals: the original reads it in

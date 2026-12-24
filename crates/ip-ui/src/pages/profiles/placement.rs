@@ -11,7 +11,7 @@ use crate::dialog::processes::Picker;
 use crate::library::NAME_LIMIT;
 use crate::pages::Screen;
 use crate::text::profiles as text;
-use crate::widgets::{help, number, section, size};
+use crate::widgets::{help, number, section, size_on_leaving};
 
 /// What the list shows for the saved monitor.
 fn saved_monitor(monitors: &[Monitor], profile: &Profile) -> String {
@@ -70,8 +70,8 @@ fn window(ui: &mut Ui, monitors: &[Monitor], profile: &mut Profile) {
     ] {
         ui.checkbox(value, label).on_hover_text(hint);
     }
-    size(ui, text::WIDTH, &mut profile.width, 10_000);
-    size(ui, text::HEIGHT, &mut profile.height, 10_000);
+    size_on_leaving(ui, text::WIDTH, &mut profile.width, 10_000);
+    size_on_leaving(ui, text::HEIGHT, &mut profile.height, 10_000);
     if ui.button(text::FILL_SCREEN).clicked() {
         fill_screen(monitors, profile);
     }

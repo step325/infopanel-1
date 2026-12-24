@@ -11,6 +11,11 @@ use common::{item, profile, tree};
 use ip_editor::{AutosaveState, CopyOffered, EditSession, EditorError, Opened};
 use ip_model::{Guid, Profile};
 
+/// Lets the clock of the file system, which is coarse, tell the next write from the last.
+fn next_tick() {
+    std::thread::sleep(std::time::Duration::from_millis(100));
+}
+
 #[test]
 fn a_session_opens_saves_and_reloads_the_file() {
     let (_folder, store) = setup();
@@ -93,10 +98,13 @@ fn a_copy_is_kept_when_the_backup_was_read_on_opening() {
     let file = store.dir().items(&one().guid);
     std::fs::copy(&file, file.with_extension("xml.bak")).unwrap();
     std::fs::write(&file, "broken").unwrap();
+    next_tick();
     let (mut again, how) = EditSession::open(&store, one()).unwrap();
     assert!(matches!(how, Opened::Restored { .. }));
     assert_eq!(again.reload(&store).unwrap(), Opened::Read);
     assert!(again.offers_restore(&store).unwrap().is_some());
+    // The file has the date of the restore, not of a save: the copy is the newer work.
+    assert!(!again.saved_after_copy(&store, CopyOffered::Latest));
     again.discard_autosave(&store).unwrap();
     assert_eq!(again.reload(&store).unwrap(), Opened::Read);
 }
@@ -142,10 +150,13 @@ fn a_copy_never_read_is_not_written_over_or_dropped() {
     again.add_item(item("c", false));
     std::fs::remove_dir(&copy).unwrap();
     std::fs::rename(&aside, &copy).unwrap();
+    assert!(!again.saved_after_copy(&store, CopyOffered::Latest));
+    next_tick();
     assert!(!idle(&mut again, &store, rules(true)), "not written over");
     assert_eq!(again.autosave_state(), AutosaveState::Idle);
     again.save(&store, &list()).unwrap();
     assert_eq!(std::fs::read(&copy).unwrap(), kept, "kept by save");
+    assert!(again.saved_after_copy(&store, CopyOffered::Latest));
     again.reload(&store).unwrap();
     assert_eq!(std::fs::read(&copy).unwrap(), kept, "kept by reload");
     again.add_item(item("d", false));

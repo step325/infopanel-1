@@ -7,7 +7,7 @@ use crate::dialog::Dialog;
 use crate::pages::Screen;
 use crate::pages::design::properties::font;
 use crate::text::properties as text;
-use crate::widgets::{choice, color_field, number};
+use crate::widgets::{choice, color_field, number, size};
 
 /// The blend modes the original offers for the glow (`TextProperties.xaml.cs:44-52`).
 const BLEND_MODES: [&str; 6] = [
@@ -54,7 +54,7 @@ fn sizes(ui: &mut Ui, style: &mut TextStyle) {
         number(ui, text::MARQUEE_SPEED, &mut style.marquee_speed, 1..=1000);
     }
     color_field(ui, text::COLOR, &mut style.color);
-    number(ui, text::SIZE, &mut style.font_size, 1..=i32::MAX);
+    size(ui, text::SIZE, &mut style.font_size, i32::MAX);
 }
 
 fn glow(ui: &mut Ui, screen: &mut Screen<'_>, style: &mut TextStyle) {

@@ -61,9 +61,13 @@ fn the_numbers_of_a_text_keep_to_the_limits() {
     }
     let style = style(&ui);
     assert_eq!((style.width, style.marquee_spacing), (0, 0));
-    assert_eq!((style.marquee_speed, style.font_size), (1000, 1));
+    // Not a limit: as `TextDisplayItem.FontSize`, zero or less is not taken.
+    assert_eq!((style.marquee_speed, style.font_size), (1000, 20));
     assert_eq!(style.glow_radius, 20);
     assert_eq!(first_item(&ui).base().unwrap().rotation, 180);
+    write_number(&mut ui, "Font Size", "33");
+    write_number(&mut ui, "Font Size", "-5");
+    assert_eq!(self::style(&ui).font_size, 33);
 }
 
 #[test]

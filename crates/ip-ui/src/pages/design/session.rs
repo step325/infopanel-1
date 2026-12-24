@@ -76,12 +76,22 @@ pub(crate) fn restore_question(
     which: CopyOffered,
 ) -> bool {
     ui.heading(text::RESTORE_TITLE);
-    ui.label(match which {
-        CopyOffered::Latest => text::RESTORE_LATEST,
-        CopyOffered::Previous => text::RESTORE_PREVIOUS,
-    });
-    // Asked late, after a failure of the disk, there may be changes to lose.
+    // Asked late, after a failure of the disk, there may be changes or saves to lose.
     let session = screen.state.sessions.get(&guid);
+    let store = &screen.state.store;
+    let outdated = session.is_some_and(|session| session.saved_after_copy(store, which));
+    match which {
+        CopyOffered::Latest if outdated => {}
+        CopyOffered::Latest => {
+            ui.label(text::RESTORE_LATEST);
+        }
+        CopyOffered::Previous => {
+            ui.label(text::RESTORE_PREVIOUS);
+        }
+    }
+    if outdated {
+        ui.label(text::RESTORE_OUTDATED);
+    }
     if session.is_some_and(EditSession::is_dirty) {
         ui.label(text::RESTORE_OVER_CHANGES);
     }

@@ -63,6 +63,8 @@ impl EditSession {
         store.save_items(&self.profile.guid, &self.document())?;
         self.settle();
         if self.autosave.unexamined {
+            // The file is now newer than any copy it could not be compared with.
+            self.autosave.unanswered = false;
             self.offer_again();
             return Ok(());
         }

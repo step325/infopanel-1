@@ -123,6 +123,21 @@ fn a_hidden_item_has_no_box() {
     assert_eq!(boxes(&mut ui).len(), 1);
     click(&mut ui, "Visible a");
     assert!(boxes(&mut ui).is_empty());
+    assert_eq!(selected(&ui), ["a"], "still selected");
+    assert_eq!(grid(&ui), (Vec::new(), Vec::new()));
+}
+
+/// Nearest: `a_hidden_item_has_no_box`, whose list has no group: what a hidden group
+/// holds stays selected and is not drawn (`PanelDraw.cs:45,210`).
+#[test]
+fn a_hidden_group_leaves_no_grid() {
+    let dir = TempDir::new();
+    let items = vec![group("G", vec![shape_at("in", 200, 200)])];
+    let mut ui = opened(&dir, items, "#FF00FF00");
+    click_row(&mut ui, "G", Modifiers::NONE);
+    assert!(!grid(&ui).0.is_empty());
+    click(&mut ui, "Visible G");
+    assert_eq!(grid(&ui), (Vec::new(), Vec::new()));
 }
 
 /// 600 ms lit and 400 dark.
