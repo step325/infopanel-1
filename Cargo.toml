@@ -18,8 +18,10 @@ ip-editor = { path = "crates/ip-editor" }
 ip-eval = { path = "crates/ip-eval" }
 ip-frame = { path = "crates/ip-frame" }
 ip-model = { path = "crates/ip-model" }
+ip-overlay = { path = "crates/ip-overlay" }
 ip-panels = { path = "crates/ip-panels" }
 ip-paths = { path = "crates/ip-paths" }
+ip-platform = { path = "crates/ip-platform" }
 ip-sensors = { path = "crates/ip-sensors" }
 ip-store = { path = "crates/ip-store" }
 ip-svg = { path = "crates/ip-svg" }
