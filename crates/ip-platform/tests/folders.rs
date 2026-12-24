@@ -4,7 +4,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::ffi::OsString;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use ip_platform::{AppFolders, PlatformError};
 use ip_store::Platform;
@@ -65,13 +65,58 @@ fn linux_keeps_the_added_plugins_in_its_data_folder() {
 fn another_data_folder_takes_the_logs_and_never_the_protected_plugins() {
     let elsewhere = Path::new("/elsewhere");
     let folders = found(Platform::Windows, &WINDOWS).unwrap();
-    let moved = folders.with_data(elsewhere.to_path_buf());
+    let moved = folders.with_data(elsewhere.to_path_buf()).unwrap();
     assert_eq!(moved.data, elsewhere);
     assert_eq!(moved.logs, Path::new("/elsewhere/logs"));
     assert_eq!(moved.plugins, Path::new(PROTECTED));
     let folders = found(Platform::Linux, &[("HOME", "/home/x")]).unwrap();
-    let moved = folders.with_data(elsewhere.to_path_buf());
+    let moved = folders.with_data(elsewhere.to_path_buf()).unwrap();
     assert_eq!(moved.plugins, Path::new("/elsewhere/plugins"));
+    // Where the two come to be in one place, the platform says whose the plugins are.
+    let mut folders = found(Platform::Windows, &WINDOWS).unwrap();
+    folders.data = PathBuf::from("/all/infopanel-rs");
+    let moved = folders.with_data(elsewhere.to_path_buf()).unwrap();
+    assert_eq!(moved.plugins, Path::new(PROTECTED));
+}
+
+/// The program writes in its data folder and copies the original one into it: it is
+/// never the folder of the protected plugins, one inside it or one that holds it. The
+/// variables are chosen by the user (`HKCU`), and `--data-dir` by who starts it.
+#[test]
+fn a_data_folder_that_meets_the_protected_one_is_refused() {
+    let meets = |refused: &Result<AppFolders, PlatformError>| {
+        matches!(refused, Err(PlatformError::DataAmongPlugins(_)))
+    };
+    for local in [
+        "/all",
+        "/ALL",
+        "/all/infopanel-rs",
+        "/All/Infopanel-RS/plugins/x",
+    ] {
+        let set = [("LOCALAPPDATA", local), ("ProgramData", "/all")];
+        let refused = found(Platform::Windows, &set);
+        assert!(meets(&refused), "{local}: {refused:?}");
+    }
+    let inside = [
+        "/all",
+        "/all/infopanel-rs",
+        "/ALL/infopanel-rs/plugins",
+        "/",
+    ];
+    for data in inside {
+        let folders = found(Platform::Windows, &WINDOWS).unwrap();
+        let refused = folders.with_data(PathBuf::from(data));
+        assert!(meets(&refused), "{data}: {refused:?}");
+    }
+    // Beside it is not in it.
+    for data in ["/all/infopanel-rs2", "/all/other"] {
+        let folders = found(Platform::Windows, &WINDOWS).unwrap();
+        assert!(folders.with_data(PathBuf::from(data)).is_ok(), "{data}");
+    }
+    // Where the program is not elevated there is nothing to keep apart.
+    let set = [("HOME", "/home/x"), ("ProgramData", "/home")];
+    let folders = found(Platform::Linux, &set).unwrap();
+    assert!(folders.with_data(PathBuf::from("/home")).is_ok());
 }
 
 #[test]

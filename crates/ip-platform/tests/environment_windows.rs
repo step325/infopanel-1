@@ -25,6 +25,18 @@ const CHILD: &str = "IP_PLATFORM_CHILD";
 const OF_WINE: &str = "WINEUSERNAME";
 const HERE: &str = "nothing_of_what_was_inherited_is_left_here_nor_in_a_child";
 
+/// Folders that the system tells as it had given them to the process.
+const AS_BEFORE: [&str; 8] = [
+    "ProgramData",
+    "PUBLIC",
+    "ProgramFiles",
+    "ProgramFiles(x86)",
+    "CommonProgramFiles",
+    "USERPROFILE",
+    "APPDATA",
+    "LOCALAPPDATA",
+];
+
 const PLANTED: [(&str, &str); 7] = [
     ("DOTNET_STARTUP_HOOKS", r"C:\planted\hook.dll"),
     ("CORECLR_ENABLE_PROFILING", "1"),
@@ -138,6 +150,8 @@ fn nothing_of_what_was_inherited_is_left_here_nor_in_a_child() {
         assert_rebuilt(true);
         return;
     }
+    // Read before anything is planted: what each folder of the system has to be.
+    let before = AS_BEFORE.map(variable);
     for (name, value) in PLANTED {
         let (named, held) = (wide(name), wide(value));
         // SAFETY: two NUL terminated strings; this test is alone in its process.
@@ -158,6 +172,10 @@ fn nothing_of_what_was_inherited_is_left_here_nor_in_a_child() {
 
     assert_eq!(variable(OF_WINE), wine_user);
     assert_rebuilt(false);
+    for (name, was) in AS_BEFORE.iter().zip(&before) {
+        let now = variable(name);
+        assert!(now.eq_ignore_ascii_case(was), "{name}: {now}, was {was}");
+    }
     for (name, _) in &PLANTED[..5] {
         assert_eq!(in_the_runtime(name), [false; 2], "{name}");
     }

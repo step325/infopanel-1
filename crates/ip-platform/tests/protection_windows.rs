@@ -7,7 +7,9 @@
 
 mod claim;
 
+use std::env;
 use std::fs;
+use std::path::PathBuf;
 
 use claim::Data;
 use ip_platform::{
@@ -76,4 +78,25 @@ fn a_folder_of_plugins_others_can_change_is_refused() {
         matches!(judged, Err(PlatformError::UnprotectedPlugins(_))),
         "{judged:?}"
     );
+}
+
+/// Only on real Windows, from a prompt of an administrator, as Wine keeps neither the
+/// owner nor the list a folder is created with. It makes and removes a folder of its own
+/// under `ProgramData`:
+/// `cargo test -p ip-platform --test protection_windows -- --ignored`
+#[test]
+#[ignore = "real Windows, as administrator"]
+fn on_real_windows_the_folder_of_plugins_is_made_and_passes() {
+    let name = format!("{TASK_NAME}-test-{}", std::process::id());
+    let own = PathBuf::from(env::var_os("ProgramData").unwrap()).join(name);
+    let plugins = own.join("plugins");
+    let made = ensure_protected_folder(&plugins);
+    // What is added afterwards takes its permissions from the folder.
+    let added = fs::write(plugins.join("a.dll"), "x");
+    let judged = check_protected_tree(&plugins);
+    let removed = fs::remove_dir_all(&own);
+    made.unwrap();
+    added.unwrap();
+    judged.unwrap();
+    removed.unwrap();
 }

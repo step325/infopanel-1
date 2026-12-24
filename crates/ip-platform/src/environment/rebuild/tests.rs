@@ -12,6 +12,7 @@ use std::rc::Rc;
 use super::{Block, Folder, Machine, replace};
 
 mod fake;
+mod strange;
 use fake::{Fake, Vars};
 
 /// What a user without rights can leave in the environment of an elevated program, and

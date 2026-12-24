@@ -5,8 +5,8 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 
 use super::{ACTION, Block, Folder, Machine, refused};
-use crate::PlatformError;
 use crate::error::system;
+use crate::{PlatformError, local_path};
 
 /// `PATHEXT` of a new installation of Windows.
 const PATHEXT: &str = ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC";
@@ -42,10 +42,21 @@ impl<B: Block> Writer<'_, B> {
     }
 }
 
+/// A folder as the system tells it, if it is the full path of a drive and means what it
+/// says. Those of the user come from `HKCU`, which a program without rights writes: a
+/// relative path, another computer, a `%NAME%` left to expand or a `..` refuses.
 fn told(machine: &impl Machine, folder: Folder) -> Result<PathBuf, PlatformError> {
     let path = machine.folder(folder);
-    let path = path.filter(|path| !path.as_os_str().is_empty());
-    path.ok_or_else(|| refused(format!("Windows does not tell the folder {folder:?}")))
+    let path =
+        path.ok_or_else(|| refused(format!("Windows does not tell the folder {folder:?}")))?;
+    let whole = |text: &str| local_path(text).is_some_and(|local| local == path);
+    let plain = |text: &str| !text.contains('%') && whole(text);
+    if path.to_str().is_some_and(plain) {
+        return Ok(path);
+    }
+    Err(refused(format!(
+        "the folder {folder:?} is not the full path of a disk of this computer: {path:?}"
+    )))
 }
 
 /// What comes from the two folders of Windows, and the facts of the computer.
@@ -55,10 +66,8 @@ fn of_windows(
 ) -> Result<(), PlatformError> {
     let windows = told(machine, Folder::Windows)?;
     let system32 = told(machine, Folder::System)?;
+    // The letter and the colon: what `told` gives begins with them.
     let drive: String = windows.to_string_lossy().chars().take(2).collect();
-    if !drive.ends_with(':') {
-        return Err(refused("the folder of Windows is on no drive".to_owned()));
-    }
     writer.put("SystemRoot", &windows)?;
     writer.put("windir", &windows)?;
     writer.put("SystemDrive", drive)?;

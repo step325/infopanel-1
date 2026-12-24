@@ -30,6 +30,16 @@ pub struct AppFolders {
     pub plugins: PathBuf,
     /// Folder of the executable, with the helpers and the bundled plugins.
     pub program: PathBuf,
+    /// Whether `plugins` is the protected folder of an elevated program, which the data
+    /// folder neither takes along nor meets.
+    pub protected_plugins: bool,
+}
+
+/// Whether one of the two folders is the other or holds it, whatever the case of the
+/// ASCII letters. By the text of the paths alone: links and short names are not followed.
+fn meet(one: &Path, other: &Path) -> bool {
+    let mut both = one.components().zip(other.components());
+    both.all(|(a, b)| a.as_os_str().eq_ignore_ascii_case(b.as_os_str()))
 }
 
 impl AppFolders {
@@ -65,24 +75,35 @@ impl AppFolders {
             .parent()
             .filter(|folder| !folder.as_os_str().is_empty())
             .ok_or_else(|| PlatformError::NoProgramFolder(executable.to_path_buf()))?;
-        Ok(Self {
+        Self {
             logs: data.join("logs"),
             plugins,
             data,
             original,
             program: program.to_path_buf(),
-        })
+            protected_plugins: platform == Platform::Windows,
+        }
+        .apart()
     }
 
     /// The same with `data` as the data folder. What is inside the data folder follows
     /// it; the protected folder of the plugins stays where it is.
-    #[must_use]
-    pub fn with_data(mut self, data: PathBuf) -> Self {
-        if self.plugins.starts_with(&self.data) {
+    pub fn with_data(mut self, data: PathBuf) -> Result<Self, PlatformError> {
+        if !self.protected_plugins {
             self.plugins = data.join("plugins");
         }
         self.logs = data.join("logs");
         self.data = data;
-        self
+        self.apart()
+    }
+
+    /// Refuses a data folder that is, holds or is inside `<ProgramData>\infopanel-rs`:
+    /// the program writes in its data folder what the user gave it.
+    fn apart(self) -> Result<Self, PlatformError> {
+        let protected = self.plugins.parent().filter(|_| self.protected_plugins);
+        if protected.is_some_and(|protected| meet(&self.data, protected)) {
+            return Err(PlatformError::DataAmongPlugins(self.data));
+        }
+        Ok(self)
     }
 }

@@ -14,7 +14,7 @@ use windows_sys::Win32::Security::{
 };
 
 use super::super::acl::{grants, owner_text};
-use super::{create, descriptor};
+use super::{attributes, create, descriptor};
 use crate::protection::folder::FOLDER_SDDL;
 use crate::{Grant, Security, first_unprotected};
 
@@ -57,22 +57,28 @@ unsafe fn assert_inherited(list: *const ACL) {
     }
 }
 
-/// The descriptor given to the system, read back as the judgement reads a folder.
+/// The descriptor in the attributes given to the system, read back as the judgement
+/// reads a folder.
 #[test]
 fn what_a_folder_is_created_with_passes_the_judgement() {
     let held = descriptor(FOLDER_SDDL).unwrap();
+    let given = attributes(&held).lpSecurityDescriptor;
+    assert!(
+        !given.is_null(),
+        "the folder would take the permissions from above"
+    );
     let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
     let (mut defaulted, mut present, mut control, mut revision) = (0, 0, 0, 0);
     // SAFETY: the descriptor just made, and places for what is asked of it.
     unsafe {
         assert_ne!(
-            GetSecurityDescriptorOwner(held.0, &mut owner, &mut defaulted),
+            GetSecurityDescriptorOwner(given, &mut owner, &mut defaulted),
             0
         );
-        let done = GetSecurityDescriptorDacl(held.0, &mut present, &mut list, &mut defaulted);
+        let done = GetSecurityDescriptorDacl(given, &mut present, &mut list, &mut defaulted);
         assert_ne!(done, 0);
         assert_ne!(
-            GetSecurityDescriptorControl(held.0, &mut control, &mut revision),
+            GetSecurityDescriptorControl(given, &mut control, &mut revision),
             0
         );
     }

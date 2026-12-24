@@ -24,6 +24,8 @@ pub struct Fake {
     vars: Rc<RefCell<Vars>>,
     pub windows: &'static str,
     pub untold: Option<Folder>,
+    /// A folder told as something else than usual.
+    pub odd: Option<(Folder, &'static str)>,
     pub nameless: bool,
     pub wine: bool,
     /// The variable that removing leaves where it is.
@@ -119,6 +121,9 @@ impl Machine for Fake {
 
     fn folder(&self, folder: Folder) -> Option<PathBuf> {
         self.log.borrow_mut().push(format!("ask {folder:?}"));
+        if let Some((_, path)) = self.odd.filter(|(odd, _)| *odd == folder) {
+            return Some(PathBuf::from(path));
+        }
         let path = match folder {
             _ if self.untold == Some(folder) => return None,
             Folder::Windows => self.windows,

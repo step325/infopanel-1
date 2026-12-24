@@ -1,5 +1,10 @@
 //! What the environment of the process is rebuilt with, over what the system tells
 //! through [`Machine`] and the variables that [`Block`] reads and writes.
+//!
+//! The folders of the user are not beyond its reach: the system reads them from `HKCU`
+//! (`Explorer\User Shell Folders`), so `LOCALAPPDATA`, `APPDATA`, `USERPROFILE`, `TEMP`
+//! and the data folder are wherever a program without rights of that user says, as long
+//! as it is the full path of a drive. No program is looked for in them.
 
 use std::ffi::{OsStr, OsString};
 use std::io;

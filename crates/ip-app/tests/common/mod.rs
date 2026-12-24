@@ -70,6 +70,7 @@ pub fn folders(scratch: &Scratch) -> AppFolders {
         data,
         original: scratch.path().join("original"),
         program: built_programs(),
+        protected_plugins: false,
     }
 }
 

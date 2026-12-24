@@ -28,6 +28,13 @@ pub enum PlatformError {
     /// Windows does not tell where `ProgramData` is, where the added plugins are.
     #[error("the folder shared by all users (ProgramData) is not known")]
     NoProgramData,
+    /// The data folder is, holds or is inside the folder of the protected plugins.
+    #[error(
+        "the data folder {} is, holds or is inside <ProgramData>\\infopanel-rs, which is \
+         kept for the added plugins: choose another one with --data-dir, or restore the \
+         folder 'Local AppData' of this user", .0.display()
+    )]
+    DataAmongPlugins(PathBuf),
     /// The system thread is not working.
     #[error("the system thread {0}")]
     Thread(&'static str),

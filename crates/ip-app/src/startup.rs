@@ -36,7 +36,7 @@ pub fn folders(data_dir: Option<&Path>) -> Result<AppFolders, AppError> {
     let Some(data) = data_dir else {
         return Ok(folders);
     };
-    Ok(folders.with_data(std::path::absolute(data)?))
+    Ok(folders.with_data(std::path::absolute(data)?)?)
 }
 
 /// The store of the data folder, first filled with a copy of that of the C# program if

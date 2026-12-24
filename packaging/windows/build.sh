@@ -6,8 +6,10 @@
 #
 #   SKIP_DOTNET=1     leave out the .NET parts (plugin host, sensor helper, plugins):
 #                     without them LibreHardwareMonitor is not read
-#   VCREDIST_DIR=dir  folder with the redistributable DLLs of Visual C++, copied beside
-#                     the program; without it the PC needs the Visual C++ Redistributable
+#   VCREDIST_DIR=dir  folder with the redistributable DLLs of Visual C++: those the
+#                     programs import are copied beside them (runtime.sh). Required
+#   WITHOUT_VCREDIST=1  build without them, on purpose: the PC then needs the Visual C++
+#                     Redistributable of Microsoft, and LEGGIMI.txt says so
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -17,9 +19,12 @@ package="$out/InfoPanel-Rust"
 marker="$package/.build-package"
 target=x86_64-pc-windows-msvc
 built="$root/target/$target/release"
-# Needed by the executables beside what Windows 10 brings itself (see llvm-readobj
-# --coff-imports).
-runtime=(msvcp140.dll vcruntime140.dll)
+# The programs run as administrator: a package without the DLLs they import is made only
+# when asked for.
+if [ -z "${VCREDIST_DIR:-}" ] && [ -z "${WITHOUT_VCREDIST:-}" ]; then
+  echo "ERROR: set VCREDIST_DIR (DLLs of Visual C++), or WITHOUT_VCREDIST=1" >&2
+  exit 1
+fi
 
 # Only a folder this script made is emptied.
 if [ -e "$package" ] && [ ! -e "$marker" ]; then
@@ -49,9 +54,7 @@ cp "$root/LICENSE" "$root/LICENSES.md" "$package/"
 sed 's/$/\r/' "$root/packaging/windows/LEGGIMI.txt" >"$package/LEGGIMI.txt"
 
 if [ -n "${VCREDIST_DIR:-}" ]; then
-  for dll in "${runtime[@]}"; do
-    cp "$VCREDIST_DIR/$dll" "$package/"
-  done
+  "$root/packaging/windows/runtime.sh" "$package"
 else
   printf '%s\r\n' "" \
     "Serve il pacchetto Microsoft Visual C++ Redistributable (x64):" \
