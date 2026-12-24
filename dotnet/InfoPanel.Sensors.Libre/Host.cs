@@ -1,6 +1,5 @@
 using System.Reflection;
 using LibreHardwareMonitor.Hardware;
-using LibreHardwareMonitor.Hardware.Storage;
 
 namespace InfoPanel.Sensors.Libre;
 
@@ -8,25 +7,24 @@ namespace InfoPanel.Sensors.Libre;
 /// One run: waits for the start command, opens the computer, sends every round. The program
 /// going away is noticed on the input only: .NET ignores a broken output pipe.
 /// </summary>
-internal sealed class Host(TextWriter output, CommandQueue commands)
+internal sealed class Host(TextWriter output, CommandQueue commands, bool simulate)
 {
-    private readonly HashSet<string> _failed = [];
-
     public int Run()
     {
         var start = commands.Take();
         if (start.T != "start")
             return start.T == "stop" ? 0 : 2;
 
-        output.WriteLine(Protocol.Hello(LibraryVersion(), Environment.IsPrivilegedProcess));
+        string library = simulate ? "simulated" : LibraryVersion();
+        output.WriteLine(Protocol.Hello(library, Environment.IsPrivilegedProcess));
         // The program compares the version too and gives this helper up.
         if (start.Proto != Protocol.Version)
             return 2;
 
-        Computer computer;
+        Source source;
         try
         {
-            computer = Open(start);
+            source = simulate ? Source.Simulated(start) : Source.Library(start);
         }
         catch (Exception e)
         {
@@ -35,7 +33,7 @@ internal sealed class Host(TextWriter output, CommandQueue commands)
 
         try
         {
-            Loop(computer, TimeSpan.FromMilliseconds(start.IntervalMs));
+            Loop(source, TimeSpan.FromMilliseconds(start.IntervalMs));
             return 0;
         }
         catch (Exception e)
@@ -44,37 +42,19 @@ internal sealed class Host(TextWriter output, CommandQueue commands)
         }
         finally
         {
-            Close(computer);
+            Close(source);
         }
     }
 
-    // The settings of InfoPanel/Monitors/LibreMonitor.cs.
-    private static Computer Open(Command start)
-    {
-        StorageDevice.SmartUpdateCycleCount = start.SmartCycles;
-        Computer computer = new()
-        {
-            IsCpuEnabled = true,
-            IsGpuEnabled = true,
-            IsMemoryEnabled = true,
-            IsMotherboardEnabled = true,
-            IsControllerEnabled = true,
-            IsNetworkEnabled = true,
-            IsStorageEnabled = start.Storage,
-        };
-        computer.Open();
-        return computer;
-    }
-
-    private void Loop(Computer computer, TimeSpan interval)
+    private void Loop(Source source, TimeSpan interval)
     {
         var visitor = new UpdateVisitor(Skipped);
         int generation = 0;
         string? sent = null;
         while (true)
         {
-            computer.Accept(visitor);
-            var round = Round.Collect(computer);
+            source.Computer.Accept(visitor);
+            var round = Round.Collect(source.Computer, visitor.Failed);
             string signature = round.Signature();
             if (signature != sent)
             {
@@ -88,15 +68,15 @@ internal sealed class Host(TextWriter output, CommandQueue commands)
             if (command?.T == "stop")
                 return;
             if (command?.T == "storage")
-                SwitchStorage(computer, command.On);
+                SwitchStorage(source, command.On);
         }
     }
 
-    private void SwitchStorage(Computer computer, bool on)
+    private void SwitchStorage(Source source, bool on)
     {
         try
         {
-            computer.IsStorageEnabled = on;
+            source.SwitchStorage(on);
         }
         catch (Exception e)
         {
@@ -104,13 +84,8 @@ internal sealed class Host(TextWriter output, CommandQueue commands)
         }
     }
 
-    // Once per component: it would otherwise repeat every two seconds.
-    private void Skipped(IHardware hardware, Exception e)
-    {
-        string id = hardware.Identifier.ToString();
-        if (_failed.Add(id))
-            output.WriteLine(Protocol.Error("update", $"{id}: {e.Message}"));
-    }
+    private void Skipped(IHardware hardware, Exception e) =>
+        output.WriteLine(Protocol.Error("update", $"{hardware.Identifier}: {e.Message}"));
 
     private int Fail(string where, Exception e)
     {
@@ -119,11 +94,11 @@ internal sealed class Host(TextWriter output, CommandQueue commands)
         return 1;
     }
 
-    private static void Close(Computer computer)
+    private static void Close(Source source)
     {
         try
         {
-            computer.Close();
+            source.Close();
         }
         catch (Exception e)
         {

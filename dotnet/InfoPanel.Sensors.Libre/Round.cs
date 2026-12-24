@@ -25,15 +25,19 @@ internal sealed class Round
     public IEnumerable<ValueEntry> Values =>
         _ordered.Select((s, i) => new ValueEntry(i, s.Sensor.Value, s.Sensor.Min, s.Sensor.Max));
 
-    public static Round Collect(IComputer computer)
+    /// <summary>
+    /// The sensors of the components in <paramref name="failed"/> are left out, so that the
+    /// program shows none rather than the last value read.
+    /// </summary>
+    public static Round Collect(IComputer computer, IReadOnlySet<string> failed)
     {
         var round = new Round();
         foreach (IHardware hardware in computer.Hardware)
         {
             int owner = round.Add(hardware, null);
             foreach (IHardware subHardware in hardware.SubHardware)
-                round.Add(subHardware.Sensors, round.Add(subHardware, owner));
-            round.Add(hardware.Sensors, owner);
+                round.AddSensors(subHardware, round.Add(subHardware, owner), failed);
+            round.AddSensors(hardware, owner, failed);
         }
 
         // OrderBy is stable, so equal ones stay in the order they were found.
@@ -63,9 +67,12 @@ internal sealed class Round
         return at;
     }
 
-    private void Add(IEnumerable<ISensor> sensors, int owner)
+    private void AddSensors(IHardware hardware, int owner, IReadOnlySet<string> failed)
     {
-        foreach (ISensor sensor in sensors)
+        if (failed.Contains(hardware.Identifier.ToString()))
+            return;
+
+        foreach (ISensor sensor in hardware.Sensors)
         {
             string id = sensor.Identifier.ToString();
             if (_places.TryGetValue(id, out int at))

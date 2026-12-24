@@ -1,7 +1,12 @@
 //! The real helper, when it was built: run by hand.
 //!
 //! `IP_LIBRE_HELPER=<dir>/InfoPanel.Sensors.Libre.dll cargo test -p ip-sensors --test
-//! libre_live -- --ignored --nocapture`. On Linux the assembly is run through `dotnet`.
+//! libre_live -- --ignored --nocapture`. The assembly is run through `dotnet`.
+//!
+//! With the real library it needs Windows: on Linux the library does not open (it asks for
+//! `MonoPosixHelper`, and with that in place its PawnIO support throws). Set
+//! `IP_LIBRE_SIMULATE=1` to run the helper with its made up computer, which tries the whole
+//! chain between the real helper and this client anywhere.
 
 #![allow(clippy::unwrap_used, clippy::print_stdout)]
 
@@ -20,7 +25,10 @@ const PATIENCE: Duration = Duration::from_secs(60);
 #[ignore = "needs the built helper in IP_LIBRE_HELPER"]
 fn the_real_helper_publishes_sensors_and_stops() {
     let assembly = env::var("IP_LIBRE_HELPER").unwrap();
-    let command = HelperCommand::new("dotnet").arg(assembly);
+    let mut command = HelperCommand::new("dotnet").arg(assembly);
+    if env::var_os("IP_LIBRE_SIMULATE").is_some() {
+        command = command.arg("--simulate");
+    }
     let store = Arc::new(SensorStore::new());
     let settings = LibreSettings::default();
     let service = LibreService::start(command, settings, Arc::clone(&store)).unwrap();
