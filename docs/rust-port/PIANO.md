@@ -216,6 +216,7 @@ Emerse dalla corsia della logica indipendente (`ip-editor`, 24/12/2026):
 - **Copia automatica**: `EditSession::tick` scrive sul thread che la chiama, con sincronizzazione su disco; l'interfaccia la deve chiamare fuori dal thread che disegna.
 - **Misure per il ridimensionamento**: la misura passata dall'interfaccia parte dalla X e Y dell'elemento e, per i testi, comprende il bagliore come `EvaluateBounds`; `ip-render` deve fornirla così.
 - **Tasti del mouse sulle due superfici** (scelta da confermare quando c'è l'interfaccia): sulla tela interna seleziona il sinistro e il centrale non fa nulla; sull'overlay vale il centrale come nell'originale.
+- **Duplicazione degli elementi** (revisione di `ip-render`): `ItemBase.id` lega un grafico alla sua animazione e alla sua scala, e `clone` lo conserva; `DisplayItem::duplicate` di `ip-model` dà identità nuove, figli dei gruppi compresi. `Node::copy` di `ip-editor` (ramo `rust-indipendenti`) oggi clona e basta: al momento dell'unione deve diventare `Self::new(self.to_item().duplicate(), ids)`, altrimenti la copia e l'originale di un grafico si disturbano. I due tipi `ItemId` hanno lo stesso nome ma sono diversi: quello di `ip-editor` nomina una riga della sessione, quello di `ip-model` l'elemento per chi disegna. L'incolla passa dall'XML e dà già identità nuove.
 
 Emerse abbinando al codice le zone 04 (sensori) e 08 (plugin) del registro, a corsia 3 chiusa (24/12/2026). Le librerie sono pronte e provate, ma oggi nessun eseguibile le chiama:
 
@@ -229,6 +230,13 @@ Emerse abbinando al codice le zone 04 (sensori) e 08 (plugin) del registro, a co
 - **Riaggancio dei sensori HWiNFO** dopo un'importazione: la regola esiste due volte (`ip-store` e `ip-sensors`, due tipi `HwInfoKey`); va tenuta una sola e chiamata quando arrivano le letture.
 - **Nomi commerciali dei monitor** (04-41): nessun codice, va in `ip-platform`.
 - **Campione di diagnosi di HWiNFO**: `save_sample` esiste ma nessun comando lo offre; serve un'opzione dell'eseguibile perché l'amico possa mandarlo (mostrando prima all'utente i testi non ripuliti).
+
+## Da provare sul PC Windows per `ip-render`
+
+Comportamenti del testo che qui sono dedotti o dipendono dalla macchina; vanno confrontati con il programma originale sullo stesso PC.
+
+- **Font variabili in grassetto o leggero** (per esempio `Bahnschrift` o `Segoe UI Variable`): l'elemento si deve vedere, con la stessa larghezza dell'originale. Su Linux fontconfig scrive l'istanza nell'indice del font e le larghezze seguono lo stile (osservato con l'oracolo). DirectWrite non dovrebbe scriverla (dedotto): allora originale e Rust disegnano i segni dello stile con le larghezze di quello predefinito.
+- **A capo dopo un carattere di riserva**: confrontare l'altezza della prima riga di «👍\n45», e di «ב\n45» in un font senza l'ebraico. L'originale può assegnare l'a capo a un altro font, che entra nell'altezza della riga; il Rust lo lascia al font dell'elemento, per scelta. Con l'oracolo su Linux (font bitmap `Misc Fixed`) «ב\n» in DejaVu Sans Mono dà righe di 30,13 px contro le nostre 32,68.
 
 ## Come si verifica senza hardware
 
