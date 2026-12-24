@@ -8,7 +8,7 @@ mod common;
 
 use common::saved::{idle, list, one, opened, rules, setup};
 use common::{item, profile, tree};
-use ip_editor::{CopyOffered, EditSession, EditorError, Opened};
+use ip_editor::{AutosaveState, CopyOffered, EditSession, EditorError, Opened};
 use ip_model::{Guid, Profile};
 
 #[test]
@@ -121,4 +121,41 @@ fn a_copy_written_again_is_dropped_by_reload() {
     assert_eq!(editor.offers_restore(&store).unwrap(), None);
     let left = std::fs::read_dir(folder.path().join("autosave/profiles")).unwrap();
     assert_eq!(left.count(), 0, "no damaged copy left behind");
+}
+
+/// Nearest: `a_copy_that_cannot_be_read_is_an_error_not_an_absence` (autosave.rs), which
+/// stops at asking again; this one goes on with changes, save and reload.
+#[test]
+fn a_copy_never_read_is_not_written_over_or_dropped() {
+    let (_folder, store) = setup();
+    let mut editor = opened(&store);
+    editor.add_item(item("b", false));
+    assert!(idle(&mut editor, &store, rules(true)));
+    let copy = store.dir().autosave_items(&one().guid);
+    let kept = std::fs::read(&copy).unwrap();
+    // A folder in its place: a failure of the disk.
+    let aside = copy.with_extension("aside");
+    std::fs::rename(&copy, &aside).unwrap();
+    std::fs::create_dir(&copy).unwrap();
+    let mut again = opened(&store);
+    assert!(again.offers_restore(&store).is_err());
+    again.add_item(item("c", false));
+    std::fs::remove_dir(&copy).unwrap();
+    std::fs::rename(&aside, &copy).unwrap();
+    assert!(!idle(&mut again, &store, rules(true)), "not written over");
+    assert_eq!(again.autosave_state(), AutosaveState::Idle);
+    again.save(&store, &list()).unwrap();
+    assert_eq!(std::fs::read(&copy).unwrap(), kept, "kept by save");
+    again.reload(&store).unwrap();
+    assert_eq!(std::fs::read(&copy).unwrap(), kept, "kept by reload");
+    again.add_item(item("d", false));
+    let offered = again.offers_restore(&store).unwrap();
+    assert_eq!(
+        offered,
+        Some(CopyOffered::Latest),
+        "asked also over changes"
+    );
+    assert!(!idle(&mut again, &store, rules(true)), "no answer yet");
+    again.discard_autosave(&store).unwrap();
+    assert!(idle(&mut again, &store, rules(true)), "answered");
 }

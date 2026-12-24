@@ -56,11 +56,16 @@ impl EditSession {
     }
 
     /// Saves the list of profiles and the items, as the "Save" button does, and drops
-    /// the automatic copy. The history stays.
+    /// the automatic copy, unless it may be one nobody has looked at: that one stays and
+    /// is offered another time. The history stays.
     pub fn save(&mut self, store: &Store, profiles: &Profiles) -> Result<(), EditorError> {
         store.save_profiles(profiles)?;
         store.save_items(&self.profile.guid, &self.document())?;
         self.settle();
+        if self.autosave.unexamined {
+            self.offer_again();
+            return Ok(());
+        }
         self.discard_autosave(store)
     }
 
@@ -78,7 +83,7 @@ impl EditSession {
         if matches!(opened, Opened::Restored { .. }) {
             self.keep_copy(store);
         }
-        if self.autosave.unanswered {
+        if self.autosave.unanswered || self.autosave.unexamined {
             self.offer_again();
         } else {
             self.discard_autosave(store)?;

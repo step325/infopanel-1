@@ -36,6 +36,18 @@ fn arrows_move_the_selected_visible_items_that_are_not_locked() {
         editor.nudge(arrow, MoveStep::default(), Instant::now());
     }
     assert_eq!(tree(&editor), "a@-10,5 b! c~ d");
+    // The buttons of the panel move the hidden one too.
+    assert!(editor.panel_can_move());
+    editor.nudge_from_panel(Arrow::Left, MoveStep::default(), Instant::now());
+    let items = editor.items();
+    let x: Vec<i32> = items
+        .iter()
+        .filter_map(|it| it.base())
+        .map(|it| it.x)
+        .collect();
+    assert_eq!(x, [-15, 0, -5, 0]);
+    select(&mut editor, "b");
+    assert!(!editor.panel_can_move(), "locked");
 }
 
 #[test]

@@ -57,6 +57,9 @@ pub(crate) struct Autosave {
     /// A copy older files cannot replace waits for an answer: going back to the file
     /// must not delete it.
     pub(crate) unanswered: bool,
+    /// There may be a copy nobody has looked at: the disk did not give it, or the
+    /// question about it has no answer. Nothing writes over it or deletes it.
+    pub(crate) unexamined: bool,
 }
 
 impl EditSession {
@@ -83,7 +86,7 @@ impl EditSession {
         if changed {
             self.autosave.seen = self.revision;
         }
-        if !rules.enabled || !self.dirty {
+        if !rules.enabled || !self.dirty || self.autosave.unexamined {
             self.autosave.state = AutosaveState::Idle;
         } else if changed || self.autosave.state == AutosaveState::Idle {
             self.autosave.state = AutosaveState::Pending;

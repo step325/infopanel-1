@@ -81,17 +81,19 @@ impl EditSession {
     /// Whether to ask the user to restore a copy, and which one: once for a session, and
     /// not over changes already in memory. A copy with nothing readable before it is an
     /// error, given once too; after a failure of the disk the question can be asked
-    /// again.
+    /// again, also over changes made meanwhile. Until a copy offered, or not read, has
+    /// its answer, the automatic copy is not written.
     pub fn offers_restore(&mut self, store: &Store) -> Result<Option<CopyOffered>, EditorError> {
         if self.autosave.offered {
             return Ok(None);
         }
-        if self.dirty {
+        if self.dirty && !self.autosave.unexamined {
             self.autosave.offered = true;
             return Ok(None);
         }
         let found = left_behind(&self.copy_path(store));
         self.autosave.offered = matches!(found, Ok(Some(_)) | Err(EditorError::DamagedCopy { .. }));
+        self.autosave.unexamined = matches!(found, Ok(Some(_)) | Err(EditorError::Store(_)));
         Ok(found?.map(|(_, which)| which))
     }
 
@@ -108,7 +110,13 @@ impl EditSession {
     /// Takes the copy in the place of the list, as an unsaved change without history;
     /// false if there is nothing to take.
     pub fn restore_autosave(&mut self, store: &Store) -> Result<bool, EditorError> {
-        let found = left_behind(&self.copy_path(store))?;
+        let found = left_behind(&self.copy_path(store));
+        // After a failure of the disk the copy waits still, and the question is asked
+        // again.
+        let failed = matches!(found, Err(EditorError::Store(_)));
+        self.autosave.unexamined = failed;
+        self.autosave.offered &= !failed;
+        let found = found?;
         self.autosave.unanswered = false;
         let Some((list, which)) = found else {
             return Ok(false);
@@ -124,11 +132,20 @@ impl EditSession {
 
     /// Deletes the copy, with the damaged ones set aside while writing it.
     pub fn discard_autosave(&mut self, store: &Store) -> Result<(), EditorError> {
+        let removed = self.remove_copies(store);
+        // An answer that had no effect leaves the question to be asked again.
+        self.autosave.offered &= removed.is_ok() || !self.autosave.unexamined;
+        removed?;
+        self.autosave.unanswered = false;
+        self.autosave.unexamined = false;
+        Ok(())
+    }
+
+    fn remove_copies(&self, store: &Store) -> Result<(), EditorError> {
         let path = self.copy_path(store);
         remove(&path)?;
         remove(&previous_of(&path))?;
         store.remove_damaged_autosaves(&self.profile.guid)?;
-        self.autosave.unanswered = false;
         Ok(())
     }
 }
