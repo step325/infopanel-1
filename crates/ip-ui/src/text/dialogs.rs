@@ -49,9 +49,12 @@ pub(crate) const LAST_PROFILE: &str = "At least one profile must remain.";
 pub(crate) const NO_SUCH_PROFILE: &str = "The profile is no longer in the list.";
 pub(crate) const NO_WINDOW: &str = "The window could not be opened";
 
-/// How the two files the interface reads are named in the warnings.
-pub(crate) const LIST_FILE: &str = "profile list";
-pub(crate) const ITEMS_FILE: &str = "display items";
+/// The list of profiles, as [`crate::Warning`] names it to the user.
+pub const LIST_FILE: &str = "profile list";
+/// The elements of a profile, as [`crate::Warning`] names them to the user.
+pub const ITEMS_FILE: &str = "display items";
+/// The settings, as [`crate::Warning`] names them to the user.
+pub const SETTINGS_FILE: &str = "settings";
 
 pub(crate) fn pawnio_current(status: pawnio::Status) -> String {
     format!("PawniO: {status} is installed and up to date.")

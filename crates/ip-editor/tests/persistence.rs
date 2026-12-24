@@ -32,6 +32,21 @@ fn a_session_opens_saves_and_reloads_the_file() {
     assert!(!editor.is_dirty() && !editor.can_undo());
 }
 
+/// Binding imported sensors again writes the elements and leaves the list of profiles,
+/// with what the user has not confirmed there, as it is.
+#[test]
+fn the_elements_alone_are_saved_without_the_list_of_profiles() {
+    let (_folder, store) = setup();
+    let mut editor = opened(&store);
+    let file = store.dir().profile_list();
+    let before = std::fs::read(&file).ok();
+    editor.add_item(item("b", false));
+    editor.save_items(&store).unwrap();
+    assert!(!editor.is_dirty());
+    assert_eq!(tree(&opened(&store)), "a b");
+    assert_eq!(std::fs::read(&file).ok(), before);
+}
+
 /// The file is one .NET wrote with an item of every class (`tools/oracle/editor`).
 #[test]
 fn a_list_goes_through_the_editor_untouched() {

@@ -156,8 +156,11 @@ fn a_damaged_list_the_user_dismisses_goes_to_the_trash() {
         store.load_profiles().unwrap();
     }
     store.save_profiles(&profiles(&[1])).unwrap();
+    // What the program asks at its start, to tell the user.
+    assert!(store.damaged_list_copy().unwrap().is_some());
 
     let moved = store.dismiss_damaged_list().unwrap().moved;
+    assert_eq!(store.damaged_list_copy().unwrap(), None);
 
     let mut kept: Vec<_> = moved.iter().map(read).collect();
     kept.sort();

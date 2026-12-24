@@ -51,6 +51,7 @@ mod drawing;
 mod error;
 mod fps;
 mod hook;
+mod latest;
 pub mod locale;
 pub mod logging;
 mod mail;

@@ -2,12 +2,12 @@
 //! with, old trash and the temporary files of a program that was killed.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use ip_model::Guid;
 
-use crate::aside::{all_aside, now};
+use crate::aside::{all_aside, kept_aside, now};
 use crate::prune::entries;
 use crate::trash::{PruneReport, Trash};
 use crate::{DataDir, Store, StoreError};
@@ -60,6 +60,14 @@ fn sweep(dir: &DataDir, folder: &Path) -> Result<usize, StoreError> {
 }
 
 impl Store {
+    /// The latest damaged copy of `profiles.xml` still kept, if any: while there is one
+    /// nothing is pruned, and the user is to be told.
+    pub fn damaged_list_copy(&self) -> Result<Option<PathBuf>, StoreError> {
+        let list = self.dir().profile_list();
+        self.dir().check_no_link(&list)?;
+        kept_aside(&list)
+    }
+
     /// Moves every damaged copy of `profiles.xml` to the trash, so that pruning works
     /// again. Only after the user has been told: what those lists alone name is then
     /// swept by the next [`Store::prune`].

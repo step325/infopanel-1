@@ -42,6 +42,12 @@ impl Facts {
     }
 }
 
+/// Whether closing the window leaves the program running: as the settings say, and
+/// without an icon to come back from while some overlay is open.
+pub(crate) fn stays(settings: &InterfaceSettings, overlays_shown: bool, tray: bool) -> bool {
+    settings.close_to_minimize || (overlays_shown && !tray)
+}
+
 /// What has been asked of the window so far.
 #[derive(Debug, Default)]
 pub(crate) struct Window {
@@ -93,7 +99,7 @@ impl Window {
         if first && settings.start_minimized {
             commands.push(ViewportCommand::Minimized(true));
         }
-        let stays = settings.close_to_minimize || (self.overlays_shown && !tray);
+        let stays = stays(settings, self.overlays_shown, tray);
         if facts.close_requested && !self.exiting && stays {
             commands.push(ViewportCommand::CancelClose);
             commands.push(ViewportCommand::Minimized(true));

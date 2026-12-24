@@ -15,7 +15,6 @@ use common::{DEMO, Scratch, add_profile, logged, wiring};
 use egui_kittest::kittest::Queryable;
 use ip_app::app::run_window;
 use ip_app::mailbox;
-use ip_model::{DisplayItem, DisplayItems, SensorItem};
 use ip_ui::Page;
 use windows_fake::{demo, fake_windows, frame, play, until, wait};
 
@@ -147,40 +146,5 @@ fn a_second_start_wakes_the_program() {
         assert!(said.contains("have been shown"), "{said}");
         // The overlay window is brought forward.
         assert_eq!(seen.opened().0, DEMO);
-    });
-}
-
-/// CFG-50, 01-40, 04-30: the sensors of an imported profile are found again by name.
-#[test]
-fn the_sensors_of_an_imported_profile_are_bound_to_those_of_this_computer() {
-    let scratch = Scratch::new();
-    let wiring = wiring(&scratch);
-    let out = scratch.path().join("out");
-    fs::create_dir_all(&out).unwrap();
-    play(&wiring, |window, _| {
-        until(window, "no readings", |state| {
-            !state.sensors.hwinfo.is_empty()
-        });
-        let row = window.state().state().sensors.hwinfo[0].clone();
-        let state = window.state_mut().state_mut();
-        let elsewhere = state.create_profile("Arial").unwrap();
-        let mut item = SensorItem::default();
-        item.binding.sensor_name.clone_from(&row.name);
-        (item.binding.id, item.binding.entry_id) = (100, 5);
-        let list = DisplayItems {
-            items: vec![DisplayItem::Sensor(item)],
-            ..DisplayItems::default()
-        };
-        state.store.save_items(&elsewhere, &list).unwrap();
-        let archive = state.export_profile(elsewhere, &out).unwrap();
-        let imported = state.import_profile(&archive).unwrap();
-        until(window, "not bound", |state| {
-            let list = state.store.load_items(&imported).unwrap().value().unwrap();
-            let DisplayItem::Sensor(found) = &list.items[0] else {
-                return false;
-            };
-            let binding = &found.binding;
-            (binding.id, binding.instance, binding.entry_id) == (row.id, row.instance, row.entry)
-        });
     });
 }

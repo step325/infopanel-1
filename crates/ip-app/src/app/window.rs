@@ -6,7 +6,7 @@ use std::time::Duration;
 use ip_model::{Profiles, Settings};
 use ip_overlay::{Listener, OverlayError, Overlays};
 use ip_store::{DataDir, Store};
-use ip_ui::AppState;
+use ip_ui::{AppState, Warning};
 
 use super::Wiring;
 use super::claim::claim_data;
@@ -31,6 +31,8 @@ struct Start {
     /// Made up in the place of a damaged file, which they are not to be written over.
     settings_made_up: bool,
     profiles: Profiles,
+    /// What the user is to be told of the files read.
+    warnings: Vec<Warning>,
     log: Log,
 }
 
@@ -63,10 +65,12 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
         log.warning(SOURCE, why);
     }
     startup::tidy(&store, &log)?;
-    let settings = startup::load_settings(&store, Mode::Run, &log)?;
+    let mut warnings = Vec::new();
+    let settings = startup::settings_telling(&store, Mode::Run, &log, &mut warnings)?;
     // A missing file has just been written; a damaged one was moved away.
     let settings_made_up = !store.dir().settings().is_file();
-    let profiles = startup::load_profiles(&store, Mode::Run, &log)?;
+    let profiles = startup::profiles_telling(&store, Mode::Run, &log, &mut warnings)?;
+    startup::damaged_list(&store, &log, &mut warnings);
     if let Some(selected) = startup::initial_profile(&profiles) {
         log.info(SOURCE, &format!("selected profile: {:?}", selected.name));
     }
@@ -75,6 +79,7 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
         settings,
         settings_made_up,
         profiles,
+        warnings,
         log,
     })
 }
@@ -106,6 +111,7 @@ where
         settings: start.settings,
         settings_made_up: start.settings_made_up,
         profiles: start.profiles,
+        warnings: start.warnings,
         log: start.log,
         mail,
         inbox,

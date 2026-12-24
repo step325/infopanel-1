@@ -11,6 +11,7 @@ use ip_plugins::{Catalog, Category, HttpFetch, RegistryEntry, Release};
 use ip_ui::{AppState, Notice, PanelFamily, PluginRequest, Request};
 
 use super::Program;
+use crate::latest::Latest;
 use crate::mail::Mail;
 
 /// Where this program publishes its releases (the page is `ip_ui::RELEASES_URL`).
@@ -30,8 +31,8 @@ pub(super) enum Answer {
 /// The way an answer goes back.
 #[derive(Clone)]
 pub(super) struct Reply {
-    answers: Sender<Answer>,
-    mail: Mail,
+    pub(super) answers: Sender<Answer>,
+    pub(super) mail: Mail,
 }
 
 impl Reply {
@@ -53,6 +54,28 @@ impl Reply {
             self.send(Answer::Failed("Not done", error.to_string()));
         }
     }
+}
+
+/// Registers the task of the start with Windows, or removes it.
+fn register(enabled: bool, delay: i32) -> Result<(), String> {
+    let task = ip_platform::Autostart::new();
+    let done = if enabled {
+        let program = std::env::current_exe().map_err(|error| error.to_string())?;
+        task.enable(&program, delay)
+    } else {
+        task.disable()
+    };
+    done.map_err(|error| error.to_string())
+}
+
+/// The one worker of that task, so that what was asked last is what stays
+/// (`ConfigModel.cs:372`).
+pub(super) fn startup_task(reply: Reply) -> Latest<(bool, i32)> {
+    Latest::new(move |(enabled, delay)| {
+        if let Err(why) = register(enabled, delay) {
+            reply.send(Answer::Failed("Run on startup", why));
+        }
+    })
 }
 
 fn releases() -> Result<Vec<Release>, String> {
@@ -107,16 +130,10 @@ impl Program {
         if unchanged || !cfg!(windows) {
             return;
         }
-        self.reply().after(move || {
-            let task = ip_platform::Autostart::new();
-            let done = match std::env::current_exe() {
-                Ok(program) if wanted.0 => task.enable(&program, wanted.1),
-                Ok(_) => task.disable(),
-                Err(error) => return Some(Answer::Failed("Run on startup", error.to_string())),
-            };
-            let failed = done.err().map(|error| error.to_string());
-            failed.map(|why| Answer::Failed("Run on startup", why))
-        });
+        if let Err(error) = self.startup.ask(wanted) {
+            let why = error.to_string();
+            self.reply().send(Answer::Failed("Run on startup", why));
+        }
     }
 }
 

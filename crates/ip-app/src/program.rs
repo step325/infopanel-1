@@ -12,13 +12,13 @@ mod editing;
 mod engine;
 mod online;
 mod open;
+mod places;
 mod round;
 mod saves;
 mod sensors;
 mod sync;
 
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -31,6 +31,7 @@ use ip_ui::{Thumbnail, Waker};
 
 use crate::AppError;
 use crate::hook::Keyboard;
+use crate::latest::Latest;
 use crate::logging::Log;
 use crate::mail::Mail;
 use crate::publish::Publisher;
@@ -60,7 +61,6 @@ pub struct Program {
     /// `None` once the program is ending: nobody is answered any more.
     inbox: Option<Receiver<Event>>,
     log: Log,
-    folder: PathBuf,
     owns_process: bool,
     publisher: Publisher,
     feed: Feed,
@@ -78,7 +78,8 @@ pub struct Program {
     waiting: HashSet<Guid>,
     canvas: Option<Canvas>,
     settings_save: Debounce,
-    profiles_save: Debounce,
+    /// Where the windows were put, to be written.
+    places: places::Places,
     /// The settings put in the place of a damaged file, which they are not to be
     /// written over until the user changes something.
     made_up: Option<Settings>,
@@ -91,6 +92,8 @@ pub struct Program {
     fonts: Option<FontLibrary>,
     /// What the task of the start with Windows was last asked to be.
     autostart_asked: Option<(bool, i32)>,
+    /// Who registers or removes that task.
+    startup: Latest<(bool, i32)>,
     keyboard: Keyboard,
     dialogs: Box<dyn desktop::Dialogs>,
     /// Set when the window exists.

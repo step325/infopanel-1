@@ -1,5 +1,5 @@
-//! The settings and the list of profiles, saved after the last change, and what a change
-//! of the settings does to the services (CFG-03, CFG-09).
+//! The settings and the places of the windows, saved after the last change, and what a
+//! change of the settings does to the services (CFG-03, CFG-09).
 
 use std::time::Instant;
 
@@ -37,7 +37,7 @@ impl Program {
         self.feed.rate.set(settings.target_frame_rate);
         self.history.set_interval(graph_interval(settings));
         if let Some(sources) = &mut self.sources {
-            sources.apply(settings, &self.folder, &self.sensors, &self.log);
+            sources.apply(settings, &self.log);
         }
         if self.owns_process {
             self.autostart(settings);
@@ -72,19 +72,19 @@ impl Program {
         }
     }
 
-    pub(super) fn save_profiles(&mut self, state: &mut AppState) {
-        match state.store.save_profiles(&state.profiles) {
-            Ok(()) => self.profiles_save.saved(),
+    fn save_places(&mut self, state: &mut AppState) {
+        match self.places.write(&state.store) {
+            Ok(warning) => warning.into_iter().for_each(|warning| state.warn(warning)),
             Err(error) => {
-                self.profiles_save.failed(Instant::now());
+                self.places.due.failed(Instant::now());
                 self.failed(state, NOT_SAVED, &format!("profiles not saved: {error}"));
             }
         }
     }
 
     pub(super) fn save_due(&mut self, state: &mut AppState, now: Instant) {
-        if self.profiles_save.is_due(now) {
-            self.save_profiles(state);
+        if self.places.due.is_due(now) {
+            self.save_places(state);
         }
         if self.settings_save.is_due(now) {
             self.save_settings(state);

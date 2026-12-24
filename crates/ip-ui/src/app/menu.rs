@@ -3,6 +3,7 @@
 use eframe::egui::{Align, Layout, Panel, Ui};
 
 use crate::text::menu;
+use crate::window::stays;
 use crate::{AppState, Change, Page};
 
 const OPEN_WIDTH: f32 = 150.0;
@@ -42,8 +43,9 @@ pub(crate) fn show(ui: &mut Ui, state: &mut AppState) {
             }
             ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
                 // Closing only minimizes then: with no icon this is the way out.
-                if state.overlays_shown && !state.tray_available && ui.button(menu::EXIT).clicked()
-                {
+                let tray = state.tray_available;
+                let trapped = !tray && stays(&state.settings.ui, state.overlays_shown, tray);
+                if trapped && ui.button(menu::EXIT).clicked() {
                     state.exit();
                 }
                 for page in Page::FOOTER.into_iter().rev() {

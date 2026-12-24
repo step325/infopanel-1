@@ -1,60 +1,25 @@
 //! The sources while the program runs: what a change of the settings does to them and
 //! what the interface asks them.
 
-use std::path::Path;
 use std::sync::Arc;
-use std::thread;
 
 use ip_model::Settings;
-use ip_sensors::SensorStore;
 use ip_sensors::hwinfo::{HwInfoService, HwInfoStatus};
 use ip_sensors::libre::{Catalog, LibreService};
 
-use super::{Asked, SOURCE, STOP_LIMIT, Sources, check_driver, libre};
+use super::{Asked, SOURCE, Sources};
 use crate::logging::Log;
 
 impl Sources {
     /// The settings changed: LibreHardwareMonitor is started, stopped or told about
-    /// the drives (CFG-09). A stop waits for the helper, so it has a thread of its own.
-    pub(crate) fn apply(
-        &mut self,
-        settings: &Settings,
-        program: &Path,
-        store: &Arc<SensorStore>,
-        log: &Log,
-    ) {
+    /// the drives (CFG-09), by a worker that waits for the helper.
+    pub(crate) fn apply(&mut self, settings: &Settings, log: &Log) {
         let wanted = Asked::of(settings);
-        let before = std::mem::replace(&mut self.asked, wanted);
-        if before == wanted {
+        if std::mem::replace(&mut self.asked, wanted) == wanted {
             return;
         }
-        if let Some(service) = &self.libre
-            && wanted.enabled
-            && wanted.interval == before.interval
-        {
-            service.set_storage(wanted.storage);
-            return;
-        }
-        if let Some(service) = self.libre.take() {
-            let told = log.clone();
-            let stop = move || {
-                if let Err(error) = service.stop(STOP_LIMIT) {
-                    told.warning(SOURCE, &error.to_string());
-                }
-            };
-            if let Err(error) = thread::Builder::new().spawn(stop) {
-                log.warning(SOURCE, &error.to_string());
-            }
-        }
-        if !wanted.enabled {
-            return;
-        }
-        match libre(settings, program, store.clone()) {
-            Ok(service) => {
-                self.libre = Some(service);
-                check_driver(log);
-            }
-            Err(why) => log.warning(SOURCE, &format!("LibreHardwareMonitor: {why}")),
+        if let Err(error) = self.libre.ask(wanted) {
+            log.warning(SOURCE, &format!("LibreHardwareMonitor: {error}"));
         }
     }
 
@@ -66,6 +31,9 @@ impl Sources {
 
     /// What the LibreHardwareMonitor helper found.
     pub(crate) fn libre_catalog(&self) -> Option<Arc<Catalog>> {
-        self.libre.as_ref().and_then(LibreService::catalog)
+        self.libre
+            .running()
+            .as_ref()
+            .and_then(LibreService::catalog)
     }
 }

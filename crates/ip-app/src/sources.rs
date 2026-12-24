@@ -8,12 +8,15 @@ use std::time::{Duration, Instant};
 
 use ip_model::Settings;
 use ip_sensors::hwinfo::{FakeSource, HwInfoService};
-use ip_sensors::libre::{HelperCommand, LibreService, LibreSettings, LibreState};
+use ip_sensors::libre::{LibreService, LibreState};
 use ip_sensors::{BlockKey, SensorStore};
 
 use crate::logging::Log;
 
+mod helper;
 mod live;
+
+use helper::{Supervised, check_driver, libre, starter};
 
 const SOURCE: &str = "sensors";
 const STOP_LIMIT: Duration = Duration::from_secs(5);
@@ -40,7 +43,7 @@ impl Asked {
 /// The sources that are running.
 pub(crate) struct Sources {
     hwinfo: Option<HwInfoService>,
-    libre: Option<LibreService>,
+    libre: Supervised<LibreService>,
     /// What the settings last asked of LibreHardwareMonitor.
     asked: Asked,
     /// Why a source is not running.
@@ -62,42 +65,6 @@ fn hwinfo(demo: bool, store: Arc<SensorStore>) -> Result<Option<HwInfoService>, 
         real
     };
     started.transpose().map_err(|error| error.to_string())
-}
-
-fn libre(
-    settings: &Settings,
-    program: &Path,
-    store: Arc<SensorStore>,
-) -> Result<LibreService, String> {
-    let sensors = &settings.sensors;
-    if !sensors.libre_hardware_monitor {
-        return Err("off in the settings".to_owned());
-    }
-    let helper = HelperCommand::beside(program);
-    if !helper.program().is_file() {
-        let path = helper.program().display();
-        return Err(format!("the helper is not there: {path}"));
-    }
-    let wanted = LibreSettings {
-        storage: sensors.libre_hardware_monitor_storage,
-        storage_interval: sensors.libre_hardware_monitor_storage_interval,
-    };
-    LibreService::start(helper, wanted, store).map_err(|error| error.to_string())
-}
-
-/// The driver LibreHardwareMonitor reads the hardware through. The original offers to
-/// install it (`App.xaml.cs:511-574`); here the log says it is missing.
-fn check_driver(log: &Log) {
-    #[cfg(windows)]
-    {
-        let status = ip_sensors::pawnio::detect();
-        if !status.is_installed() || status.needs_update() {
-            let page = ip_sensors::pawnio::DOWNLOAD_PAGE;
-            log.warning(SOURCE, &format!("PawnIO: {status}; see {page}"));
-        }
-    }
-    #[cfg(not(windows))]
-    let _ = log;
 }
 
 impl Sources {
@@ -126,16 +93,18 @@ impl Sources {
                 None
             }
         };
-        let libre = libre(settings, program, store.clone())
+        let asked = Asked::of(settings);
+        let first = libre(asked, program, store.clone())
             .map_err(|why| note("LibreHardwareMonitor", why))
             .ok();
-        if libre.is_some() {
+        if first.is_some() {
             check_driver(log);
         }
+        let start = starter(program.to_owned(), store.clone(), log.clone());
         Self {
             hwinfo,
-            libre,
-            asked: Asked::of(settings),
+            libre: Supervised::new(first, asked, start, log.clone()),
+            asked,
             notes,
         }
     }
@@ -146,7 +115,7 @@ impl Sources {
             let status = service.status();
             !status.connections.is_empty() || status.local_error.is_some()
         });
-        let libre = self.libre.as_ref().is_none_or(|service| {
+        let libre = self.libre.running().as_ref().is_none_or(|service| {
             let read = store.snapshot().block(&BlockKey::Libre).next().is_some();
             read || service.status().state == LibreState::Failed
         });
@@ -171,7 +140,7 @@ impl Sources {
                 None => format!("HWiNFO: {} connections", status.connections.len()),
             });
         }
-        if let Some(service) = &self.libre {
+        if let Some(service) = self.libre.running().as_ref() {
             let status = service.status();
             let error = status.last_error.unwrap_or_default();
             let line = format!("LibreHardwareMonitor: {:?} {error}", status.state);
@@ -185,9 +154,7 @@ impl Sources {
         for line in self.status_lines() {
             log.info(SOURCE, &line);
         }
-        if let Some(Err(error)) = self.libre.map(|service| service.stop(STOP_LIMIT)) {
-            log.warning(SOURCE, &error.to_string());
-        }
+        self.libre.stop();
         if let Some(Err(error)) = self.hwinfo.map(|service| service.stop(STOP_LIMIT)) {
             log.warning(SOURCE, &error.to_string());
         }

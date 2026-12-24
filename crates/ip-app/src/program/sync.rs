@@ -53,6 +53,12 @@ impl Program {
         }
     }
 
+    /// Tells the user what was found wrong in the elements read for the windows.
+    pub(super) fn warn_of_the_reads(&mut self, state: &mut AppState) {
+        let found = self.publisher.take_warnings();
+        found.into_iter().for_each(|warning| state.warn(warning));
+    }
+
     /// Says what the screen needs and takes what has been drawn for it.
     pub(super) fn exchange(&mut self, state: &mut AppState) {
         let wanted = state.wanted_thumbnails().to_vec();

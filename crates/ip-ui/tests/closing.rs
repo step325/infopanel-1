@@ -45,3 +45,24 @@ fn with_overlays_open_and_no_icon_the_menu_offers_to_exit() {
     ui.step();
     assert_eq!(ui.state().backend().closed, 1);
 }
+
+/// With "Close to minimize" the X only minimizes, overlays open or not: without an icon
+/// the menu is again the way out (`MainWindow.xaml:254` always had one).
+#[test]
+fn with_close_to_minimize_and_no_icon_the_menu_offers_to_exit() {
+    let dir = TempDir::new();
+    let mut ui = harness(state(&dir, &["One"]), Fake::default());
+    ui.state_mut().state_mut().settings.ui.close_to_minimize = true;
+    ui.run();
+    assert!(shows(&ui, "Exit"));
+    ui.state_mut().state_mut().tray_available = true;
+    ui.run();
+    assert!(!shows(&ui, "Exit"), "the icon has its own");
+    ui.state_mut().state_mut().tray_available = false;
+    ui.run();
+    ui.get_by_label("Exit").click();
+    ui.step();
+    ui.step();
+    ui.step();
+    assert_eq!(ui.state().backend().closed, 1);
+}

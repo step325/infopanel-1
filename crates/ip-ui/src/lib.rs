@@ -42,4 +42,5 @@ pub use state::{
     PluginReplacement, PluginRequest, Plugins, Request, Sensors, Thumbnail, UiError, Warning,
 };
 pub use text::GUIDE_URL;
+pub use text::dialogs::{ITEMS_FILE, LIST_FILE, SETTINGS_FILE};
 pub use updates::RELEASES_URL;

@@ -73,3 +73,10 @@ fn a_list_of_plugins_that_is_not_there_is_empty_and_one_not_read_is_an_error() {
     std::fs::create_dir(scene.data("plugins.bin")).unwrap();
     assert!(scene.store.load_plugin_states().is_err());
 }
+
+#[test]
+fn the_end_of_a_file_that_is_a_link_is_not_read() {
+    let scene = linked("logs/a.log");
+    let path = scene.data("logs/a.log");
+    scene.refused(scene.store.dir().read_tail(&path, 100), "logs/a.log");
+}

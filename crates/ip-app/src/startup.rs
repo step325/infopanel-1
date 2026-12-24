@@ -3,18 +3,22 @@
 
 mod data;
 mod first_profile;
+mod told;
 
 use std::path::Path;
 
 use ip_model::{Listed, Profile, Profiles, Settings};
 use ip_platform::AppFolders;
-use ip_store::{Loaded, Peeked, Store, fresh_settings, migrate_settings};
+use ip_store::{Loaded, Store, fresh_settings, migrate_settings};
+use ip_ui::{ITEMS_FILE, LIST_FILE, SETTINGS_FILE, Warning};
 
 use crate::AppError;
 use crate::logging::Log;
 pub use crate::scenes::Scene;
 pub use data::open_store;
 pub(crate) use data::tidy;
+pub(crate) use told::damaged_list;
+use told::{looked, told};
 
 const SOURCE: &str = "startup";
 
@@ -34,45 +38,18 @@ pub fn folders(data_dir: Option<&Path>) -> Result<AppFolders, AppError> {
     Ok(AppFolders::from_environment(data)?)
 }
 
-/// What was read, telling the log when it did not come whole from its file.
-fn told<T>(loaded: Loaded<T>, what: &str, log: &Log) -> Option<T> {
-    match &loaded {
-        Loaded::Restored { damaged, .. } => {
-            let kept = damaged.as_deref().map_or_else(String::new, |path| {
-                format!(", the damaged file is {}", path.display())
-            });
-            log.warning(SOURCE, &format!("{what} restored from its backup{kept}"));
-        }
-        Loaded::Damaged { aside, damage } => {
-            let aside = aside.display();
-            log.warning(
-                SOURCE,
-                &format!("{what} is damaged ({damage:?}), kept in {aside}"),
-            );
-        }
-        Loaded::Missing | Loaded::Read(_) => {}
-    }
-    loaded.value()
-}
-
-/// The same for a command, which leaves every file where it is.
-fn looked<T>(peeked: Peeked<T>, what: &str, log: &Log) -> Option<T> {
-    match peeked {
-        Peeked::Read(value) => Some(value),
-        Peeked::Backup(value) => {
-            log.warning(SOURCE, &format!("{what} read from its backup"));
-            Some(value)
-        }
-        Peeked::Damaged(damage) => {
-            log.warning(SOURCE, &format!("{what} is damaged ({damage:?})"));
-            None
-        }
-        Peeked::Missing => None,
-    }
-}
-
 /// `settings.xml`; without a usable one, the settings of a new installation.
 pub fn load_settings(store: &Store, mode: Mode, log: &Log) -> Result<Settings, AppError> {
+    settings_telling(store, mode, log, &mut Vec::new())
+}
+
+/// [`load_settings`], with what the user is to be told.
+pub(crate) fn settings_telling(
+    store: &Store,
+    mode: Mode,
+    log: &Log,
+    warnings: &mut Vec<Warning>,
+) -> Result<Settings, AppError> {
     if mode == Mode::Tool {
         let found = looked(store.peek_settings()?, "settings.xml", log);
         let Some(mut settings) = found else {
@@ -84,7 +61,8 @@ pub fn load_settings(store: &Store, mode: Mode, log: &Log) -> Result<Settings, A
     }
     let loaded = store.load_settings()?;
     let missing = matches!(loaded, Loaded::Missing);
-    let Some(mut settings) = told(loaded, "settings.xml", log) else {
+    let names = ("settings.xml", SETTINGS_FILE);
+    let Some(mut settings) = told(loaded, names, log, warnings) else {
         let settings = fresh_settings();
         // A damaged file is left as it is until the user changes something.
         if missing {
@@ -111,8 +89,19 @@ pub fn load_settings(store: &Store, mode: Mode, log: &Log) -> Result<Settings, A
 /// `profiles.xml`. Without a usable one the program creates "Profile 1" and a command
 /// fails.
 pub fn load_profiles(store: &Store, mode: Mode, log: &Log) -> Result<Profiles, AppError> {
+    profiles_telling(store, mode, log, &mut Vec::new())
+}
+
+/// [`load_profiles`], with what the user is to be told.
+pub(crate) fn profiles_telling(
+    store: &Store,
+    mode: Mode,
+    log: &Log,
+    warnings: &mut Vec<Warning>,
+) -> Result<Profiles, AppError> {
+    let names = ("profiles.xml", LIST_FILE);
     let found = match mode {
-        Mode::Run => told(store.load_profiles()?, "profiles.xml", log),
+        Mode::Run => told(store.load_profiles()?, names, log, warnings),
         Mode::Tool => looked(store.peek_profiles()?, "profiles.xml", log),
     };
     let mut profiles = match found {
@@ -153,9 +142,24 @@ pub fn load_scene(
     mode: Mode,
     log: &Log,
 ) -> Result<Scene, AppError> {
+    scene_telling(store, profile, mode, log, &mut Vec::new())
+}
+
+/// [`load_scene`], with what the user is to be told.
+pub(crate) fn scene_telling(
+    store: &Store,
+    profile: &Profile,
+    mode: Mode,
+    log: &Log,
+    warnings: &mut Vec<Warning>,
+) -> Result<Scene, AppError> {
     let what = format!("the elements of {:?}", profile.name);
+    let shown = format!("\"{}\" {ITEMS_FILE}", profile.name);
     let found = match mode {
-        Mode::Run => told(store.load_items(&profile.guid)?, &what, log),
+        Mode::Run => {
+            let loaded = store.load_items(&profile.guid)?;
+            told(loaded, (&what, &shown), log, warnings)
+        }
         Mode::Tool => looked(store.peek_items(&profile.guid)?, &what, log),
     };
     let mut list = found.unwrap_or_default();

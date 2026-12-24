@@ -8,10 +8,11 @@ use ip_eval::Locale;
 use ip_model::{Profiles, Settings};
 use ip_overlay::Overlays;
 use ip_store::Store;
-use ip_ui::{AppState, Backend};
+use ip_ui::{AppState, Backend, Warning};
 
 use super::editing::Editing;
 use super::engine::Engine;
+use super::online::{Reply, startup_task};
 use super::sensors::driver_to_ask_about;
 use super::{Ended, Program};
 use crate::AppError;
@@ -28,6 +29,8 @@ pub(crate) struct Opening {
     /// Made up in the place of a damaged file.
     pub(crate) settings_made_up: bool,
     pub(crate) profiles: Profiles,
+    /// What the user is to be told of the files read.
+    pub(crate) warnings: Vec<Warning>,
     pub(crate) log: Log,
     pub(crate) mail: Mail,
     pub(crate) inbox: Inbox,
@@ -56,6 +59,7 @@ impl Program {
             settings,
             settings_made_up,
             profiles,
+            warnings,
             log,
             mail,
             inbox,
@@ -65,6 +69,7 @@ impl Program {
         } = opening;
         let locale = crate::tools::locale(&log);
         let mut state = first_state(store, settings, profiles, &locale);
+        warnings.into_iter().for_each(|warning| state.warn(warning));
         let engine = Engine::start(wiring, &state, locale, &log, &mail)?;
         let feed = &engine.feed;
         let windows = overlays.map(|overlays| Windows::new(overlays, feed.clone(), log.clone()));
@@ -75,6 +80,7 @@ impl Program {
         program.made_up = made_up;
         // Before the window: the overlays do not wait for it.
         program.sync(&state);
+        program.warn_of_the_reads(&mut state);
         state.overlays_shown = program.windows.as_ref().is_some_and(Windows::any);
         if wiring.owns_process {
             state.check_updates();
@@ -97,12 +103,17 @@ impl Program {
         log: Log,
         ended: Ended,
     ) -> Self {
+        let answers = channel();
+        let reply = Reply {
+            answers: answers.0.clone(),
+            mail: mail.clone(),
+        };
         Self {
+            startup: startup_task(reply),
             keyboard: Keyboard::new(state.hotkey_listening()),
             inbox: Some(inbox.events),
             mail,
             log,
-            folder: wiring.folders.program.clone(),
             owns_process: wiring.owns_process,
             publisher: engine.publisher,
             feed: engine.feed,
@@ -117,10 +128,10 @@ impl Program {
             waiting: HashSet::new(),
             canvas: None,
             settings_save: Default::default(),
-            profiles_save: Default::default(),
+            places: Default::default(),
             made_up: None,
             imported: Vec::new(),
-            answers: channel(),
+            answers,
             sensors_read: None,
             thumbnails: HashMap::new(),
             fonts: None,

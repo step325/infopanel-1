@@ -66,10 +66,16 @@ impl Program {
         {
             self.leave_error(error.into());
         }
-        if self.profiles_save.pending()
-            && let Err(error) = state.store.save_profiles(&state.profiles)
-        {
-            self.leave_error(error.into());
+        if self.places.due.pending() {
+            match self.places.write(&state.store) {
+                Ok(None) => {}
+                // Nobody is left to tell but the log.
+                Ok(Some(warning)) => {
+                    let said = format!("the list of profiles was not whole: {warning:?}");
+                    self.log.warning(SOURCE, &said);
+                }
+                Err(error) => self.leave_error(error.into()),
+            }
         }
         prune(self, state);
         self.stop();
@@ -93,6 +99,11 @@ impl Program {
         }
         if let Some(sources) = self.sources.take() {
             sources.stop(&self.log);
+        }
+        // Ending now would lose what the user has just asked of it.
+        if !self.startup.settle(STOP_LIMIT) {
+            let why = "the task of the start with Windows is still being changed";
+            self.log.warning(SOURCE, why);
         }
     }
 }

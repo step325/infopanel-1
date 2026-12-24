@@ -3,11 +3,12 @@
 
 use std::time::{Duration, Instant};
 
-use ip_model::{Guid, Profile};
-use ip_overlay::{OverlayEvent, Placed};
+use ip_model::Guid;
+use ip_overlay::OverlayEvent;
 use ip_store::Loaded;
 use ip_ui::{AppState, Waker};
 
+use super::places::Placing;
 use super::{Program, SOURCE};
 use crate::rebind_imported;
 use crate::session::Event;
@@ -30,6 +31,7 @@ impl Program {
         self.read_sensors(state, now);
         self.after_editing(state);
         self.sync(state);
+        self.warn_of_the_reads(state);
         self.exchange(state);
         self.save_due(state, now);
         state.overlays_shown = self.windows.as_ref().is_some_and(|windows| windows.any());
@@ -38,7 +40,7 @@ impl Program {
     /// Asks for the next round: at once for a save that is due sooner than usual.
     pub(super) fn wake_later(&self, waker: &Waker) {
         let now = Instant::now();
-        let saves = [&self.settings_save, &self.profiles_save];
+        let saves = [&self.settings_save, &self.places.due];
         let due = saves.iter().filter_map(|save| save.wait(now));
         waker.wake_after(due.min().map_or(IDLE, |wait| wait.min(IDLE)));
     }
@@ -79,17 +81,10 @@ impl Program {
         match event {
             OverlayEvent::Pointer(pointer) => self.pointer(state, id, pointer, held),
             OverlayEvent::Key(key) => self.editing.key(state, *key),
-            OverlayEvent::Moved(Placed {
-                target_window,
-                window_x,
-                window_y,
-            }) => self.moved(state, id, |profile| {
-                profile.target_window.clone_from(target_window);
-                (profile.window_x, profile.window_y) = (*window_x, *window_y);
-            }),
-            &OverlayEvent::Resized { width, height } => self.moved(state, id, |profile| {
-                (profile.width, profile.height) = (width, height);
-            }),
+            OverlayEvent::Moved(placed) => self.moved(state, id, Placing::At(placed.clone())),
+            &OverlayEvent::Resized { width, height } => {
+                self.moved(state, id, Placing::Sized { width, height });
+            }
             other => {
                 let mut known = state.known_profiles();
                 let found = known.find(|profile| profile.guid == id);
@@ -102,19 +97,19 @@ impl Program {
         }
     }
 
-    /// The user moved or resized a window: the profile takes it and is saved half a
-    /// second later.
-    fn moved(&mut self, state: &mut AppState, id: Guid, change: impl FnOnce(&mut Profile)) {
+    /// The user moved or resized a window: the profile takes it and its place is saved
+    /// half a second later.
+    fn moved(&mut self, state: &mut AppState, id: Guid, placing: Placing) {
         let found = state.known_profiles().find(|profile| profile.guid == id);
         let Some(mut profile) = found.cloned() else {
             return;
         };
-        change(&mut profile);
+        placing.apply(&mut profile);
         if let Some(windows) = &mut self.windows {
             windows.placed(&profile);
         }
         state.apply_profile(profile);
-        self.profiles_save.touch(Instant::now());
+        self.places.add(id, placing, Instant::now());
     }
 
     /// Binds the HWiNFO sensors of the imported profiles to those of this computer, once
@@ -129,13 +124,11 @@ impl Program {
                 let untouched = !session.is_dirty();
                 let fixed = session
                     .correct(|item| rebind_imported(std::slice::from_mut(item), &readings) > 0);
-                // As the original saves what it has just imported; a list the user is
-                // changing is left to the "Save" button.
-                let save = (fixed > 0 && untouched).then(|| {
-                    session
-                        .save(&state.store, &state.profiles)
-                        .map_err(|e| e.to_string())
-                });
+                // As the original saves what it has just imported; elements the user is
+                // changing are left to the "Save" button. The list of profiles, which
+                // the import wrote, is not touched.
+                let save = (fixed > 0 && untouched)
+                    .then(|| session.save_items(&state.store).map_err(|e| e.to_string()));
                 save.unwrap_or(Ok(())).map(|()| fixed)
             } else {
                 let loaded = state.store.load_items(&id);

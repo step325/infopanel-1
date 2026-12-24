@@ -149,3 +149,22 @@ fn the_time_of_the_items_of_a_profile_is_that_of_their_file() {
     let kept = std::fs::metadata(&path).unwrap().modified().unwrap();
     assert_eq!(store.items_modified(&guid(1)), Some(kept));
 }
+
+/// The Logs page: the end of a long file, from the start of a line.
+#[test]
+fn the_end_of_a_file_is_read_from_the_start_of_a_line() {
+    let (folder, store) = store();
+    let path = folder.join("logs/a.log");
+    assert_eq!(store.dir().read_tail(&path, 8).unwrap(), None);
+    put(&path, "one\ntwo\nthree\n");
+    let tail = |limit| {
+        let tail = store.dir().read_tail(&path, limit).unwrap().unwrap();
+        (String::from_utf8(tail.bytes).unwrap(), tail.cut)
+    };
+    assert_eq!(tail(100), ("one\ntwo\nthree\n".to_owned(), false));
+    assert_eq!(tail(u64::MAX), tail(14));
+    // Cut inside a line: what is left of it is dropped.
+    assert_eq!(tail(8), ("three\n".to_owned(), true));
+    // Cut between two lines: the whole line is kept.
+    assert_eq!(tail(10), ("two\nthree\n".to_owned(), true));
+}

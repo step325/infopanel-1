@@ -56,11 +56,17 @@ impl EditSession {
         self.touch();
     }
 
-    /// Saves the list of profiles and the items, as the "Save" button does, and drops
-    /// the automatic copy, unless it may be one nobody has looked at: that one stays and
-    /// is offered another time. The history stays.
+    /// Saves the list of profiles and the items, as the "Save" button does; see
+    /// [`EditSession::save_items`].
     pub fn save(&mut self, store: &Store, profiles: &Profiles) -> Result<(), EditorError> {
         store.save_profiles(profiles)?;
+        self.save_items(store)
+    }
+
+    /// Saves the items alone, leaving the list of profiles as it is, and drops the
+    /// automatic copy, unless it may be one nobody has looked at: that one stays and is
+    /// offered another time. The history stays.
+    pub fn save_items(&mut self, store: &Store) -> Result<(), EditorError> {
         store.save_items(&self.profile.guid, &self.document())?;
         self.settle();
         if self.autosave.unexamined {

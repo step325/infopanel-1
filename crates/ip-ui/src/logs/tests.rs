@@ -3,7 +3,7 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use ip_store::DataDir;
 
-use super::{latest, load, read, session, stamp};
+use super::{latest, load, session, stamp};
 
 /// The unix time of a line, in milliseconds.
 #[test]
@@ -48,7 +48,7 @@ fn only_the_lines_of_this_run_are_kept() {
 }
 
 #[test]
-fn the_newest_log_of_the_program_is_read_from_its_end() {
+fn the_newest_log_of_the_program_is_the_one_shown() {
     let folder = std::env::temp_dir().join(format!("ip-ui-logs-{}", std::process::id()));
     fs::create_dir_all(&folder).unwrap();
     let dir = DataDir::new(&folder);
@@ -62,9 +62,6 @@ fn the_newest_log_of_the_program_is_read_from_its_end() {
     let file = fs::File::options().write(true).open(&old).unwrap();
     file.set_modified(past).unwrap();
     assert_eq!(latest(&dir, &folder).unwrap(), Some(new.clone()));
-    assert_eq!(read(&new, 100).unwrap(), "one\ntwo\nthree\n");
-    // Cut inside a line: what is left of it is dropped.
-    assert_eq!(read(&new, 8).unwrap(), "three\n");
     assert!(latest(&dir, &folder.join("missing")).unwrap().is_none());
     fs::remove_dir_all(&folder).unwrap();
 }

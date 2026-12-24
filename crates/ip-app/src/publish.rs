@@ -12,6 +12,7 @@ use std::sync::Arc;
 use ip_editor::{EditSession, same_value};
 use ip_model::{DisplayItem, GaugeImage, Guid, ImageProperties, ImageType, Profile};
 use ip_store::Store;
+use ip_ui::Warning;
 
 use crate::logging::Log;
 use crate::scenes::{Scene, Scenes};
@@ -27,6 +28,8 @@ pub(crate) struct Publisher {
     /// The `assets` folder of the data folder.
     assets: PathBuf,
     log: Log,
+    /// What the user is to be told of the elements read, not taken yet.
+    warnings: Vec<Warning>,
 }
 
 /// The picture or video an element names, as the renderer knows it.
@@ -71,11 +74,18 @@ impl Publisher {
             loaded: HashMap::new(),
             assets,
             log,
+            warnings: Vec::new(),
         }
     }
 
-    fn read(store: &Store, profile: &Profile, mode: Mode, log: &Log) -> Option<Arc<[DisplayItem]>> {
-        let found = startup::load_scene(store, profile, mode, log);
+    fn read(
+        store: &Store,
+        profile: &Profile,
+        mode: Mode,
+        log: &Log,
+        warnings: &mut Vec<Warning>,
+    ) -> Option<Arc<[DisplayItem]>> {
+        let found = startup::scene_telling(store, profile, mode, log, warnings);
         let failed = |error: &crate::AppError| {
             log.error(SOURCE, &format!("{:?} is left out: {error}", profile.name));
         };
@@ -99,8 +109,8 @@ impl Publisher {
                 Some(session.items())
             }
             None => {
-                let log = &self.log;
-                let read = || Self::read(store, profile, mode, log);
+                let (log, warnings) = (&self.log, &mut self.warnings);
+                let read = || Self::read(store, profile, mode, log, warnings);
                 self.loaded.entry(guid).or_insert_with(read).clone()
             }
         };
@@ -126,6 +136,11 @@ impl Publisher {
             items,
         });
         stale.unwrap_or_default()
+    }
+
+    /// What the reading of elements found wrong since the last call.
+    pub(crate) fn take_warnings(&mut self) -> Vec<Warning> {
+        std::mem::take(&mut self.warnings)
     }
 
     /// The file of the elements of a profile was rewritten: it is read again.

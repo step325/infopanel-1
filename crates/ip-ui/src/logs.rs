@@ -1,8 +1,8 @@
 //! The log of the run (`LogsViewModel.cs`): the newest `infopanel-*.log` of the log
 //! folder, from the start of the process on.
 
-use std::fs::{self, File};
-use std::io::{self, ErrorKind, Read, Seek, SeekFrom};
+use std::fs;
+use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -13,14 +13,9 @@ use crate::text::logs as text;
 /// Only the end of a long log is shown: the text box lays all of it out.
 const SHOWN_BYTES: u64 = 512 * 1024;
 
-/// What the data folder refuses, as an error of reading.
-fn allowed(dir: &DataDir, path: &Path) -> io::Result<()> {
-    dir.check_no_link(path).map_err(io::Error::other)
-}
-
 /// The newest log of the program in `folder`, of the data folder `dir`.
 fn latest(dir: &DataDir, folder: &Path) -> io::Result<Option<PathBuf>> {
-    allowed(dir, folder)?;
+    dir.check_no_link(folder).map_err(io::Error::other)?;
     let entries = match fs::read_dir(folder) {
         Ok(entries) => entries,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
@@ -35,24 +30,6 @@ fn latest(dir: &DataDir, folder: &Path) -> io::Result<Option<PathBuf>> {
     Ok(dated
         .max_by_key(|(at, _)| *at)
         .map(|(_, entry)| entry.path()))
-}
-
-/// The last `limit` bytes of a file, from the start of a line.
-fn read(path: &Path, limit: u64) -> io::Result<String> {
-    let mut file = File::open(path)?;
-    let length = file.metadata()?.len();
-    // One byte more, to know whether the cut is between two lines.
-    let skipped = length.saturating_sub(limit.saturating_add(1));
-    file.seek(SeekFrom::Start(skipped))?;
-    let mut bytes = Vec::new();
-    file.take(limit.saturating_add(1)).read_to_end(&mut bytes)?;
-    let from = if skipped > 0 {
-        let end = bytes.iter().position(|&byte| byte == b'\n');
-        end.map_or(0, |end| end + 1)
-    } else {
-        0
-    };
-    Ok(String::from_utf8_lossy(&bytes[from..]).into_owned())
 }
 
 /// Days from 1970 to a date of the Gregorian calendar.
@@ -135,12 +112,13 @@ fn within(dir: &DataDir, started: Option<SystemTime>, limit: u64) -> io::Result<
         return Ok(None);
     };
     // Nothing is read through a link: what is read is shown and can be copied.
-    allowed(dir, &path)?;
-    let long = fs::metadata(&path)?.len() > limit;
-    let end = read(&path, limit)?;
-    Ok(Some(Log {
-        cut: long && !reaches_back(&end, started),
-        text: session(&end, started),
+    let found = dir.read_tail(&path, limit).map_err(io::Error::other)?;
+    Ok(found.map(|tail| {
+        let end = String::from_utf8_lossy(&tail.bytes);
+        Log {
+            cut: tail.cut && !reaches_back(&end, started),
+            text: session(&end, started),
+        }
     }))
 }
 
