@@ -1,0 +1,336 @@
+double	1.5	ok	3ff8000000000000
+double	 1.5 	ok	3ff8000000000000
+double	\t1.5\r\n	ok	3ff8000000000000
+double	 1.5	err	
+double	1.5 	err	
+double	+1.5	ok	3ff8000000000000
+double	-1.5	ok	bff8000000000000
+double	1,5	err	
+double	1,000	err	
+double	.5	ok	3fe0000000000000
+double	5.	ok	4014000000000000
+double	-.5	ok	bfe0000000000000
+double	+.5	ok	3fe0000000000000
+double	.	err	
+double		err	
+double	   	err	
+double	-	err	
+double	+	err	
+double	1e5	ok	40f86a0000000000
+double	1E+05	ok	40f86a0000000000
+double	1e-05	ok	3ee4f8b588e368f1
+double	1.e5	ok	40f86a0000000000
+double	.e5	err	
+double	1e	err	
+double	1e+	err	
+double	e5	err	
+double	1.5e3.0	err	
+double	INF	ok	7ff0000000000000
+double	-INF	ok	fff0000000000000
+double	+INF	err	
+double	 INF 	ok	7ff0000000000000
+double	 -INF	ok	fff0000000000000
+double	inf	err	
+double	Inf	err	
+double	-inf	err	
+double	NaN	ok	fff8000000000000
+double	nan	ok	fff8000000000000
+double	NAN	ok	fff8000000000000
+double	 NaN 	ok	fff8000000000000
+double	-NaN	ok	fff8000000000000
+double	+NaN	ok	fff8000000000000
+double	Infinity	ok	7ff0000000000000
+double	-Infinity	ok	fff0000000000000
+double	+Infinity	ok	7ff0000000000000
+double	infinity	ok	7ff0000000000000
+double	INFINITY	ok	7ff0000000000000
+double	-iNfInItY	ok	fff0000000000000
+double	∞	err	
+double	-∞	err	
+double	-0	ok	8000000000000000
+double	-0.0	ok	8000000000000000
+double	 -0	ok	8000000000000000
+double	+-1	err	
+double	--1	err	
+double	0x10	err	
+double	1_000	err	
+double	1 000	err	
+double	- 1	err	
+double	1.5.5	err	
+double	1e400	ok	7ff0000000000000
+double	-1e400	ok	fff0000000000000
+double	1e-400	ok	0000000000000000
+double	-1e-400	ok	8000000000000000
+double	4.9e-324	ok	0000000000000001
+double	00001	ok	3ff0000000000000
+double	1d	err	
+double	1f	err	
+double	12345678901234567890	ok	43e56a95319d63e1
+double	3.4028235e38	ok	47efffffe54daff8
+double	3.4028236e38	ok	47effffff514a7bc
+double	3.5e38	ok	47f074f8c4d3cd7b
+double	0.1	ok	3fb999999999999a
+double	1E+15	ok	430c6bf526340000
+double	16777217	ok	4170000010000000
+double	1.00000017881393432617187499	ok	3ff0000030000000
+double	١	err	
+float	1.5	ok	3fc00000
+float	 1.5 	ok	3fc00000
+float	\t1.5\r\n	ok	3fc00000
+float	 1.5	err	
+float	1.5 	err	
+float	+1.5	ok	3fc00000
+float	-1.5	ok	bfc00000
+float	1,5	err	
+float	1,000	err	
+float	.5	ok	3f000000
+float	5.	ok	40a00000
+float	-.5	ok	bf000000
+float	+.5	ok	3f000000
+float	.	err	
+float		err	
+float	   	err	
+float	-	err	
+float	+	err	
+float	1e5	ok	47c35000
+float	1E+05	ok	47c35000
+float	1e-05	ok	3727c5ac
+float	1.e5	ok	47c35000
+float	.e5	err	
+float	1e	err	
+float	1e+	err	
+float	e5	err	
+float	1.5e3.0	err	
+float	INF	ok	7f800000
+float	-INF	ok	ff800000
+float	+INF	err	
+float	 INF 	ok	7f800000
+float	 -INF	ok	ff800000
+float	inf	err	
+float	Inf	err	
+float	-inf	err	
+float	NaN	ok	ffc00000
+float	nan	ok	ffc00000
+float	NAN	ok	ffc00000
+float	 NaN 	ok	ffc00000
+float	-NaN	ok	ffc00000
+float	+NaN	ok	ffc00000
+float	Infinity	ok	7f800000
+float	-Infinity	ok	ff800000
+float	+Infinity	ok	7f800000
+float	infinity	ok	7f800000
+float	INFINITY	ok	7f800000
+float	-iNfInItY	ok	ff800000
+float	∞	err	
+float	-∞	err	
+float	-0	ok	80000000
+float	-0.0	ok	80000000
+float	 -0	ok	80000000
+float	+-1	err	
+float	--1	err	
+float	0x10	err	
+float	1_000	err	
+float	1 000	err	
+float	- 1	err	
+float	1.5.5	err	
+float	1e400	ok	7f800000
+float	-1e400	ok	ff800000
+float	1e-400	ok	00000000
+float	-1e-400	ok	80000000
+float	4.9e-324	ok	00000000
+float	00001	ok	3f800000
+float	1d	err	
+float	1f	err	
+float	12345678901234567890	ok	5f2b54aa
+float	3.4028235e38	ok	7f7fffff
+float	3.4028236e38	ok	7f800000
+float	3.5e38	ok	7f800000
+float	0.1	ok	3dcccccd
+float	1E+15	ok	58635fa9
+float	16777217	ok	4b800000
+float	1.00000017881393432617187499	ok	3f800001
+float	١	err	
+bool	true	ok	true
+bool	false	ok	false
+bool	1	ok	true
+bool	0	ok	false
+bool	True	err	
+bool	FALSE	err	
+bool	 true 	ok	true
+bool	\ttrue\n	ok	true
+bool	 1 	ok	true
+bool	 true	err	
+bool	yes	err	
+bool		err	
+bool	 	err	
+bool	2	err	
+bool	01	err	
+bool	-1	err	
+bool	t	err	
+int	0	ok	0
+int	1	ok	1
+int	-1	ok	-1
+int	+1	ok	1
+int	-0	ok	0
+int	+0	ok	0
+int	 42 	ok	42
+int	42\n	ok	42
+int	\t42	ok	42
+int	 42	err	
+int	00012	ok	12
+int	1.0	err	
+int	1.	err	
+int	1e3	err	
+int		err	
+int	  	err	
+int	-	err	
+int	0x1A	err	
+int	1,000	err	
+int	- 1	err	
+int	1 2	err	
+int	١	err	
+int	127	ok	127
+int	128	ok	128
+int	255	ok	255
+int	256	ok	256
+int	2147483647	ok	2147483647
+int	2147483648	err	
+int	-2147483648	ok	-2147483648
+int	-2147483649	err	
+int	4294967295	err	
+int	4294967296	err	
+int	9223372036854775807	err	
+int	9223372036854775808	err	
+int	-9223372036854775808	err	
+int	000000000000000000000000000000000000000000007	ok	7
+int	99999999999999999999999999999999999999999	err	
+uint	0	ok	0
+uint	1	ok	1
+uint	-1	err	
+uint	+1	err	
+uint	-0	err	
+uint	+0	err	
+uint	 42 	ok	42
+uint	42\n	ok	42
+uint	\t42	ok	42
+uint	 42	err	
+uint	00012	ok	12
+uint	1.0	err	
+uint	1.	err	
+uint	1e3	err	
+uint		err	
+uint	  	err	
+uint	-	err	
+uint	0x1A	err	
+uint	1,000	err	
+uint	- 1	err	
+uint	1 2	err	
+uint	١	err	
+uint	127	ok	127
+uint	128	ok	128
+uint	255	ok	255
+uint	256	ok	256
+uint	2147483647	ok	2147483647
+uint	2147483648	ok	2147483648
+uint	-2147483648	err	
+uint	-2147483649	err	
+uint	4294967295	ok	4294967295
+uint	4294967296	err	
+uint	9223372036854775807	err	
+uint	9223372036854775808	err	
+uint	-9223372036854775808	err	
+uint	000000000000000000000000000000000000000000007	ok	7
+uint	99999999999999999999999999999999999999999	err	
+long	0	ok	0
+long	1	ok	1
+long	-1	ok	-1
+long	+1	ok	1
+long	-0	ok	0
+long	+0	ok	0
+long	 42 	ok	42
+long	42\n	ok	42
+long	\t42	ok	42
+long	 42	err	
+long	00012	ok	12
+long	1.0	err	
+long	1.	err	
+long	1e3	err	
+long		err	
+long	  	err	
+long	-	err	
+long	0x1A	err	
+long	1,000	err	
+long	- 1	err	
+long	1 2	err	
+long	١	err	
+long	127	ok	127
+long	128	ok	128
+long	255	ok	255
+long	256	ok	256
+long	2147483647	ok	2147483647
+long	2147483648	ok	2147483648
+long	-2147483648	ok	-2147483648
+long	-2147483649	ok	-2147483649
+long	4294967295	ok	4294967295
+long	4294967296	ok	4294967296
+long	9223372036854775807	ok	9223372036854775807
+long	9223372036854775808	err	
+long	-9223372036854775808	ok	-9223372036854775808
+long	000000000000000000000000000000000000000000007	ok	7
+long	99999999999999999999999999999999999999999	err	
+byte	0	ok	0
+byte	1	ok	1
+byte	-1	err	
+byte	+1	err	
+byte	-0	err	
+byte	+0	err	
+byte	 42 	ok	42
+byte	42\n	ok	42
+byte	\t42	ok	42
+byte	 42	err	
+byte	00012	ok	12
+byte	1.0	err	
+byte	1.	err	
+byte	1e3	err	
+byte		err	
+byte	  	err	
+byte	-	err	
+byte	0x1A	err	
+byte	1,000	err	
+byte	- 1	err	
+byte	1 2	err	
+byte	١	err	
+byte	127	ok	127
+byte	128	ok	128
+byte	255	ok	255
+byte	256	err	
+byte	2147483647	err	
+byte	2147483648	err	
+byte	-2147483648	err	
+byte	-2147483649	err	
+byte	4294967295	err	
+byte	4294967296	err	
+byte	9223372036854775807	err	
+byte	9223372036854775808	err	
+byte	-9223372036854775808	err	
+byte	000000000000000000000000000000000000000000007	ok	7
+byte	99999999999999999999999999999999999999999	err	
+guid	b1480583-5510-4f08-9ecb-acc427ab1afe	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	B1480583-5510-4F08-9ECB-ACC427AB1AFE	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	 b1480583-5510-4f08-9ecb-acc427ab1afe 	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	\tb1480583-5510-4f08-9ecb-acc427ab1afe\r\n	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	 b1480583-5510-4f08-9ecb-acc427ab1afe	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	b148058355104f089ecbacc427ab1afe	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	{b1480583-5510-4f08-9ecb-acc427ab1afe}	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	(b1480583-5510-4f08-9ecb-acc427ab1afe)	ok	b1480583-5510-4f08-9ecb-acc427ab1afe
+guid	{b1480583-5510-4f08-9ecb-acc427ab1afe)	err	
+guid	{b148058355104f089ecbacc427ab1afe}	err	
+guid	urn:uuid:b1480583-5510-4f08-9ecb-acc427ab1afe	err	
+guid	b1480583-5510-4f08-9ecb-acc427ab1af	err	
+guid	b1480583-5510-4f08-9ecb-acc427ab1afe0	err	
+guid	g1480583-5510-4f08-9ecb-acc427ab1afe	err	
+guid	b14805835-510-4f08-9ecb-acc427ab1afe	err	
+guid	b1480583 5510 4f08 9ecb acc427ab1afe	err	
+guid	00000000-0000-0000-0000-000000000000	ok	00000000-0000-0000-0000-000000000000
+guid		err	
+guid	 	err	
