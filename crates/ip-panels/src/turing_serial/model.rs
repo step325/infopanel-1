@@ -45,9 +45,20 @@ impl TuringSerialModel {
         Self::Rev2Inch,
     ];
 
-    /// The name the settings file holds (`TuringPanelModel`).
+    /// The name shown to the user.
     #[must_use]
     pub const fn name(self) -> &'static str {
+        match self {
+            Self::Turing35 => "Turing Smart Screen 3.5\"",
+            Self::Rev5Inch => "Turing Smart Screen 5\"",
+            Self::Rev8Inch => "Turing Smart Screen 8.8\" Rev 1.0",
+            Self::Rev2Inch => "Turing Smart Screen 2.1\"",
+        }
+    }
+
+    /// The name the settings file holds (`TuringPanelModel`).
+    #[must_use]
+    pub const fn enum_name(self) -> &'static str {
         match self {
             Self::Turing35 => "TURING_3_5",
             Self::Rev5Inch => "REV_5INCH",
@@ -58,8 +69,10 @@ impl TuringSerialModel {
 
     /// The model with this name; none for the others, XuanFang included.
     #[must_use]
-    pub fn from_name(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|model| model.name() == name)
+    pub fn from_enum_name(name: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|model| model.enum_name() == name)
     }
 
     /// Vendor and product of the port.

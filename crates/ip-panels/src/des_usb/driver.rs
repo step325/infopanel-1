@@ -8,7 +8,7 @@ use super::pictures::Pictures;
 use super::session::DesUsbSession;
 use super::stamp::{TimeBase, lian_li_origin};
 use super::{DesUsbModel, Family, SharedEncoder};
-use crate::{PanelDriver, PanelError, PanelSession, RunContext};
+use crate::{LifecyclePolicy, PanelDriver, PanelError, PanelSession, PanelSettings, RunContext};
 
 const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
 
@@ -28,7 +28,6 @@ pub struct DesUsbDriver {
     saved_id: String,
     links: UsbLinks,
     encoder: SharedEncoder,
-    frame_rate: u8,
     /// `AppStartTime` of the Lian Li, fixed at the first opening.
     origin: Option<i64>,
 }
@@ -47,16 +46,8 @@ impl DesUsbDriver {
             saved_id: saved_id.to_owned(),
             links,
             encoder,
-            frame_rate: 30,
             origin: None,
         }
-    }
-
-    /// The frame rate a Lian Li is told at its start, kept within 1-60.
-    #[cfg(feature = "lianli")]
-    pub(crate) fn with_frame_rate(mut self, frame_rate: u32) -> Self {
-        self.frame_rate = frame_rate.clamp(1, 60) as u8;
-        self
     }
 
     fn time_base(&mut self, wall: WallTime) -> TimeBase {
@@ -85,9 +76,13 @@ impl PanelDriver for DesUsbDriver {
         self.model.is(info)
     }
 
+    fn lifecycle_policy(&self) -> LifecyclePolicy {
+        LifecyclePolicy::supervised()
+    }
+
     fn open(
         &mut self,
-        brightness: u8,
+        settings: PanelSettings,
         context: RunContext<'_>,
     ) -> Result<Box<dyn PanelSession>, PanelError> {
         let device = self.find()?;
@@ -99,7 +94,9 @@ impl PanelDriver for DesUsbDriver {
         };
         let pictures = Pictures::new(self.encoder.clone(), self.family.picture_limit());
         let mut session = DesUsbSession::new(link, pictures, self.model);
-        session.start(brightness, self.model, self.frame_rate, context)?;
+        // `TargetFrameRate`, which only a Lian Li is told, at every start.
+        let frame_rate = settings.target_fps.clamp(1, 60) as u8;
+        session.start(settings.brightness, self.model, frame_rate, context)?;
         Ok(Box::new(session))
     }
 }

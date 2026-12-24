@@ -33,6 +33,9 @@ pub enum PanelError {
     /// The renderer failed.
     #[error("drawing failed: {0}")]
     Draw(String),
+    /// A message to the panel was cut short and it still waits for its end.
+    #[error("message cut short, {0} bytes still expected by the panel")]
+    Unfinished(usize),
     /// A stop was requested while the panel was being opened.
     #[error("stopped")]
     Stopped,

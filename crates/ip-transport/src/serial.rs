@@ -1,5 +1,5 @@
-//! Serial ports. Every panel uses 8 data bits, no parity, one stop bit and no
-//! flow control, so only speed and control lines are settings. Dropping the
+//! Serial ports. Every panel uses 8 data bits, no parity and one stop bit, so
+//! only speed, control lines and flow control are settings. Dropping the
 //! transport closes the port.
 
 use crate::{Timeout, TransportError};
@@ -13,6 +13,8 @@ pub struct SerialSettings {
     pub dtr: bool,
     /// State of RTS, set explicitly on opening.
     pub rts: bool,
+    /// Whether RTS/CTS flow control is on, which then drives RTS.
+    pub rts_cts: bool,
 }
 
 impl SerialSettings {
@@ -24,6 +26,17 @@ impl SerialSettings {
             baud_rate,
             dtr: false,
             rts: false,
+            rts_cts: false,
+        }
+    }
+
+    /// The same settings with RTS/CTS flow control, which only the waking of a
+    /// sleeping 5" Turing uses (Linux port).
+    #[must_use]
+    pub const fn with_rts_cts(self) -> Self {
+        Self {
+            rts_cts: true,
+            ..self
         }
     }
 

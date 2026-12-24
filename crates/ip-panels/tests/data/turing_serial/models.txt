@@ -1,0 +1,5 @@
+TURING_3_5 320 480 1a86 5722 Turing Smart Screen 3.5"
+XUANFANG_3_5 320 480 1a86 5722 XuanFang 3.5"
+REV_2INCH 480 480 1d6b 0121 Turing Smart Screen 2.1"
+REV_5INCH 800 480 1d6b 0106 Turing Smart Screen 5"
+REV_8INCH 480 1920 0525 a4a7 Turing Smart Screen 8.8" Rev 1.0

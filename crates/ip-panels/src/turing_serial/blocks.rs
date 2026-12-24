@@ -32,9 +32,7 @@ impl Blocks {
     /// One write per block, as the DLL does, or per group of blocks.
     pub fn send(&self, grouped: bool, talk: &mut Talk<'_>) -> Result<(), PanelError> {
         let blocks = if grouped { GROUPED } else { 1 };
-        for write in self.0.chunks(blocks * BLOCK) {
-            talk.send(write)?;
-        }
-        Ok(())
+        let writes: Vec<&[u8]> = self.0.chunks(blocks * BLOCK).collect();
+        talk.message(&writes)
     }
 }

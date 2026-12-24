@@ -1,6 +1,7 @@
 //! One open screen: handshake, pictures and exit sequence
 //! (`TuringPanelUsbDeviceTask.cs:97-283`, `LianLiPanelDeviceTask.cs:165-343`).
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
@@ -11,6 +12,7 @@ use super::pictures::Pictures;
 use super::{DesUsbModel, Family, layers};
 use crate::{
     Cadence, ExitBudget, PanelDescription, PanelError, PanelSession, RepeatPolicy, RunContext,
+    SharedPreparer,
 };
 
 const SYNC: u8 = 10;
@@ -20,7 +22,7 @@ const PAUSE: Duration = Duration::from_millis(200);
 
 pub(super) struct DesUsbSession {
     link: Link,
-    pictures: Pictures,
+    pictures: Arc<Pictures>,
     description: PanelDescription,
 }
 
@@ -51,7 +53,7 @@ impl DesUsbSession {
         let description = describe(model, link.family);
         Self {
             link,
-            pictures,
+            pictures: Arc::new(pictures),
             description,
         }
     }
@@ -103,6 +105,15 @@ impl DesUsbSession {
         Ok(())
     }
 
+    fn require_taken(&self, frame: &Frame) -> Result<(), PanelError> {
+        frame.require_size(self.description.width, self.description.height)?;
+        let expected = (self.description.format, self.description.alpha);
+        match (frame.format(), frame.alpha()) == expected {
+            true => Ok(()),
+            false => Err(PanelError::Format),
+        }
+    }
+
     /// The brightness, whose outcome only the sync after it tells.
     fn light(&mut self, percent: u8, clock: &dyn Clock) -> Result<(), PanelError> {
         let level = [percent.min(100)];
@@ -138,14 +149,20 @@ impl PanelSession for DesUsbSession {
         &self.description
     }
 
+    fn prepare(&mut self, frame: &Frame) -> Result<(), PanelError> {
+        self.require_taken(frame)?;
+        self.pictures.of(frame)?;
+        Ok(())
+    }
+
+    fn preparer(&self) -> Option<SharedPreparer> {
+        Some(self.pictures.clone())
+    }
+
     fn send(&mut self, frame: &Frame, context: RunContext<'_>) -> Result<(), PanelError> {
-        frame.require_size(self.description.width, self.description.height)?;
-        let expected = (self.description.format, self.description.alpha);
-        if (frame.format(), frame.alpha()) != expected {
-            return Err(PanelError::Format);
-        }
+        self.require_taken(frame)?;
         let picture = self.pictures.of(frame)?;
-        self.link.push(PUSH_JPEG, picture, context)
+        self.link.push(PUSH_JPEG, &picture, context)
     }
 
     fn set_brightness(&mut self, percent: u8, context: RunContext<'_>) -> Result<(), PanelError> {
@@ -156,7 +173,7 @@ impl PanelSession for DesUsbSession {
     }
 
     fn set_jpeg_quality(&mut self, quality: u8) {
-        self.pictures.quality = quality;
+        self.pictures.set_quality(quality);
     }
 
     fn close(mut self: Box<Self>, budget: &ExitBudget<'_>) -> Result<(), PanelError> {

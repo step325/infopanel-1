@@ -1,7 +1,11 @@
 //! A fake Turing USB or Lian Li screen on the fake USB, and its journal in the
 //! form of `tools/oracle/turing`.
 
-#![allow(clippy::unwrap_used, reason = "helpers of the tests")]
+#![allow(
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "helpers of the tests, one of which plays a broken encoder"
+)]
 #![allow(dead_code, unused_imports, reason = "each test file uses its own part")]
 
 mod encoder;
@@ -11,15 +15,15 @@ use std::sync::Arc;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 use ip_panels::{
-    DesUsbDriver, DesUsbModel, PanelDriver, PanelError, PanelSession, RunContext, UsbLinks, lianli,
-    turing_usb,
+    DesUsbDriver, DesUsbModel, PanelDriver, PanelError, PanelSession, PanelSettings, RunContext,
+    UsbLinks, lianli, turing_usb,
 };
 use ip_transport::{
     DeviceInfo, FakeClock, FakeDevice, FakeEnumerator, FakeOpener, StopSignal, TransportError,
     TransportKind,
 };
 
-pub use encoder::{BLACK, FakeEncoder, RED};
+pub use encoder::{BLACK, FakeEncoder, Fault, RED};
 pub use journal::{commands, journal, observed, plain};
 
 pub const SAVED_ID: &str = r"USB\VID_1CBE&PID_0088\ABC123";
@@ -30,6 +34,16 @@ pub fn model(lian_li: bool) -> &'static DesUsbModel {
     match lian_li {
         true => &lianli::MODELS[0],
         false => &turing_usb::MODELS[0],
+    }
+}
+
+/// The settings of a screen of these families as the oracle saves them, at the
+/// 30 frames per second that are the default of the C#.
+pub fn saved(brightness: u8) -> PanelSettings {
+    PanelSettings {
+        brightness,
+        target_fps: 30,
+        ..PanelSettings::default()
     }
 }
 
@@ -94,16 +108,16 @@ impl Bench {
         }
     }
 
-    pub fn driver_of(&self, saved_id: &str, frame_rate: u32) -> DesUsbDriver {
+    pub fn driver_of(&self, saved_id: &str) -> DesUsbDriver {
         let (model, links, encoder) = (self.model, self.links(), self.encoder.clone());
         match self.lian_li {
-            true => lianli::driver(model, saved_id, frame_rate, links, encoder),
+            true => lianli::driver(model, saved_id, links, encoder),
             false => turing_usb::driver(model, saved_id, links, encoder),
         }
     }
 
     pub fn driver(&self) -> DesUsbDriver {
-        self.driver_of(SAVED_ID, 30)
+        self.driver_of(SAVED_ID)
     }
 
     pub fn context(&self) -> RunContext<'_> {
@@ -120,7 +134,7 @@ impl Bench {
         for _ in 0..self.handshake_length() {
             answer(&self.panel, Some(&level(0)));
         }
-        self.driver().open(50, self.context())
+        self.driver().open(saved(50), self.context())
     }
 }
 

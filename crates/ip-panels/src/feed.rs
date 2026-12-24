@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use ip_frame::{Frame, Rotation};
 
-use crate::{FramePlan, PanelDescription, PanelError};
+use crate::{FramePlan, PanelDescription, PanelError, SharedPreparer};
 
 /// The settings that can change while a panel runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -32,8 +32,23 @@ impl Default for PanelSettings {
     }
 }
 
+impl PanelSettings {
+    /// The defaults at another brightness.
+    #[must_use]
+    pub fn with_brightness(brightness: u8) -> Self {
+        Self {
+            brightness,
+            ..Self::default()
+        }
+    }
+}
+
 /// The pictures and settings of one panel.
 pub trait PanelFeed: Send {
+    /// Told at every opening how frames can be prepared ahead. A feed that draws
+    /// on another thread prepares each frame there before handing it over.
+    fn opened(&mut self, _preparer: Option<SharedPreparer>) {}
+
     /// The settings now; asked before every frame.
     fn settings(&mut self) -> PanelSettings;
 
@@ -48,11 +63,12 @@ pub trait PanelFeed: Send {
 pub enum PanelEvent<'a> {
     /// The panel is open and takes frames.
     Opened(&'a PanelDescription),
-    /// A frame left.
+    /// A frame left. For the panels spared unchanged pictures (the serial ones)
+    /// every turn of the loop says it, written or not, as in the C#.
     Sent {
         /// Frames per second.
         fps: u32,
-        /// Mean time of a send.
+        /// Mean time of a send; for the serial panels, of a whole turn.
         frame_time: Duration,
     },
     /// A picture too large for the panel was not sent; the panel stays open.

@@ -27,7 +27,10 @@ pub mod turing_usb;
 pub use context::{ExitBudget, RunContext};
 #[cfg(any(feature = "lianli", feature = "turing-usb"))]
 pub use des_usb::{DesUsbDriver, DesUsbModel, SharedEncoder, UsbLinks};
-pub use driver::{FramePlan, PanelDescription, PanelDriver, PanelSession, RepeatPolicy};
+pub use driver::{
+    FramePlan, FramePreparer, PanelDescription, PanelDriver, PanelSession, RepeatPolicy,
+    SharedPreparer,
+};
 pub use error::PanelError;
 pub use feed::{PanelEvent, PanelFeed, PanelObserver, PanelSettings};
 pub use lifecycle::{LifecyclePolicy, PanelJob, run_panel};

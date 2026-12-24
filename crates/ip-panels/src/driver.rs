@@ -1,9 +1,22 @@
 //! What every panel family offers to the lifecycle.
 
 use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
+use std::sync::Arc;
+
 use ip_transport::DeviceInfo;
 
-use crate::{Cadence, ExitBudget, PanelError, RunContext};
+use crate::{Cadence, ExitBudget, LifecyclePolicy, PanelError, PanelSettings, RunContext};
+
+/// The slow part of a frame, which the drawing side may do ahead, so that it
+/// runs beside the transfer and not inside it (the render task of the C#).
+pub trait FramePreparer: Send + Sync {
+    /// Prepares `frame`; a send of the same frame then only transfers it. A
+    /// failure is kept and reported by that send.
+    fn prepare(&self, frame: &Frame);
+}
+
+/// A preparer as the drawing side holds it.
+pub type SharedPreparer = Arc<dyn FramePreparer>;
 
 /// What to do with a picture identical to the one on the panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,12 +71,17 @@ pub trait PanelDriver: Send {
     /// Whether a listed device may be a panel of this family.
     fn recognizes(&self, info: &DeviceInfo) -> bool;
 
+    /// How the panel is opened again after a failure.
+    fn lifecycle_policy(&self) -> LifecyclePolicy {
+        LifecyclePolicy::default()
+    }
+
     /// Finds the configured panel, opens it and performs the handshake, with
-    /// `brightness` in percent. Answers [`PanelError::Stopped`] if the stop is
+    /// the `settings` of this moment. Answers [`PanelError::Stopped`] if the stop is
     /// raised meanwhile, after undoing what it had started on the panel.
     fn open(
         &mut self,
-        brightness: u8,
+        settings: PanelSettings,
         context: RunContext<'_>,
     ) -> Result<Box<dyn PanelSession>, PanelError>;
 }
@@ -84,6 +102,18 @@ pub trait PanelSession: Send {
             alpha: description.alpha,
             rotation,
         }
+    }
+
+    /// Does the slow work of `frame`, so that [`PanelSession::send`] only
+    /// transfers it. Called before the send is timed.
+    fn prepare(&mut self, _frame: &Frame) -> Result<(), PanelError> {
+        Ok(())
+    }
+
+    /// What the drawing side may use to prepare frames on its own thread; none
+    /// for the panels whose frames need no work.
+    fn preparer(&self) -> Option<SharedPreparer> {
+        None
     }
 
     /// Shows a frame. A frame of another size or format is an error. A picture

@@ -9,6 +9,16 @@ const SHORT: Timeout = Timeout::from_millis(2000);
 
 // Observed with `tools/oracle/serial` on the library of the C# program: Rev A
 // keeps the .NET defaults (DTR and RTS off), Rev B, C and E turn both on.
+// The CT21INCH port of the 5" panel is woken with hardware flow control.
+#[test]
+fn flow_control_is_off_unless_asked_for() {
+    let plain = SerialSettings::new(115_200);
+    assert!(!plain.rts_cts);
+    let flow = plain.with_rts_cts();
+    assert!(flow.rts_cts);
+    assert_eq!(flow.baud_rate, 115_200);
+}
+
 #[test]
 fn new_settings_are_the_dotnet_defaults() {
     let rev_a = SerialSettings::new(115_200);

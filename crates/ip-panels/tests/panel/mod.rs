@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 use ip_panels::beada::{BeadaDriver, BeadaLinks, ProbeCache, USB_ID};
-use ip_panels::{PanelDriver, PanelError, PanelSession, RunContext};
+use ip_panels::{PanelDriver, PanelError, PanelSession, PanelSettings, RunContext};
 use ip_transport::{
     DeviceInfo, FakeClock, FakeDevice, FakeEnumerator, FakeOpener, Operation, StopSignal,
     TransportError, TransportKind,
@@ -100,7 +100,7 @@ impl Bench {
     pub fn open(&self, reply: &[u8]) -> Result<Box<dyn PanelSession>, PanelError> {
         queue_query(&self.panel, reply);
         queue_query(&self.panel, reply);
-        self.driver().open(100, self.context())
+        self.driver().open(PanelSettings::default(), self.context())
     }
 }
 

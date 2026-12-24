@@ -56,7 +56,7 @@ impl Scenario {
             .collect();
         let head: Vec<&str> = lines[0].split(' ').collect();
         let mut scenario = Self {
-            model: TuringSerialModel::from_name(head[1]).unwrap(),
+            model: TuringSerialModel::from_enum_name(head[1]).unwrap(),
             light: head[2].parse().unwrap(),
             opening: String::new(),
             turns: Vec::new(),

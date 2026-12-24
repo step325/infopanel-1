@@ -12,7 +12,7 @@ mod fakes;
 
 use std::time::Duration;
 
-use des::{Bench, answer, journal, level, observed, red};
+use des::{Bench, answer, journal, level, observed, red, saved};
 use fakes::{Journal, ScriptFeed, Step};
 use ip_panels::{LifecyclePolicy, PanelDriver, PanelJob, RunContext, run_panel};
 
@@ -44,7 +44,7 @@ fn run_two_frames(lian_li: bool, scenario: &str, rule: fn(&str, bool) -> Option<
     ];
     let events = Journal::on(bench.clock.clone());
     let mut driver = bench.driver();
-    let mut feed = ScriptFeed::new(events.clone(), bench.stop.clone(), steps).saved_brightness(50);
+    let mut feed = ScriptFeed::new(events.clone(), bench.stop.clone(), steps).saved(saved(50));
     let mut observer = events;
     let job = PanelJob {
         driver: &mut driver,
@@ -81,7 +81,7 @@ fn opening_fails(scenario: &str, rule: fn(&str, bool) -> Option<Vec<u8>>) {
             exit_budget: Duration::from_secs(10),
             ..bench.context()
         };
-        assert!(bench.driver().open(50, context).is_err());
+        assert!(bench.driver().open(saved(50), context).is_err());
         assert!(!expected.is_empty(), "{scenario}");
         assert_eq!(journal(&bench.panel), expected, "{lian_li} {scenario}");
     }
@@ -111,7 +111,11 @@ fn a_turing_picture_without_an_answer_is_a_failure() {
     script(&bench, &expected, |last, _| {
         (last != "65").then(|| level(0))
     });
-    let mut session = bench.driver().open(50, bench.context()).ok().unwrap();
+    let mut session = bench
+        .driver()
+        .open(saved(50), bench.context())
+        .ok()
+        .unwrap();
     assert!(session.send(&red(480, 1920), bench.context()).is_err());
     session.close(&bench.context().farewell()).unwrap();
     assert_eq!(journal(&bench.panel), expected);
@@ -121,7 +125,11 @@ fn one_frame(scenario: &str, rule: impl FnMut(&str, bool) -> Option<Vec<u8>>) {
     let bench = Bench::new(true);
     let expected = observed(true, scenario);
     script(&bench, &expected, rule);
-    let mut session = bench.driver().open(50, bench.context()).ok().unwrap();
+    let mut session = bench
+        .driver()
+        .open(saved(50), bench.context())
+        .ok()
+        .unwrap();
     session.send(&red(480, 1920), bench.context()).unwrap();
     session.close(&bench.context().farewell()).unwrap();
     assert_eq!(journal(&bench.panel), expected, "{scenario}");

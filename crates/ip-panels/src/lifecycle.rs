@@ -2,6 +2,7 @@
 //! again after a failure.
 
 mod backoff;
+mod shown;
 mod stream;
 
 use std::time::Duration;
@@ -30,6 +31,19 @@ impl Default for LifecyclePolicy {
     }
 }
 
+impl LifecyclePolicy {
+    /// The waits of the families whose C# supervisor starts a dead panel again
+    /// (BeadaPanel, Turing, Lian Li): its second and the 300 ms of the start,
+    /// for ever.
+    #[must_use]
+    pub fn supervised() -> Self {
+        Self {
+            retry_delays: vec![Duration::from_millis(1300)],
+            ..Self::default()
+        }
+    }
+}
+
 /// One panel to run.
 pub struct PanelJob<'a> {
     /// Speaks to the panel.
@@ -41,7 +55,8 @@ pub struct PanelJob<'a> {
 }
 
 /// Drives a panel until the stop is raised. Meant to own a thread: see
-/// [`crate::PanelThread`].
+/// [`crate::PanelThread`]. The `policy` of a driver is its
+/// [`PanelDriver::lifecycle_policy`].
 pub fn run_panel(mut job: PanelJob<'_>, policy: &LifecyclePolicy, context: RunContext<'_>) {
     if !context.wait(policy.start_delay) {
         return;
@@ -65,8 +80,11 @@ fn connect(
     context: RunContext<'_>,
     backoff: &mut Backoff<'_>,
 ) -> Result<(), PanelError> {
-    let brightness = job.feed.settings().brightness.min(100);
-    let mut session = job.driver.open(brightness, context)?;
+    let mut settings = job.feed.settings();
+    settings.brightness = settings.brightness.min(100);
+    let brightness = settings.brightness;
+    let mut session = job.driver.open(settings, context)?;
+    job.feed.opened(session.preparer());
     job.observer
         .event(PanelEvent::Opened(session.description()));
     let outcome = stream::stream(job, session.as_mut(), brightness, context, backoff);

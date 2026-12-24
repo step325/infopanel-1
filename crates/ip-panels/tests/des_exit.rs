@@ -9,7 +9,7 @@ mod des;
 use std::time::Duration;
 
 use des::{Bench, TIMED_OUT, answer, commands, level, red};
-use ip_panels::{PanelDriver, PanelError};
+use ip_panels::{PanelDriver, PanelError, PanelSettings};
 use ip_transport::{Clock, TransportError};
 
 fn millis(values: &[u64]) -> Vec<Duration> {
@@ -39,7 +39,10 @@ fn a_stop_during_the_handshake_still_sends_the_exit_sequence() {
             answer(&bench.panel, Some(&level(0)));
         }
         bench.clock.stop_at(Duration::from_millis(100), &bench.stop);
-        let stopped = bench.driver().open(100, bench.context()).err();
+        let stopped = bench
+            .driver()
+            .open(PanelSettings::default(), bench.context())
+            .err();
         assert_eq!(stopped, Some(PanelError::Stopped));
         assert_eq!(ids(&bench), expected);
     }
@@ -49,7 +52,10 @@ fn a_stop_during_the_handshake_still_sends_the_exit_sequence() {
 fn a_stop_raised_before_the_handshake_sends_nothing() {
     let bench = Bench::new(true);
     bench.stop.stop();
-    let stopped = bench.driver().open(100, bench.context()).err();
+    let stopped = bench
+        .driver()
+        .open(PanelSettings::default(), bench.context())
+        .err();
     assert_eq!(stopped, Some(PanelError::Stopped));
     assert!(bench.panel.sent().is_empty());
 }

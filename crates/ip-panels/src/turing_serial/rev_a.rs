@@ -1,6 +1,8 @@
 //! Revision A: six byte commands with the number last, and pictures as RGB565
 //! rectangles, low byte first. The panel never answers.
 
+use std::iter::once;
+
 use ip_frame::{Frame, PixelFormat};
 
 use super::screen::Screen;
@@ -65,10 +67,10 @@ impl Screen for RevisionA {
         talk: &mut Talk<'_>,
     ) -> Result<bool, PanelError> {
         let pixels = picture.convert(PixelFormat::Rgb565Le)?;
-        talk.send(&rectangle(x, y, picture.width(), picture.height()))?;
-        for piece in pixels.data().chunks(PIECE) {
-            talk.send(piece)?;
-        }
+        let header = rectangle(x, y, picture.width(), picture.height());
+        let pieces = pixels.data().chunks(PIECE);
+        let writes: Vec<&[u8]> = once(&header[..]).chain(pieces).collect();
+        talk.message(&writes)?;
         Ok(true)
     }
 }

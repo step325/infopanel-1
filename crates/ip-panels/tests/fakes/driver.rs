@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 use ip_panels::{
-    Cadence, ExitBudget, PanelDescription, PanelDriver, PanelError, PanelSession, RepeatPolicy,
-    RunContext,
+    Cadence, ExitBudget, PanelDescription, PanelDriver, PanelError, PanelSession, PanelSettings,
+    RepeatPolicy, RunContext,
 };
 use ip_transport::{DeviceInfo, FakeClock, TransportError};
 
@@ -101,10 +101,11 @@ impl PanelDriver for FakeDriver {
 
     fn open(
         &mut self,
-        brightness: u8,
+        settings: PanelSettings,
         _context: RunContext<'_>,
     ) -> Result<Box<dyn PanelSession>, PanelError> {
-        self.journal.note(format_args!("open {brightness}"));
+        self.journal
+            .note(format_args!("open {}", settings.brightness));
         self.openings.pop_front().unwrap_or(Ok(()))?;
         Ok(Box::new(self.session.clone()))
     }

@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use des::{Bench, SAVED_ID, commands, red};
 use ip_frame::{AlphaType, Frame, FrameError, PixelFormat, Rotation};
-use ip_panels::{PanelDriver, PanelError, RepeatPolicy, lianli};
+use ip_panels::{LifecyclePolicy, PanelDriver, PanelError, PanelSettings, RepeatPolicy, lianli};
 use ip_transport::{TransportKind, UsbId};
 
 #[test]
@@ -37,6 +37,7 @@ fn the_description_tells_what_the_renderer_must_produce() {
 fn a_driver_recognizes_only_its_model() {
     let bench = Bench::new(true);
     let driver = bench.driver();
+    assert_eq!(driver.lifecycle_policy(), LifecyclePolicy::supervised());
     let mut info = ip_transport::DeviceInfo::new(TransportKind::Bulk, "id", "p");
     info.usb_id = Some(UsbId::new(0x1cbe, 0xa088));
     assert!(driver.recognizes(&info));
@@ -51,13 +52,17 @@ fn a_driver_recognizes_only_its_model() {
 #[test]
 fn the_saved_screen_is_found_by_its_identifier() {
     let bench = Bench::new(false);
-    let mut other = bench.driver_of(r"USB\VID_1CBE&PID_0088\OTHER", 30);
-    let missing = other.open(100, bench.context()).err();
+    let mut other = bench.driver_of(r"USB\VID_1CBE&PID_0088\OTHER");
+    let missing = other.open(PanelSettings::default(), bench.context()).err();
     assert_eq!(missing, Some(PanelError::NotFound));
     assert!(bench.opener.openings().is_empty());
-    let mut lower = bench.driver_of(&SAVED_ID.to_lowercase(), 30);
+    let mut lower = bench.driver_of(&SAVED_ID.to_lowercase());
     // Nothing is queued: it is found and opened, then fails to answer.
-    assert!(lower.open(100, bench.context()).is_err());
+    assert!(
+        lower
+            .open(PanelSettings::default(), bench.context())
+            .is_err()
+    );
     let openings = bench.opener.openings();
     assert_eq!(openings.len(), 1);
     assert_eq!(openings[0].interface, Some(0));
@@ -101,6 +106,28 @@ fn a_brightness_is_followed_by_a_sync_and_a_pause() {
 
 // Deduced: `TargetFrameRate` is cast to a byte unchecked in the C#, and kept
 // within 1-60 by the Linux port.
+// `TargetFrameRate` is read at every start of the work
+// (`LianLiPanelDeviceTask.cs:115`), deduced from reading.
+#[test]
+fn a_lian_li_opened_again_is_told_the_frame_rate_of_the_moment() {
+    let bench = Bench::new(true);
+    let mut driver = bench.driver();
+    for target_fps in [20, 45] {
+        for _ in 0..10 {
+            des::answer(&bench.panel, Some(&des::level(0)));
+        }
+        let settings = PanelSettings {
+            target_fps,
+            ..PanelSettings::default()
+        };
+        driver.open(settings, bench.context()).unwrap();
+    }
+    let sent = commands(&bench.panel);
+    let rates = sent.iter().filter(|command| command[0] == 15);
+    let told: Vec<u8> = rates.map(|command| command[8]).collect();
+    assert_eq!(told, [20, 45]);
+}
+
 #[test]
 fn the_frame_rate_told_to_a_lian_li_stays_within_1_and_60() {
     for (saved, told) in [(0, 1), (30, 30), (300, 60)] {
@@ -108,8 +135,11 @@ fn the_frame_rate_told_to_a_lian_li_stays_within_1_and_60() {
         for _ in 0..10 {
             des::answer(&bench.panel, Some(&des::level(0)));
         }
-        let mut driver = bench.driver_of(SAVED_ID, saved);
-        driver.open(100, bench.context()).unwrap();
+        let settings = PanelSettings {
+            target_fps: saved,
+            ..PanelSettings::default()
+        };
+        bench.driver().open(settings, bench.context()).unwrap();
         let sent = commands(&bench.panel);
         let rate = sent.iter().find(|command| command[0] == 15).unwrap();
         assert_eq!(rate[8], told);

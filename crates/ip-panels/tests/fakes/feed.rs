@@ -48,6 +48,12 @@ impl ScriptFeed {
 }
 
 impl ScriptFeed {
+    /// The whole saved settings.
+    pub fn saved(mut self, settings: PanelSettings) -> Self {
+        self.settings = settings;
+        self
+    }
+
     /// The brightness saved in the settings.
     pub fn saved_brightness(mut self, level: u8) -> Self {
         self.settings.brightness = level;

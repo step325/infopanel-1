@@ -8,7 +8,9 @@ mod panel;
 use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, FrameError, PixelFormat, Rotation};
-use ip_panels::{ExitBudget, PanelDriver, PanelError, PanelSession, RepeatPolicy};
+use ip_panels::{
+    ExitBudget, LifecyclePolicy, PanelDriver, PanelError, PanelSession, PanelSettings, RepeatPolicy,
+};
 use ip_transport::{Operation, TransportError, TransportKind};
 use panel::{Bench, model_6, queue_query, solid, writes};
 
@@ -61,7 +63,10 @@ fn a_reply_that_cannot_be_read_ends_the_opening_and_closes_the_device() {
     let bench = Bench::new();
     queue_query(&bench.panel, &model_6());
     queue_query(&bench.panel, &[0; 100]);
-    let refused = bench.driver().open(100, bench.context()).err();
+    let refused = bench
+        .driver()
+        .open(PanelSettings::default(), bench.context())
+        .err();
     assert!(
         matches!(refused, Some(PanelError::Handshake(_))),
         "{refused:?}"
@@ -99,6 +104,20 @@ fn a_hung_panel_cannot_stretch_the_exit_sequence_past_its_budget() {
     assert!(exit[1].starts_with("W 01 1000 frame 1228800 0000"));
 }
 
+// Writes that succeed slowly spend the budget as well as those that hang: a
+// step left out is a failure of the exit sequence, never a silent success.
+#[test]
+fn an_exit_sequence_cut_by_its_budget_says_so() {
+    let bench = Bench::new();
+    let session = opened(&bench);
+    let before = writes(&bench.panel).len();
+    let mut context = bench.context();
+    context.exit_budget = Duration::ZERO;
+    let closed = session.close(&context.farewell());
+    assert_eq!(closed, Err(PanelError::Transport(TIMED_OUT)));
+    assert_eq!(writes(&bench.panel).len(), before);
+}
+
 #[test]
 fn an_unplugged_panel_is_not_sent_the_rest_of_the_exit_sequence() {
     let bench = Bench::new();
@@ -130,6 +149,7 @@ fn a_refused_reset_does_not_stop_the_opening() {
 fn only_the_beada_identifiers_are_recognized() {
     let bench = Bench::new();
     let driver = bench.driver();
+    assert_eq!(driver.lifecycle_policy(), LifecyclePolicy::supervised());
     assert!(driver.recognizes(&panel::listed("p", "id")));
     let mut other = panel::listed("p", "id");
     other.usb_id = Some(ip_transport::UsbId::new(0x4e58, 0x1002));

@@ -1,5 +1,8 @@
 //! The driver of one saved serial panel: port, settings and opening.
 
+use std::sync::Arc;
+use std::sync::atomic::AtomicUsize;
+
 use ip_frame::{AlphaType, PixelFormat};
 use ip_transport::{DeviceInfo, SerialSettings, Timeout};
 
@@ -10,7 +13,8 @@ use super::session::SerialSession;
 use super::talk::{Port, Talk};
 use super::{Revision, SerialLinks, SerialVariant, TuringSerialModel};
 use crate::{
-    Cadence, PanelDescription, PanelDriver, PanelError, PanelSession, RepeatPolicy, RunContext,
+    Cadence, LifecyclePolicy, PanelDescription, PanelDriver, PanelError, PanelSession,
+    PanelSettings, RepeatPolicy, RunContext,
 };
 
 const BAUD_RATE: u32 = 115_200;
@@ -25,6 +29,8 @@ pub struct TuringSerialDriver {
     saved_port: String,
     links: SerialLinks,
     variant: SerialVariant,
+    /// Left by a session cut in the middle of a message.
+    owed: Arc<AtomicUsize>,
 }
 
 impl TuringSerialDriver {
@@ -43,6 +49,7 @@ impl TuringSerialDriver {
             saved_port: saved_port.to_owned(),
             links,
             variant: SerialVariant::WINDOWS,
+            owed: Arc::default(),
         }
     }
 
@@ -80,11 +87,12 @@ impl TuringSerialDriver {
         })
     }
 
-    fn port(&mut self) -> Result<Port, PanelError> {
+    fn port(&mut self, context: RunContext<'_>) -> Result<Port, PanelError> {
         let settings = self.settings();
+        let (saved_id, saved_port) = (&self.saved_id, &self.saved_port);
         let device = self
             .links
-            .choose(self.model, &self.saved_id, &self.saved_port)?;
+            .resolve(self.model, saved_id, saved_port, context)?;
         let mut transport = self
             .links
             .opener
@@ -93,7 +101,12 @@ impl TuringSerialDriver {
         transport.discard_output(IO_TIMEOUT)?;
         let slow = self.model.revision() == Revision::E && self.variant.rev_e_five_seconds;
         let timeout = if slow { SLOW_TIMEOUT } else { IO_TIMEOUT };
-        Ok(Port { transport, timeout })
+        let owed = self.owed.clone();
+        Ok(Port {
+            transport,
+            timeout,
+            owed,
+        })
     }
 
     fn description(&self) -> PanelDescription {
@@ -128,19 +141,24 @@ impl PanelDriver for TuringSerialDriver {
         super::discovery::is_port_of(info, self.model)
     }
 
+    fn lifecycle_policy(&self) -> LifecyclePolicy {
+        LifecyclePolicy::supervised()
+    }
+
     fn open(
         &mut self,
-        brightness: u8,
+        settings: PanelSettings,
         context: RunContext<'_>,
     ) -> Result<Box<dyn PanelSession>, PanelError> {
         going(context)?;
-        let mut port = self.port()?;
+        let mut port = self.port(context)?;
         let mut screen = self.screen();
         let mut talk = Talk::running(&mut port, context);
+        talk.realign()?;
         screen.greet(&mut talk)?;
         going(context)?;
         screen.on(&mut talk)?;
-        screen.light(brightness.min(100), &mut talk)?;
+        screen.light(settings.brightness.min(100), &mut talk)?;
         let discards = self.model.revision() == Revision::E && self.variant.rev_e_discards_on_close;
         Ok(Box::new(SerialSession {
             port,

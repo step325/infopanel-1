@@ -5,7 +5,7 @@ use ip_transport::{DeviceInfo, Timeout};
 use super::discovery::is_beada;
 use super::session::BeadaSession;
 use super::{BeadaLinks, matches_saved};
-use crate::{PanelDriver, PanelError, PanelSession, RunContext};
+use crate::{LifecyclePolicy, PanelDriver, PanelError, PanelSession, PanelSettings, RunContext};
 
 const OPEN_TIMEOUT: Timeout = Timeout::from_millis(2000);
 
@@ -29,9 +29,13 @@ impl PanelDriver for BeadaDriver {
         is_beada(info)
     }
 
+    fn lifecycle_policy(&self) -> LifecyclePolicy {
+        LifecyclePolicy::supervised()
+    }
+
     fn open(
         &mut self,
-        brightness: u8,
+        settings: PanelSettings,
         context: RunContext<'_>,
     ) -> Result<Box<dyn PanelSession>, PanelError> {
         let saved = &self.saved_id;
@@ -41,7 +45,7 @@ impl PanelDriver for BeadaDriver {
         let device = device.ok_or(PanelError::NotFound)?;
         // Interface 0: the opener selects configuration 1 only if it must.
         let bulk = self.links.opener.open_bulk(&device, 0, OPEN_TIMEOUT)?;
-        let session = BeadaSession::open(bulk, brightness, context)?;
+        let session = BeadaSession::open(bulk, settings.brightness, context)?;
         Ok(Box::new(session))
     }
 }

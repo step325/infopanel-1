@@ -1,12 +1,14 @@
 //! Reconnection and restarts. The delays 1, 1, 1 then 5 s are those of the C#
-//! device tasks (`JonsboPanelDeviceTask.cs`), deduced from reading.
+//! device tasks (`JonsboPanelDeviceTask.cs`); the families of this crate are
+//! started again by a supervisor, every second and 300 ms later for ever
+//! (`BeadaPanelTask.cs`, `BeadaPanelDeviceTask.cs:89`). Deduced from reading.
 
 mod fakes;
 
 use std::collections::VecDeque;
 
-use fakes::{Journal, Plan, Step, picture, run, unplugged};
-use ip_panels::PanelError;
+use fakes::{Journal, Plan, Step, picture, run, run_with, unplugged};
+use ip_panels::{LifecyclePolicy, PanelError};
 
 fn show(value: u8) -> Step {
     Step::Show(picture(value))
@@ -30,6 +32,18 @@ fn failed_openings_are_retried_with_growing_waits() {
     let expected = ["300", "1300", "2300", "3300", "8300", "13300"];
     assert_eq!(times(&lines, "open"), expected);
     assert_eq!(times(&lines, "failed panel not found").len(), 5);
+}
+
+#[test]
+fn a_panel_restarted_by_a_supervisor_is_never_waited_for_longer() {
+    let journal = Journal::default();
+    let plan = Plan {
+        openings: VecDeque::from(vec![Err(PanelError::NotFound); 5]),
+        ..Plan::default()
+    };
+    let lines = run_with(&journal, plan, vec![], &LifecyclePolicy::supervised());
+    let expected = ["300", "1600", "2900", "4200", "5500", "6800"];
+    assert_eq!(times(&lines, "open"), expected);
 }
 
 #[test]

@@ -12,17 +12,16 @@ use ip_transport::{DeviceEnumerator, DeviceInfo, TransportError};
 use crate::des_usb::{self, Family};
 use crate::{DesUsbDriver, DesUsbModel, PanelError, SharedEncoder, UsbLinks};
 
-/// The driver of the screen saved as `saved_id` in the settings. `frame_rate`
-/// is its `TargetFrameRate`, told to the screen at the start only.
+/// The driver of the screen saved as `saved_id` in the settings. The screen is
+/// told the target frame rate of each opening.
 #[must_use]
 pub fn driver(
     model: &'static DesUsbModel,
     saved_id: &str,
-    frame_rate: u32,
     links: UsbLinks,
     encoder: SharedEncoder,
 ) -> DesUsbDriver {
-    DesUsbDriver::new(Family::LianLi, model, saved_id, links, encoder).with_frame_rate(frame_rate)
+    DesUsbDriver::new(Family::LianLi, model, saved_id, links, encoder)
 }
 
 /// The connected screens of this family, with their models.

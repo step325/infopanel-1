@@ -5,8 +5,8 @@
 
 mod serial_bench;
 
-use ip_panels::PanelDriver;
 use ip_panels::turing_serial::TuringSerialModel;
+use ip_panels::{PanelDriver, PanelSettings};
 use serial_bench::{Bench, greeting, writes};
 
 const MODELS: [(&str, TuringSerialModel); 3] = [
@@ -54,7 +54,11 @@ fn the_screen_is_turned_on_at_the_opening_and_off_at_the_end() {
     for (revision, model) in MODELS {
         let bench = Bench::new(model);
         bench.greet(greeting(model));
-        let session = bench.driver().open(40, bench.context()).ok().unwrap();
+        let session = bench
+            .driver()
+            .open(PanelSettings::with_brightness(40), bench.context())
+            .ok()
+            .unwrap();
         session.close(&bench.context().farewell()).unwrap();
         let sent = writes(&bench.port);
         let greetings = usize::from(model != TuringSerialModel::Turing35);

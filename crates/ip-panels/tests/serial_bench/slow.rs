@@ -1,4 +1,5 @@
-//! A port where every read takes time, for the limits over a whole answer.
+//! A port where every read takes time, for the limits over a whole answer, or
+//! where writes go out at a given speed, for the stop of a slow panel.
 
 use std::time::Duration;
 
@@ -7,22 +8,57 @@ use ip_transport::{
     SerialSettings, SerialTransport, Timeout, TransportError,
 };
 
-const PER_READ: Duration = Duration::from_millis(100);
+/// How fast a port is.
+#[derive(Clone, Copy, Default)]
+pub struct Speed {
+    /// Time of every read.
+    pub read: Duration,
+    /// Bytes a second of the writes, the first `after` bytes going at `rate`
+    /// and the others at `then`; no time at all if none.
+    pub writes: Option<Writes>,
+}
+
+#[derive(Clone, Copy)]
+pub struct Writes {
+    pub rate: u64,
+    pub after: usize,
+    pub then: u64,
+}
+
+impl Speed {
+    pub fn writes_at(rate: u64) -> Self {
+        Self::slowing(rate, usize::MAX, rate)
+    }
+
+    pub fn slowing(rate: u64, after: usize, then: u64) -> Self {
+        Self {
+            read: Duration::ZERO,
+            writes: Some(Writes { rate, after, then }),
+        }
+    }
+}
 
 pub struct SlowOpener {
     inner: FakeOpener,
     clock: FakeClock,
+    speed: Speed,
 }
 
 impl SlowOpener {
-    pub fn new(inner: FakeOpener, clock: FakeClock) -> Self {
-        Self { inner, clock }
+    pub fn new(inner: FakeOpener, clock: FakeClock, speed: Speed) -> Self {
+        Self {
+            inner,
+            clock,
+            speed,
+        }
     }
 }
 
 struct SlowPort {
     inner: Box<dyn SerialTransport>,
     clock: FakeClock,
+    speed: Speed,
+    written: usize,
 }
 
 impl SerialTransport for SlowPort {
@@ -31,12 +67,20 @@ impl SerialTransport for SlowPort {
     }
 
     fn send(&mut self, data: &[u8], t: Timeout) -> Result<(), TransportError> {
-        self.inner.send(data, t)
+        self.inner.send(data, t)?;
+        if let Some(writes) = self.speed.writes {
+            let fast = self.written < writes.after;
+            let rate = if fast { writes.rate } else { writes.then };
+            self.written += data.len();
+            let micros = data.len() as u64 * 1_000_000 / rate;
+            self.clock.advance(Duration::from_micros(micros));
+        }
+        Ok(())
     }
 
     fn receive(&mut self, buffer: &mut [u8], t: Timeout) -> Result<usize, TransportError> {
         let read = self.inner.receive(buffer, t)?;
-        self.clock.advance(PER_READ);
+        self.clock.advance(self.speed.read);
         Ok(read)
     }
 
@@ -77,9 +121,12 @@ impl DeviceOpener for SlowOpener {
         settings: &SerialSettings,
         timeout: Timeout,
     ) -> Result<Box<dyn SerialTransport>, TransportError> {
-        let inner = self.inner.open_serial(info, settings, timeout)?;
-        let clock = self.clock.clone();
-        Ok(Box::new(SlowPort { inner, clock }))
+        Ok(Box::new(SlowPort {
+            inner: self.inner.open_serial(info, settings, timeout)?,
+            clock: self.clock.clone(),
+            speed: self.speed,
+            written: 0,
+        }))
     }
 
     fn open_scsi(

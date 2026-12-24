@@ -9,7 +9,7 @@ mod panel;
 use std::time::Duration;
 
 use ip_panels::beada::discover;
-use ip_panels::{PanelDriver, PanelError};
+use ip_panels::{PanelDriver, PanelError, PanelSettings};
 use ip_transport::{FakeDevice, Operation, TransportError, TransportKind};
 use panel::{Bench, SAVED_ID, listed, model_6, queue_query, reply, writes};
 
@@ -101,7 +101,9 @@ fn the_saved_panel_is_picked_among_several_and_the_silent_ones_are_skipped() {
     queue_query(&other, &reply(2, 1, 2, (0, 0), "OTHER"));
     queue_query(&bench.panel, &model_6());
     queue_query(&bench.panel, &model_6());
-    let session = bench.driver().open(100, bench.context());
+    let session = bench
+        .driver()
+        .open(PanelSettings::default(), bench.context());
     assert!(session.is_ok());
     assert_eq!(writes(&other).len(), 1, "asked, not chosen");
     let paths: Vec<_> = bench
@@ -119,10 +121,16 @@ fn the_saved_panel_is_picked_among_several_and_the_silent_ones_are_skipped() {
 fn no_matching_panel_is_reported_as_not_found() {
     let bench = Bench::new();
     bench.enumerator.set_devices(vec![]);
-    let refused = bench.driver().open(100, bench.context()).err();
+    let refused = bench
+        .driver()
+        .open(PanelSettings::default(), bench.context())
+        .err();
     assert_eq!(refused, Some(PanelError::NotFound));
     bench.enumerator.fail_next(TransportError::AccessDenied);
-    let refused = bench.driver().open(100, bench.context()).err();
+    let refused = bench
+        .driver()
+        .open(PanelSettings::default(), bench.context())
+        .err();
     let denied = PanelError::Transport(TransportError::AccessDenied);
     assert_eq!(refused, Some(denied));
 }
@@ -131,7 +139,10 @@ fn no_matching_panel_is_reported_as_not_found() {
 fn a_stop_ends_the_search_before_any_device_is_opened() {
     let bench = Bench::new();
     bench.stop.stop();
-    let refused = bench.driver().open(100, bench.context()).err();
+    let refused = bench
+        .driver()
+        .open(PanelSettings::default(), bench.context())
+        .err();
     assert_eq!(refused, Some(PanelError::Stopped));
     assert!(bench.opener.openings().is_empty());
     assert!(bench.panel.operations().is_empty());

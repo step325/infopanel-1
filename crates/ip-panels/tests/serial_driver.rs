@@ -13,7 +13,8 @@ use fakes::{Journal, ScriptFeed, Step};
 use ip_frame::{AlphaType, Frame, FrameError, PixelFormat, Rotation};
 use ip_panels::turing_serial::TuringSerialModel;
 use ip_panels::{
-    LifecyclePolicy, PanelDriver, PanelError, PanelJob, RepeatPolicy, RunContext, run_panel,
+    LifecyclePolicy, PanelDriver, PanelError, PanelJob, PanelSettings, RepeatPolicy, RunContext,
+    run_panel,
 };
 use ip_transport::Clock;
 use serial_bench::{Bench, TIMED_OUT, black, greeting, writes};
@@ -64,7 +65,8 @@ fn a_frame_of_another_size_or_format_is_not_sent() {
 fn a_hung_port_ends_the_send_and_cannot_stretch_the_exit_sequence() {
     let bench = Bench::new(A);
     let mut session = bench.open();
-    bench.port.fail_write(1, TIMED_OUT);
+    // The header of the picture: the panel is left waiting for nothing.
+    bench.port.fail_write(0, TIMED_OUT);
     let failed = session.send(&black(320, 480), bench.context());
     assert_eq!(failed, Err(PanelError::Transport(TIMED_OUT)));
     bench.port.fail_write(0, TIMED_OUT);
@@ -75,7 +77,7 @@ fn a_hung_port_ends_the_send_and_cannot_stretch_the_exit_sequence() {
 }
 
 #[test]
-fn a_stop_lets_the_frame_under_way_finish_only_within_the_exit_budget() {
+fn no_message_starts_once_the_exit_budget_of_a_stop_is_spent() {
     let bench = Bench::new(C);
     let mut session = bench.open();
     bench.stop.stop();
@@ -94,7 +96,10 @@ fn a_stop_before_the_screen_is_on_opens_nothing() {
     let bench = Bench::new(C);
     bench.greet(greeting(C));
     bench.stop.stop();
-    let refused = bench.driver().open(100, bench.context()).err();
+    let refused = bench
+        .driver()
+        .open(PanelSettings::default(), bench.context())
+        .err();
     assert_eq!(refused, Some(PanelError::Stopped));
     assert_eq!(writes(&bench.port).len(), 0);
 }

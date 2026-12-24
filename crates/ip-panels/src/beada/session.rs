@@ -130,6 +130,8 @@ impl BeadaSession {
         let mut failure = None;
         for (endpoint, data) in steps {
             let Some(timeout) = budget.timeout(WRITE_TIMEOUT) else {
+                let spent = TransportError::Timeout { transferred: 0 };
+                failure = failure.or(Some(spent));
                 break;
             };
             match self.bulk.write(endpoint, &data, timeout) {

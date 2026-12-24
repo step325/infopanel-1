@@ -8,6 +8,7 @@
 mod blocks;
 mod discovery;
 mod driver;
+mod message;
 mod model;
 mod rev_a;
 mod rev_ce;

@@ -145,7 +145,10 @@ fn greeting_matches(name: &str) {
     let scenario = Scenario::load(name);
     let bench = Bench::new(scenario.model);
     scenario.queue(&bench.port);
-    let opened = bench.driver().open(scenario.light, bench.context());
+    let opened = bench.driver().open(
+        PanelSettings::with_brightness(scenario.light),
+        bench.context(),
+    );
     match opened {
         Ok(session) => {
             assert!(!scenario.failed, "{name} opened");

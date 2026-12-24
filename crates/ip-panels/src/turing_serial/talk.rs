@@ -1,6 +1,8 @@
 //! The open port and the deadline of each thing said or heard on it. The DLL
 //! gives no deadline to the writes of revision A nor to a whole answer.
 
+use std::sync::Arc;
+use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
 
 use ip_transport::{Clock, SerialTransport, Timeout, TransportError};
@@ -11,13 +13,16 @@ use crate::{ExitBudget, PanelError, RunContext};
 pub(super) struct Port {
     pub transport: Box<dyn SerialTransport>,
     pub timeout: Timeout,
+    /// Bytes the panel still waits for, of a message cut short. It outlives the
+    /// port: the next opening makes them up.
+    pub owed: Arc<AtomicUsize>,
 }
 
 /// One exchange with the panel. A stop raised while it runs leaves it the time
-/// of an exit sequence to finish the messages under way.
+/// of an exit sequence to start messages; one already begun is finished.
 pub(super) struct Talk<'a> {
-    port: &'a mut Port,
-    clock: &'a dyn Clock,
+    pub(super) port: &'a mut Port,
+    pub(super) clock: &'a dyn Clock,
     running: Option<RunContext<'a>>,
     budget: Option<ExitBudget<'a>>,
 }
@@ -42,21 +47,26 @@ impl<'a> Talk<'a> {
         }
     }
 
-    fn deadline(&mut self) -> Result<Timeout, PanelError> {
-        if self.budget.is_none() {
-            let stopped = self.running.filter(|context| context.stop.is_stopped());
-            self.budget = stopped.map(|context| context.farewell());
-        }
+    /// The deadline of the next read, or of the first write of a message.
+    pub(super) fn deadline(&mut self) -> Result<Timeout, PanelError> {
+        self.stopping();
         match &self.budget {
             None => Ok(self.port.timeout),
             Some(budget) => budget.timeout(self.port.timeout).ok_or(PanelError::Stopped),
         }
     }
 
+    /// Starts the exit budget when a stop is first seen; returns the length of
+    /// the budget once one has been.
+    pub(super) fn stopping(&mut self) -> Option<Duration> {
+        let context = self.running.filter(|context| context.stop.is_stopped())?;
+        self.budget.get_or_insert_with(|| context.farewell());
+        Some(context.exit_budget)
+    }
+
+    /// Sends one message of one write.
     pub fn send(&mut self, data: &[u8]) -> Result<(), PanelError> {
-        let timeout = self.deadline()?;
-        self.port.transport.send(data, timeout)?;
-        Ok(())
+        self.message(&[data])
     }
 
     /// Up to `wanted` bytes: a silence ends them, and so does `within` for the

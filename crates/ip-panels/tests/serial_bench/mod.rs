@@ -9,10 +9,11 @@ mod oracle;
 mod slow;
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 use ip_panels::turing_serial::{SerialLinks, TuringSerialDriver, TuringSerialModel};
-use ip_panels::{PanelDriver, PanelError, PanelSession, RunContext};
+use ip_panels::{PanelDriver, PanelError, PanelSession, PanelSettings, RunContext};
 use ip_transport::{
     DeviceInfo, FakeClock, FakeDevice, FakeEnumerator, FakeOpener, StopSignal, TransportError,
     TransportKind,
@@ -20,6 +21,7 @@ use ip_transport::{
 
 pub use journal::{journal, writes};
 pub use oracle::{Scenario, Turn, picture};
+pub use slow::Speed;
 
 pub const SAVED_ID: &str = r"USB\VID_1D6B&PID_0106\20080411";
 pub const TIMED_OUT: TransportError = TransportError::Timeout { transferred: 0 };
@@ -76,7 +78,10 @@ impl Bench {
     /// Queues the greeting of the panel and opens at full brightness.
     pub fn open(&self) -> Box<dyn PanelSession> {
         self.greet(greeting(self.model));
-        self.driver().open(100, self.context()).ok().unwrap()
+        self.driver()
+            .open(PanelSettings::default(), self.context())
+            .ok()
+            .unwrap()
     }
 
     /// Queues one greeting; a panel of revision A says nothing.
@@ -90,11 +95,17 @@ impl Bench {
 
     /// A driver over a port where every read takes a tenth of a second.
     pub fn slow_driver(&self) -> TuringSerialDriver {
+        self.driver_at(Speed {
+            read: Duration::from_millis(100),
+            writes: None,
+        })
+    }
+
+    /// A driver over a port of the given speed.
+    pub fn driver_at(&self, speed: Speed) -> TuringSerialDriver {
         let mut links = self.links();
-        links.opener = Box::new(slow::SlowOpener::new(
-            self.opener.clone(),
-            self.clock.clone(),
-        ));
+        let (opener, clock) = (self.opener.clone(), self.clock.clone());
+        links.opener = Box::new(slow::SlowOpener::new(opener, clock, speed));
         TuringSerialDriver::new(self.model, SAVED_ID, "COM3", links)
     }
 
@@ -108,7 +119,7 @@ impl Bench {
         &self,
         mut driver: TuringSerialDriver,
     ) -> Result<Box<dyn PanelSession>, PanelError> {
-        driver.open(100, self.context())
+        driver.open(PanelSettings::default(), self.context())
     }
 }
 

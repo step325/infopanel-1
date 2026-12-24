@@ -1,6 +1,8 @@
 //! One open panel: the first picture whole, then only what changed
 //! (`TuringPanelSerialTask.cs:100-207`).
 
+use std::sync::atomic::Ordering;
+
 use ip_frame::{AlphaType, Frame, PixelFormat, changed_rects};
 use ip_transport::{Timeout, TransportError};
 
@@ -87,6 +89,11 @@ impl PanelSession for SerialSession {
     }
 
     fn close(mut self: Box<Self>, budget: &ExitBudget<'_>) -> Result<(), PanelError> {
+        // The panel would take the command for the rest of the message.
+        let owed = self.port.owed.load(Ordering::Relaxed);
+        if owed > 0 {
+            return Err(PanelError::Unfinished(owed));
+        }
         let mut talk = Talk::closing(&mut self.port, *budget);
         self.screen.off(&mut talk)?;
         if self.discards {
