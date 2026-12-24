@@ -75,6 +75,69 @@ fn two_bridges_that_cannot_be_told_apart_get_no_command() {
     }
 }
 
+#[test]
+fn hid_interfaces_of_two_devices_are_not_given_to_one_video_interface() {
+    let bench = Bench::new(Ms9132Kind::Ds339);
+    let other = FakeDevice::with_clock(bench.clock.clone());
+    bench.opener.set_device("hid-2", other.clone());
+    bench.enumerator.set_devices(vec![
+        listed(TransportKind::Hid, "SER1", "hid-1"),
+        listed(TransportKind::Hid, "SER2", "hid-2"),
+        listed(TransportKind::Bulk, "", "usb-1"),
+    ]);
+    let driver = driver_of(&bench, "SER2", "");
+    let opened = bench.open_with(driver, 100);
+    assert_eq!(opened.err(), Some(PanelError::NotFound));
+    assert!(bench.panel.sent().is_empty() && other.sent().is_empty());
+}
+
+#[test]
+fn a_hid_at_another_place_is_of_another_device() {
+    for serial in ["SAME", ""] {
+        let bench = Bench::new(Ms9132Kind::Ds339);
+        bench.enumerator.set_devices(vec![
+            at(TransportKind::Bulk, serial, "usb-1", Some("port-1")),
+            at(TransportKind::Hid, serial, "hid-1", Some("port-2")),
+        ]);
+        let driver = driver_of(&bench, serial, "usb-1");
+        let opened = bench.open_with(driver, 100);
+        assert_eq!(opened.err(), Some(PanelError::NotFound), "{serial:?}");
+        assert!(bench.panel.sent().is_empty(), "{serial:?}");
+    }
+}
+
+/// The `DeviceId` of the second of two bridges seen by their HID alone.
+fn saved_without_driver(bench: &Bench, places: [Option<&str>; 2]) -> String {
+    let [first, second] = places;
+    bench.enumerator.set_devices(vec![
+        at(TransportKind::Hid, "", "hid-1", first),
+        at(TransportKind::Hid, "", "hid-2", second),
+    ]);
+    let found = discover(&mut bench.links(), bench.context()).unwrap();
+    found[1].device_id.clone()
+}
+
+#[test]
+fn a_bridge_saved_before_its_video_driver_is_the_same_after() {
+    let places = [Some("port-1"), Some("port-2")];
+    let bench = Bench::new(Ms9132Kind::Ds339);
+    let saved = saved_without_driver(&bench, places);
+    let other = two(&bench, "", places);
+    queue(&other, &edid("ds339"), &case("ds339.txt", "native"));
+    let config = Ms9132Config {
+        kind: Ms9132Kind::Ds339,
+        device_id: saved.clone(),
+    };
+    let held = Ms9132Driver::new(config, bench.links());
+    // Another panel, whose own bridge is gone, does not take the saved one.
+    queue(&bench.panel, &edid("ds339"), &case("ds339.txt", "native"));
+    let gone = driver_of(&bench, "gone", "usb-9");
+    drop(bench.open_with(gone, 100).ok().unwrap());
+    assert!(opened_paths(&bench).ends_with(&["usb-1".into(), "hid-1".into()]));
+    let _session = bench.open_with(held, 100).ok().unwrap();
+    assert!(opened_paths(&bench).ends_with(&["usb-2".into(), "hid-2".into()]));
+}
+
 // `JonsboPanelHelper.cs:67-91` finds the DS339 by its HID interface alone, and
 // `JonsboPanelDeviceTask.cs:308` says the video driver may be missing.
 #[test]

@@ -83,7 +83,11 @@ fn a_panel_still_booting_is_left_for_the_next_opening() {
             .push_read(&[0x64, 0, 0, 0, 0xa1, 0xa2, 0xa3, 0xa4]);
     }
     let error = PanelError::Handshake("the panel is still booting");
-    assert_eq!(bench.open().err(), Some(error));
+    let mut driver = bench.driver();
+    let opened = driver.open(PanelSettings::default(), bench.context());
+    assert_eq!(opened.err(), Some(error));
+    // It was reached: the next opening does not wait the ten seconds.
+    assert_eq!(driver.retry_delay(), None);
     assert_eq!(commands(&bench), 5);
     let waits = bench.clock.sleeps();
     assert!(waits.iter().all(|w| w.as_millis() == 3000), "{waits:?}");

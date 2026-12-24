@@ -11,6 +11,8 @@ struct Chosen {
     flicker_fix: bool,
     /// Rows of the open panel and those the flicker fix leaves, if offered.
     rows: Option<(u32, Option<u32>)>,
+    /// Counts the changes of the mask and of the Flicker Fix.
+    revision: u64,
 }
 
 /// The display mask and the Flicker Fix of one panel, changeable while it runs:
@@ -25,6 +27,7 @@ impl PictureOptions {
             mask,
             flicker_fix,
             rows: None,
+            revision: 0,
         };
         Self(Arc::new(Mutex::new(chosen)))
     }
@@ -35,12 +38,25 @@ impl PictureOptions {
 
     /// The overlays of the mask chosen, or none.
     pub fn set_mask(&self, mask: Option<MaskOverlays>) {
-        self.chosen().mask = mask;
+        let mut chosen = self.chosen();
+        if chosen.mask != mask {
+            chosen.mask = mask;
+            chosen.revision += 1;
+        }
     }
 
     /// `FlickerFix`: the 9.16" LY panels get 462 rows instead of 480.
     pub fn set_flicker_fix(&self, on: bool) {
-        self.chosen().flicker_fix = on;
+        let mut chosen = self.chosen();
+        if chosen.flicker_fix != on {
+            chosen.flicker_fix = on;
+            chosen.revision += 1;
+        }
+    }
+
+    /// Changes when a choice does.
+    pub(super) fn revision(&self) -> u64 {
+        self.chosen().revision
     }
 
     /// Rows to show to the user (`DisplayHeight` of the C#): those of the

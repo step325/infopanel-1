@@ -101,7 +101,11 @@ pub(super) fn open(
     if !is_usblcd_vendor(&disk.describe(OPEN_TIMEOUT)?.vendor) {
         return Err(PanelError::NotFound);
     }
-    let (width, height) = poll(disk.as_mut(), context)?.unwrap_or((saved.width, saved.height));
+    let polled = poll(disk.as_mut(), context).inspect_err(|error| {
+        // A panel still booting answered: it was reached.
+        *reached = matches!(error, PanelError::Handshake(_));
+    });
+    let (width, height) = polled?.unwrap_or((saved.width, saved.height));
     let zeros = vec![0; SMALL_BLOCK];
     send_message(&[&zeros], TIMEOUT, context, |data, timeout| {
         command(disk.as_mut(), INIT, data, timeout)

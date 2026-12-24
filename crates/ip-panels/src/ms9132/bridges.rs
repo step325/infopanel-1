@@ -16,13 +16,17 @@ pub(super) struct Candidate {
 }
 
 impl Candidate {
+    /// Every name the bridge may be saved by: the one of its `DeviceId` and
+    /// those of its interfaces, as a bridge saved while its video driver was
+    /// missing is named by its HID one.
+    pub fn ids(&self) -> impl Iterator<Item = &str> {
+        let interfaces = self.bulk.iter().chain(&self.hids);
+        let ids = interfaces.map(|interface| interface.instance_id.as_str());
+        std::iter::once(self.device_id.as_str()).chain(ids)
+    }
+
     pub fn is(&self, saved: &str) -> bool {
-        let same = |id: &str| id.eq_ignore_ascii_case(saved);
-        let by_interface = match &self.bulk {
-            Some(bulk) => same(&bulk.instance_id),
-            None => self.hids.iter().any(|hid| same(&hid.instance_id)),
-        };
-        same(&self.device_id) || by_interface
+        self.ids().any(|id| id.eq_ignore_ascii_case(saved))
     }
 
     pub fn location(&self) -> Option<String> {
@@ -45,9 +49,16 @@ fn apart(one: &DeviceInfo, other: &DeviceInfo) -> bool {
     differ(&one.serial_number, &other.serial_number) || differ(&one.location, &other.location)
 }
 
+/// Whether none of these says it is of another device than the others.
+fn of_one_device(interfaces: &[&DeviceInfo]) -> bool {
+    let fits = |one: &&DeviceInfo| interfaces.iter().all(|other| !apart(one, other));
+    interfaces.iter().all(fits)
+}
+
 /// Gives each HID interface to the video interface at its place, else to the
-/// only one with its serial number, else to the only one there is. Returns what
-/// could not be given.
+/// only one with its serial number. A single video interface also takes those
+/// that may be its own, if they may all be of one device. Returns what could not
+/// be given.
 fn share(bulks: &[DeviceInfo], hids: Vec<DeviceInfo>) -> (Vec<Vec<DeviceInfo>>, Vec<DeviceInfo>) {
     let mut own = vec![Vec::new(); bulks.len()];
     let mut rest = Vec::new();
@@ -60,7 +71,8 @@ fn share(bulks: &[DeviceInfo], hids: Vec<DeviceInfo>) -> (Vec<Vec<DeviceInfo>>, 
     let placed: Vec<bool> = own.iter().map(|hids| !hids.is_empty()).collect();
     let mut left = Vec::new();
     for hid in rest {
-        match of_serial(&hid, bulks).filter(|&at| !placed[at]) {
+        let free = |&at: &usize| !placed[at] && !apart(&hid, &bulks[at]);
+        match of_serial(&hid, bulks).filter(free) {
             Some(at) => own[at].push(hid),
             None => left.push(hid),
         }
@@ -68,14 +80,13 @@ fn share(bulks: &[DeviceInfo], hids: Vec<DeviceInfo>) -> (Vec<Vec<DeviceInfo>>, 
     if let ([bulk], [mine]) = (bulks, own.as_mut_slice())
         && mine.is_empty()
     {
-        let other = |hid: &DeviceInfo| {
-            hid.serial_number.is_some()
-                && bulk.serial_number.is_some()
-                && hid.serial_number != bulk.serial_number
-        };
-        let (foreign, ours): (Vec<_>, Vec<_>) = left.into_iter().partition(other);
-        *mine = ours;
-        left = foreign;
+        let near: Vec<&DeviceInfo> = left.iter().filter(|hid| !apart(hid, bulk)).collect();
+        if of_one_device(&near) {
+            let ours = |hid: &DeviceInfo| !apart(hid, bulk);
+            let (ours, foreign) = left.into_iter().partition(ours);
+            *mine = ours;
+            left = foreign;
+        }
     }
     (own, left)
 }

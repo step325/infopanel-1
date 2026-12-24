@@ -110,6 +110,6 @@ pub(super) fn take(
             _ => {}
         }
     }
-    others.retain(|candidate| !links.claims.is_saved(&candidate.device_id));
+    others.retain(|candidate| !candidate.ids().any(|id| links.claims.is_saved(id)));
     another(links, &others, kind, context)
 }

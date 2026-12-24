@@ -11,7 +11,11 @@ use std::sync::Arc;
 
 use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
 use ip_panels::thermalright::{MaskOverlays, PictureOptions};
-use ip_panels::{PanelDriver, PanelSession, PanelSettings};
+use ip_panels::{
+    FramePlan, PanelDriver, PanelEvent, PanelFeed, PanelJob, PanelObserver, PanelSession,
+    PanelSettings, run_panel,
+};
+use ip_transport::StopSignal;
 use tr::{Bench, chizhu_reply, fitting};
 
 fn open(bench: &Bench) -> (PictureOptions, Box<dyn PanelSession>) {
@@ -74,4 +78,74 @@ fn the_mask_changes_with_the_next_picture() {
     // Only the 9.16" LY has rows to cut.
     options.set_flicker_fix(true);
     assert_eq!(options.shown_height(), Some(720));
+}
+
+/// One still picture; at the third turn the file gets smaller and the flicker
+/// fix is turned on. The same choice is made again at every other turn.
+struct Toggling<'a> {
+    bench: &'a Bench,
+    options: PictureOptions,
+    stop: StopSignal,
+    picture: Arc<Frame>,
+    turns: u32,
+}
+
+impl PanelFeed for Toggling<'_> {
+    fn settings(&mut self) -> PanelSettings {
+        PanelSettings::default()
+    }
+
+    fn frame(&mut self, _: &FramePlan) -> Result<Option<Arc<Frame>>, String> {
+        self.turns += 1;
+        if self.turns == 3 {
+            self.bench.encoder.sized(100);
+        }
+        self.options.set_flicker_fix(self.turns >= 3);
+        if self.turns == 8 {
+            self.stop.stop();
+        }
+        Ok(Some(self.picture.clone()))
+    }
+}
+
+#[derive(Default)]
+struct Outcomes {
+    dropped: u32,
+    sent: u32,
+}
+
+impl PanelObserver for Outcomes {
+    fn event(&mut self, event: PanelEvent<'_>) {
+        match event {
+            PanelEvent::Dropped(_) => self.dropped += 1,
+            PanelEvent::Sent { .. } => self.sent += 1,
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn a_picture_given_up_is_tried_again_when_the_options_change() {
+    let bench = Bench::bulk("TrofeoVision916");
+    bench.panel.push_read(&[3]);
+    bench.encoder.sized(240_000);
+    let mut driver = bench.driver();
+    let mut feed = Toggling {
+        bench: &bench,
+        options: driver.picture_options(),
+        stop: bench.stop.clone(),
+        picture: tr::frame(1920, 480, [0; 3]),
+        turns: 0,
+    };
+    let mut told = Outcomes::default();
+    let job = PanelJob {
+        driver: &mut driver,
+        feed: &mut feed,
+        observer: &mut told,
+    };
+    run_panel(job, bench.context());
+    let shapes = bench.encoder.shapes.lock().unwrap();
+    assert_eq!(shapes.last().map(|shape| shape.1), Some(462));
+    assert_eq!(told.dropped, 1);
+    assert!(told.sent > 0);
 }

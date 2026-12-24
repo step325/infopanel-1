@@ -112,6 +112,10 @@ impl PanelSession for ThermalrightSession {
         sent
     }
 
+    fn options_revision(&self) -> u64 {
+        self.options.revision()
+    }
+
     fn blank_when_empty(&self) -> bool {
         true
     }

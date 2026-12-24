@@ -69,7 +69,8 @@ impl Family {
     }
 
     /// Opens the panel and hears it. `reached` tells whether the device was
-    /// opened (and, for a disk, initialised), however the rest went.
+    /// opened (and, for a disk, initialised or heard still booting), however
+    /// the rest went.
     pub fn open(
         self,
         links: &mut ThermalrightLinks,

@@ -21,6 +21,8 @@ pub(super) struct Shown {
     brightness: u8,
     rotation: Rotation,
     jpeg_quality: Option<u8>,
+    /// Revision of the choices of the session.
+    options: u64,
     /// Version of the last frame that left or was given up.
     version: Option<u64>,
     /// Whether that frame was given up.
@@ -38,6 +40,7 @@ impl Shown {
             brightness,
             rotation: Rotation::None,
             jpeg_quality: None,
+            options: 0,
             version: None,
             given_up: false,
             failing: false,
@@ -45,8 +48,9 @@ impl Shown {
         }
     }
 
-    /// Passes the changes of the live settings on; any of them makes the next
-    /// frame due even if its content is the same.
+    /// Passes the changes of the live settings on; any of them, and any of the
+    /// choices of the session, makes the next frame due even if its content is
+    /// the same.
     pub(super) fn apply(
         &mut self,
         session: &mut dyn PanelSession,
@@ -66,6 +70,10 @@ impl Shown {
         if self.jpeg_quality != Some(settings.jpeg_quality) {
             session.set_jpeg_quality(settings.jpeg_quality);
             self.jpeg_quality = Some(settings.jpeg_quality);
+            self.version = None;
+        }
+        if session.options_revision() != self.options {
+            self.options = session.options_revision();
             self.version = None;
         }
         Ok(())

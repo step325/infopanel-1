@@ -28,8 +28,15 @@ impl IdentitySlot {
         held.clone()
     }
 
-    pub(super) fn set(&self, identity: Identity) {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(identity);
+    /// Keeps the serial number and details of before when this opening heard
+    /// none: the C# writes them only from an answer (`TDT:826`, `:840`).
+    pub(super) fn set(&self, mut identity: Identity) {
+        let mut held = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(before) = held.take() {
+            identity.serial_number = identity.serial_number.or(before.serial_number);
+            identity.details = identity.details.or(before.details);
+        }
+        *held = Some(identity);
     }
 }
 

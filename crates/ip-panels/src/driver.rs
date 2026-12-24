@@ -152,6 +152,13 @@ pub trait PanelSession: Send {
         false
     }
 
+    /// Changes when a choice that changes the bytes of the frames, made
+    /// outside the settings, does: the next frame is then due even if its
+    /// content is the same or it was given up.
+    fn options_revision(&self) -> u64 {
+        0
+    }
+
     /// Called on every turn of the loop in which no picture leaves, for the
     /// panels that go back to their own animation when left in silence.
     fn idle(&mut self, _context: RunContext<'_>) -> Result<(), PanelError> {
