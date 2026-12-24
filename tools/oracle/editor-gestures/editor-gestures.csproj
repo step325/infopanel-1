@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for the gestures of crates/ip-editor: the model classes of the Windows
+       program, linked and unchanged, and its mouse, keyboard and program-specific profile
+       functions, cut out of its sources by extract.sh, run on scripted and seeded random
+       cases. Argument: an output directory. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS0436;CS8632;CS0414;CS0649</NoWarn>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The short form of the lists and the stand-ins, shared with the editing oracle. -->
+    <Compile Include="../editor/Trees.cs" Link="Trees.cs" />
+    <Compile Include="../editor/Stubs.cs" Link="EditorStubs.cs" />
+    <Compile Include="../../../InfoPanel/Models/*DisplayItem.cs" Link="Models/%(Filename).cs" />
+    <Compile Include="../../../InfoPanel/Drawing/GradientType.cs" Link="Drawing/GradientType.cs" />
+    <Compile Include="../../../InfoPanel/Models/ISensorItem.cs" Link="Models/ISensorItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/SensorReading.cs" Link="Models/SensorReading.cs" />
+    <Compile Include="../../../InfoPanel/Enums/SensorType.cs" Link="Enums/SensorType.cs" />
+  </ItemGroup>
+</Project>

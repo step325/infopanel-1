@@ -175,6 +175,17 @@ controlli_piattaforma() {
   saltato+=" (prove Windows di $crate eseguite SOLO SOTTO WINE)"
 }
 
+# Le prove di ip-video con file veri escono subito, e passano, se ffmpeg non c'è.
+prove_video() {
+  if ! command -v ffmpeg >/dev/null; then
+    saltato+=" (SALTATO: prove video, ffmpeg non trovato)"
+    echo "SALTATO: ffmpeg non trovato, nessun video provato"
+  elif ! command -v ffprobe >/dev/null; then
+    saltato+=" (SALTATO: lettura con ffprobe, non trovato)"
+    echo "SALTATO: ffprobe non trovato, lettura dei video provata solo con ffmpeg"
+  fi
+}
+
 echo "== fmt"
 cargo fmt --all -- --check
 
@@ -204,6 +215,9 @@ for crate in "${crates[@]}"; do
       fi
       ;;
   esac
+  if [ "$crate" = ip-video ]; then
+    prove_video
+  fi
 done
 
 echo "== audit"

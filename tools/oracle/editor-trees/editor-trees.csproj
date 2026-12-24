@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for the sensor trees of crates/ip-editor: the tree classes and view models
+       of the Windows program, linked and unchanged, and the functions that fill them, cut
+       out of its sources by extract.sh, run on made up sensors.
+       Argument: an output directory. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <NoWarn>CS8632;CS0414;CS0649</NoWarn>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel/ViewModels/Components/TreeItem.cs" Link="TreeItem.cs" />
+    <Compile Include="../../../InfoPanel/ViewModels/Components/*SensorsVM.cs" Link="ViewModels/%(Filename).cs" />
+    <Compile Include="../../../InfoPanel/Models/SensorReading.cs" Link="Models/SensorReading.cs" />
+  </ItemGroup>
+</Project>

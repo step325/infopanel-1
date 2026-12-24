@@ -1,0 +1,3 @@
+<!-- Stops the repository-wide Directory.Build.props (win-x64) from applying to the
+     oracle programs, which have to run on the development machine. -->
+<Project />

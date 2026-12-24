@@ -1,0 +1,33 @@
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]		CPU_Load gpu_temp Fans Clock Today wall web Drives ring fill Title line Sensor_box Empty
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	 	CPU_Load gpu_temp Fans Clock Today wall web Drives ring fill Title line Sensor_box Empty
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	cpu	CPU_Load
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	CPU load	CPU_Load
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	load cpu	CPU_Load
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	sensor	CPU_Load Fans Sensor_box
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	cpu sensor	
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	graph	gpu_temp
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	temp graph	
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	fan	Fans
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	fans	Fans
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	case	Fans
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	group	
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	gauge	Fans
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	image	Fans wall web
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	http image	web
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	sensor image	Fans
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	clock	Clock
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	calendar	Today
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	table	Drives
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	donut	ring
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	bar	fill
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	text	Title
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	guide	line
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	shape	Sensor_box
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	a	CPU_Load gpu_temp Fans Today wall web Drives fill Sensor_box
+CPU_Load:sensor gpu_temp:graph Fans[case_fan:gauge pump:sensorimage] Clock:clock Today:calendar wall:image web:http Drives:table ring:donut fill:bar Title:text line:guide Sensor_box Empty[]	zz	
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΟΔΟ	ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΟΔΟΣ	ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	οδοσ	ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΟΔΟΣΑ	ΟΔΟΣΑ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	été	ÉTÉ
+ΟΔΟΣΑ οδοσ_Β ΟΔΟΣ:graph ÉTÉ G[ΝΗΣΟΣ]	ΝΗΣΟΣ	G

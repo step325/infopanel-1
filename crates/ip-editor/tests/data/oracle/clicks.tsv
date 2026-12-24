@@ -1,0 +1,840 @@
+a@0,0 b@5,5 c@8,0		-	left	0	1	22	10	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	0	1	2	29.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	1	0.5	7	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	1	1	23	11.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	0	4	-3	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	middle	0	1	22	-2.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	1	-3	13.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	1	1	9.5	6	a b@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	1	20	4.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	0	1	21	-0.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	0	-0.5	8	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	middle	1	1	7.5	21	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	1	26.5	23.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	0	1	18.5	27.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	1	0	19.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	1	1	27.5	29	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	0	0	-2	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	middle	0	1	8	25	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	1	19.5	21.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	1	1	19.5	0	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	1	-2	5.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		-	middle	0	1	5.5	13	a b*@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	left	0	0	28.5	15	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		-	middle	1	1	-2.5	13	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	8	13	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	0	1	18	17	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	-1	26.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	1	1	16.5	11	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	0	-1	11	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	middle	0	1	-0.5	6.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	18.5	25.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	1	1	8	14.5	a* b*@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	-0.5	22.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	0	1	27.5	28.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	0	2.5	14.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	middle	1	1	16.5	28.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	15	18	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	0	1	-1.5	23.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	-1	24	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	1	1	22	8	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	0	23	2	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	middle	0	1	16	17	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	-1.5	7	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	1	1	26.5	3.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	1	11.5	26.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a	middle	0	1	22.5	5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	left	0	0	18.5	9.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a	middle	1	1	11.5	2	a* b@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	27.5	21	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	0	1	10.5	2.5	a b@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	17.5	-1.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	1	1	7.5	23.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	0	26	19.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	middle	0	1	-1	11	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	24.5	22.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	1	1	8.5	5	a b*@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	18.5	21.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	0	1	13.5	13	a b*@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	0	6.5	21	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	middle	1	1	12.5	22.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	25.5	20.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	0	1	14	5.5	a b@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	21.5	8	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	1	1	7	2	a* b*@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	0	3.5	26	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	middle	0	1	26	8	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	10.5	16.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	1	1	20	21.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	1	24.5	22.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		b	middle	0	1	20.5	9	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	left	0	0	4.5	12.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		b	middle	1	1	8.5	18.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	15	14.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	0	1	16	26.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	26	28	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	1	1	25.5	3	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	0	5	17.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	middle	0	1	6.5	26.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	14	-1.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	1	1	-1.5	15	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	9.5	27	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	0	1	4.5	28.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	0	26.5	-3	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	middle	1	1	24	-1	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	-2	21.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	0	1	18	14	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	-3	0.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	1	1	14.5	10	a b@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	0	8.5	25.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	middle	0	1	20	4	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	21.5	10	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	1	1	5.5	5	a b*@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	1	-3	19.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		c	middle	0	1	0	22.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	left	0	0	6.5	23.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		c	middle	1	1	4	22.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	20.5	2.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a,b	middle	0	1	29.5	7.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	4.5	10	a* b*@5,5 c@8,0	drag
+a@0,0 b@5,5 c@8,0		a,b	middle	1	1	22	14.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	0	20	14	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	middle	0	1	25.5	1	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	7	8.5	a* b*@5,5 c@8,0	drag
+a@0,0 b@5,5 c@8,0		a,b	middle	1	1	2.5	1	a* b*@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	-0.5	26	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a,b	middle	0	1	14.5	18.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	0	8.5	24	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	middle	1	1	23	29	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	18	29.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a,b	middle	0	1	28.5	3.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	27	-1.5	a b@5,5 c@8,0	window
+a@0,0 b@5,5 c@8,0		a,b	middle	1	1	22.5	4.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	0	14.5	25	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	middle	0	1	23	24.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	1	4	a* b*@5,5 c@8,0	drag
+a@0,0 b@5,5 c@8,0		a,b	middle	1	1	2.5	28.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	1	0.5	2.5	a* b*@5,5 c@8,0	drag
+a@0,0 b@5,5 c@8,0		a,b	middle	0	1	14	4.5	a b@5,5 c*@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	left	0	0	14.5	1.5	a b@5,5 c@8,0	none
+a@0,0 b@5,5 c@8,0		a,b	middle	1	1	27.5	18	a b@5,5 c@8,0	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	13.5	29	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	0	1	19.5	10	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	5.5	15.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	1	1	11	26.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	0	9	-3	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	0	1	19.5	5	a G[b@5,5 c*@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	11.5	15	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	1	1	17.5	18.5	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	21	17.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	0	1	16.5	11.5	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	0	15.5	8	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	1	1	29.5	25.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	20.5	16	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	0	1	15	3	a G[b@5,5 c*@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	7	15.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	1	1	11.5	13	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	0	-1.5	7	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	0	1	19.5	28	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	8.5	9	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	1	1	29	28.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	1	10.5	26.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	0	1	12.5	1	a G[b@5,5 c*@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	left	0	0	14.5	27.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	-	middle	1	1	14	15	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	14.5	25.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	0	1	13	26.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	14.5	12.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	1	1	-0.5	2.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	0	29	24	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	0	1	19.5	19	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	-2.5	5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	1	1	16.5	23	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	15	3	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	0	1	3	1	a* G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	0	25	19.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	1	1	7	9	a* G[b*@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	18.5	17.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	0	1	-2	19	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	25	25.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	1	1	8	23	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	0	-1.5	29.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	0	1	18	11	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	-1	15	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	1	1	28.5	15.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	1	4	13.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	0	1	28.5	14	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	left	0	0	19.5	6.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a	middle	1	1	28	2.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	7	19	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	0	1	15.5	8	a G[b@5,5 c*@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	21	9.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	1	1	19.5	25	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	0	15	1	a G*[b@5,5 c@8,0] d@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	0	1	4.5	26.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	11.5	10.5	a G*[b@5,5 c@8,0] d@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	1	1	7.5	0	a* G*[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	13	26	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	0	1	17.5	-2.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	0	17	2	a G*[b@5,5 c@8,0] d@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	1	1	21	-3	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	4.5	17.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	0	1	27	8	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	20.5	22.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	1	1	19	8.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	0	19.5	25	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	0	1	8.5	2.5	a G[b@5,5 c*@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	7	29.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	1	1	-1.5	18.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	1	7	22.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	0	1	26	28	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	left	0	0	7	-1.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	G	middle	1	1	0.5	23	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	3	25.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	0	1	-2	23	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	18.5	27.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	1	1	15	2	a G[b*@5,5 c*@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	0	28	15.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	0	1	0.5	0.5	a* G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	12.5	8	a G[b*@5,5 c@8,0] d@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	1	1	1.5	22.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	11.5	25.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	0	1	4	16	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	0	-1.5	1.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	1	1	23	13.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	24.5	28.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	0	1	20	24	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	5.5	23	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	1	1	19.5	2.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	0	13.5	0.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	0	1	2	24.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	21.5	26	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	1	1	19.5	21.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	1	7	3.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	0	1	4.5	21	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	left	0	0	25.5	28	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	b	middle	1	1	3	28.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	18	0	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	0	1	13	11	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	24.5	14	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	1	1	21.5	-2	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	0	-1	14.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	0	1	28.5	20	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	4	21	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	1	1	26	1.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	25.5	28	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	0	1	16.5	8.5	a G[b@5,5 c*@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	0	3	6.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	1	1	-2.5	15	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	2.5	12	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	0	1	6	25	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	27	-1.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	1	1	17.5	26	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	0	22.5	21	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	0	1	2.5	2.5	a* G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	6.5	5	a G[b@5,5 c*@8,0] d@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	1	1	7.5	29.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	1	9	0.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	0	1	22	4	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	left	0	0	27.5	29.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	c	middle	1	1	14.5	15.5	a G[b@5,5 c*@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	7.5	-0.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	0	1	25.5	27.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	8	24	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	1	1	22.5	8.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	0	-1	27.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	0	1	5	9.5	a G[b*@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	4.5	26	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	1	1	1	-2.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	26.5	-1	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	0	1	27	13	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	0	15	20.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	1	1	25	17.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	17	17	a G[b@5,5 c@8,0] d*@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	0	1	29.5	-1	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	14	23.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	1	1	17.5	3	a G[b@5,5 c*@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	0	27.5	20.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	0	1	14.5	24.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	3	19.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	1	1	14.5	28.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	1	28	23.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	0	1	0	9	a* G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	left	0	0	29.5	28	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	d	middle	1	1	21.5	12.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	29.5	21.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	0	1	7	25	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	-0.5	-1.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	1	1	-3	16.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	0	4.5	4.5	a* G*[b@5,5 c@8,0] d@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	0	1	7.5	21	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	24	20.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	1	1	24.5	5.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	6.5	-1	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	0	1	11.5	14	a G[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	0	8.5	6.5	a* G*[b@5,5 c@8,0] d@10,10	drag
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	1	1	24	3.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	14	28.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	0	1	14.5	21.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	17.5	12.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	1	1	17.5	18.5	a* G*[b@5,5 c@8,0] d*@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	0	25.5	13.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	0	1	-0.5	22	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	13.5	22.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	1	1	0	26	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	1	20	27.5	a G[b@5,5 c@8,0] d@10,10	window
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	0	1	17	28	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	left	0	0	9	23.5	a G[b@5,5 c@8,0] d@10,10	none
+a@0,0 G[b@5,5 c@8,0] d@10,10	c:45	a,G	middle	1	1	1	4.5	a* G*[b@5,5 c@8,0] d@10,10	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	29	24.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	0	1	-1	27	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	13	4	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	1	1	1	20	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	0	27	0	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	0	1	7.5	1	a* G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	13.5	5.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	1	1	29	21.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	17	18.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	0	1	25	7.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	0	18	-1	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	1	1	22	14	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	29	15.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	0	1	24	10.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	19	26	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	1	1	24.5	20	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	0	24	6.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	0	1	22	23	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	10.5	20	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	1	1	2.5	18	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	1	9	9	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	0	1	25	10	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	left	0	0	11.5	29	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	-	middle	1	1	9	11	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	28.5	25	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	0	1	7.5	20.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	28.5	23	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	1	1	16.5	27	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	0	-1	14.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	0	1	28	27	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	10	20.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	1	1	-2.5	-2	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	5.5	17.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	0	1	6.5	4	a* G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	0	13.5	3	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	1	1	8	27	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	12.5	4	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	0	1	28	5.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	4	8.5	a* G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	1	1	-0.5	29.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	0	3.5	9.5	a* G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	0	1	12	24	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	15	0.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	1	1	21.5	-2.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	1	20	24.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	0	1	20.5	25.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	left	0	0	22	5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a	middle	1	1	4.5	18.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	8.5	23.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	0	1	1	23.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	19	2	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	1	1	27.5	22	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	0	14	10.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	0	1	5	21.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	25	7.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	1	1	20	20.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	12	28	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	0	1	20.5	-2.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	0	5	3.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	1	1	13	1.5	a G~*[b@5,5] H[c*@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	25.5	5.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	0	1	13.5	18.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	12.5	12.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	1	1	1.5	4.5	a* G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	0	29	6.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	0	1	27	10	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	4	5.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	1	1	7.5	-1.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	1	11.5	20	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	0	1	6.5	1	a* G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	left	0	0	25.5	-3	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	G	middle	1	1	2.5	9.5	a* G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	1.5	-3	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	0	1	10	23.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	14.5	4	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	1	1	10	2	a G~[b*@5,5] H[c*@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	0	7.5	29.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	0	1	28	10.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	18	5.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	1	1	6	-1.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	6	-2.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	0	1	22.5	15.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	0	10.5	6.5	a G~[b*@5,5] H[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	1	1	13	3.5	a G~[b*@5,5] H[c*@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	17.5	19	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	0	1	16	15	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	26.5	9	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	1	1	6	25.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	0	0	1	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	0	1	14	12.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	-1	8	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	1	1	19.5	21.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	1	26	22	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	0	1	-0.5	4.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	left	0	0	7.5	26.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	b	middle	1	1	10	2.5	a G~[b*@5,5] H[c*@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	10.5	5	a G~[b@5,5] H*[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	0	1	25	25	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	4.5	17	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	1	1	29	24.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	0	13.5	3.5	a G~[b@5,5] H*[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	0	1	3	25.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	18	24.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	1	1	5	28	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	20	-1	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	0	1	7	14	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	0	21.5	23.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	1	1	29	27.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	7.5	-2.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	0	1	19	18	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	4	5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	1	1	25.5	20.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	0	5.5	10	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	0	1	1.5	18.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	13.5	11	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	1	1	18	13	a G~[b@5,5] H*[c@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	1	1.5	19.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	0	1	28.5	25	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	left	0	0	2	24	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	H	middle	1	1	0.5	-2	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	13.5	1	a G~[b@5,5] H[c*@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	0	1	14.5	5	a G~[b@5,5] H[c@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	16.5	26	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	1	1	11	17	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	0	5.5	27	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	0	1	14	3.5	a G~[b@5,5] H[c*@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	27.5	7.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	1	1	17.5	5.5	a G~[b@5,5] H[c*@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	7.5	12	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	0	1	16.5	4.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	0	20	16.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	1	1	11	6	a G~[b@5,5] H[c*@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	11	24	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	0	1	9	-1.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	24.5	1	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	1	1	22.5	13	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	0	26.5	18	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	0	1	1.5	-0.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	20.5	17.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	1	1	1	9	a* G~[b@5,5] H[c*@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	1	28.5	14.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	0	1	9.5	16.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	left	0	0	26.5	11	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	c	middle	1	1	15.5	24	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	-1.5	20	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	0	1	14	19.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	4	25.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	1	1	7.5	27	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	0	19.5	5.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	0	1	23.5	22	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	14	9	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	1	1	22	1.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	1	-2	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	0	1	7	6	a* G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	0	3	14.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	1	1	14.5	20	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	8	4.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	0	1	6	2.5	a* G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	3.5	24.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	1	1	9	29.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	0	5.5	14.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	0	1	29.5	1	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	16.5	0	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	1	1	6	-2.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	1	7	4.5	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	0	1	9.5	11.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	left	0	0	23.5	9	a G~[b@5,5] H[c@8,0 d~*@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	d	middle	1	1	25	16	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	22	5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	0	1	12	25.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	1	6	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	1	1	18	14	a G~[b@5,5] H[c@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	0	2	24	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	0	1	8.5	29.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	16.5	2	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	1	1	20	25	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	26	23.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	0	1	13.5	29	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	0	9.5	18	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	1	1	14.5	-2	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	22	6	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	0	1	28.5	28.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	2	-0.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	1	1	26	28.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	0	9	20	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	0	1	10	28.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	9	13.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	1	1	25.5	29	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	1	26.5	12.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	0	1	28.5	22	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	left	0	0	21	6	a G~[b@5,5] H[c@8,0 d~@0,8] e!*@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	e	middle	1	1	11	2	a G~[b@5,5] H[c*@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	14	14	a* G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	0	1	15.5	29.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	25	26	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	1	1	3.5	1	a* G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	0	20	11	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	0	1	0	24.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	7	19.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	1	1	8.5	-0.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	28	9.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	0	1	17.5	26.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	0	21.5	21	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	1	1	13	9	a* G~*[b@5,5] H[c@8,0 d~@0,8] e!*@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	28	14	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	0	1	-1	26.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	19	22.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	1	1	7	12.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	0	25	23.5	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	0	1	11	17.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	14	26	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	window
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	1	1	0.5	12.5	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	1	13	6	a* G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	drag
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	0	1	5	28	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	left	0	0	10	-2	a G~*[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a@0,0 G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	e:30	a,G	middle	1	1	18.5	4	a G~[b@5,5] H[c@8,0 d~@0,8] e!@12,4	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	1	26	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	0	1	24	8	a! G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	18.5	14.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	1	1	10.5	23	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	0	-2	3	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	0	1	-1.5	8	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	24	7	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	1	1	11.5	27.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	0.5	17.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	0	1	29.5	13.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	0	5	20.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	1	1	15	-1.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	6	1.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	0	1	10	12	a! G![b*@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	13	14.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	1	1	28.5	26.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	0	25	25	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	0	1	22	22.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	28	28.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	1	1	24	7.5	a! G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	1	9.5	18	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	0	1	16.5	7.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	left	0	0	24.5	22	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	-	middle	1	1	18.5	3	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	24	7.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	0	1	24	22.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	-1.5	2	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	1	1	28.5	10	a!* G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	0	7.5	22.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	0	1	-1	13.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	1	28	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	1	1	6.5	13	a!* G![b*@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	4	1.5	a!* G![b@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	0	1	12.5	28.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	0	14.5	19	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	1	1	29	2	a!* G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	23	19	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	0	1	0.5	17	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	1	4	a!* G![b@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	1	1	3.5	13.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	0	13	4	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	0	1	18	2	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	20.5	3	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	1	1	25	20	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	1	26	9	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	0	1	11.5	2.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	left	0	0	26	7	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a	middle	1	1	3	11.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	8	0	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	0	1	0	19.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	6.5	19.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	1	1	18	2	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	0	8.5	18.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	0	1	29	9.5	a! G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	-2	8.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	1	1	5.5	0	a!* G!*[b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	15.5	15	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	0	1	-2.5	26.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	0	7	1.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	1	1	22.5	-2	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	6.5	22.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	0	1	-0.5	2.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	4	23	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	1	1	5.5	13	a! G!*[b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	0	12.5	19	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	0	1	6	-2	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	1	14	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	1	1	4	23	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	1	15.5	12.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	0	1	23.5	-1.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	left	0	0	3.5	12.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	G	middle	1	1	18.5	14.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	0	8	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	0	1	17	7.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	6.5	6	a! G![b*@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	1	1	1	3.5	a!* G![b*@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	0	7	-1	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	0	1	10	13.5	a! G![b*@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	16.5	12.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	1	1	28	15	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	9.5	13	a! G![b*@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	0	1	26.5	9	a! G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	0	-1	4.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	1	1	29	-1.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	8	4	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	0	1	7.5	24.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	7.5	20.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	1	1	24.5	23.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	0	0.5	14.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	0	1	-0.5	25.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	3	28	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	1	1	3	3	a!* G![b*@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	1	14.5	-1	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	0	1	20.5	-1.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	left	0	0	0.5	20	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	b	middle	1	1	3	0	a!* G![b*@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	14	5.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	0	1	18.5	20	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	15.5	6.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	1	1	12	25.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	0	8.5	15.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	0	1	29.5	-1	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	28	6.5	a! G![b@5,5 c*@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	1	1	26	16	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	4	16.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	0	1	9.5	-1	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	0	10	-0.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	1	1	9	11.5	a! G![b*@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	6.5	20.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	0	1	24.5	29.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	13.5	27.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	1	1	27.5	17.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	0	-2.5	4.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	0	1	7	-1	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	-1.5	1	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	1	1	4.5	24	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	1	-0.5	3.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	0	1	13.5	17	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	left	0	0	28	1	a! G![b@5,5 c*@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	c	middle	1	1	4.5	4.5	a!* G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	3	1	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	0	1	24	14	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	7.5	1	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	1	1	20	11.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	0	26	4	a! G![b@5,5 c@20,0] d~*@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	0	1	10	25	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	11.5	12	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	1	1	8.5	11	a! G![b*@5,5 c@20,0] d~*@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	17.5	8.5	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	0	1	-2	20.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	0	29.5	23.5	a! G![b@5,5 c@20,0] d~*@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	1	1	14.5	0	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	8.5	15.5	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	0	1	29	3	a! G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	15.5	21.5	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	1	1	13.5	2.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	0	12.5	16.5	a! G![b@5,5 c@20,0] d~*@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	0	1	23.5	9	a! G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	0	10.5	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	1	1	7	26.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	1	14	25	a! G![b@5,5 c@20,0] d~*@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	0	1	2.5	24.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	left	0	0	20.5	9	a! G![b@5,5 c@20,0] d~*@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	d	middle	1	1	9	17	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	24.5	-1	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	0	1	29.5	16	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	-0.5	13.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	1	1	4.5	9	a!* G!*[b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	0	16.5	21	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	0	1	2	22	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	1.5	14	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	1	1	25.5	1.5	a!* G!*[b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	20	4.5	a!* G!*[b@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	0	1	9	25	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	0	18.5	29.5	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	1	1	8	3.5	a!* G!*[b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	-1.5	1.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	0	1	3.5	1.5	a!* G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	18	19.5	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	1	1	9	29	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	0	3	9	a!* G!*[b@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	0	1	8	13.5	a! G![b*@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	21.5	27	a! G![b@5,5 c@20,0] d~@3,3	window
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	1	1	-0.5	29	a! G![b@5,5 c@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	1	8.5	11	a!* G!*[b@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	0	1	22	8.5	a! G![b@5,5 c*@20,0] d~@3,3	none
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	left	0	0	5	15	a!* G!*[b@5,5 c@20,0] d~@3,3	drag
+a!@0,0 G![b@5,5 c@20,0] d~@3,3	a:90	a,G	middle	1	1	21.5	-3	a! G![b@5,5 c@20,0] d~@3,3	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	29	-2.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	0	1	1	13	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	-3	14	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	1	1	28	25	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	0	20.5	22.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	0	1	14.5	28	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	7	0	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	1	1	21	27	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	9	3	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	0	1	15.5	22.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	0	2.5	9	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	1	1	9.5	23	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	2	10	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	0	1	13	4.5	G[] a H[b c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	4.5	29.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	1	1	28.5	13.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	0	9.5	3.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	0	1	2	17.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	15	25.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	1	1	29	18.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	1	10.5	13	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	0	1	22.5	29	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	left	0	0	9.5	1	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	-	middle	1	1	18.5	5.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	20	25	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	0	1	29	-1	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	29	29	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	1	1	24	17	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	0	17.5	8	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	0	1	8	16.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	-2	20.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	1	1	17.5	21	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	24	-2.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	0	1	15.5	0.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	0	28	0	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	1	1	9	13	G*[] a H[b c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	3.5	27	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	0	1	8.5	19.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	16	10.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	1	1	10.5	-2.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	0	21	4	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	0	1	14.5	9.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	-3	26	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	1	1	14.5	10.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	1	9	14.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	0	1	29.5	3.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	left	0	0	14.5	9.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G	middle	1	1	17	20	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	25.5	-2	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	0	1	1.5	8.5	G[] a H[b* c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	15.5	15	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	1	1	7	16.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	0	12.5	12.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	0	1	25.5	-1.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	17	1	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	1	1	-2.5	4	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	27.5	7	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	0	1	25	23.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	0	2.5	5	G[] a* H[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	1	1	21	27.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	13	1.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	0	1	21	10	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	0.5	2	G[] a* H[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	1	1	28.5	24	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	0	6.5	18	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	0	1	24	15	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	6	-1.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	1	1	12	2.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	1	27	27.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	0	1	26.5	14	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	left	0	0	-2.5	12.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	a	middle	1	1	23.5	5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	14	22.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	0	1	6	4.5	G[] a H[b c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	14	23.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	1	1	14.5	17	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	0	7	4	G[] a H*[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	0	1	25	11	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	24	27	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	1	1	13	7.5	G[] a H*[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	14	-1.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	0	1	22	28.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	0	6.5	12.5	G[] a H*[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	1	1	27.5	25.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	24.5	19.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	0	1	26.5	4.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	8.5	4	G[] a H*[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	1	1	26.5	-2.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	0	8	12.5	G[] a H*[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	0	1	26	7.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	25.5	20.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	1	1	6.5	13	G[] a H*[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	1	0.5	3.5	G[] a H*[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	0	1	4.5	-1.5	G[] a H[b* c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	left	0	0	3	-2	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	H	middle	1	1	8.5	29.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	11.5	15.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	0	1	-3	29	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	20.5	24.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	1	1	28	-2	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	0	24.5	10.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	0	1	9.5	24.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	26.5	6.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	1	1	5.5	0	G[] a H[b* c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	7	24.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	0	1	0	8.5	G[] a* H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	0	-2	2	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	1	1	12	23	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	21.5	5.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	0	1	24.5	0	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	4.5	26	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	1	1	19	23.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	0	8	27	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	0	1	22.5	22.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	4	27	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	1	1	7	13	G[] a H[b* c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	1	14	24.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	0	1	13	11.5	G[] a H[b c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	left	0	0	8	12	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	b	middle	1	1	16.5	24	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	27.5	1.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	0	1	21	8.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	28	29.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	1	1	28.5	6.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	0	0	3.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	0	1	4.5	11.5	G[] a H[b c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	-3	25	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	1	1	23.5	28.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	21	15.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	0	1	13.5	29.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	0	13.5	13	G[] a H[b c*@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	1	1	26	10	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	14.5	16.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	0	1	24	3	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	19	-3	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	1	1	12	6.5	G[] a H[b c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	0	19	-2.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	0	1	2	0	G[] a* H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	1.5	7.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	1	1	25.5	8	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	1	28	13	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	0	1	19	-3	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	left	0	0	19.5	25	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	c	middle	1	1	12.5	19	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	-2	14	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	0	1	20.5	22	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	28.5	17	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	1	1	7	11.5	G*[] a* H[b c*@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	0	5.5	8	G*[] a* H[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	0	1	23.5	8	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	2.5	22	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	1	1	17	0	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	21.5	28	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	0	1	22	29.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	0	20	20	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	1	1	23.5	10.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	20	2	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	0	1	-2	-3	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	23.5	25.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	1	1	20	19	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	0	1	1.5	G*[] a* H[b c@4,4]	drag
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	0	1	2	1.5	G[] a H[b* c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	6.5	19.5	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	1	1	7.5	-1	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	1	20	20	G[] a H[b c@4,4]	window
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	0	1	24	23.5	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	left	0	0	13.5	14	G[] a H[b c@4,4]	none
+G[] a@0,0 H[b@0,0 c@4,4]	b:-45	G,a	middle	1	1	2	3	G*[] a* H[b* c@4,4]	none

@@ -1,0 +1,534 @@
+hwinfo-1	0	CPU [#0]: AMD Ryzen 7	cpu.png	
+hwinfo-1	1	Temperature	temperature.png	
+hwinfo-1	2	reading 0.0	empty.png	-1,4026532096,0,16777216
+hwinfo-1	2	reading 0.1	empty.png	-1,4026532096,0,16777217
+hwinfo-1	1	reading 0.2	empty.png	-1,4026532096,0,16777218
+hwinfo-1	1	reading 0.3	empty.png	-1,4026532096,0,16777219
+hwinfo-1	0	GPU [#0]: NVIDIA GeForce RTX	nvidia.png	
+hwinfo-1	1	Current	current.png	
+hwinfo-1	2	reading 1.0	empty.png	-1,4026532099,1,16777232
+hwinfo-1	2	reading 1.1	empty.png	-1,4026532099,1,16777233
+hwinfo-1	1	Temperature	temperature.png	
+hwinfo-1	2	reading 1.2	empty.png	-1,4026532099,1,16777234
+hwinfo-1	2	reading 1.3	empty.png	-1,4026532099,1,16777235
+hwinfo-1	0	Radeon RX 7800	amd.png	
+hwinfo-1	1	Usage	load.png	
+hwinfo-1	2	reading 2.0	empty.png	-1,4026532102,0,16777248
+hwinfo-1	2	reading 2.1	empty.png	-1,4026532102,0,16777249
+hwinfo-1	1	Current	current.png	
+hwinfo-1	2	reading 2.2	empty.png	-1,4026532102,0,16777250
+hwinfo-1	2	reading 2.3	empty.png	-1,4026532102,0,16777251
+hwinfo-1	0	AMD Integrated GPU	amd.png	
+hwinfo-1	1	Unknown	empty.png	
+hwinfo-1	2	reading 3.0	empty.png	-1,4026532105,1,16777264
+hwinfo-1	2	reading 3.1	empty.png	-1,4026532105,1,16777265
+hwinfo-1	1	Usage	load.png	
+hwinfo-1	2	reading 3.2	empty.png	-1,4026532105,1,16777266
+hwinfo-1	2	reading 3.3	empty.png	-1,4026532105,1,16777267
+hwinfo-1	0	Intel Arc A770	intel.png	
+hwinfo-1	1	Fan	fan.png	
+hwinfo-1	2	reading 4.0	empty.png	-1,4026532108,0,16777280
+hwinfo-1	2	reading 4.1	empty.png	-1,4026532108,0,16777281
+hwinfo-1	1	Unknown	empty.png	
+hwinfo-1	2	reading 4.2	empty.png	-1,4026532108,0,16777282
+hwinfo-1	2	reading 4.3	empty.png	-1,4026532108,0,16777283
+hwinfo-1	0	Intel UHD GPU	intel.png	
+hwinfo-1	1	Frequency	clock.png	
+hwinfo-1	2	reading 5.0	empty.png	-1,4026532111,1,16777296
+hwinfo-1	2	reading 5.1	empty.png	-1,4026532111,1,16777297
+hwinfo-1	1	Fan	fan.png	
+hwinfo-1	2	reading 5.2	empty.png	-1,4026532111,1,16777298
+hwinfo-1	2	reading 5.3	empty.png	-1,4026532111,1,16777299
+hwinfo-1	0	Drive: Samsung SSD 990	hdd.png	
+hwinfo-1	1	reading 6.0	empty.png	-1,4026532114,0,16777312
+hwinfo-1	1	reading 6.1	empty.png	-1,4026532114,0,16777313
+hwinfo-1	1	Frequency	clock.png	
+hwinfo-1	2	reading 6.2	empty.png	-1,4026532114,0,16777314
+hwinfo-1	2	reading 6.3	empty.png	-1,4026532114,0,16777315
+hwinfo-1	0	S.M.A.R.T.: WD NVMe	hdd.png	
+hwinfo-1	1	Voltage	voltage.png	
+hwinfo-1	2	reading 7.0	empty.png	-1,4026532117,1,16777328
+hwinfo-1	2	reading 7.1	empty.png	-1,4026532117,1,16777329
+hwinfo-1	1	reading 7.2	empty.png	-1,4026532117,1,16777330
+hwinfo-1	1	reading 7.3	empty.png	-1,4026532117,1,16777331
+hwinfo-1	0	Seagate HDD	hdd.png	
+hwinfo-1	1	Power	power.png	
+hwinfo-1	2	reading 8.0	empty.png	-1,4026532120,0,16777344
+hwinfo-1	2	reading 8.1	empty.png	-1,4026532120,0,16777345
+hwinfo-1	1	Voltage	voltage.png	
+hwinfo-1	2	reading 8.2	empty.png	-1,4026532120,0,16777346
+hwinfo-1	2	reading 8.3	empty.png	-1,4026532120,0,16777347
+hwinfo-1	0	Motherboard: ASUS	mainboard.png	
+hwinfo-1	1	reading 9.0	empty.png	-1,4026532123,1,16777360
+hwinfo-1	1	reading 9.1	empty.png	-1,4026532123,1,16777361
+hwinfo-1	1	Power	power.png	
+hwinfo-1	2	reading 9.2	empty.png	-1,4026532123,1,16777362
+hwinfo-1	2	reading 9.3	empty.png	-1,4026532123,1,16777363
+hwinfo-1	0	MSI Mainboard	mainboard.png	
+hwinfo-1	1	Temperature	temperature.png	
+hwinfo-1	2	reading 10.0	empty.png	-1,4026532126,0,16777376
+hwinfo-1	2	reading 10.1	empty.png	-1,4026532126,0,16777377
+hwinfo-1	1	reading 10.2	empty.png	-1,4026532126,0,16777378
+hwinfo-1	1	reading 10.3	empty.png	-1,4026532126,0,16777379
+hwinfo-1	0	Memory Timings	ram.png	
+hwinfo-1	1	Current	current.png	
+hwinfo-1	2	reading 11.0	empty.png	-1,4026532129,1,16777392
+hwinfo-1	2	reading 11.1	empty.png	-1,4026532129,1,16777393
+hwinfo-1	1	Temperature	temperature.png	
+hwinfo-1	2	reading 11.2	empty.png	-1,4026532129,1,16777394
+hwinfo-1	2	reading 11.3	empty.png	-1,4026532129,1,16777395
+hwinfo-1	0	DIMM RAM	ram.png	
+hwinfo-1	1	Usage	load.png	
+hwinfo-1	2	reading 12.0	empty.png	-1,4026532132,0,16777408
+hwinfo-1	2	reading 12.1	empty.png	-1,4026532132,0,16777409
+hwinfo-1	1	Current	current.png	
+hwinfo-1	2	reading 12.2	empty.png	-1,4026532132,0,16777410
+hwinfo-1	2	reading 12.3	empty.png	-1,4026532132,0,16777411
+hwinfo-1	0	Network: Realtek	nic.png	
+hwinfo-1	1	Unknown	empty.png	
+hwinfo-1	2	reading 13.0	empty.png	-1,4026532135,1,16777424
+hwinfo-1	2	reading 13.1	empty.png	-1,4026532135,1,16777425
+hwinfo-1	1	Usage	load.png	
+hwinfo-1	2	reading 13.2	empty.png	-1,4026532135,1,16777426
+hwinfo-1	2	reading 13.3	empty.png	-1,4026532135,1,16777427
+hwinfo-1	0	Intel NIC	nic.png	
+hwinfo-1	1	Fan	fan.png	
+hwinfo-1	2	reading 14.0	empty.png	-1,4026532138,0,16777440
+hwinfo-1	2	reading 14.1	empty.png	-1,4026532138,0,16777441
+hwinfo-1	1	Unknown	empty.png	
+hwinfo-1	2	reading 14.2	empty.png	-1,4026532138,0,16777442
+hwinfo-1	2	reading 14.3	empty.png	-1,4026532138,0,16777443
+hwinfo-1	0	ethernet 2	nic.png	
+hwinfo-1	1	Frequency	clock.png	
+hwinfo-1	2	reading 15.0	empty.png	-1,4026532141,1,16777456
+hwinfo-1	2	reading 15.1	empty.png	-1,4026532141,1,16777457
+hwinfo-1	1	Fan	fan.png	
+hwinfo-1	2	reading 15.2	empty.png	-1,4026532141,1,16777458
+hwinfo-1	2	reading 15.3	empty.png	-1,4026532141,1,16777459
+hwinfo-1	0	Wi-Fi 6E	nic.png	
+hwinfo-1	1	reading 16.0	empty.png	-1,4026532144,0,16777472
+hwinfo-1	1	reading 16.1	empty.png	-1,4026532144,0,16777473
+hwinfo-1	1	Frequency	clock.png	
+hwinfo-1	2	reading 16.2	empty.png	-1,4026532144,0,16777474
+hwinfo-1	2	reading 16.3	empty.png	-1,4026532144,0,16777475
+hwinfo-1	0	Front Fan Hub	fan.png	
+hwinfo-1	1	Voltage	voltage.png	
+hwinfo-1	2	reading 17.0	empty.png	-1,4026532147,1,16777488
+hwinfo-1	2	reading 17.1	empty.png	-1,4026532147,1,16777489
+hwinfo-1	1	reading 17.2	empty.png	-1,4026532147,1,16777490
+hwinfo-1	1	reading 17.3	empty.png	-1,4026532147,1,16777491
+hwinfo-1	0	Cooler Master	fan.png	
+hwinfo-1	1	Power	power.png	
+hwinfo-1	2	reading 18.0	empty.png	-1,4026532150,0,16777504
+hwinfo-1	2	reading 18.1	empty.png	-1,4026532150,0,16777505
+hwinfo-1	1	Voltage	voltage.png	
+hwinfo-1	2	reading 18.2	empty.png	-1,4026532150,0,16777506
+hwinfo-1	2	reading 18.3	empty.png	-1,4026532150,0,16777507
+hwinfo-1	0	Arctic AIO	fan.png	
+hwinfo-1	1	reading 19.0	empty.png	-1,4026532153,1,16777520
+hwinfo-1	1	reading 19.1	empty.png	-1,4026532153,1,16777521
+hwinfo-1	1	Power	power.png	
+hwinfo-1	2	reading 19.2	empty.png	-1,4026532153,1,16777522
+hwinfo-1	2	reading 19.3	empty.png	-1,4026532153,1,16777523
+hwinfo-1	0	Battery: ACPI	battery.png	
+hwinfo-1	1	Temperature	temperature.png	
+hwinfo-1	2	reading 20.0	empty.png	-1,4026532156,0,16777536
+hwinfo-1	2	reading 20.1	empty.png	-1,4026532156,0,16777537
+hwinfo-1	1	reading 20.2	empty.png	-1,4026532156,0,16777538
+hwinfo-1	1	reading 20.3	empty.png	-1,4026532156,0,16777539
+hwinfo-1	0	Corsair PSU	power-supply.png	
+hwinfo-1	1	Current	current.png	
+hwinfo-1	2	reading 21.0	empty.png	-1,4026532159,1,16777552
+hwinfo-1	2	reading 21.1	empty.png	-1,4026532159,1,16777553
+hwinfo-1	1	Temperature	temperature.png	
+hwinfo-1	2	reading 21.2	empty.png	-1,4026532159,1,16777554
+hwinfo-1	2	reading 21.3	empty.png	-1,4026532159,1,16777555
+hwinfo-1	0	Power Supply Unit	power-supply.png	
+hwinfo-1	1	Usage	load.png	
+hwinfo-1	2	reading 22.0	empty.png	-1,4026532162,0,16777568
+hwinfo-1	2	reading 22.1	empty.png	-1,4026532162,0,16777569
+hwinfo-1	1	Current	current.png	
+hwinfo-1	2	reading 22.2	empty.png	-1,4026532162,0,16777570
+hwinfo-1	2	reading 22.3	empty.png	-1,4026532162,0,16777571
+hwinfo-1	0	System: Desktop	chip.png	
+hwinfo-1	1	Unknown	empty.png	
+hwinfo-1	2	reading 23.0	empty.png	-1,4026532165,1,16777584
+hwinfo-1	2	reading 23.1	empty.png	-1,4026532165,1,16777585
+hwinfo-1	1	Usage	load.png	
+hwinfo-1	2	reading 23.2	empty.png	-1,4026532165,1,16777586
+hwinfo-1	2	reading 23.3	empty.png	-1,4026532165,1,16777587
+hwinfo-1	0	[PC-2] Nuvoton NCT	chip.png	
+hwinfo-1	1	Fan	fan.png	
+hwinfo-1	2	reading 24.0	empty.png	-1,4026532168,0,16777600
+hwinfo-1	2	reading 24.1	empty.png	-1,4026532168,0,16777601
+hwinfo-1	1	Unknown	empty.png	
+hwinfo-1	2	reading 24.2	empty.png	-1,4026532168,0,16777602
+hwinfo-1	2	reading 24.3	empty.png	-1,4026532168,0,16777603
+hwinfo-1	0	[] empty prefix	chip.png	
+hwinfo-1	1	Frequency	clock.png	
+hwinfo-1	2	reading 25.0	empty.png	-1,4026532171,1,16777616
+hwinfo-1	2	reading 25.1	empty.png	-1,4026532171,1,16777617
+hwinfo-1	1	Fan	fan.png	
+hwinfo-1	2	reading 25.2	empty.png	-1,4026532171,1,16777618
+hwinfo-1	2	reading 25.3	empty.png	-1,4026532171,1,16777619
+hwinfo-1	0	[no bracket	chip.png	
+hwinfo-1	1	reading 26.0	empty.png	-1,4026532174,0,16777632
+hwinfo-1	1	reading 26.1	empty.png	-1,4026532174,0,16777633
+hwinfo-1	1	Frequency	clock.png	
+hwinfo-1	2	reading 26.2	empty.png	-1,4026532174,0,16777634
+hwinfo-1	2	reading 26.3	empty.png	-1,4026532174,0,16777635
+hwinfo-1	0	Program Files	ram.png	
+hwinfo-1	1	Voltage	voltage.png	
+hwinfo-1	2	reading 27.0	empty.png	-1,4026532177,1,16777648
+hwinfo-1	2	reading 27.1	empty.png	-1,4026532177,1,16777649
+hwinfo-1	1	reading 27.2	empty.png	-1,4026532177,1,16777650
+hwinfo-1	1	reading 27.3	empty.png	-1,4026532177,1,16777651
+hwinfo1	0	CPU [#0]: AMD Ryzen 7	cpu.png	
+hwinfo1	1	Temperature	temperature.png	
+hwinfo1	2	reading 0.0	empty.png	1,4026532096,0,16777216
+hwinfo1	2	reading 0.1	empty.png	1,4026532096,0,16777217
+hwinfo1	1	reading 0.2	empty.png	1,4026532096,0,16777218
+hwinfo1	1	reading 0.3	empty.png	1,4026532096,0,16777219
+hwinfo1	0	GPU [#0]: NVIDIA GeForce RTX	nvidia.png	
+hwinfo1	1	Current	current.png	
+hwinfo1	2	reading 1.0	empty.png	1,4026532099,1,16777232
+hwinfo1	2	reading 1.1	empty.png	1,4026532099,1,16777233
+hwinfo1	1	Temperature	temperature.png	
+hwinfo1	2	reading 1.2	empty.png	1,4026532099,1,16777234
+hwinfo1	2	reading 1.3	empty.png	1,4026532099,1,16777235
+hwinfo1	0	Radeon RX 7800	amd.png	
+hwinfo1	1	Usage	load.png	
+hwinfo1	2	reading 2.0	empty.png	1,4026532102,0,16777248
+hwinfo1	2	reading 2.1	empty.png	1,4026532102,0,16777249
+hwinfo1	1	Current	current.png	
+hwinfo1	2	reading 2.2	empty.png	1,4026532102,0,16777250
+hwinfo1	2	reading 2.3	empty.png	1,4026532102,0,16777251
+hwinfo1	0	AMD Integrated GPU	amd.png	
+hwinfo1	1	Unknown	empty.png	
+hwinfo1	2	reading 3.0	empty.png	1,4026532105,1,16777264
+hwinfo1	2	reading 3.1	empty.png	1,4026532105,1,16777265
+hwinfo1	1	Usage	load.png	
+hwinfo1	2	reading 3.2	empty.png	1,4026532105,1,16777266
+hwinfo1	2	reading 3.3	empty.png	1,4026532105,1,16777267
+hwinfo1	0	Intel Arc A770	intel.png	
+hwinfo1	1	Fan	fan.png	
+hwinfo1	2	reading 4.0	empty.png	1,4026532108,0,16777280
+hwinfo1	2	reading 4.1	empty.png	1,4026532108,0,16777281
+hwinfo1	1	Unknown	empty.png	
+hwinfo1	2	reading 4.2	empty.png	1,4026532108,0,16777282
+hwinfo1	2	reading 4.3	empty.png	1,4026532108,0,16777283
+hwinfo1	0	Intel UHD GPU	intel.png	
+hwinfo1	1	Frequency	clock.png	
+hwinfo1	2	reading 5.0	empty.png	1,4026532111,1,16777296
+hwinfo1	2	reading 5.1	empty.png	1,4026532111,1,16777297
+hwinfo1	1	Fan	fan.png	
+hwinfo1	2	reading 5.2	empty.png	1,4026532111,1,16777298
+hwinfo1	2	reading 5.3	empty.png	1,4026532111,1,16777299
+hwinfo1	0	Drive: Samsung SSD 990	hdd.png	
+hwinfo1	1	reading 6.0	empty.png	1,4026532114,0,16777312
+hwinfo1	1	reading 6.1	empty.png	1,4026532114,0,16777313
+hwinfo1	1	Frequency	clock.png	
+hwinfo1	2	reading 6.2	empty.png	1,4026532114,0,16777314
+hwinfo1	2	reading 6.3	empty.png	1,4026532114,0,16777315
+hwinfo1	0	S.M.A.R.T.: WD NVMe	hdd.png	
+hwinfo1	1	Voltage	voltage.png	
+hwinfo1	2	reading 7.0	empty.png	1,4026532117,1,16777328
+hwinfo1	2	reading 7.1	empty.png	1,4026532117,1,16777329
+hwinfo1	1	reading 7.2	empty.png	1,4026532117,1,16777330
+hwinfo1	1	reading 7.3	empty.png	1,4026532117,1,16777331
+hwinfo1	0	Seagate HDD	hdd.png	
+hwinfo1	1	Power	power.png	
+hwinfo1	2	reading 8.0	empty.png	1,4026532120,0,16777344
+hwinfo1	2	reading 8.1	empty.png	1,4026532120,0,16777345
+hwinfo1	1	Voltage	voltage.png	
+hwinfo1	2	reading 8.2	empty.png	1,4026532120,0,16777346
+hwinfo1	2	reading 8.3	empty.png	1,4026532120,0,16777347
+hwinfo1	0	Motherboard: ASUS	mainboard.png	
+hwinfo1	1	reading 9.0	empty.png	1,4026532123,1,16777360
+hwinfo1	1	reading 9.1	empty.png	1,4026532123,1,16777361
+hwinfo1	1	Power	power.png	
+hwinfo1	2	reading 9.2	empty.png	1,4026532123,1,16777362
+hwinfo1	2	reading 9.3	empty.png	1,4026532123,1,16777363
+hwinfo1	0	MSI Mainboard	mainboard.png	
+hwinfo1	1	Temperature	temperature.png	
+hwinfo1	2	reading 10.0	empty.png	1,4026532126,0,16777376
+hwinfo1	2	reading 10.1	empty.png	1,4026532126,0,16777377
+hwinfo1	1	reading 10.2	empty.png	1,4026532126,0,16777378
+hwinfo1	1	reading 10.3	empty.png	1,4026532126,0,16777379
+hwinfo1	0	Memory Timings	ram.png	
+hwinfo1	1	Current	current.png	
+hwinfo1	2	reading 11.0	empty.png	1,4026532129,1,16777392
+hwinfo1	2	reading 11.1	empty.png	1,4026532129,1,16777393
+hwinfo1	1	Temperature	temperature.png	
+hwinfo1	2	reading 11.2	empty.png	1,4026532129,1,16777394
+hwinfo1	2	reading 11.3	empty.png	1,4026532129,1,16777395
+hwinfo1	0	DIMM RAM	ram.png	
+hwinfo1	1	Usage	load.png	
+hwinfo1	2	reading 12.0	empty.png	1,4026532132,0,16777408
+hwinfo1	2	reading 12.1	empty.png	1,4026532132,0,16777409
+hwinfo1	1	Current	current.png	
+hwinfo1	2	reading 12.2	empty.png	1,4026532132,0,16777410
+hwinfo1	2	reading 12.3	empty.png	1,4026532132,0,16777411
+hwinfo1	0	Network: Realtek	nic.png	
+hwinfo1	1	Unknown	empty.png	
+hwinfo1	2	reading 13.0	empty.png	1,4026532135,1,16777424
+hwinfo1	2	reading 13.1	empty.png	1,4026532135,1,16777425
+hwinfo1	1	Usage	load.png	
+hwinfo1	2	reading 13.2	empty.png	1,4026532135,1,16777426
+hwinfo1	2	reading 13.3	empty.png	1,4026532135,1,16777427
+hwinfo1	0	Intel NIC	nic.png	
+hwinfo1	1	Fan	fan.png	
+hwinfo1	2	reading 14.0	empty.png	1,4026532138,0,16777440
+hwinfo1	2	reading 14.1	empty.png	1,4026532138,0,16777441
+hwinfo1	1	Unknown	empty.png	
+hwinfo1	2	reading 14.2	empty.png	1,4026532138,0,16777442
+hwinfo1	2	reading 14.3	empty.png	1,4026532138,0,16777443
+hwinfo1	0	ethernet 2	nic.png	
+hwinfo1	1	Frequency	clock.png	
+hwinfo1	2	reading 15.0	empty.png	1,4026532141,1,16777456
+hwinfo1	2	reading 15.1	empty.png	1,4026532141,1,16777457
+hwinfo1	1	Fan	fan.png	
+hwinfo1	2	reading 15.2	empty.png	1,4026532141,1,16777458
+hwinfo1	2	reading 15.3	empty.png	1,4026532141,1,16777459
+hwinfo1	0	Wi-Fi 6E	nic.png	
+hwinfo1	1	reading 16.0	empty.png	1,4026532144,0,16777472
+hwinfo1	1	reading 16.1	empty.png	1,4026532144,0,16777473
+hwinfo1	1	Frequency	clock.png	
+hwinfo1	2	reading 16.2	empty.png	1,4026532144,0,16777474
+hwinfo1	2	reading 16.3	empty.png	1,4026532144,0,16777475
+hwinfo1	0	Front Fan Hub	fan.png	
+hwinfo1	1	Voltage	voltage.png	
+hwinfo1	2	reading 17.0	empty.png	1,4026532147,1,16777488
+hwinfo1	2	reading 17.1	empty.png	1,4026532147,1,16777489
+hwinfo1	1	reading 17.2	empty.png	1,4026532147,1,16777490
+hwinfo1	1	reading 17.3	empty.png	1,4026532147,1,16777491
+hwinfo1	0	Cooler Master	fan.png	
+hwinfo1	1	Power	power.png	
+hwinfo1	2	reading 18.0	empty.png	1,4026532150,0,16777504
+hwinfo1	2	reading 18.1	empty.png	1,4026532150,0,16777505
+hwinfo1	1	Voltage	voltage.png	
+hwinfo1	2	reading 18.2	empty.png	1,4026532150,0,16777506
+hwinfo1	2	reading 18.3	empty.png	1,4026532150,0,16777507
+hwinfo1	0	Arctic AIO	fan.png	
+hwinfo1	1	reading 19.0	empty.png	1,4026532153,1,16777520
+hwinfo1	1	reading 19.1	empty.png	1,4026532153,1,16777521
+hwinfo1	1	Power	power.png	
+hwinfo1	2	reading 19.2	empty.png	1,4026532153,1,16777522
+hwinfo1	2	reading 19.3	empty.png	1,4026532153,1,16777523
+hwinfo1	0	Battery: ACPI	battery.png	
+hwinfo1	1	Temperature	temperature.png	
+hwinfo1	2	reading 20.0	empty.png	1,4026532156,0,16777536
+hwinfo1	2	reading 20.1	empty.png	1,4026532156,0,16777537
+hwinfo1	1	reading 20.2	empty.png	1,4026532156,0,16777538
+hwinfo1	1	reading 20.3	empty.png	1,4026532156,0,16777539
+hwinfo1	0	Corsair PSU	power-supply.png	
+hwinfo1	1	Current	current.png	
+hwinfo1	2	reading 21.0	empty.png	1,4026532159,1,16777552
+hwinfo1	2	reading 21.1	empty.png	1,4026532159,1,16777553
+hwinfo1	1	Temperature	temperature.png	
+hwinfo1	2	reading 21.2	empty.png	1,4026532159,1,16777554
+hwinfo1	2	reading 21.3	empty.png	1,4026532159,1,16777555
+hwinfo1	0	Power Supply Unit	power-supply.png	
+hwinfo1	1	Usage	load.png	
+hwinfo1	2	reading 22.0	empty.png	1,4026532162,0,16777568
+hwinfo1	2	reading 22.1	empty.png	1,4026532162,0,16777569
+hwinfo1	1	Current	current.png	
+hwinfo1	2	reading 22.2	empty.png	1,4026532162,0,16777570
+hwinfo1	2	reading 22.3	empty.png	1,4026532162,0,16777571
+hwinfo1	0	System: Desktop	chip.png	
+hwinfo1	1	Unknown	empty.png	
+hwinfo1	2	reading 23.0	empty.png	1,4026532165,1,16777584
+hwinfo1	2	reading 23.1	empty.png	1,4026532165,1,16777585
+hwinfo1	1	Usage	load.png	
+hwinfo1	2	reading 23.2	empty.png	1,4026532165,1,16777586
+hwinfo1	2	reading 23.3	empty.png	1,4026532165,1,16777587
+hwinfo1	0	[PC-2] Nuvoton NCT	chip.png	
+hwinfo1	1	Fan	fan.png	
+hwinfo1	2	reading 24.0	empty.png	1,4026532168,0,16777600
+hwinfo1	2	reading 24.1	empty.png	1,4026532168,0,16777601
+hwinfo1	1	Unknown	empty.png	
+hwinfo1	2	reading 24.2	empty.png	1,4026532168,0,16777602
+hwinfo1	2	reading 24.3	empty.png	1,4026532168,0,16777603
+hwinfo1	0	empty prefix	chip.png	
+hwinfo1	1	Frequency	clock.png	
+hwinfo1	2	reading 25.0	empty.png	1,4026532171,1,16777616
+hwinfo1	2	reading 25.1	empty.png	1,4026532171,1,16777617
+hwinfo1	1	Fan	fan.png	
+hwinfo1	2	reading 25.2	empty.png	1,4026532171,1,16777618
+hwinfo1	2	reading 25.3	empty.png	1,4026532171,1,16777619
+hwinfo1	0	[no bracket	chip.png	
+hwinfo1	1	reading 26.0	empty.png	1,4026532174,0,16777632
+hwinfo1	1	reading 26.1	empty.png	1,4026532174,0,16777633
+hwinfo1	1	Frequency	clock.png	
+hwinfo1	2	reading 26.2	empty.png	1,4026532174,0,16777634
+hwinfo1	2	reading 26.3	empty.png	1,4026532174,0,16777635
+hwinfo1	0	Program Files	ram.png	
+hwinfo1	1	Voltage	voltage.png	
+hwinfo1	2	reading 27.0	empty.png	1,4026532177,1,16777648
+hwinfo1	2	reading 27.1	empty.png	1,4026532177,1,16777649
+hwinfo1	1	reading 27.2	empty.png	1,4026532177,1,16777650
+hwinfo1	1	reading 27.3	empty.png	1,4026532177,1,16777651
+libre	0	Motherboard device	mainboard.png	
+libre	1	Voltage	voltage.png	
+libre	2	Voltage #0	empty.png	/motherboard/0/voltage/0
+libre	2	Voltage #60	empty.png	/motherboard/0/voltage/60
+libre	1	Factor	factor.png	
+libre	2	Factor #13	empty.png	/superio/13/factor/13
+libre	1	Conductivity	conductivity.png	
+libre	2	Conductivity #14	empty.png	/embeddedcontroller/14/conductivity/14
+libre	1	Load	load.png	
+libre	2	Load #15	empty.png	/motherboard/0/load/15
+libre	1	Energy	energy.png	
+libre	2	Energy #28	empty.png	/superio/13/energy/28
+libre	1	Clock	clock.png	
+libre	2	Clock #29	empty.png	/embeddedcontroller/14/clock/29
+libre	1	Level	level.png	
+libre	2	Level #30	empty.png	/motherboard/0/level/30
+libre	1	Current	current.png	
+libre	2	Current #43	empty.png	/superio/13/current/43
+libre	1	Flow	flow.png	
+libre	2	Flow #44	empty.png	/embeddedcontroller/14/flow/44
+libre	1	TimeSpan	timespan.png	
+libre	2	TimeSpan #45	empty.png	/motherboard/0/timespan/45
+libre	1	Frequency	frequency.png	
+libre	2	Frequency #58	empty.png	/superio/13/frequency/58
+libre	1	SmallData	smalldata.png	
+libre	2	SmallData #59	empty.png	/embeddedcontroller/14/smalldata/59
+libre	0	SuperIO device	chip.png	
+libre	1	Fan	fan.png	
+libre	2	Fan #1	empty.png	/superio/1/fan/1
+libre	2	Fan #61	empty.png	/superio/1/fan/61
+libre	1	Data	data.png	
+libre	2	Data #16	empty.png	/superio/1/data/16
+libre	1	Noise	noise.png	
+libre	2	Noise #31	empty.png	/superio/1/noise/31
+libre	1	Power	power.png	
+libre	2	Power #46	empty.png	/superio/1/power/46
+libre	0	Cpu device	cpu.png	
+libre	1	Throughput	throughput.png	
+libre	2	Throughput #2	empty.png	/cpu/2/throughput/2
+libre	2	Throughput #62	empty.png	/cpu/2/throughput/62
+libre	1	Humidity	humidity.png	
+libre	2	Humidity #17	empty.png	/cpu/2/humidity/17
+libre	1	Temperature	temperature.png	
+libre	2	Temperature #32	empty.png	/cpu/2/temperature/32
+libre	1	Control	control.png	
+libre	2	Control #47	empty.png	/cpu/2/control/47
+libre	0	Memory device	ram.png	
+libre	1	Current	current.png	
+libre	2	Current #3	empty.png	/memory/3/current/3
+libre	2	Current #63	empty.png	/memory/3/current/63
+libre	1	Frequency	frequency.png	
+libre	2	Frequency #18	empty.png	/memory/3/frequency/18
+libre	1	Factor	factor.png	
+libre	2	Factor #33	empty.png	/memory/3/factor/33
+libre	1	Energy	energy.png	
+libre	2	Energy #48	empty.png	/memory/3/energy/48
+libre	0	GpuNvidia device	nvidia.png	
+libre	1	Flow	flow.png	
+libre	2	Flow #4	empty.png	/gpunvidia/4/flow/4
+libre	1	SmallData	smalldata.png	
+libre	2	SmallData #19	empty.png	/gpunvidia/4/smalldata/19
+libre	1	Conductivity	conductivity.png	
+libre	2	Conductivity #34	empty.png	/gpunvidia/4/conductivity/34
+libre	1	Clock	clock.png	
+libre	2	Clock #49	empty.png	/gpunvidia/4/clock/49
+libre	0	GpuAmd device	amd.png	
+libre	1	TimeSpan	timespan.png	
+libre	2	TimeSpan #5	empty.png	/gpuamd/5/timespan/5
+libre	1	Voltage	voltage.png	
+libre	2	Voltage #20	empty.png	/gpuamd/5/voltage/20
+libre	1	Load	load.png	
+libre	2	Load #35	empty.png	/gpuamd/5/load/35
+libre	1	Level	level.png	
+libre	2	Level #50	empty.png	/gpuamd/5/level/50
+libre	0	GpuIntel device	intel.png	
+libre	1	Power	power.png	
+libre	2	Power #6	empty.png	/gpuintel/6/power/6
+libre	1	Fan	fan.png	
+libre	2	Fan #21	empty.png	/gpuintel/6/fan/21
+libre	1	Data	data.png	
+libre	2	Data #36	empty.png	/gpuintel/6/data/36
+libre	1	Noise	noise.png	
+libre	2	Noise #51	empty.png	/gpuintel/6/noise/51
+libre	0	Storage device	hdd.png	
+libre	1	Control	control.png	
+libre	2	Control #7	empty.png	/storage/7/control/7
+libre	1	Throughput	throughput.png	
+libre	2	Throughput #22	empty.png	/storage/7/throughput/22
+libre	1	Humidity	humidity.png	
+libre	2	Humidity #37	empty.png	/storage/7/humidity/37
+libre	1	Temperature	temperature.png	
+libre	2	Temperature #52	empty.png	/storage/7/temperature/52
+libre	0	Network device	nic.png	
+libre	1	Energy	energy.png	
+libre	2	Energy #8	empty.png	/network/8/energy/8
+libre	1	Current	current.png	
+libre	2	Current #23	empty.png	/network/8/current/23
+libre	1	Frequency	frequency.png	
+libre	2	Frequency #38	empty.png	/network/8/frequency/38
+libre	1	Factor	factor.png	
+libre	2	Factor #53	empty.png	/network/8/factor/53
+libre	0	Cooler device	fan.png	
+libre	1	Clock	clock.png	
+libre	2	Clock #9	empty.png	/cooler/9/clock/9
+libre	1	Flow	flow.png	
+libre	2	Flow #24	empty.png	/cooler/9/flow/24
+libre	1	SmallData	smalldata.png	
+libre	2	SmallData #39	empty.png	/cooler/9/smalldata/39
+libre	1	Conductivity	conductivity.png	
+libre	2	Conductivity #54	empty.png	/cooler/9/conductivity/54
+libre	0	EmbeddedController device	chip.png	
+libre	1	Level	level.png	
+libre	2	Level #10	empty.png	/embeddedcontroller/10/level/10
+libre	1	TimeSpan	timespan.png	
+libre	2	TimeSpan #25	empty.png	/embeddedcontroller/10/timespan/25
+libre	1	Voltage	voltage.png	
+libre	2	Voltage #40	empty.png	/embeddedcontroller/10/voltage/40
+libre	1	Load	load.png	
+libre	2	Load #55	empty.png	/embeddedcontroller/10/load/55
+libre	0	Psu device	power-supply.png	
+libre	1	Noise	noise.png	
+libre	2	Noise #11	empty.png	/psu/11/noise/11
+libre	1	Power	power.png	
+libre	2	Power #26	empty.png	/psu/11/power/26
+libre	1	Fan	fan.png	
+libre	2	Fan #41	empty.png	/psu/11/fan/41
+libre	1	Data	data.png	
+libre	2	Data #56	empty.png	/psu/11/data/56
+libre	0	Battery device	battery.png	
+libre	1	Temperature	temperature.png	
+libre	2	Temperature #12	empty.png	/battery/12/temperature/12
+libre	1	Control	control.png	
+libre	2	Control #27	empty.png	/battery/12/control/27
+libre	1	Throughput	throughput.png	
+libre	2	Throughput #42	empty.png	/battery/12/throughput/42
+libre	1	Humidity	humidity.png	
+libre	2	Humidity #57	empty.png	/battery/12/humidity/57
+plugin	0	Plugin 0	empty.png	
+plugin	1	Box 0 of 0	empty.png	
+plugin	2	Value 0	empty.png	/plugin-0/box-0/0
+plugin	2	Value 6	empty.png	/plugin-0/box-0/6
+plugin	2	Value 12	empty.png	/plugin-0/box-0/12
+plugin	1	Box 1 of 0	empty.png	
+plugin	2	Value 3	empty.png	/plugin-0/box-1/3
+plugin	2	Value 9	empty.png	/plugin-0/box-1/9
+plugin	2	Value 15	empty.png	/plugin-0/box-1/15
+plugin	0	Plugin 1	empty.png	
+plugin	1	Box 0 of 1	empty.png	
+plugin	2	Value 1	empty.png	/plugin-1/box-0/1
+plugin	2	Value 7	empty.png	/plugin-1/box-0/7
+plugin	2	Value 13	empty.png	/plugin-1/box-0/13
+plugin	1	Box 1 of 1	empty.png	
+plugin	2	Value 4	empty.png	/plugin-1/box-1/4
+plugin	2	Value 10	empty.png	/plugin-1/box-1/10
+plugin	2	Value 16	empty.png	/plugin-1/box-1/16
+plugin	0	Plugin 2	empty.png	
+plugin	1	Box 0 of 2	empty.png	
+plugin	2	Value 2	empty.png	/plugin-2/box-0/2
+plugin	2	Value 8	empty.png	/plugin-2/box-0/8
+plugin	2	Value 14	empty.png	/plugin-2/box-0/14
+plugin	1	Box 1 of 2	empty.png	
+plugin	2	Value 5	empty.png	/plugin-2/box-1/5
+plugin	2	Value 11	empty.png	/plugin-2/box-1/11
+plugin	2	Value 17	empty.png	/plugin-2/box-1/17

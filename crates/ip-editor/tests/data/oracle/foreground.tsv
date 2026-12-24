@@ -1,0 +1,285 @@
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	<none>	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	<none>	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	<none>	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1		A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0		A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1		A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	  	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	  	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	  	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	game	B
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	game	A,B
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	game	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	GAME	B
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	GAME	A,B
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	GAME	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	Game.exe	B
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	Game.exe	A,B
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	Game.exe	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	 game 	B
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	 game 	A,B
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	 game 	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	editor	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	editor	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	editor	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	other	D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	other	A,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	other	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	chrome	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	chrome	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	chrome	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	Chrome.EXE	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	Chrome.EXE	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	Chrome.EXE	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	fire fox	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	fire fox	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	fire fox	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	ÜBER	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	ÜBER	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	ÜBER	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	STRASSE	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	STRASSE	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	STRASSE	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	straße	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	straße	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	straße	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	.exe	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	.exe	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	.exe	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	game.exe	B
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	game.exe	A,B
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	game.exe	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	gam	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	gam	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	gam	A,B,D
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	1	,	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	1	0	,	A
+A|1|;B|1|game;C|0|game;D|1|other.exe	0	1	,	A,B,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	<none>	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	<none>	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	<none>	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1		A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0		A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1		A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	  	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	  	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	  	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	game	B
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	game	A,B,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	game	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	GAME	B
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	GAME	A,B,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	GAME	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	Game.exe	B
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	Game.exe	A,B,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	Game.exe	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	 game 	B
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	 game 	A,B,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	 game 	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	editor	B
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	editor	A,B,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	editor	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	other	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	other	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	other	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	chrome	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	chrome	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	chrome	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	Chrome.EXE	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	Chrome.EXE	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	Chrome.EXE	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	fire fox	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	fire fox	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	fire fox	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	ÜBER	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	ÜBER	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	ÜBER	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	STRASSE	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	STRASSE	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	STRASSE	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	straße	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	straße	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	straße	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	.exe	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	.exe	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	.exe	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	game.exe	B
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	game.exe	A,B,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	game.exe	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	gam	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	gam	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	gam	A,B,C,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	1	,	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	1	0	,	A,D
+A|1|;B|1| Game.EXE , editor ;C|1|,;D|1|   ;E|0|	0	1	,	A,B,C,D
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	<none>	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	<none>	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	<none>	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1		
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0		
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1		A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	  	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	  	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	  	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	game	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	game	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	game	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	GAME	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	GAME	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	GAME	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	Game.exe	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	Game.exe	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	Game.exe	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	 game 	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	 game 	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	 game 	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	editor	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	editor	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	editor	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	other	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	other	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	other	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	chrome	A,B
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	chrome	A,B
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	chrome	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	Chrome.EXE	A,B
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	Chrome.EXE	A,B
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	Chrome.EXE	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	fire fox	C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	fire fox	C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	fire fox	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	ÜBER	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	ÜBER	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	ÜBER	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	STRASSE	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	STRASSE	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	STRASSE	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	straße	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	straße	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	straße	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	.exe	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	.exe	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	.exe	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	game.exe	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	game.exe	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	game.exe	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	gam	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	gam	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	gam	A,B,C
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	1	,	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	1	0	,	
+A|1|chrome;B|1|chrome.exe;C|1|fire fox	0	1	,	A,B,C
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	<none>	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	<none>	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	<none>	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1		
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0		
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1		B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	  	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	  	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	  	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	game	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	game	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	game	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	GAME	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	GAME	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	GAME	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	Game.exe	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	Game.exe	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	Game.exe	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	 game 	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	 game 	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	 game 	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	editor	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	editor	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	editor	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	other	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	other	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	other	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	chrome	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	chrome	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	chrome	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	Chrome.EXE	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	Chrome.EXE	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	Chrome.EXE	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	fire fox	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	fire fox	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	fire fox	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	ÜBER	B
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	ÜBER	B
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	ÜBER	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	STRASSE	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	STRASSE	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	STRASSE	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	straße	C
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	straße	C
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	straße	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	.exe	D
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	.exe	D
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	.exe	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	game.exe	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	game.exe	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	game.exe	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	gam	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	gam	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	gam	B,C,D,E
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	1	,	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	1	0	,	
+A|0|;B|1|über;C|1|straße;D|1|.exe;E|1|game.exe.exe	0	1	,	B,C,D,E
+A|1|	1	1	<none>	A
+A|1|	1	0	<none>	A
+A|1|	0	1	<none>	A
+A|1|	1	1		A
+A|1|	1	0		A
+A|1|	0	1		A
+A|1|	1	1	  	A
+A|1|	1	0	  	A
+A|1|	0	1	  	A
+A|1|	1	1	game	A
+A|1|	1	0	game	A
+A|1|	0	1	game	A
+A|1|	1	1	GAME	A
+A|1|	1	0	GAME	A
+A|1|	0	1	GAME	A
+A|1|	1	1	Game.exe	A
+A|1|	1	0	Game.exe	A
+A|1|	0	1	Game.exe	A
+A|1|	1	1	 game 	A
+A|1|	1	0	 game 	A
+A|1|	0	1	 game 	A
+A|1|	1	1	editor	A
+A|1|	1	0	editor	A
+A|1|	0	1	editor	A
+A|1|	1	1	other	A
+A|1|	1	0	other	A
+A|1|	0	1	other	A
+A|1|	1	1	chrome	A
+A|1|	1	0	chrome	A
+A|1|	0	1	chrome	A
+A|1|	1	1	Chrome.EXE	A
+A|1|	1	0	Chrome.EXE	A
+A|1|	0	1	Chrome.EXE	A
+A|1|	1	1	fire fox	A
+A|1|	1	0	fire fox	A
+A|1|	0	1	fire fox	A
+A|1|	1	1	ÜBER	A
+A|1|	1	0	ÜBER	A
+A|1|	0	1	ÜBER	A
+A|1|	1	1	STRASSE	A
+A|1|	1	0	STRASSE	A
+A|1|	0	1	STRASSE	A
+A|1|	1	1	straße	A
+A|1|	1	0	straße	A
+A|1|	0	1	straße	A
+A|1|	1	1	.exe	A
+A|1|	1	0	.exe	A
+A|1|	0	1	.exe	A
+A|1|	1	1	game.exe	A
+A|1|	1	0	game.exe	A
+A|1|	0	1	game.exe	A
+A|1|	1	1	gam	A
+A|1|	1	0	gam	A
+A|1|	0	1	gam	A
+A|1|	1	1	,	A
+A|1|	1	0	,	A
+A|1|	0	1	,	A

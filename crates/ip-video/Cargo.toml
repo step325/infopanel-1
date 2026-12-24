@@ -1,0 +1,17 @@
+[package]
+name = "ip-video"
+description = "Video di sfondo e negli elementi: un processo ffmpeg che manda fotogrammi grezzi su una pipe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ip-frame.workspace = true
+ip-paths.workspace = true
+thiserror.workspace = true

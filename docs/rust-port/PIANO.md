@@ -102,6 +102,8 @@ Decisione dell'orchestratore (24/12/2026) sul JPEG dei pannelli:
 Deviazioni dal C#:
 
 - **JPEG più grandi.** `RustJpegEncoder` usa le tabelle di Huffman standard, Skia quelle ottimizzate sull'immagine: a parità di qualità il nostro file è più grande (85.020 byte contro 70.175, il 21% in più, sull'immagine 1920×462 di prova a qualità 95). Vicino al limite di byte di un pannello `encode_within` abbassa quindi la qualità dove il C# la terrebbe: di 5 punti per volta sui Thermalright, di 15 su Jonsbo e JL. In `jpeg-encoder` 0.7.1 le tabelle ottimizzate spezzano l'immagine in tre scansioni, per questo restano spente. Se serve la stessa soglia del C#, si passa ai driver, tramite il trait `JpegEncoder`, un codificatore che le ottimizzi in una sola scansione (Skia da `ip-render`, o libjpeg-turbo).
+- **Misura dei video ruotati** (`ip-video`). L'originale riporta la misura memorizzata nel file (`LockedImage.cs:202-203`); noi quella mostrata, con la rotazione di 90° applicata. Un elemento immagine con misura automatica su un video girato in verticale cambia proporzioni rispetto al C#: chi scrive `ip-render` lo tenga presente.
+- **Voci relative di un `.m3u`** (`ip-video`): sono cercate nella cartella dell'elenco.
 
 Regole per la RAM:
 
