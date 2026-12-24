@@ -25,7 +25,16 @@ fn program() -> &'static Path {
 }
 
 fn found(platform: Platform, set: &[(&str, &str)]) -> Result<AppFolders, PlatformError> {
-    AppFolders::find(platform, variables(set), program())
+    AppFolders::find(platform, variables(set), program(), None)
+}
+
+/// The same with a data folder asked for.
+fn found_at(
+    platform: Platform,
+    set: &[(&str, &str)],
+    data: impl Into<PathBuf>,
+) -> Result<AppFolders, PlatformError> {
+    AppFolders::find(platform, variables(set), program(), Some(data.into()))
 }
 
 #[test]
@@ -64,19 +73,12 @@ fn linux_keeps_the_added_plugins_in_its_data_folder() {
 #[test]
 fn another_data_folder_takes_the_logs_and_never_the_protected_plugins() {
     let elsewhere = Path::new("/elsewhere");
-    let folders = found(Platform::Windows, &WINDOWS).unwrap();
-    let moved = folders.with_data(elsewhere.to_path_buf()).unwrap();
+    let moved = found_at(Platform::Windows, &WINDOWS, elsewhere).unwrap();
     assert_eq!(moved.data, elsewhere);
     assert_eq!(moved.logs, Path::new("/elsewhere/logs"));
     assert_eq!(moved.plugins, Path::new(PROTECTED));
-    let folders = found(Platform::Linux, &[("HOME", "/home/x")]).unwrap();
-    let moved = folders.with_data(elsewhere.to_path_buf()).unwrap();
+    let moved = found_at(Platform::Linux, &[("HOME", "/home/x")], elsewhere).unwrap();
     assert_eq!(moved.plugins, Path::new("/elsewhere/plugins"));
-    // Where the two come to be in one place, the platform says whose the plugins are.
-    let mut folders = found(Platform::Windows, &WINDOWS).unwrap();
-    folders.data = PathBuf::from("/all/infopanel-rs");
-    let moved = folders.with_data(elsewhere.to_path_buf()).unwrap();
-    assert_eq!(moved.plugins, Path::new(PROTECTED));
 }
 
 /// The program writes in its data folder and copies the original one into it: it is
@@ -104,31 +106,70 @@ fn a_data_folder_that_meets_the_protected_one_is_refused() {
         "/",
     ];
     for data in inside {
-        let folders = found(Platform::Windows, &WINDOWS).unwrap();
-        let refused = folders.with_data(PathBuf::from(data));
+        let refused = found_at(Platform::Windows, &WINDOWS, data);
         assert!(meets(&refused), "{data}: {refused:?}");
     }
     // Beside it is not in it.
     for data in ["/all/infopanel-rs2", "/all/other"] {
-        let folders = found(Platform::Windows, &WINDOWS).unwrap();
-        assert!(folders.with_data(PathBuf::from(data)).is_ok(), "{data}");
+        let found = found_at(Platform::Windows, &WINDOWS, data);
+        assert!(found.is_ok(), "{data}: {found:?}");
     }
+    // The folder asked for is the one judged: it is the way out of a bad `Local AppData`.
+    let set = [("LOCALAPPDATA", "/all"), ("ProgramData", "/all")];
+    let moved = found_at(Platform::Windows, &set, "/elsewhere").unwrap();
+    assert_eq!(moved.data, Path::new("/elsewhere"));
     // Where the program is not elevated there is nothing to keep apart.
     let set = [("HOME", "/home/x"), ("ProgramData", "/home")];
-    let folders = found(Platform::Linux, &set).unwrap();
-    assert!(folders.with_data(PathBuf::from("/home")).is_ok());
+    assert!(found_at(Platform::Linux, &set, "/home").is_ok());
+}
+
+/// Another name of the same folder, as a junction or a short name of Windows: what is
+/// compared is also where each path leads. Seen with a symbolic link; that Windows leads
+/// a junction and `PROGRA~3` there is to be observed on it.
+#[cfg(unix)]
+#[test]
+fn a_data_folder_that_a_link_leads_to_the_protected_one_is_refused() {
+    use std::{fs, os::unix::fs::symlink};
+
+    let name = format!("folders-link-{}", std::process::id());
+    let scratch = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let (all, link) = (scratch.join("all"), scratch.join("link"));
+    fs::create_dir_all(&all).unwrap();
+    symlink(&all, &link).unwrap();
+    let text = |path: &Path| path.to_str().unwrap().to_owned();
+    let (all, link) = (text(&all), text(&link));
+    let mut refused = Vec::new();
+    // The protected folder is not there yet, and then it is.
+    for _ in 0..2 {
+        let set = [("LOCALAPPDATA", link.as_str()), ("ProgramData", &all)];
+        refused.push(found(Platform::Windows, &set));
+        let set = [("LOCALAPPDATA", "/local"), ("ProgramData", all.as_str())];
+        for data in [link.clone(), format!("{link}/infopanel-rs/plugins/x")] {
+            refused.push(found_at(Platform::Windows, &set, data));
+        }
+        // The other way round: it is `ProgramData` that is told through the link.
+        let set = [("LOCALAPPDATA", all.as_str()), ("ProgramData", &link)];
+        refused.push(found(Platform::Windows, &set));
+        fs::create_dir_all(format!("{all}/infopanel-rs/plugins")).unwrap();
+    }
+    fs::remove_dir_all(&scratch).unwrap();
+    for found in refused {
+        let meets = matches!(found, Err(PlatformError::DataAmongPlugins(_)));
+        assert!(meets, "{found:?}");
+    }
 }
 
 #[test]
 fn a_missing_variable_or_an_executable_without_folder_is_an_error() {
     assert!(found(Platform::Windows, &[("ProgramData", "/all")]).is_err());
     let set = [("HOME", "/home/x")];
-    assert!(AppFolders::find(Platform::Linux, variables(&set), Path::new("alone")).is_err());
+    let alone = Path::new("alone");
+    assert!(AppFolders::find(Platform::Linux, variables(&set), alone, None).is_err());
 }
 
 #[test]
 fn the_folders_of_this_machine_are_found() {
-    let folders = AppFolders::from_environment().unwrap();
+    let folders = AppFolders::from_environment(None).unwrap();
     assert!(folders.program.is_dir());
     assert_eq!(folders.logs, folders.data.join("logs"));
 }

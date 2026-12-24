@@ -2,7 +2,7 @@
 //! expands `%SystemDrive%` or `%USERPROFILE%` of this process when asked for a folder.
 
 use std::ffi::OsString;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::{ACTION, Block, Folder, Machine, refused};
 use crate::error::system;
@@ -21,13 +21,6 @@ const OF_THE_MACHINE: [(Folder, &[&str]); 6] = [
     (Folder::CommonProgramFiles, &["CommonProgramFiles"]),
 ];
 
-/// The same for the user: the folder of the user first, as the others are under it.
-const OF_THE_USER: [(Folder, &[&str]); 3] = [
-    (Folder::Profile, &["USERPROFILE"]),
-    (Folder::RoamingAppData, &["APPDATA"]),
-    (Folder::LocalAppData, &["LOCALAPPDATA"]),
-];
-
 struct Writer<'a, B> {
     block: &'a mut B,
     written: Vec<(&'static str, OsString)>,
@@ -42,16 +35,25 @@ impl<B: Block> Writer<'_, B> {
     }
 }
 
-/// A folder as the system tells it, if it is the full path of a drive and means what it
-/// says. Those of the user come from `HKCU`, which a program without rights writes: a
-/// relative path, another computer, a `%NAME%` left to expand or a `..` refuses.
-fn told(machine: &impl Machine, folder: Folder) -> Result<PathBuf, PlatformError> {
+/// A folder as the system tells it, whatever it says.
+fn asked(machine: &impl Machine, folder: Folder) -> Result<PathBuf, PlatformError> {
     let path = machine.folder(folder);
-    let path =
-        path.ok_or_else(|| refused(format!("Windows does not tell the folder {folder:?}")))?;
+    path.ok_or_else(|| refused(format!("Windows does not tell the folder {folder:?}")))
+}
+
+/// Whether a folder is the full path of a drive and means what it says: not a relative
+/// path, another computer, a `%NAME%` left to expand, a `.` or a `..`.
+fn usable(path: &Path) -> bool {
     let whole = |text: &str| local_path(text).is_some_and(|local| local == path);
     let plain = |text: &str| !text.contains('%') && whole(text);
-    if path.to_str().is_some_and(plain) {
+    path.to_str().is_some_and(plain)
+}
+
+/// A folder as the system tells it, if it is [`usable`]. Those of the user come from
+/// `HKCU`, which a program without rights writes.
+fn told(machine: &impl Machine, folder: Folder) -> Result<PathBuf, PlatformError> {
+    let path = asked(machine, folder)?;
+    if usable(&path) {
         return Ok(path);
     }
     Err(refused(format!(
@@ -87,18 +89,38 @@ fn of_windows(
     }
 }
 
-fn of_folders(
+fn of_machine(
     writer: &mut Writer<'_, impl Block>,
     machine: &impl Machine,
-    folders: &[(Folder, &[&'static str])],
 ) -> Result<(), PlatformError> {
-    for (folder, names) in folders {
+    for (folder, names) in &OF_THE_MACHINE {
         let path = told(machine, *folder)?;
         for name in *names {
             writer.put(name, &path)?;
         }
     }
     Ok(())
+}
+
+/// The folders of the user, and gives the local data. The folder of the user comes first,
+/// as the others are under it.
+///
+/// Windows lets the roaming data live on another computer (folder redirection), and this
+/// program writes nothing there: instead of stopping the program, a place that is not
+/// [`usable`] gives way to the usual one under the folder of the user.
+fn of_user(
+    writer: &mut Writer<'_, impl Block>,
+    machine: &impl Machine,
+) -> Result<PathBuf, PlatformError> {
+    let profile = told(machine, Folder::Profile)?;
+    writer.put("USERPROFILE", &profile)?;
+    let roaming = asked(machine, Folder::RoamingAppData)?;
+    let roaming = Some(roaming).filter(|path| usable(path));
+    let usual = || profile.join("AppData").join("Roaming");
+    writer.put("APPDATA", roaming.unwrap_or_else(usual))?;
+    let local = told(machine, Folder::LocalAppData)?;
+    writer.put("LOCALAPPDATA", &local)?;
+    Ok(local)
 }
 
 /// Sets every variable of the new environment and gives them back.
@@ -111,9 +133,8 @@ pub(super) fn write(
         written: Vec::new(),
     };
     of_windows(&mut writer, machine)?;
-    of_folders(&mut writer, machine, &OF_THE_MACHINE)?;
-    of_folders(&mut writer, machine, &OF_THE_USER)?;
-    let temp = told(machine, Folder::LocalAppData)?.join("Temp");
+    of_machine(&mut writer, machine)?;
+    let temp = of_user(&mut writer, machine)?.join("Temp");
     writer.put("TEMP", &temp)?;
     writer.put("TMP", &temp)?;
     if let Some(user) = machine.user_name() {

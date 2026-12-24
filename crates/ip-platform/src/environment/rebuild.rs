@@ -4,7 +4,8 @@
 //! The folders of the user are not beyond its reach: the system reads them from `HKCU`
 //! (`Explorer\User Shell Folders`), so `LOCALAPPDATA`, `APPDATA`, `USERPROFILE`, `TEMP`
 //! and the data folder are wherever a program without rights of that user says, as long
-//! as it is the full path of a drive. No program is looked for in them.
+//! as it is the full path of a drive. No program is looked for in them. `APPDATA` alone
+//! does not stop the program when it is elsewhere: see `values.rs`.
 
 use std::ffi::{OsStr, OsString};
 use std::io;

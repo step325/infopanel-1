@@ -141,6 +141,10 @@ fn only_a_plain_path_of_a_drive_is_local() {
         // Read without the prefix, Windows would take these for another folder.
         r"\\?\C:\tools.\a.exe",
         r"\\?\C:\tools \a.exe",
+        // A `/` parts two names as well: no `..` or `.` hides behind it.
+        r"C:\x/../a.exe",
+        r"C:\x\./a.exe",
+        r"C:\tools./a.exe",
     ] {
         assert_eq!(local_path(path), None, "{path}");
     }

@@ -11,7 +11,7 @@ use std::env;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use ip_store::{Folders, Platform};
+use ip_store::{Folders, Platform, resolved};
 
 use crate::PlatformError;
 use crate::error::system;
@@ -35,33 +35,50 @@ pub struct AppFolders {
     pub protected_plugins: bool,
 }
 
-/// Whether one of the two folders is the other or holds it, whatever the case of the
-/// ASCII letters. By the text of the paths alone: links and short names are not followed.
-fn meet(one: &Path, other: &Path) -> bool {
+/// Whether one of the two paths is the other or holds it, whatever the case of the ASCII
+/// letters.
+fn within(one: &Path, other: &Path) -> bool {
     let mut both = one.components().zip(other.components());
     both.all(|(a, b)| a.as_os_str().eq_ignore_ascii_case(b.as_os_str()))
 }
 
+/// Whether the two folders meet, as they are written or where each leads ([`resolved`]).
+/// It is what is there at the start: a link made or changed afterwards is not seen.
+fn meet(one: &Path, other: &Path) -> bool {
+    within(one, other) || within(&resolved(one), &resolved(other))
+}
+
 impl AppFolders {
-    /// The folders of the machine and of the executable that is running.
-    pub fn from_environment() -> Result<Self, PlatformError> {
+    /// The folders of the machine and of the executable that is running, with `data` as
+    /// the data folder when one is asked for.
+    pub fn from_environment(data: Option<PathBuf>) -> Result<Self, PlatformError> {
         let executable = env::current_exe().map_err(system("find the program"))?;
         let platform = if cfg!(windows) {
             Platform::Windows
         } else {
             Platform::Linux
         };
-        Self::find(platform, |name| env::var_os(name), &executable)
+        Self::find(platform, |name| env::var_os(name), &executable, data)
     }
 
     /// The folders, given how to read an environment variable and where the executable
-    /// is.
+    /// is. `data` takes the place of the data folder: what is inside follows it, the
+    /// protected folder of the plugins stays where it is.
+    ///
+    /// Refuses a data folder that is, holds or is inside `<ProgramData>\infopanel-rs`:
+    /// the program writes in its data folder what the user gave it. Only the folder that
+    /// will be used is judged, so another one is the way out of that of the user.
     pub fn find(
         platform: Platform,
         variable: impl Fn(&str) -> Option<OsString>,
         executable: &Path,
+        data: Option<PathBuf>,
     ) -> Result<Self, PlatformError> {
-        let Folders { data, original } = Folders::find(platform, &variable)?;
+        let Folders {
+            data: usual,
+            original,
+        } = Folders::find(platform, &variable)?;
+        let data = data.unwrap_or(usual);
         let plugins = match platform {
             Platform::Windows => variable("ProgramData")
                 .map(PathBuf::from)
@@ -86,19 +103,7 @@ impl AppFolders {
         .apart()
     }
 
-    /// The same with `data` as the data folder. What is inside the data folder follows
-    /// it; the protected folder of the plugins stays where it is.
-    pub fn with_data(mut self, data: PathBuf) -> Result<Self, PlatformError> {
-        if !self.protected_plugins {
-            self.plugins = data.join("plugins");
-        }
-        self.logs = data.join("logs");
-        self.data = data;
-        self.apart()
-    }
-
-    /// Refuses a data folder that is, holds or is inside `<ProgramData>\infopanel-rs`:
-    /// the program writes in its data folder what the user gave it.
+    /// The check of [`Self::find`] on the two folders.
     fn apart(self) -> Result<Self, PlatformError> {
         let protected = self.plugins.parent().filter(|_| self.protected_plugins);
         if protected.is_some_and(|protected| meet(&self.data, protected)) {

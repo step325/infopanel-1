@@ -27,8 +27,10 @@ pub enum FirstRun {
     },
 }
 
-/// `path` with links and `..` resolved, as far as it exists.
-fn resolved(path: &Path) -> PathBuf {
+/// `path` with links and `..` resolved, as far as it exists; on Windows also junctions
+/// and short names, and all in lower case. A link whose target is not there is left as it
+/// is written. To compare two folders, not to open them.
+pub fn resolved(path: &Path) -> PathBuf {
     let real = path.canonicalize().ok().or_else(|| {
         let parent = path.parent()?;
         let name = path.file_name()?;

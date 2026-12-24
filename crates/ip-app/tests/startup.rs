@@ -168,3 +168,12 @@ fn a_profile_is_asked_by_identifier_or_by_name() {
     assert_eq!(found("DESK"), Some(1));
     assert_eq!(found("other"), None);
 }
+
+/// `--data-dir`, relative too, is the folder the program uses, logs included.
+#[test]
+fn the_data_folder_asked_for_takes_the_place_of_that_of_the_user() {
+    let found = ip_app::startup::folders(Some(std::path::Path::new("elsewhere"))).unwrap();
+    let wanted = std::path::absolute("elsewhere").unwrap();
+    assert_eq!(found.logs, wanted.join("logs"));
+    assert_eq!(found.data, wanted);
+}

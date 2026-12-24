@@ -124,7 +124,10 @@ pub fn local_path(resolved: &str) -> Option<PathBuf> {
     let plain = resolved.strip_prefix(r"\\?\").unwrap_or(resolved);
     let mut letters = plain.chars();
     let drive = letters.next()?.is_ascii_alphabetic() && letters.as_str().starts_with(r":\");
-    let odd = plain.split('\\').any(|name| name.ends_with(['.', ' ']));
+    // Windows takes `/` as it takes `\`: a `..` between them is a `..`.
+    let odd = plain
+        .split(['\\', '/'])
+        .any(|name| name.ends_with(['.', ' ']));
     (drive && !odd).then(|| PathBuf::from(plain))
 }
 

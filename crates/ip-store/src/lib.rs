@@ -27,7 +27,7 @@ mod upkeep;
 
 pub use error::StoreError;
 pub use export::is_profile_archive;
-pub use first_run::{FirstRun, first_run};
+pub use first_run::{FirstRun, first_run, resolved};
 pub use guid::new_guid;
 pub use import::{ImportLimits, Imported};
 pub use layout::DataDir;

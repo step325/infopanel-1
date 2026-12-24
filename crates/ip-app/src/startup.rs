@@ -32,11 +32,8 @@ pub enum Mode {
 
 /// The folders of the machine, with another data folder when asked.
 pub fn folders(data_dir: Option<&Path>) -> Result<AppFolders, AppError> {
-    let folders = AppFolders::from_environment()?;
-    let Some(data) = data_dir else {
-        return Ok(folders);
-    };
-    Ok(folders.with_data(std::path::absolute(data)?)?)
+    let data = data_dir.map(std::path::absolute).transpose()?;
+    Ok(AppFolders::from_environment(data)?)
 }
 
 /// The store of the data folder, first filled with a copy of that of the C# program if
