@@ -59,14 +59,10 @@ fn the_arrows_keep_the_limits_of_an_item() {
     let mut ui = design(&dir, vec![text_at("a", 0, 0)]);
     click_row(&mut ui, "a", Modifiers::NONE);
     press(&mut ui, "Fixed Width", Key::ArrowDown, 1);
-    press(&mut ui, "Rotation °", Key::ArrowUp, 2);
     let width = |ui: &Ui| first_item(ui).style_mut().unwrap().width;
-    let rotation = |ui: &Ui| first_item(ui).base().unwrap().rotation;
-    assert_eq!((width(&ui), rotation(&ui)), (0, 2));
+    assert_eq!(width(&ui), 0);
     press(&mut ui, "Fixed Width", Key::ArrowUp, 1);
-    write_number(&mut ui, "Rotation °", "-180");
-    press(&mut ui, "Rotation °", Key::ArrowDown, 1);
-    assert_eq!((width(&ui), rotation(&ui)), (1, -180));
+    assert_eq!(width(&ui), 1);
 }
 
 #[test]

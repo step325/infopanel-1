@@ -1,6 +1,8 @@
 //! The properties of the text family (`TextProperties.xaml`), with its limits.
 
-use eframe::egui::Ui;
+use std::ops::RangeInclusive;
+
+use eframe::egui::{Slider, SliderClamping, Ui};
 use ip_editor::ItemId;
 use ip_model::{DisplayItem, Guid, TextStyle};
 
@@ -63,6 +65,19 @@ fn styled(
     field(ui, label, rule, value.into(), target);
 }
 
+/// A slider of the original with its number beside it. A value outside it stays until
+/// the slider is moved.
+fn slider(ui: &mut Ui, label: &str, value: &mut i32, range: RangeInclusive<i32>) {
+    ui.horizontal(|ui| {
+        let name = ui.label(label).id;
+        let slider = Slider::new(value, range)
+            .show_value(false)
+            .clamping(SliderClamping::Edits);
+        ui.add(slider).labelled_by(name);
+        ui.label(value.to_string());
+    });
+}
+
 fn sizes(ui: &mut Ui, at: At, style: &mut TextStyle) {
     let any = Rule::whole(0, i32::MAX);
     styled(ui, at, text::FIXED_WIDTH, any, style.width, |item, v| {
@@ -77,15 +92,10 @@ fn sizes(ui: &mut Ui, at: At, style: &mut TextStyle) {
                 .into_iter()
                 .for_each(|s| s.marquee_spacing = v as i32);
         });
-        let (rule, speed) = (Rule::whole(1, 1000), style.marquee_speed);
-        styled(ui, at, text::MARQUEE_SPEED, rule, speed, |item, v| {
-            item.style_mut()
-                .into_iter()
-                .for_each(|s| s.marquee_speed = v as i32);
-        });
+        slider(ui, text::MARQUEE_SPEED, &mut style.marquee_speed, 1..=1000);
     }
     color_field(ui, text::COLOR, &mut style.color);
-    let (rule, size) = (Rule::size(i32::MAX), style.font_size);
+    let (rule, size) = (Rule::size(i32::MAX).while_typing(), style.font_size);
     styled(ui, at, text::SIZE, rule, size, |item, v| {
         item.style_mut()
             .into_iter()
@@ -93,7 +103,7 @@ fn sizes(ui: &mut Ui, at: At, style: &mut TextStyle) {
     });
 }
 
-fn glow(ui: &mut Ui, screen: &mut Screen<'_>, at: At, style: &mut TextStyle) {
+fn glow(ui: &mut Ui, screen: &mut Screen<'_>, style: &mut TextStyle) {
     let switched = ui.checkbox(&mut style.glow_enabled, text::GLOW).changed();
     if switched && style.glow_enabled && !screen.view.design.glow_silenced {
         screen.view.dialog = Some(Dialog::Glow(false));
@@ -111,12 +121,7 @@ fn glow(ui: &mut Ui, screen: &mut Screen<'_>, at: At, style: &mut TextStyle) {
         shown,
         modes,
     );
-    let (rule, radius) = (Rule::whole(2, 20), style.glow_radius);
-    styled(ui, at, text::GLOW_RADIUS, rule, radius, |item, v| {
-        item.style_mut()
-            .into_iter()
-            .for_each(|s| s.glow_radius = v as i32);
-    });
+    slider(ui, text::GLOW_RADIUS, &mut style.glow_radius, 2..=20);
     ui.weak("?").on_hover_text(text::GLOW_TIPS);
 }
 
@@ -126,15 +131,9 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut Disp
         switches(ui, style);
         font::show(ui, screen, style);
         sizes(ui, at, style);
-        glow(ui, screen, at, style);
+        glow(ui, screen, style);
     }
-    if let Some(base) = item.base() {
-        let turn = Target::Item(at.0, at.1, |item, v| {
-            ip_editor::base_mut(item)
-                .into_iter()
-                .for_each(|base| base.rotation = v as i32);
-        });
-        let rule = Rule::whole(-180, 180);
-        field(ui, text::ROTATION, rule, base.rotation.into(), turn);
+    if let Some(base) = ip_editor::base_mut(item) {
+        slider(ui, text::ROTATION, &mut base.rotation, -180..=180);
     }
 }

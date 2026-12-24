@@ -10,3 +10,7 @@ pub(crate) mod settings;
 
 /// The user guide of the original program.
 pub const GUIDE_URL: &str = "https://github.com/emaspa/infopanel-guide";
+
+/// Said before the label of a numeric field on its two buttons.
+pub(crate) const INCREASE: &str = "Increase";
+pub(crate) const DECREASE: &str = "Decrease";

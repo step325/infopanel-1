@@ -59,7 +59,7 @@ fn modifiers(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
             sensor.addition_modifier = v;
         }
     });
-    let rule = Rule::new(f64::MIN, f64::MAX).decimals(6);
+    let rule = Rule::new(f64::MIN, f64::MAX).decimals(6).while_typing();
     field(ui, text::MODIFIER, rule, item.addition_modifier, target);
     help(ui, text::MODIFIER_HINT);
 }
@@ -73,7 +73,8 @@ fn overrides(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
             }
         });
         let value = item.precision.into();
-        field(ui, text::PRECISION, Rule::whole(0, 3), value, target);
+        let rule = Rule::whole(0, 3).while_typing();
+        field(ui, text::PRECISION, rule, value, target);
     });
     ui.checkbox(&mut item.override_unit, text::OVERRIDE_UNIT);
     ui.add_enabled_ui(item.override_unit, |ui| {
@@ -86,7 +87,7 @@ fn overrides(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
 }
 
 fn thresholds(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
-    let rule = Rule::new(0.0, f64::MAX).decimals(3);
+    let rule = Rule::new(0.0, f64::MAX).decimals(3).while_typing();
     let first = of(at, |item, v| {
         if let DisplayItem::Sensor(sensor) = item {
             sensor.threshold1 = v;

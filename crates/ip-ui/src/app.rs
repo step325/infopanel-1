@@ -1,12 +1,13 @@
 //! The application: one round asks the program for news, keeps the window as the
 //! settings say, draws the page and tells what changed.
 
+mod frames;
 mod menu;
 mod view;
 
 use std::time::Instant;
 
-use eframe::egui::{CentralPanel, Context, Theme, Ui};
+use eframe::egui::{CentralPanel, Context, RawInput, Theme, Ui};
 use ip_model::Guid;
 
 pub(crate) use view::View;
@@ -27,6 +28,7 @@ pub struct UiApp<B> {
     context: Option<Context>,
     /// The page and the profile of the last frame drawn.
     drawn: (Page, Option<Guid>),
+    frames: frames::Frames,
 }
 
 /// A scale the window stays usable at, whatever the file says.
@@ -48,6 +50,7 @@ impl<B: Backend> UiApp<B> {
             window: Window::default(),
             context: None,
             drawn: Default::default(),
+            frames: Default::default(),
         }
     }
 
@@ -144,7 +147,8 @@ impl<B: Backend> UiApp<B> {
         number::after_drawing(&ctx, &mut self.state);
         self.drawn = (self.state.page(), self.state.selected());
         // A change made while drawing shows from the next frame.
-        if !self.state.changes.is_empty() {
+        let waiting = self.frames.drawn();
+        if waiting || !self.state.changes.is_empty() {
             ui.ctx().request_repaint();
         }
         self.tell();
@@ -154,6 +158,10 @@ impl<B: Backend> UiApp<B> {
 impl<B: Backend> eframe::App for UiApp<B> {
     fn logic(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         UiApp::logic(self, ctx);
+    }
+
+    fn raw_input_hook(&mut self, _ctx: &Context, raw_input: &mut RawInput) {
+        self.frames.feed(&mut raw_input.events);
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {

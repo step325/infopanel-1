@@ -14,7 +14,9 @@ use crate::text::properties as text;
 /// A coordinate, truncated as `(int)` does (`CommonProperties.xaml.cs:107-129`). The
 /// arrows step it by the step of the move buttons.
 fn coordinate(ui: &mut Ui, label: &str, step: i32, value: i32, target: Target) {
-    let rule = Rule::whole(i32::MIN, i32::MAX).step(step.into());
+    let rule = Rule::whole(i32::MIN, i32::MAX)
+        .step(step.into())
+        .while_typing();
     field(ui, label, rule, value.into(), target);
 }
 

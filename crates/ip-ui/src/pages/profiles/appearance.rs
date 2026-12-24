@@ -13,7 +13,7 @@ fn fonts_sizes(ui: &mut Ui, profile: &Profile) {
     let rule = Rule::size(i32::MAX);
     field(ui, text::FONT_SIZE, rule, profile.font_size.into(), size);
     let scale = Target::Profile(profile.guid, |p, v| p.font_scale = v as f32);
-    let rule = Rule::new(0.1, 10.0).step(0.01).decimals(2);
+    let rule = Rule::new(0.1, 10.0).step(0.01).large(0.1).decimals(2);
     field(ui, text::FONT_SCALE, rule, profile.font_scale.into(), scale);
 }
 

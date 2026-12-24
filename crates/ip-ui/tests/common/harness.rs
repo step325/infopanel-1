@@ -1,5 +1,6 @@
 //! The interface without a window, and the few gestures the tests need.
 
+use eframe::egui::{Event, Key, Modifiers, PointerButton, RawInput};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use ip_ui::{AppState, Change, Page, UiApp};
@@ -122,4 +123,46 @@ pub fn enter(ui: &mut Ui, label: &str) {
 /// The changes the backend has been told of.
 pub fn told(ui: &Ui) -> &[Change] {
     &ui.state().backend().changes
+}
+
+/// Gives the interface several events at once, through the hook of `eframe`, as the
+/// window does when they arrive between two frames.
+pub fn same_frame(ui: &mut Ui, mut events: Vec<Event>) {
+    let ctx = ui.ctx.clone();
+    loop {
+        let mut raw = RawInput {
+            events,
+            ..RawInput::default()
+        };
+        eframe::App::raw_input_hook(ui.state_mut(), &ctx, &mut raw);
+        if raw.events.is_empty() {
+            break;
+        }
+        ui.input_mut().events = raw.events;
+        ui.step();
+        events = Vec::new();
+    }
+    ui.run();
+}
+
+pub fn key_pressed(key: Key) -> Event {
+    Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    }
+}
+
+/// The events of a click on the middle of the first node with this label.
+pub fn clicking(ui: &Ui, label: &str) -> [Event; 3] {
+    let pos = ui.get_all_by_label(label).next().unwrap().rect().center();
+    let button = |pressed| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    [Event::PointerMoved(pos), button(true), button(false)]
 }

@@ -5,6 +5,7 @@ use eframe::egui::{Button, Ui};
 use ip_editor::{AutosaveState, EditSession, ListEnd, ListStep};
 use ip_model::{Guid, Profile};
 
+use crate::number;
 use crate::pages::Screen;
 use crate::text::{design as text, dialogs, profiles};
 
@@ -63,12 +64,14 @@ pub(super) fn saving(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
         return;
     };
     let dirty = session.is_dirty();
+    // A number still being typed counts: the press on Undo writes it first.
+    let typing = number::pending_undo(ui.ctx(), guid);
     let copy = session.autosave_state();
     let (mut saves, mut reloads) = (false, false);
     ui.horizontal_wrapped(|ui| {
         let label = if dirty { text::SAVE_DIRTY } else { text::SAVE };
         saves = button(ui, true, label, text::SAVE_HINT);
-        if button(ui, session.can_undo(), text::UNDO, text::UNDO) {
+        if button(ui, session.can_undo() || typing, text::UNDO, text::UNDO) {
             session.undo();
         }
         if button(ui, session.can_redo(), text::REDO, text::REDO) {

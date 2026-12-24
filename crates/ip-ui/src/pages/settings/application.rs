@@ -33,7 +33,7 @@ fn startup(ui: &mut Ui, settings: &mut Settings) {
     );
     if window.auto_start {
         let delay = Target::Settings(|settings, v| settings.ui.auto_start_delay = v as i32);
-        let rule = Rule::whole(0, i32::MAX);
+        let rule = Rule::whole(0, i32::MAX).large(5.0);
         field(
             ui,
             text::START_DELAY,

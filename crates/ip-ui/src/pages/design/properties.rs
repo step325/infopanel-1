@@ -103,12 +103,12 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     Panel::right("design common properties")
         .resizable(false)
         .show(ui, |ui| {
-            ui.push_id(id, |ui| common::show(ui, screen, (guid, id), &item));
+            ui.push_id((guid, id), |ui| common::show(ui, screen, (guid, id), &item));
         });
     CentralPanel::default().show(ui, |ui| {
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             // Another item starts with fresh controls.
-            ui.push_id(id, |ui| panels(ui, screen, (guid, id), &mut item));
+            ui.push_id((guid, id), |ui| panels(ui, screen, (guid, id), &mut item));
         });
     });
     if item != before
