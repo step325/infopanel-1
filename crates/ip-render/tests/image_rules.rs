@@ -102,20 +102,22 @@ fn red_square() -> (Studio, DisplayItem) {
 }
 
 #[test]
-fn a_video_is_reported_and_the_rest_is_drawn() {
+fn a_video_that_cannot_be_played_is_reported_and_the_rest_is_drawn() {
     let (mut studio, red) = red_square();
     let mut stream = ImageItem::default();
-    stream.base.name = "door".to_owned();
     stream.image.image_type = ImageType::Rtsp;
     stream.image.rtsp_url = Some("rtsp://door/live".to_owned());
+    // Not among the assets; without ffmpeg it is that which is reported.
     let clip = file_image("intro.MP4");
     let items = [DisplayItem::Image(stream), DisplayItem::Image(clip), red];
     let drawn = studio.loaded(&items);
     assert_eq!(pixel(&drawn, 62, 2), RED);
-    let video = RenderError::NotDrawnYet("video");
-    let errors: Vec<_> = drawn.failures.iter().map(|f| f.error.clone()).collect();
-    assert_eq!(errors, [video.clone(), video]);
-    assert_eq!(drawn.failures[0].name, "door");
+    assert!(drawn.failures.is_empty(), "{:?}", drawn.failures);
+    let errors = studio.renderer.take_image_errors();
+    let sources: Vec<_> = errors.iter().map(|e| e.source.as_str()).collect();
+    assert_eq!(sources.len(), 2, "{errors:?}");
+    assert_eq!(sources[0], "rtsp://door/live");
+    assert!(sources[1].ends_with("intro.MP4"), "{sources:?}");
 }
 
 #[test]

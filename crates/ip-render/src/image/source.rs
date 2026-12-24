@@ -1,6 +1,8 @@
 //! Where the pictures come from besides the disk: the network and the plugins, both
 //! outside this crate, and the rules that tell what a path is.
 
+use ip_video::{VideoLocation, classify};
+
 /// The `User-Agent` the C# sends when it downloads an image.
 pub const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3";
 
@@ -85,22 +87,17 @@ pub(crate) fn is_stream(path: &str) -> bool {
     lower.starts_with("rtsp://") || lower.starts_with("rtsps://")
 }
 
-/// What `LockedImage` hands to the video player: a stream, or a video file.
-pub(crate) fn is_video(path: &str) -> bool {
-    let lower = path.to_ascii_lowercase();
-    if is_stream(&lower) {
-        return true;
-    }
-    // The query of an address does not count; a `?` cannot be in a Windows file name.
-    let stripped = lower.split('?').next().unwrap_or_default();
-    [".mp4", ".mkv", ".webm", ".avi", ".mov", ".m3u", ".m3u8"]
-        .iter()
-        .any(|extension| stripped.ends_with(extension))
+/// What `LockedImage` hands to the video player, a stream or a video file, and where
+/// it is.
+pub(crate) fn video_location(path: &str) -> Option<VideoLocation> {
+    classify(path).or_else(|| is_stream(path).then_some(VideoLocation::Network))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{is_url, is_video};
+    use ip_video::VideoLocation::{File, Network};
+
+    use super::{is_url, video_location};
 
     #[test]
     fn addresses_and_videos_are_told_apart_deduced() {
@@ -108,8 +105,10 @@ mod tests {
         assert!(!is_url("http://"));
         assert!(!is_url("C:\\pictures\\a.png"));
         assert!(!is_url("plugin-image://a/b"));
-        assert!(is_video("RTSP://door/live"));
-        assert!(is_video("http://a/b.M3U8?token=1"));
-        assert!(!is_video("http://a/b.png?name=c.mp4"));
+        assert_eq!(video_location("RTSP://door/live"), Some(Network));
+        assert_eq!(video_location("rtsp://"), Some(Network));
+        assert_eq!(video_location("http://a/b.M3U8?token=1"), Some(Network));
+        assert_eq!(video_location("C:\\pictures\\a.MP4"), Some(File));
+        assert_eq!(video_location("http://a/b.png?name=c.mp4"), None);
     }
 }

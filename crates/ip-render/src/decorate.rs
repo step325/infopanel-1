@@ -1,12 +1,15 @@
-//! What the editor shows over the items. None of it is part of the look of a profile,
-//! and none of it is drawn unless the caller asks.
+//! What one consumer shows over the items: the marks of the editor and the frame rate of
+//! a window. None of it is part of the look of a profile, and none of it is drawn unless
+//! the caller asks.
 
 mod bounds;
 mod marks;
+mod measure;
 
 use ip_model::ItemId;
 
 pub(crate) use marks::Marks;
+pub use measure::ItemBounds;
 
 /// What one frame shows besides the items. The default shows nothing.
 #[derive(Debug, Clone, Copy, Default)]
@@ -17,6 +20,18 @@ pub struct Decorations<'a> {
     pub selection: Option<Selection<'a>>,
     /// The group an item is dragged over.
     pub hover_group: Option<ItemId>,
+    /// The figures of the `FPS` band, which is drawn when the profile has `ShowFps` and
+    /// they are given: the C# gives them to its windows only.
+    pub fps: Option<FpsReading>,
+}
+
+/// What a consumer measured of its own frames (`FpsCounter`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FpsReading {
+    /// Frames of the last second.
+    pub frames_per_second: u32,
+    /// Mean time a frame took, in milliseconds.
+    pub frame_time_ms: u64,
 }
 
 /// The marks of the selected items.

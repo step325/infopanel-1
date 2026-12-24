@@ -98,10 +98,11 @@ namespace InfoPanel
         public bool ShowFps;
     }
 
+    /// <summary>The figures are those of the scene, not measured.</summary>
     public sealed class FpsCounter
     {
-        public int FramesPerSecond => 0;
-        public long FrameTime => 0;
+        public int FramesPerSecond;
+        public long FrameTime;
         public void Update(long milliseconds) { }
     }
 

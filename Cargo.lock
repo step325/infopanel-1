@@ -751,6 +751,7 @@ dependencies = [
  "ip-paths",
  "ip-sensors",
  "ip-svg",
+ "ip-video",
  "skia-safe",
  "thiserror",
  "unicode-bidi",

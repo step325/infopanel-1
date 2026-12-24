@@ -1,0 +1,245 @@
+# scene, item, left, top, right, bottom, rotation: EvaluateBounds, written by tools/oracle/profile
+everything	backdrop	0	0	640	360	0
+everything	InfoPanel	4	2	173.46992	56.822365	0
+everything	right end	557	10	629.5162	31.411182	0
+everything	a long title that has to scroll by	240	14	400	38.46992	0
+everything	cpu temp	10	60	68.60313	96.70489	0
+everything	clock	100	60	179.92468	96.70489	0
+everything	calendar	200	66	306.56625	90.469925	0
+everything	drives	10	98	210	177.52725	0
+everything	picture	230	100	278	136	0
+everything	shown	290	100	338	132	0
+everything	web	370	100	410	130	0
+everything	needle	420	100	440	120	0
+everything	wave	10	190	210	250	0
+everything	load	230	196	430	216	0
+everything	ring	450	180	530	260	90
+everything	star	560	190	620	250	15
+everything	guide h	120	263	520	273	0
+everything	guide v	147	215	297	225	90
+everything	cluster	0	0	0	0	0
+everything	in a group	20	284	126.56105	311.52866	0
+everything	pill	130	280	220	308	0
+everything	inner	0	0	0	0	0
+everything	inner bar	240	286	360	300	0
+everything	no size	600	340	600	340	0
+everything	ghost	20	320	117.6459	365.8811	0
+everything	tinted	500	280	564	328	20
+everything	edge	-20	320	40	380	30
+everything	outside	700	20	740	60	0
+selection-on	backdrop	0	0	640	360	0
+selection-on	InfoPanel	4	2	173.46992	56.822365	0
+selection-on	right end	557	10	629.5162	31.411182	0
+selection-on	a long title that has to scroll by	240	14	400	38.46992	0
+selection-on	cpu temp	10	60	68.60313	96.70489	0
+selection-on	clock	100	60	179.92468	96.70489	0
+selection-on	calendar	200	66	306.56625	90.469925	0
+selection-on	drives	10	98	210	177.52725	0
+selection-on	picture	230	100	278	136	0
+selection-on	shown	290	100	338	132	0
+selection-on	web	370	100	410	130	0
+selection-on	needle	420	100	440	120	0
+selection-on	wave	10	190	210	250	0
+selection-on	load	230	196	430	216	0
+selection-on	ring	450	180	530	260	90
+selection-on	star	560	190	620	250	15
+selection-on	guide h	120	263	520	273	0
+selection-on	guide v	147	215	297	225	90
+selection-on	cluster	0	0	0	0	0
+selection-on	in a group	20	284	126.56105	311.52866	0
+selection-on	pill	130	280	220	308	0
+selection-on	inner	0	0	0	0	0
+selection-on	inner bar	240	286	360	300	0
+selection-on	no size	600	340	600	340	0
+selection-on	ghost	20	320	117.6459	365.8811	0
+selection-on	tinted	500	280	564	328	20
+selection-on	edge	-20	320	40	380	30
+selection-on	outside	700	20	740	60	0
+selection-off	backdrop	0	0	640	360	0
+selection-off	InfoPanel	4	2	173.46992	56.822365	0
+selection-off	right end	557	10	629.5162	31.411182	0
+selection-off	a long title that has to scroll by	240	14	400	38.46992	0
+selection-off	cpu temp	10	60	68.60313	96.70489	0
+selection-off	clock	100	60	179.92468	96.70489	0
+selection-off	calendar	200	66	306.56625	90.469925	0
+selection-off	drives	10	98	210	177.52725	0
+selection-off	picture	230	100	278	136	0
+selection-off	shown	290	100	338	132	0
+selection-off	web	370	100	410	130	0
+selection-off	needle	420	100	440	120	0
+selection-off	wave	10	190	210	250	0
+selection-off	load	230	196	430	216	0
+selection-off	ring	450	180	530	260	90
+selection-off	star	560	190	620	250	15
+selection-off	guide h	120	263	520	273	0
+selection-off	guide v	147	215	297	225	90
+selection-off	cluster	0	0	0	0	0
+selection-off	in a group	20	284	126.56105	311.52866	0
+selection-off	pill	130	280	220	308	0
+selection-off	inner	0	0	0	0	0
+selection-off	inner bar	240	286	360	300	0
+selection-off	no size	600	340	600	340	0
+selection-off	ghost	20	320	117.6459	365.8811	0
+selection-off	tinted	500	280	564	328	20
+selection-off	edge	-20	320	40	380	30
+selection-off	outside	700	20	740	60	0
+hover-inner	backdrop	0	0	640	360	0
+hover-inner	InfoPanel	4	2	134.39844	46.197266	0
+hover-inner	right end	575	10	629.52344	26.098633	0
+hover-inner	a long title that has to scroll by	240	14	400	32.398438	0
+hover-inner	cpu temp	10	60	54.0625	87.59766	0
+hover-inner	clock	100	60	160.09375	87.59766	0
+hover-inner	calendar	200	66	280.125	84.39844	0
+hover-inner	drives	10	98	210	157.79492	0
+hover-inner	picture	230	100	278	136	0
+hover-inner	shown	290	100	338	132	0
+hover-inner	web	370	100	410	130	0
+hover-inner	needle	420	100	440	120	0
+hover-inner	wave	10	190	210	250	0
+hover-inner	load	230	196	430	216	0
+hover-inner	ring	450	180	530	260	90
+hover-inner	star	560	190	620	250	15
+hover-inner	guide h	120	263	520	273	0
+hover-inner	guide v	147	215	297	225	90
+hover-inner	cluster	0	0	0	0	0
+hover-inner	in a group	20	284	100.12109	304.69824	0
+hover-inner	pill	130	280	220	308	0
+hover-inner	inner	0	0	0	0	0
+hover-inner	inner bar	240	286	360	300	0
+hover-inner	no size	600	340	600	340	0
+hover-inner	ghost	20	320	93.41797	354.49707	0
+hover-inner	tinted	500	280	564	328	20
+hover-inner	edge	-20	320	40	380	30
+hover-inner	outside	700	20	740	60	0
+shapes	s0	10	10	91	85	0
+shapes	s1	115	10	196	85	0
+shapes	s2	220	10	301	85	0
+shapes	s3	325	10	406	85	0
+shapes	s4	430	10	511	85	0
+shapes	s5	535	10	616	85	0
+shapes	s6	10	105	91	180	0
+shapes	s7	115	105	196	180	0
+shapes	s8	220	105	301	180	0
+shapes	s9	325	105	406	180	0
+shapes	s10	430	105	511	180	0
+shapes	s11	535	105	616	180	0
+shapes	g0-0	10	200	103	245	0
+shapes	g0-1	115	200	208	245	0
+shapes	g0-2	220	200	313	245	0
+shapes	g0-3	325	200	418	245	0
+shapes	g0-4	430	200	523	245	0
+shapes	g0-5	535	200	628	245	0
+shapes	g1-0	10	255	103	300	0
+shapes	g1-1	115	255	208	300	0
+shapes	g1-2	220	255	313	300	0
+shapes	g1-3	325	255	418	300	0
+shapes	g1-4	430	255	523	300	0
+shapes	g1-5	535	255	628	300	0
+shapes	g2-0	10	310	103	355	0
+shapes	g2-1	115	310	208	355	0
+shapes	g2-2	220	310	313	355	0
+shapes	g2-3	325	310	418	355	0
+shapes	g2-4	430	310	523	355	0
+shapes	g2-5	535	310	628	355	0
+shapes	translucent	10	370	70	410	0
+shapes	no fill	80	370	140	410	0
+shapes	bad fill	150	370	210	410	0
+shapes	bad gradient	220	370	280	410	0
+shapes	turned	300	370	361	401	45
+shapes	no corner	370	370	430	410	0
+shapes	hairline	440	370	500	410	0
+shapes	odd plus	510	370	551	427	-30
+shapes	forward	10	430	100	490	0
+shapes	backward	120	430	210	490	0
+shapes	slow radial	230	430	320	490	0
+shapes	animated frame	340	430	430	490	0
+shapes	slanted	479.5	455	600.5	465	33
+shapes	no color	479.5	455	600.5	465	-33
+shapes-later	s0	10	10	91	85	0
+shapes-later	s1	115	10	196	85	0
+shapes-later	s2	220	10	301	85	0
+shapes-later	s3	325	10	406	85	0
+shapes-later	s4	430	10	511	85	0
+shapes-later	s5	535	10	616	85	0
+shapes-later	s6	10	105	91	180	0
+shapes-later	s7	115	105	196	180	0
+shapes-later	s8	220	105	301	180	0
+shapes-later	s9	325	105	406	180	0
+shapes-later	s10	430	105	511	180	0
+shapes-later	s11	535	105	616	180	0
+shapes-later	g0-0	10	200	103	245	0
+shapes-later	g0-1	115	200	208	245	0
+shapes-later	g0-2	220	200	313	245	0
+shapes-later	g0-3	325	200	418	245	0
+shapes-later	g0-4	430	200	523	245	0
+shapes-later	g0-5	535	200	628	245	0
+shapes-later	g1-0	10	255	103	300	0
+shapes-later	g1-1	115	255	208	300	0
+shapes-later	g1-2	220	255	313	300	0
+shapes-later	g1-3	325	255	418	300	0
+shapes-later	g1-4	430	255	523	300	0
+shapes-later	g1-5	535	255	628	300	0
+shapes-later	g2-0	10	310	103	355	0
+shapes-later	g2-1	115	310	208	355	0
+shapes-later	g2-2	220	310	313	355	0
+shapes-later	g2-3	325	310	418	355	0
+shapes-later	g2-4	430	310	523	355	0
+shapes-later	g2-5	535	310	628	355	0
+shapes-later	translucent	10	370	70	410	0
+shapes-later	no fill	80	370	140	410	0
+shapes-later	bad fill	150	370	210	410	0
+shapes-later	bad gradient	220	370	280	410	0
+shapes-later	turned	300	370	361	401	45
+shapes-later	no corner	370	370	430	410	0
+shapes-later	hairline	440	370	500	410	0
+shapes-later	odd plus	510	370	551	427	-30
+shapes-later	forward	10	430	100	490	0
+shapes-later	backward	120	430	210	490	0
+shapes-later	slow radial	230	430	320	490	0
+shapes-later	animated frame	340	430	430	490	0
+shapes-later	slanted	479.5	455	600.5	465	33
+shapes-later	no color	479.5	455	600.5	465	-33
+shapes-half	s0	10	10	91	85	0
+shapes-half	s1	115	10	196	85	0
+shapes-half	s2	220	10	301	85	0
+shapes-half	s3	325	10	406	85	0
+shapes-half	s4	430	10	511	85	0
+shapes-half	s5	535	10	616	85	0
+shapes-half	s6	10	105	91	180	0
+shapes-half	s7	115	105	196	180	0
+shapes-half	s8	220	105	301	180	0
+shapes-half	s9	325	105	406	180	0
+shapes-half	s10	430	105	511	180	0
+shapes-half	s11	535	105	616	180	0
+shapes-half	g0-0	10	200	103	245	0
+shapes-half	g0-1	115	200	208	245	0
+shapes-half	g0-2	220	200	313	245	0
+shapes-half	g0-3	325	200	418	245	0
+shapes-half	g0-4	430	200	523	245	0
+shapes-half	g0-5	535	200	628	245	0
+shapes-half	g1-0	10	255	103	300	0
+shapes-half	g1-1	115	255	208	300	0
+shapes-half	g1-2	220	255	313	300	0
+shapes-half	g1-3	325	255	418	300	0
+shapes-half	g1-4	430	255	523	300	0
+shapes-half	g1-5	535	255	628	300	0
+shapes-half	g2-0	10	310	103	355	0
+shapes-half	g2-1	115	310	208	355	0
+shapes-half	g2-2	220	310	313	355	0
+shapes-half	g2-3	325	310	418	355	0
+shapes-half	g2-4	430	310	523	355	0
+shapes-half	g2-5	535	310	628	355	0
+shapes-half	translucent	10	370	70	410	0
+shapes-half	no fill	80	370	140	410	0
+shapes-half	bad fill	150	370	210	410	0
+shapes-half	bad gradient	220	370	280	410	0
+shapes-half	turned	300	370	361	401	45
+shapes-half	no corner	370	370	430	410	0
+shapes-half	hairline	440	370	500	410	0
+shapes-half	odd plus	510	370	551	427	-30
+shapes-half	forward	10	430	100	490	0
+shapes-half	backward	120	430	210	490	0
+shapes-half	slow radial	230	430	320	490	0
+shapes-half	animated frame	340	430	430	490	0
+shapes-half	slanted	479.5	455	600.5	465	33
+shapes-half	no color	479.5	455	600.5	465	-33

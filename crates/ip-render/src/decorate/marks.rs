@@ -119,6 +119,16 @@ impl Painter<'_, '_> {
         if let Some(selection) = shown {
             self.selection(profile, selection);
         }
+        self.hovered(profile, items);
+        let fps = self.decorations.fps.filter(|_| profile.show_fps);
+        if let Some(Err(error)) = fps.map(|fps| self.fps_band(profile, fps)) {
+            let name = "FPS".to_owned();
+            self.failures.push(ItemFailure { name, error });
+        }
+    }
+
+    /// The rectangle around what the group an item is dragged over holds.
+    fn hovered(&mut self, profile: &Profile, items: &[DisplayItem]) {
         let hovered = self.decorations.hover_group;
         let Some(DisplayItem::Group(group)) = hovered.and_then(|id| find(items, id)) else {
             return;

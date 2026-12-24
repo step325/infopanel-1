@@ -2,26 +2,32 @@
 
 use ip_model::{ImageProperties, ImageType};
 use ip_paths::{is_plain_name, is_remote_or_device};
+use ip_video::VideoLocation;
 use skia_safe::Image;
 
 use super::asset::Asset;
 use super::draw::{self, Placement};
 use super::plugin;
 use super::source::{
-    NOT_LOCAL, NOT_PLAIN, NOT_STREAM, NOT_WEB, Origin, is_stream, is_url, is_video,
+    NOT_LOCAL, NOT_PLAIN, NOT_STREAM, NOT_WEB, Origin, is_stream, is_url, video_location,
 };
 use super::store::{Drawing, Wanted};
+use super::video::{NOT_PLAYED, Shot, bar::Bar};
 use crate::RenderError;
 use crate::scene::Painter;
 
 /// A picture ready to be drawn.
 pub(crate) enum Found {
     /// In the cache, under this key.
-    Stored { key: String, size: (i32, i32) },
+    Stored {
+        key: String,
+        size: (i32, i32),
+    },
     Plugin {
         size: (i32, i32),
         picture: Option<Image>,
     },
+    Video(Shot),
 }
 
 impl Found {
@@ -29,6 +35,15 @@ impl Found {
     pub(crate) fn size(&self) -> (i32, i32) {
         match self {
             Self::Stored { size, .. } | Self::Plugin { size, .. } => *size,
+            Self::Video(shot) => shot.size,
+        }
+    }
+
+    /// What the control bar says, for a video.
+    pub(crate) fn bar(&self) -> Option<Bar> {
+        match self {
+            Self::Video(shot) => Some(shot.bar),
+            _ => None,
         }
     }
 }
@@ -96,8 +111,8 @@ impl Painter<'_, '_> {
                 self.images.store.refuse(source, reason);
                 Ok(None)
             }
-            Origin::Path(key) | Origin::Asset(key) if is_video(&key) => {
-                Err(RenderError::NotDrawnYet("video"))
+            Origin::Path(key) | Origin::Asset(key) if video_location(&key).is_some() => {
+                Ok(self.video(&key, wanted.volume))
             }
             Origin::Path(key) | Origin::Asset(key) => {
                 let wanted = Wanted {
@@ -119,8 +134,25 @@ impl Painter<'_, '_> {
         }
     }
 
-    /// `DrawImage` of a cached or plugin picture. `false` while there is nothing of it
-    /// to draw yet, as for an SVG whose first drawing is on its way.
+    /// The video at `key`, a local file; `None` while it is opened or when it cannot
+    /// be played.
+    fn video(&mut self, key: &str, volume: i32) -> Option<Found> {
+        let now = self.context.charts.now;
+        let shot = match video_location(key) {
+            Some(VideoLocation::File) => self.images.videos.shot(key, volume, now),
+            _ => Err(NOT_PLAYED),
+        };
+        match shot {
+            Ok(shot) => shot.map(Found::Video),
+            Err(reason) => {
+                self.images.store.refuse(key.to_owned(), reason);
+                None
+            }
+        }
+    }
+
+    /// `DrawImage` of a cached, plugin or video picture. `false` while there is nothing
+    /// of it to draw yet, as for an SVG whose first drawing is on its way.
     pub(crate) fn put(
         &mut self,
         found: Found,
@@ -138,6 +170,12 @@ impl Painter<'_, '_> {
                     let picture = plugin::resized(picture, size)?;
                     draw::picture(self.canvas, &picture, place);
                 }
+            }
+            Found::Video(shot) => {
+                let Some(picture) = shot.picture else {
+                    return Ok(false);
+                };
+                draw::picture(self.canvas, &picture, place);
             }
             Found::Stored { key, .. } => match self.images.store.asset(&key) {
                 Some(Asset::Raster(animation)) => {

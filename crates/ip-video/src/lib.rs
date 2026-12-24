@@ -18,8 +18,6 @@
 //!   one on Windows hands the server the credentials of the user; a share mapped to a
 //!   drive letter is. Nor is a path that ends in the name of a device (`COM3.mp4`). The
 //!   original opens them.
-//! - **No video bar.** The progress line and the times that the original draws over a
-//!   video (`Drawing/PanelDraw.cs`) are deferred.
 //! - **No HDR.** PQ and HLG videos are not tone mapped (the original applies Hable):
 //!   they look washed out.
 //! - Software decoding only.

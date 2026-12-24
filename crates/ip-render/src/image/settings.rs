@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use ip_svg::Reader;
 use skia_safe::{FontMgr, FontStyle};
@@ -39,25 +39,45 @@ impl Renderer {
         self.images.plugins = Some(source);
     }
 
-    /// Blocks until the images asked for by the frames drawn so far have arrived, for a
-    /// still picture: the next frame shows them. `false` when the time runs out.
+    /// The folders where `ffmpeg` and `ffprobe` are looked for to play videos, in
+    /// place of the one of the program and those of `PATH`.
+    pub fn set_ffmpeg_folders(&mut self, folders: Vec<PathBuf>) {
+        self.images.videos.folders = Some(folders);
+    }
+
+    /// Stops the videos and forgets the pictures not asked for during the last 10
+    /// seconds, as every frame does: for when no frame is drawn, or a video that nobody
+    /// looks at would go on. `now` is the time of [`crate::ChartClock::now`].
+    pub fn drop_unused(&mut self, now: Duration) {
+        self.images.sweep(now);
+    }
+
+    /// Blocks until the images asked for by the frames drawn so far have arrived, and
+    /// the videos have their first frame, for a still picture: the next frame shows
+    /// them. `false` when the time runs out.
     pub fn wait_for_images(&mut self, timeout: Duration) -> bool {
-        self.images.store.loader.wait(timeout)
+        let started = Instant::now();
+        let loaded = self.images.store.loader.wait(timeout);
+        let left = timeout.saturating_sub(started.elapsed());
+        self.images.videos.wait(left) && loaded
     }
 
     /// Whether the frames drawn so far have asked for something not shown yet.
     pub(crate) fn images_pending(&self) -> bool {
-        self.images.store.loader.pending()
+        self.images.store.loader.pending() || self.images.videos.pending()
     }
 
     /// Forgets a file or address that has changed, so that it is loaded again. `source`
     /// is the full path or the address.
     pub fn invalidate_image(&mut self, source: &str) {
         self.images.store.invalidate(source);
+        self.images.videos.forget(source);
     }
 
-    /// The loads that have failed since the last call, for the log.
+    /// The loads that have failed since the last call, videos included, for the log.
     pub fn take_image_errors(&mut self) -> Vec<ImageLoadError> {
-        self.images.store.take_errors()
+        let mut errors = self.images.store.take_errors();
+        errors.extend(self.images.videos.take_errors());
+        errors
     }
 }

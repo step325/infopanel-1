@@ -8,6 +8,7 @@ use super::found::Found;
 use super::placeholder::placeholder;
 use super::source::{Origin, is_url};
 use super::store::Wanted;
+use super::video::bar;
 use crate::RenderError;
 use crate::color::color;
 use crate::placement::position;
@@ -71,6 +72,7 @@ impl Painter<'_, '_> {
             persistent: false,
             refresh_interval: image.refresh_interval,
             from_assets: false,
+            volume: image.volume,
         };
         let found = self.find(origin, wanted)?;
         let natural = found.as_ref().map_or((0, 0), Found::size);
@@ -92,6 +94,7 @@ impl Painter<'_, '_> {
             draw::picture(self.canvas, &card, &place);
             return Ok(());
         };
+        let video = found.bar();
         if !self.put(found, &place, image.cache)? {
             let card = placeholder(place.width, place.height)?;
             draw::picture(self.canvas, &card, &place);
@@ -100,6 +103,11 @@ impl Painter<'_, '_> {
         // Over a failed load too.
         if image.layer {
             draw::layer(self.canvas, color(&image.layer_color)?, &place);
+        }
+        // `ShowPanel`, never in a preview.
+        if let Some(video) = video.filter(|_| image.show_panel && !self.context.charts.preview) {
+            let millis = self.context.utc_millis;
+            bar::draw(self.canvas, &self.fonts.mgr, &place, &video, millis)?;
         }
         Ok(())
     }

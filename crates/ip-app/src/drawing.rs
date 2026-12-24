@@ -28,6 +28,7 @@ pub(crate) const DECORATIONS: Decorations<'static> = Decorations {
     guides: true,
     selection: None,
     hover_group: None,
+    fps: None,
 };
 
 /// A renderer with the assets, the SVG helper beside the program and the network.
@@ -123,6 +124,8 @@ impl Painting {
                     renderer = fresh();
                 }
             }
+            // A video nobody draws any more is stopped, with no frame to do it.
+            renderer.drop_unused(started.elapsed());
             said.images(&self.log, renderer.take_image_errors());
             if !self.frames.wait_due(started.elapsed(), IDLE) {
                 break;

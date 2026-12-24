@@ -39,9 +39,11 @@ mod settings;
 mod source;
 mod store;
 mod vector;
+mod video;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::Duration;
 
 use ip_eval::GaugeState;
 use ip_model::ItemId;
@@ -56,6 +58,7 @@ pub use store::ImageLoadError;
 #[derive(Default)]
 pub(crate) struct ImageState {
     pub(crate) store: store::ImageStore,
+    pub(crate) videos: video::Videos,
     assets: Option<PathBuf>,
     plugins: Option<Box<dyn PluginImageSource>>,
     /// Where the needle of each gauge is. An item costs a few bytes, and an item keeps
@@ -66,6 +69,18 @@ pub(crate) struct ImageState {
 }
 
 impl ImageState {
+    /// Takes what has arrived since the last frame.
+    pub(crate) fn receive(&mut self, now: Duration) {
+        self.store.receive(now);
+        self.videos.receive();
+    }
+
+    /// Drops what has not been asked for, pictures and videos.
+    pub(crate) fn sweep(&mut self, now: Duration) {
+        self.store.sweep(now);
+        self.videos.sweep(now);
+    }
+
     /// The folder of the assets of a profile.
     pub(crate) fn folder(&self, profile: &str) -> Option<PathBuf> {
         Some(self.assets.as_ref()?.join(profile))
