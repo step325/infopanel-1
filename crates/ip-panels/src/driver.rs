@@ -1,8 +1,8 @@
 //! What every panel family offers to the lifecycle.
 
-use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
 use std::sync::Arc;
 
+use ip_frame::{AlphaType, Frame, PixelFormat, Rotation};
 use ip_transport::DeviceInfo;
 
 use crate::{Cadence, ExitBudget, LifecyclePolicy, PanelError, PanelSettings, RunContext};
@@ -10,8 +10,9 @@ use crate::{Cadence, ExitBudget, LifecyclePolicy, PanelError, PanelSettings, Run
 /// The slow part of a frame, which the drawing side may do ahead, so that it
 /// runs beside the transfer and not inside it (the render task of the C#).
 pub trait FramePreparer: Send + Sync {
-    /// Prepares `frame`; a send of the same frame then only transfers it. A
-    /// failure is kept and reported by that send.
+    /// Prepares `frame`; a send of the same frame then only transfers it. That
+    /// send reports a failure: a picture that does not fit is kept as such, and
+    /// anything that may pass is tried again.
     fn prepare(&self, frame: &Frame);
 }
 

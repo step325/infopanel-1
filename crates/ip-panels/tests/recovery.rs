@@ -7,7 +7,7 @@ mod fakes;
 
 use std::collections::VecDeque;
 
-use fakes::{Journal, Plan, Step, picture, run, run_with, unplugged};
+use fakes::{Journal, Plan, Step, picture, run, unplugged};
 use ip_panels::{LifecyclePolicy, PanelError};
 
 fn show(value: u8) -> Step {
@@ -39,9 +39,10 @@ fn a_panel_restarted_by_a_supervisor_is_never_waited_for_longer() {
     let journal = Journal::default();
     let plan = Plan {
         openings: VecDeque::from(vec![Err(PanelError::NotFound); 5]),
+        policy: LifecyclePolicy::supervised(),
         ..Plan::default()
     };
-    let lines = run_with(&journal, plan, vec![], &LifecyclePolicy::supervised());
+    let lines = run(&journal, plan, vec![]);
     let expected = ["300", "1600", "2900", "4200", "5500", "6800"];
     assert_eq!(times(&lines, "open"), expected);
 }

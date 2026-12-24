@@ -1,10 +1,10 @@
 //! The driver of one saved serial panel: port, settings and opening.
 
 use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use ip_frame::{AlphaType, PixelFormat};
-use ip_transport::{DeviceInfo, SerialSettings, Timeout};
+use ip_transport::{DeviceInfo, SerialSettings, Timeout, TransportError};
 
 use super::rev_a::RevisionA;
 use super::rev_ce::BlockScreen;
@@ -29,13 +29,15 @@ pub struct TuringSerialDriver {
     saved_port: String,
     links: SerialLinks,
     variant: SerialVariant,
-    /// Left by a session cut in the middle of a message.
+    /// Left by a session cut in the middle of a message; that of the links.
     owed: Arc<AtomicUsize>,
 }
 
 impl TuringSerialDriver {
     /// `saved_id` and `saved_port` are the `DeviceId` and `DeviceLocation` of
-    /// the settings. The Windows behaviour is followed.
+    /// the settings. The Windows behaviour is followed. What the panel is owed
+    /// of a message cut short is in `links.debts`, so that a driver made after
+    /// a stop still makes it up.
     #[must_use]
     pub fn new(
         model: TuringSerialModel,
@@ -43,13 +45,14 @@ impl TuringSerialDriver {
         saved_port: &str,
         links: SerialLinks,
     ) -> Self {
+        let owed = links.debts.of(model, saved_id, saved_port);
         Self {
             model,
             saved_id: saved_id.to_owned(),
             saved_port: saved_port.to_owned(),
             links,
             variant: SerialVariant::WINDOWS,
-            owed: Arc::default(),
+            owed,
         }
     }
 
@@ -87,7 +90,21 @@ impl TuringSerialDriver {
         })
     }
 
+    /// The port of the saved panel, ready. A panel that is not there has been
+    /// unplugged or switched off: it starts over and is owed nothing. One plugged
+    /// in again between two openings cannot be told apart.
     fn port(&mut self, context: RunContext<'_>) -> Result<Port, PanelError> {
+        let port = self.open_port(context);
+        let gone = PanelError::Transport(TransportError::Disconnected);
+        if let Err(error) = &port
+            && (*error == PanelError::NotFound || *error == gone)
+        {
+            self.owed.store(0, Ordering::Relaxed);
+        }
+        port
+    }
+
+    fn open_port(&mut self, context: RunContext<'_>) -> Result<Port, PanelError> {
         let settings = self.settings();
         let (saved_id, saved_port) = (&self.saved_id, &self.saved_port);
         let device = self

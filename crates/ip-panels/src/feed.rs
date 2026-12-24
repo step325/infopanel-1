@@ -71,7 +71,8 @@ pub enum PanelEvent<'a> {
         /// Mean time of a send; for the serial panels, of a whole turn.
         frame_time: Duration,
     },
-    /// A picture too large for the panel was not sent; the panel stays open.
+    /// A picture was not sent, too large for the panel or not encoded; the panel
+    /// stays open. Said once while the encoder keeps failing.
     Dropped(&'a PanelError),
     /// The panel failed; it will be opened again.
     Failed(&'a PanelError),

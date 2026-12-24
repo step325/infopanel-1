@@ -13,8 +13,7 @@ use fakes::{Journal, ScriptFeed, Step};
 use ip_frame::{AlphaType, Frame, FrameError, PixelFormat, Rotation};
 use ip_panels::turing_serial::TuringSerialModel;
 use ip_panels::{
-    LifecyclePolicy, PanelDriver, PanelError, PanelJob, PanelSettings, RepeatPolicy, RunContext,
-    run_panel,
+    PanelDriver, PanelError, PanelJob, PanelSettings, RepeatPolicy, RunContext, run_panel,
 };
 use ip_transport::Clock;
 use serial_bench::{Bench, TIMED_OUT, black, greeting, writes};
@@ -122,7 +121,7 @@ fn after_a_failed_write_the_panel_is_opened_again_and_fed_whole() {
         feed: &mut feed,
         observer: &mut observer,
     };
-    run_panel(job, &LifecyclePolicy::default(), bench.context());
+    run_panel(job, bench.context());
     assert!(journal.lines().iter().any(|line| line.contains("failed")));
     let sent = writes(&bench.port);
     let commands: Vec<u8> = sent.iter().filter(|w| w.len() == 6).map(|w| w[5]).collect();

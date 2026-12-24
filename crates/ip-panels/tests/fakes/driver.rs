@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 use ip_panels::{
-    Cadence, ExitBudget, PanelDescription, PanelDriver, PanelError, PanelSession, PanelSettings,
-    RepeatPolicy, RunContext,
+    Cadence, ExitBudget, LifecyclePolicy, PanelDescription, PanelDriver, PanelError, PanelSession,
+    PanelSettings, RepeatPolicy, RunContext,
 };
 use ip_transport::{DeviceInfo, FakeClock, TransportError};
 
@@ -17,6 +17,8 @@ use super::Journal;
 #[derive(Clone)]
 pub struct Plan {
     pub repeat: RepeatPolicy,
+    /// What the driver says about opening it again.
+    pub policy: LifecyclePolicy,
     /// Outcomes of the openings, in order; then they succeed.
     pub openings: VecDeque<Result<(), PanelError>>,
     /// Outcomes of the sends, in order; then they succeed.
@@ -31,6 +33,7 @@ impl Default for Plan {
     fn default() -> Self {
         Self {
             repeat: RepeatPolicy::Resend,
+            policy: LifecyclePolicy::default(),
             openings: VecDeque::new(),
             sends: VecDeque::new(),
             send_takes: Duration::ZERO,
@@ -45,6 +48,7 @@ pub fn unplugged() -> PanelError {
 
 pub struct FakeDriver {
     journal: Journal,
+    policy: LifecyclePolicy,
     openings: VecDeque<Result<(), PanelError>>,
     session: FakeSession,
 }
@@ -88,6 +92,7 @@ impl FakeDriver {
         };
         Self {
             journal,
+            policy: plan.policy,
             openings: plan.openings,
             session,
         }
@@ -97,6 +102,10 @@ impl FakeDriver {
 impl PanelDriver for FakeDriver {
     fn recognizes(&self, _info: &DeviceInfo) -> bool {
         true
+    }
+
+    fn lifecycle_policy(&self) -> LifecyclePolicy {
+        self.policy.clone()
     }
 
     fn open(

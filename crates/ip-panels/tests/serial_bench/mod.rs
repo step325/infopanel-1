@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
-use ip_panels::turing_serial::{SerialLinks, TuringSerialDriver, TuringSerialModel};
+use ip_panels::turing_serial::{SerialDebts, SerialLinks, TuringSerialDriver, TuringSerialModel};
 use ip_panels::{PanelDriver, PanelError, PanelSession, PanelSettings, RunContext};
 use ip_transport::{
     DeviceInfo, FakeClock, FakeDevice, FakeEnumerator, FakeOpener, StopSignal, TransportError,
@@ -39,6 +39,7 @@ pub struct Bench {
     pub port: FakeDevice,
     pub opener: FakeOpener,
     pub enumerator: FakeEnumerator,
+    pub debts: SerialDebts,
 }
 
 impl Bench {
@@ -57,6 +58,7 @@ impl Bench {
             port,
             opener,
             enumerator,
+            debts: SerialDebts::default(),
         }
     }
 
@@ -64,6 +66,7 @@ impl Bench {
         SerialLinks {
             enumerator: Box::new(self.enumerator.clone()),
             opener: Box::new(self.opener.clone()),
+            debts: self.debts.clone(),
         }
     }
 
@@ -121,6 +124,13 @@ impl Bench {
     ) -> Result<Box<dyn PanelSession>, PanelError> {
         driver.open(PanelSettings::default(), self.context())
     }
+}
+
+/// The zeros at the start of the writes, and the first write that is not.
+pub fn filler(writes: &[Vec<u8>]) -> (usize, &[u8]) {
+    let zeros = writes.iter().take_while(|w| w.iter().all(|&b| b == 0));
+    let (count, length) = zeros.fold((0, 0), |(n, sum), w| (n + 1, sum + w.len()));
+    (length, &writes[count])
 }
 
 /// What a panel of each model answers to the greeting.

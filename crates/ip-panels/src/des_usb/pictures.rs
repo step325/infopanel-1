@@ -24,7 +24,7 @@ struct Cache {
     /// Saved quality of the panel.
     quality: u8,
     /// The last outcomes: an unchanged frame is not encoded again, above all
-    /// when it does not fit.
+    /// when it does not fit. A failure of the encoder is not kept: it may pass.
     done: VecDeque<(Key, Outcome)>,
 }
 
@@ -85,6 +85,9 @@ impl Pictures {
         // Encoded without the lock: the transfer of one picture must not wait
         // for the encoding of the next.
         let outcome: Outcome = self.encode(frame, key.1).map(Arc::new);
+        if matches!(outcome, Err(JpegError::Encoder(_))) {
+            return outcome;
+        }
         let mut cache = self.cache();
         cache.done.push_back((key, outcome.clone()));
         if cache.done.len() > KEPT {
@@ -96,7 +99,7 @@ impl Pictures {
 
 impl FramePreparer for Pictures {
     fn prepare(&self, frame: &Frame) {
-        // Kept, and reported by the send of the frame.
+        // The send of the frame reports a failure, kept or met again.
         let _ = self.of(frame);
     }
 }

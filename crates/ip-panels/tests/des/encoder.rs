@@ -32,6 +32,8 @@ pub struct FakeEncoder {
     takes: Mutex<Option<(FakeClock, Duration)>>,
     /// What goes wrong with the next encoding.
     fault: Mutex<Option<Fault>>,
+    /// Whether every encoding fails.
+    broken: Mutex<bool>,
 }
 
 impl FakeEncoder {
@@ -45,6 +47,10 @@ impl FakeEncoder {
 
     pub fn fail_next(&self, fault: Fault) {
         *self.fault.lock().unwrap() = Some(fault);
+    }
+
+    pub fn break_for_good(&self) {
+        *self.broken.lock().unwrap() = true;
     }
 
     pub fn calls(&self) -> Vec<Call> {
@@ -66,6 +72,9 @@ impl JpegEncoder for FakeEncoder {
             clock.advance(takes);
         }
         let fault = self.fault.lock().unwrap().take();
+        if *self.broken.lock().unwrap() {
+            return Err(JpegError::Encoder("broken".to_owned()));
+        }
         match fault {
             Some(Fault::Error) => return Err(JpegError::Encoder("broken".to_owned())),
             Some(Fault::Panic) => panic!("broken encoder"),

@@ -16,7 +16,7 @@ pub enum Revision {
 }
 
 /// A serial Turing panel.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TuringSerialModel {
     /// 3.5", 320x480. The XuanFang 3.5" has the same identifiers and, as in the
     /// C#, is taken for this one.

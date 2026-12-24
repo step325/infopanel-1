@@ -8,7 +8,7 @@ use ip_frame::{Frame, JpegError};
 
 use super::PanelJob;
 use super::backoff::Backoff;
-use super::shown::Shown;
+use super::shown::{Fate, Shown};
 use crate::{
     FpsCounter, FramePlan, PanelError, PanelEvent, PanelFeed, PanelObserver, PanelSession,
     RepeatPolicy, RunContext,
@@ -35,14 +35,11 @@ pub(super) fn stream(
         let plan = session.frame_plan(settings.rotation);
         if let Some(frame) = draw(job.feed, &plan)?
             && shown.is_due(session, &frame)
+            && let Some(took) = offer(job.observer, session, &mut shown, &frame, context)?
         {
-            let took = offer(job.observer, session, &frame, context)?;
-            shown.offered(&frame, took.is_none());
-            if let Some(took) = took {
-                backoff.reset();
-                if !by_turns {
-                    report(job.observer, &mut counter, context.clock.now(), took);
-                }
+            backoff.reset();
+            if !by_turns {
+                report(job.observer, &mut counter, context.clock.now(), took);
             }
         }
         if by_turns {
@@ -78,11 +75,12 @@ fn report(
 }
 
 /// Prepares and transfers a frame; returns the time of the transfer alone, which
-/// is what the C# measures. None if the picture was given up: one that does not
-/// fit its limit or cannot be encoded, for which a restart would do nothing.
+/// is what the C# measures. None if the picture was not sent because it does not
+/// fit its limit or was not encoded, for which a restart would do nothing.
 fn offer(
     observer: &mut dyn PanelObserver,
     session: &mut dyn PanelSession,
+    shown: &mut Shown,
     frame: &Frame,
     context: RunContext<'_>,
 ) -> Result<Option<Duration>, PanelError> {
@@ -91,14 +89,19 @@ fn offer(
         session.send(frame, context)?;
         Ok(context.clock.now().saturating_sub(leaving))
     });
-    match sent {
-        Ok(took) => Ok(Some(took)),
-        Err(error @ PanelError::Jpeg(JpegError::TooLarge { .. } | JpegError::Encoder(_))) => {
-            observer.event(PanelEvent::Dropped(&error));
-            Ok(None)
+    let (fate, error) = match sent {
+        Ok(took) => {
+            shown.offered(frame, Fate::Sent);
+            return Ok(Some(took));
         }
-        Err(error) => Err(error),
+        Err(error @ PanelError::Jpeg(JpegError::TooLarge { .. })) => (Fate::Unfit, error),
+        Err(error @ PanelError::Jpeg(JpegError::Encoder(_))) => (Fate::Unencoded, error),
+        Err(error) => return Err(error),
+    };
+    if shown.offered(frame, fate) {
+        observer.event(PanelEvent::Dropped(&error));
     }
+    Ok(None)
 }
 
 /// Asks for the picture. A renderer that panics is a renderer that failed: the

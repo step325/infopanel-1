@@ -63,23 +63,28 @@ fn the_port_beside_an_awake_panel_is_left_alone() {
     }
 }
 
+// The 2.1" too, as `GetPortsToWake` does for any model. The 1a86:5722 port is
+// left alone: it is also a 3.5", which may be in use.
 #[test]
 fn an_opening_that_finds_no_port_wakes_the_sleeping_ones_first() {
-    let bench = Bench::new(C);
-    bench.opener.set_device("COM5", bench.port.clone());
-    bench.greet(greeting(C));
-    let sleeping = vec![asleep("COM5")];
-    let awake = vec![listed("COM3", SAVED_ID, C)];
-    let mut links: SerialLinks = bench.links();
-    links.enumerator = Box::new(Appearing([sleeping.clone(), sleeping, awake].into()));
-    let mut driver = TuringSerialDriver::new(C, SAVED_ID, "COM3", links);
-    driver
-        .open(PanelSettings::default(), bench.context())
-        .unwrap();
-    let openings = bench.opener.openings();
-    let paths: Vec<&str> = openings.iter().map(|o| o.path.as_str()).collect();
-    assert_eq!(paths, ["COM5", "COM3"]);
-    assert_eq!(bench.clock.now(), Duration::from_secs(1));
+    for model in [C, TuringSerialModel::Rev2Inch] {
+        let bench = Bench::new(model);
+        bench.opener.set_device("COM5", bench.port.clone());
+        bench.greet(greeting(model));
+        let small = listed("COM1", "other", TuringSerialModel::Turing35);
+        let sleeping = vec![asleep("COM5"), small];
+        let awake = vec![listed("COM3", SAVED_ID, model)];
+        let mut links: SerialLinks = bench.links();
+        links.enumerator = Box::new(Appearing([sleeping.clone(), sleeping, awake].into()));
+        let mut driver = TuringSerialDriver::new(model, SAVED_ID, "COM3", links);
+        driver
+            .open(PanelSettings::default(), bench.context())
+            .unwrap();
+        let openings = bench.opener.openings();
+        let paths: Vec<&str> = openings.iter().map(|o| o.path.as_str()).collect();
+        assert_eq!(paths, ["COM5", "COM3"], "{model:?}");
+        assert_eq!(bench.clock.now(), Duration::from_secs(1));
+    }
 }
 
 #[test]

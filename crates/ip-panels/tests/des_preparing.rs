@@ -14,8 +14,8 @@ use std::time::Duration;
 use des::{Bench, Fault, answer, level, red};
 use ip_frame::Frame;
 use ip_panels::{
-    FramePlan, LifecyclePolicy, PanelEvent, PanelFeed, PanelJob, PanelObserver, PanelSettings,
-    SharedPreparer, run_panel,
+    FramePlan, PanelEvent, PanelFeed, PanelJob, PanelObserver, PanelSettings, SharedPreparer,
+    run_panel,
 };
 use ip_transport::StopSignal;
 
@@ -111,7 +111,7 @@ fn run(bench: &Bench, mut feed: Feed<'_>) -> Vec<String> {
         feed: &mut feed,
         observer: &mut events,
     };
-    run_panel(job, &LifecyclePolicy::default(), bench.context());
+    run_panel(job, bench.context());
     events.lines
 }
 
@@ -138,17 +138,25 @@ fn a_frame_prepared_by_the_drawing_side_is_not_encoded_again() {
     assert_eq!(bench.encoder.qualities(), [90, 70]);
 }
 
-// The C# skips the picture it could not encode and goes on.
+// The C# skips the picture it could not encode and encodes it again at the
+// next period, still profile or not (`TuringPanelUsbDeviceTask.cs:171-180`).
 #[test]
-fn an_encoder_that_fails_or_panics_drops_the_frame_only() {
+fn an_encoder_that_fails_or_panics_once_is_asked_again_for_the_same_picture() {
     for fault in [Fault::Error, Fault::Panic] {
         let bench = Bench::new(false);
         bench.encoder.fail_next(fault);
-        let mut feed = Feed::new(&bench, 2);
-        feed.requality = Some((1, 70));
-        let events = run(&bench, feed);
+        let events = run(&bench, Feed::new(&bench, 2));
         assert_eq!(events, ["opened", "dropped", "sent 10", "closed"]);
     }
+}
+
+#[test]
+fn an_encoder_that_stays_broken_is_tried_every_period_and_reported_once() {
+    let bench = Bench::new(false);
+    bench.encoder.break_for_good();
+    let events = run(&bench, Feed::new(&bench, 30));
+    assert_eq!(events, ["opened", "dropped", "closed"]);
+    assert_eq!(bench.encoder.calls().len(), 30);
 }
 
 #[test]

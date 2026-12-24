@@ -67,14 +67,20 @@ impl SerialTransport for SlowPort {
     }
 
     fn send(&mut self, data: &[u8], t: Timeout) -> Result<(), TransportError> {
-        self.inner.send(data, t)?;
-        if let Some(writes) = self.speed.writes {
-            let fast = self.written < writes.after;
-            let rate = if fast { writes.rate } else { writes.then };
-            self.written += data.len();
-            let micros = data.len() as u64 * 1_000_000 / rate;
-            self.clock.advance(Duration::from_micros(micros));
+        let Some(writes) = self.speed.writes else {
+            return self.inner.send(data, t);
+        };
+        let fast = self.written < writes.after;
+        let rate = if fast { writes.rate } else { writes.then };
+        let needed = Duration::from_micros(data.len() as u64 * 1_000_000 / rate);
+        // Past its deadline a write takes it whole and moves nothing.
+        if needed > t.as_duration() {
+            self.clock.advance(t.as_duration());
+            return Err(TransportError::Timeout { transferred: 0 });
         }
+        self.inner.send(data, t)?;
+        self.written += data.len();
+        self.clock.advance(needed);
         Ok(())
     }
 

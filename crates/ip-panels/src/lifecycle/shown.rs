@@ -4,14 +4,27 @@ use ip_frame::{Frame, Rotation};
 
 use crate::{PanelError, PanelSession, PanelSettings, RepeatPolicy, RunContext};
 
+/// What became of a frame offered to the panel.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Fate {
+    /// It left.
+    Sent,
+    /// Too large for the panel: offered again, it would only fail again.
+    Unfit,
+    /// The encoder failed, which may not happen again.
+    Unencoded,
+}
+
 pub(super) struct Shown {
     brightness: u8,
     rotation: Rotation,
     jpeg_quality: Option<u8>,
-    /// Version of the last frame offered to the panel.
+    /// Version of the last frame that left or was given up.
     version: Option<u64>,
     /// Whether that frame was given up.
     given_up: bool,
+    /// Whether the last frame offered was not encoded.
+    failing: bool,
 }
 
 impl Shown {
@@ -23,6 +36,7 @@ impl Shown {
             jpeg_quality: None,
             version: None,
             given_up: false,
+            failing: false,
         }
     }
 
@@ -60,9 +74,14 @@ impl Shown {
         new || (!self.given_up && (repeat == RepeatPolicy::Resend || session.wants_frame()))
     }
 
-    /// Takes note of the frame offered and of whether it was given up.
-    pub(super) fn offered(&mut self, frame: &Frame, given_up: bool) {
-        self.version = Some(frame.version());
-        self.given_up = given_up;
+    /// Takes note of what became of the frame offered; one not encoded stays
+    /// due. False for a failure of the encoder already told.
+    pub(super) fn offered(&mut self, frame: &Frame, fate: Fate) -> bool {
+        let unencoded = fate == Fate::Unencoded;
+        let told = unencoded && self.failing;
+        self.failing = unencoded;
+        self.version = (!unencoded).then(|| frame.version());
+        self.given_up = fate == Fate::Unfit;
+        !told
     }
 }

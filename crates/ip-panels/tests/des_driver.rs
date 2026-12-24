@@ -104,8 +104,6 @@ fn a_brightness_is_followed_by_a_sync_and_a_pause() {
     assert!(session.set_brightness(10, bench.context()).is_err());
 }
 
-// Deduced: `TargetFrameRate` is cast to a byte unchecked in the C#, and kept
-// within 1-60 by the Linux port.
 // `TargetFrameRate` is read at every start of the work
 // (`LianLiPanelDeviceTask.cs:115`), deduced from reading.
 #[test]
@@ -128,6 +126,8 @@ fn a_lian_li_opened_again_is_told_the_frame_rate_of_the_moment() {
     assert_eq!(told, [20, 45]);
 }
 
+// Deduced: `TargetFrameRate` is cast to a byte unchecked in the C#, and kept
+// within 1-60 by the Linux port.
 #[test]
 fn the_frame_rate_told_to_a_lian_li_stays_within_1_and_60() {
     for (saved, told) in [(0, 1), (30, 30), (300, 60)] {

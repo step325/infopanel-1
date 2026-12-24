@@ -54,10 +54,11 @@ pub struct PanelJob<'a> {
     pub observer: &'a mut dyn PanelObserver,
 }
 
-/// Drives a panel until the stop is raised. Meant to own a thread: see
-/// [`crate::PanelThread`]. The `policy` of a driver is its
-/// [`PanelDriver::lifecycle_policy`].
-pub fn run_panel(mut job: PanelJob<'_>, policy: &LifecyclePolicy, context: RunContext<'_>) {
+/// Drives a panel until the stop is raised, waiting as its driver says
+/// ([`PanelDriver::lifecycle_policy`]). Meant to own a thread: see
+/// [`crate::PanelThread`].
+pub fn run_panel(mut job: PanelJob<'_>, context: RunContext<'_>) {
+    let policy = job.driver.lifecycle_policy();
     if !context.wait(policy.start_delay) {
         return;
     }
