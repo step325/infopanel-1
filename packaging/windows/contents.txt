@@ -1,0 +1,14 @@
+# What the folder of the package must hold, whatever else is in it: what the program looks
+# for beside itself and the documents. check_package.py verifies it after each build, and
+# crates/ip-app/tests/package.rs holds this list to the code.
+infopanel-rs.exe
+infopanel-svg.exe
+dotnet/host/InfoPanel.Plugins.Host.exe
+dotnet/sensors/InfoPanel.Sensors.Libre.exe
+plugins/InfoPanel.Extras/InfoPanel.Extras.dll
+plugins/InfoPanel.Extras/PluginInfo.ini
+plugins/InfoPanel.StopWatch/InfoPanel.StopWatch.dll
+plugins/InfoPanel.StopWatch/PluginInfo.ini
+LEGGIMI.txt
+LICENSE
+LICENZE-TERZE-PARTI.txt

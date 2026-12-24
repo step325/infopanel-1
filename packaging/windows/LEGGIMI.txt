@@ -1,40 +1,154 @@
-InfoPanel in Rust - pacchetto di prova
-=======================================
+InfoPanel in Rust - versione di prova per Windows
+=================================================
 
-Si avvia con un doppio clic su infopanel-rs.exe: chiede i diritti di amministratore,
-come il programma originale. Si apre una finestra nera (la console, con il registro)
-e compaiono i profili attivi sul desktop. Non c'è ancora una finestra principale.
+È InfoPanel riscritto da capo. Si affianca al programma originale senza toccarlo.
+I nomi scritti tra virgolette sono quelli che vedi sullo schermo (il programma è in
+inglese).
 
-Si chiude: chiudendo la finestra nera, con Ctrl+C dentro di essa, oppure con Alt+F4
-sull'ultimo profilo rimasto.
 
-Dati: %LOCALAPPDATA%\infopanel-rs. Al primo avvio viene copiata la cartella di
-InfoPanel (%LOCALAPPDATA%\InfoPanel), che non viene mai modificata.
-Registro ed eventuali rapporti di errore: %LOCALAPPDATA%\infopanel-rs\logs.
-Non viene inviato niente a nessuno.
+COSA SERVE
+- Windows 10 o 11 a 64 bit, con un utente che è amministratore del PC.
+- Niente da installare: .NET è già nella cartella, e anche le DLL di Visual C++.
+  Quelle DLL (msvcp140.dll, vcruntime140.dll e simili) sono di Microsoft, prese senza
+  modifiche dal suo pacchetto ufficiale Visual C++ Redistributable 2015-2022 x64 e
+  distribuite secondo i termini di licenza di Visual Studio per il codice
+  ridistribuibile. In alternativa basta installare quel pacchetto:
+  https://aka.ms/vs/17/release/vc_redist.x64.exe
 
-Comandi (da un prompt aperto come amministratore, nella cartella del programma):
 
+AVVIARE
+1. Scompatta lo zip (tasto destro sullo zip, «Estrai tutto»). Dentro c'è una sola
+   cartella, infopanel-rs, con tutto quello che serve. Non separare i file.
+2. Doppio clic su infopanel-rs.exe. Non serve «Esegui come amministratore»: il programma
+   lo chiede da solo. Chiede i diritti di amministratore, come l'originale, perché gli
+   servono per leggere temperature e ventole e per alcuni pannelli USB.
+3. Il programma non è firmato. Windows può dire «Windows ha protetto il PC»: scegli
+   «Ulteriori informazioni» e poi «Esegui comunque». Nella richiesta di conferma
+   l'autore risulta sconosciuto: rispondi «Sì».
+4. Si aprono la finestra del programma e una finestra nera. La finestra nera è il
+   registro in diretta: non chiuderla, chiuderla chiude il programma.
+
+Al primo avvio il programma COPIA i dati di InfoPanel (%LOCALAPPDATA%\InfoPanel) nella
+sua cartella, %LOCALAPPDATA%\infopanel-rs. L'originale non viene mai modificato. Prima
+del primo avvio chiudi InfoPanel originale.
+
+Un secondo doppio clic non apre un secondo programma: riporta davanti quello aperto. Se
+quello aperto non risponde, chiede se chiuderlo.
+
+
+CHIUDERE
+- Dall'icona vicino all'orologio: tasto destro, "Exit".
+- La X della finestra chiude il programma, a meno che in "Settings" sia acceso
+  "Close to minimize".
+- Con "Minimize to tray" acceso, ridurre a icona nasconde la finestra: la riapri
+  dall'icona vicino all'orologio.
+
+
+AVVIO CON WINDOWS
+Funziona solo se il programma sta in una cartella che solo un amministratore può
+modificare. Quindi:
+1. Chiudi il programma.
+2. COPIA la cartella infopanel-rs (non spostarla) dentro C:\Program Files, confermando
+   la richiesta di Windows. In alternativa scompatta lo zip direttamente lì.
+3. Avvia infopanel-rs.exe da C:\Program Files\infopanel-rs.
+4. In "Settings" accendi "Run on startup"; se vuoi, scegli il ritardo in
+   "Startup delay (secs):".
+Una cartella spostata conserva i permessi di prima e viene rifiutata: per questo si
+copia. Vale anche per i file aggiunti dopo (per esempio ffmpeg): copiali, non spostarli.
+PRIMA di cancellare o spostare la cartella, spegni "Run on startup".
+
+
+VIDEO
+Per i video servono ffmpeg.exe e ffprobe.exe, che non sono nel pacchetto. Senza di loro
+tutto il resto funziona.
+1. Vai su https://ffmpeg.org/download.html, sezione Windows: «Windows builds from
+   gyan.dev».
+2. Scarica ffmpeg-release-essentials.zip.
+3. Nello zip, nella cartella bin, prendi ffmpeg.exe e ffprobe.exe e copiali nella
+   cartella del programma, accanto a infopanel-rs.exe. Poi riavvia il programma.
+
+
+SENSORI
+- HWiNFO (facoltativo): https://www.hwinfo.com/download/ . Nelle sue impostazioni
+  accendi «Shared Memory Support» e «Show sensors on startup», e lascialo aperto. La
+  versione gratuita può spegnere la memoria condivisa dopo 12 ore.
+- LibreHardwareMonitor è già dentro il programma. Per temperature e tensioni del
+  processore serve il driver PawnIO, da scaricare dal sito ufficiale
+  https://pawnio.eu/ (il programma non lo installa, apre solo il sito).
+
+
+PLUGIN
+- Due sono già inclusi: uno dà informazioni su sistema, rete, dischi, volume e meteo,
+  l'altro è un cronometro.
+- Gli altri si aggiungono dalla pagina "Plugins": "Import Plugin" con uno ZIP, oppure
+  la scheda "Discover". Finiscono in C:\ProgramData\infopanel-rs\plugins.
+- I plugin che usavi nel programma originale non vengono copiati: vanno aggiunti di
+  nuovo.
+- Impostazioni e log dei plugin stanno in C:\ProgramData\infopanel-rs\hosts (leggibili
+  solo da amministratore). Non aprirla da Esplora file premendo «Continua»: ne
+  cambierebbe i permessi.
+- Il programma annota nel registro di sistema (HKLM\SOFTWARE\infopanel-rs) quale
+  cartella ha creato in C:\ProgramData.
+- I plugin girano con i diritti di amministratore: aggiungi solo quelli di cui ti fidi.
+
+
+INSIEME ALL'ORIGINALE
+I due programmi convivono, ma non tenerli aperti insieme se usano lo stesso pannello USB
+o la stessa porta COM: uno dei due non riesce ad aprirlo.
+
+
+COSA NON C'È RISPETTO ALL'ORIGINALE
+- I video sono senza audio; niente video o telecamere da internet (rtsp, http).
+- Niente gestione della memoria dei pannelli Turing (caricare video dentro il pannello).
+- Niente pannello XuanFang da 3,5 pollici.
+- Niente importazione dei file di AIDA64 (.sensorpanel, .rslcd).
+- Niente modalità OpenGL.
+- Niente account, voti e conteggi dei plugin; niente negozio, donazioni, Discord, Reddit.
+- Niente effetto Mica; il tema è quello scelto nel programma, non quello di Windows.
+- Nei menu e negli elenchi ci sono parole al posto delle icone.
+- Gli aggiornamenti si segnalano soltanto: nulla viene scaricato o installato da solo.
+- Non c'è un installatore.
+- Alcune cose descritte nella guida dell'originale (Ctrl+D per duplicare, trascinare i
+  sensori sul disegno, annulla senza limiti) non ci sono: non c'erano nemmeno là.
+Piccole differenze: la griglia e i riquadri di selezione si vedono solo sul profilo in
+modifica (non su pannelli e pagina web); le frecce non muovono gli elementi bloccati; la
+posizione di una finestra spostata si salva da sola; il file di configurazione di un
+plugin aggiunto si salva solo con un editor aperto come amministratore; alcuni pannelli
+Thermalright appena trovati si chiamano «Unknown» finché non li accendi; se la finestra
+principale si guasta, il programma lascia un rapporto e si chiude.
+
+
+SE QUALCOSA NON VA: MANDARCI I LOG
+1. Pagina "Logs", pulsante "Open Folder" (oppure scrivi
+   %LOCALAPPDATA%\infopanel-rs\logs nella barra di Esplora file).
+2. Copia i file infopanel-DATA.log e, se ci sono, quelli che iniziano con crash-.
+3. Aprili con Blocco note prima di mandarli. Il programma non ci scrive password, ma ci
+   possono essere il nome del tuo utente Windows (nei percorsi) e i nomi di profili,
+   file e dispositivi: cancella o sostituisci quello che non vuoi dire.
+Niente viene inviato da solo, a nessuno.
+
+
+COMANDI (facoltativi)
+Start, scrivi cmd, «Esegui come amministratore», poi per esempio:
+
+  cd /d C:\Program Files\infopanel-rs
   infopanel-rs.exe --version
-  infopanel-rs.exe --dump-sensors            sensori letti e loro valori
-  infopanel-rs.exe --list-devices            dispositivi USB, HID, seriali, SCSI
-                                             (l'elenco contiene i numeri di serie)
-  infopanel-rs.exe --render-once "Profile 1" prova.png
-  infopanel-rs.exe --demo-sensors            sensori inventati, per provare senza HWiNFO
+  infopanel-rs.exe --dump-sensors > %PUBLIC%\sensori.txt
+  infopanel-rs.exe --list-devices > %PUBLIC%\dispositivi.txt
 
-Se è già aperto, un secondo avvio mostra le sue finestre e termina. Se quello aperto
-non risponde, propone di chiuderlo e di ripartire.
+I due file finiscono in C:\Utenti\Pubblica. L'elenco dei dispositivi contiene i numeri
+di serie. Se la cartella del programma è altrove, scrivi quel percorso dopo cd /d.
 
-I profili legati a un programma: il programma in primo piano non è ancora controllato.
-Con i «pannelli per programma» accesi nelle impostazioni, i profili legati a un
-programma non compaiono mai; gli altri profili attivi sì.
 
-Numeri e date: la lingua e le scelte regionali sono quelle di Windows. Con lingue
-diverse da italiano, inglese, tedesco e francese i nomi di giorni e mesi possono
-differire di poco da quelli del programma originale: da confrontare.
+TOGLIERE IL PROGRAMMA
+1. Spegni "Run on startup" e chiudi il programma.
+2. Cancella la cartella infopanel-rs del programma.
+3. Restano da togliere a mano: la cartella C:\ProgramData\infopanel-rs (e le eventuali
+   infopanel-rs.set-aside-... accanto), la voce HKLM\SOFTWARE\infopanel-rs del registro
+   di sistema (con regedit) e, se non li vuoi più, i tuoi dati in
+   %LOCALAPPDATA%\infopanel-rs.
 
-Cosa non fa ancora: finestra principale ed editor, plugin, pannelli USB, server web,
-video, avvio con Windows, icona di notifica.
 
-Non avviare insieme il programma originale e questo se pilotano lo stesso pannello o
-la stessa porta.
+LICENZE
+Programma libero, licenza GPL 3 (file LICENSE). Il software di altri che è dentro il
+pacchetto è elencato in LICENZE-TERZE-PARTI.txt.

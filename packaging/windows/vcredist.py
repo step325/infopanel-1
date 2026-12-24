@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""The DLLs of the Visual C++ runtime, taken from the official redistributable of
+Microsoft and from nowhere else.
+
+Usage: python3 -I vcredist.py <folder>
+Leaves <folder>/dll/*.dll and <folder>/ORIGIN.txt (where they come from, version, signer).
+Needs openssl and cabextract. The download is kept in <folder> and verified at every run.
+
+Verified: the Authenticode digest of the file, its signature, and the chain of the signer
+up to the Microsoft Root Certificate Authority 2011, pinned by its SHA-256. The time of
+the countersignature is not verified, so neither is the expiry of the certificates.
+The two cabinets of the DLLs are then held to the hashes of the manifest of the bundle,
+which is part of the signed file.
+"""
+
+import datetime
+import hashlib
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+URL = "https://aka.ms/vs/17/release/vc_redist.x64.exe"
+ROOT_URL = "https://www.microsoft.com/pki/certs/MicRooCerAut2011_2011_03_22.crt"
+ROOT_SHA256 = "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+SIGNER = "O=Microsoft Corporation"
+RUNTIME = ("msvcp", "vcruntime", "concrt", "vccorlib", "vcomp")
+CABINETS = (
+    r"packages\vcRuntimeMinimum_amd64\cab1.cab",
+    r"packages\vcRuntimeAdditional_amd64\cab1.cab",
+)
+
+
+def fail(why):
+    sys.exit(f"ERROR: vcredist: {why}")
+
+
+def fetch(url, file):
+    """Downloads once; the address the file came from is kept beside it."""
+    source = file.with_name(file.name + ".url")
+    if not (file.exists() and source.exists()):
+        with urllib.request.urlopen(url, timeout=600) as answer:
+            final = answer.geturl()
+            if not final.startswith("https://") or "microsoft.com" not in final.split("/")[2]:
+                fail(f"{url} leads to {final}")
+            file.write_bytes(answer.read())
+        source.write_text(final)
+    return source.read_text()
+
+
+def run(*command):
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode != 0:
+        fail(f"{command[0]}: {done.stderr.strip()}")
+    return done.stdout
+
+
+def signed_part(data):
+    """The PKCS#7 blob of a PE file and the Authenticode SHA-256 of what it signs."""
+    optional = struct.unpack_from("<I", data, 0x3C)[0] + 24
+    wide = struct.unpack_from("<H", data, optional)[0] == 0x20B
+    entry = optional + (112 if wide else 96) + 4 * 8
+    checksum = optional + 64
+    at, size = struct.unpack_from("<II", data, entry)
+    if not at or at + size > len(data):
+        fail("the file is not signed")
+    length = struct.unpack_from("<I", data, at)[0]
+    covered = (data[:checksum], data[checksum + 4 : entry], data[entry + 8 : at], data[at + size :])
+    return data[at + 8 : at + length], hashlib.sha256(b"".join(covered)).digest()
+
+
+def verify(exe, work):
+    """The subject of the signer, once the whole chain holds."""
+    blob, digest = signed_part(exe.read_bytes())
+    signature, content = work / "signature.der", work / "content.der"
+    root, pem, signer = work / "root.crt", work / "root.pem", work / "signer.pem"
+    signature.write_bytes(blob)
+    fetch(ROOT_URL, root)
+    if hashlib.sha256(root.read_bytes()).hexdigest() != ROOT_SHA256:
+        fail("the root certificate is not the expected one")
+    run("openssl", "x509", "-inform", "DER", "-in", root, "-out", pem)
+    run("openssl", "smime", "-verify", "-inform", "DER", "-in", signature, "-binary",
+        "-CAfile", pem, "-no-CApath", "-no-CAstore", "-purpose", "any", "-no_check_time",
+        "-signer", signer, "-out", content)
+    if not content.read_bytes().endswith(digest):
+        fail("the signature is not that of this file")
+    subject = run("openssl", "x509", "-in", signer, "-noout", "-subject", "-nameopt", "RFC2253")
+    if SIGNER not in subject:
+        fail(f"signed by somebody else: {subject}")
+    return subject.strip().removeprefix("subject=")
+
+
+def cabinets(exe, work):
+    """The two x64 cabinets of the bundle, held to the hashes of its manifest."""
+    parts = work / "bundle"
+    run("cabextract", "-q", "-d", parts, exe)
+    # Parsed only after verify(): the manifest is part of the file Microsoft signed.
+    manifest = ET.parse(parts / "0").getroot()
+    space = manifest.tag.split("}")[0] + "}"
+    found = {}
+    for payload in manifest.iter(space + "Payload"):
+        name, source = payload.get("FilePath"), payload.get("SourcePath")
+        if name not in CABINETS:
+            continue
+        cabinet, wanted = parts / source, (payload.get("Hash") or "").lower()
+        kind = {40: "sha1", 64: "sha256", 128: "sha512"}.get(len(wanted))
+        if not kind or hashlib.new(kind, cabinet.read_bytes()).hexdigest() != wanted:
+            fail(f"{name} is not the file of the manifest")
+        found[name] = cabinet
+    if len(found) != len(CABINETS):
+        fail("the bundle does not hold the expected cabinets")
+    return found.values()
+
+
+def version_of(data):
+    text = data.decode("utf-16le", "ignore") + data[1:].decode("utf-16le", "ignore")
+    found = re.search(r"FileVersion\x00+([0-9.]+)", text)
+    return found.group(1) if found else fail("no version in the file")
+
+
+def main(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    exe = folder / "vc_redist.x64.exe"
+    final = fetch(URL, exe)
+    with tempfile.TemporaryDirectory(dir=folder) as temporary:
+        work = Path(temporary)
+        signer = verify(exe, work)
+        raw = work / "raw"
+        for cabinet in cabinets(exe, work):
+            run("cabextract", "-q", "-d", raw, cabinet)
+        out = folder / "dll"
+        shutil.rmtree(out, ignore_errors=True)
+        out.mkdir()
+        for file in sorted(raw.iterdir()):
+            name = file.name.removesuffix("_amd64").lower()
+            if name.startswith(RUNTIME) and name.endswith(".dll"):
+                shutil.copyfile(file, out / name)
+    data = exe.read_bytes()
+    lines = [
+        "Microsoft Visual C++ 2015-2022 Redistributable (x64)",
+        f"version: {version_of(data)}",
+        f"from: {URL}",
+        f"served by: {final}",
+        f"sha256: {hashlib.sha256(data).hexdigest()}",
+        f"signed by: {signer}",
+        "chain: up to Microsoft Root Certificate Authority 2011, verified with openssl",
+        "countersignature time: not verified",
+        f"verified on: {datetime.date.today().isoformat()}",
+    ]
+    (folder / "ORIGIN.txt").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        fail("usage: vcredist.py <folder>")
+    main(Path(sys.argv[1]).resolve())
