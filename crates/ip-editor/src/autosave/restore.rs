@@ -78,6 +78,16 @@ impl EditSession {
         Ok(found?.map(|(_, which)| which))
     }
 
+    /// For a session opened where nobody can be asked: a copy left behind is not written
+    /// over until [`EditSession::offers_restore`] has asked about it, which it still
+    /// does.
+    pub fn guard_copy(&mut self, store: &Store) {
+        if !self.autosave.offered {
+            let found = left_behind(store.dir(), &self.copy_path(store));
+            self.autosave.unexamined = !matches!(found, Ok(None));
+        }
+    }
+
     /// Whether the list on disk was written after the copy offered, which would then
     /// replace newer work with older. Read from the dates of the two files, so that it
     /// holds also after a restart, also for a file put back from its backup, which keeps

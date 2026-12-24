@@ -58,7 +58,7 @@ pub(super) fn forward(
     let design = &mut view.design;
     let stage = Stage {
         measure: &measure,
-        step: design.step,
+        step: state.move_step,
         handle_reach: f64::from(HANDLE / zoom),
         now: Instant::now(),
     };

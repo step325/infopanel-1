@@ -23,10 +23,12 @@ impl Program {
             return;
         }
         let now = Instant::now();
+        self.ready_to_edit(state);
         self.hear(state);
         self.answers(state);
         self.rebind(state);
         self.read_sensors(state, now);
+        self.after_editing(state);
         self.sync(state);
         self.exchange(state);
         self.save_due(state, now);
@@ -61,7 +63,11 @@ impl Program {
                         let _ = shown.send(());
                     }
                 }
-                Event::Overlay { profile, event } => self.overlay(state, profile, &event),
+                Event::Overlay {
+                    profile,
+                    event,
+                    held,
+                } => self.overlay(state, profile, &event, held),
             }
         }
         if self.keyboard.quit_asked() {
@@ -69,8 +75,10 @@ impl Program {
         }
     }
 
-    fn overlay(&mut self, state: &mut AppState, id: Guid, event: &OverlayEvent) {
+    fn overlay(&mut self, state: &mut AppState, id: Guid, event: &OverlayEvent, held: bool) {
         match event {
+            OverlayEvent::Pointer(pointer) => self.pointer(state, id, pointer, held),
+            OverlayEvent::Key(key) => self.editing.key(state, *key),
             OverlayEvent::Moved(Placed {
                 target_window,
                 window_x,

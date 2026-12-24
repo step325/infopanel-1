@@ -6,7 +6,7 @@ use skia_safe::{Canvas, Color};
 
 use crate::chart::ChartMemory;
 use crate::color::parse_color;
-use crate::decorate::Decorations;
+use crate::decorate::{Decorations, Marks};
 use crate::image::ImageState;
 use crate::scene::{FrameContext, ItemFailure, Painter};
 use crate::shape::ShapeClocks;
@@ -62,6 +62,52 @@ impl Renderer {
         context: &FrameContext<'_>,
         decorations: &Decorations<'_>,
     ) -> Result<Rendered, RenderError> {
+        let (mut surface, marks, mut failures) =
+            self.draw_items(profile, items, context, decorations)?;
+        let above = self.painter(surface.canvas(), profile, context, decorations);
+        failures.extend(above.decorated(profile, items, marks));
+        self.end_frame(profile, context);
+        let frame = surface.frame()?;
+        self.surface = Some(surface);
+        Ok(Rendered { frame, failures })
+    }
+
+    /// The frame everybody sees, with the guides alone over the items, and, when a window
+    /// shows more, that of an overlay window: the `FPS` band and the marks of the editor.
+    /// The profile is drawn once.
+    pub fn render_for_windows(
+        &mut self,
+        profile: &Profile,
+        items: &[DisplayItem],
+        context: &FrameContext<'_>,
+        decorations: &Decorations<'_>,
+    ) -> Result<(Rendered, Option<Frame>), RenderError> {
+        let (mut surface, marks, mut failures) =
+            self.draw_items(profile, items, context, decorations)?;
+        let frame = surface.frame()?;
+        let selected = decorations.selection.is_some() && !marks.is_empty();
+        let band = decorations.fps.is_some() && profile.show_fps;
+        let mut of_window = None;
+        if selected || band || decorations.hover_group.is_some() {
+            let above = self.painter(surface.canvas(), profile, context, decorations);
+            failures.extend(above.decorated(profile, items, marks));
+            // A frame that cannot be read leaves the windows with that of everybody.
+            of_window = surface.frame().ok();
+        }
+        self.end_frame(profile, context);
+        self.surface = Some(surface);
+        Ok((Rendered { frame, failures }, of_window))
+    }
+
+    /// A surface of the size of the frame with the items on it, the rectangles of the
+    /// selected ones and what could not be drawn.
+    fn draw_items(
+        &mut self,
+        profile: &Profile,
+        items: &[DisplayItem],
+        context: &FrameContext<'_>,
+        decorations: &Decorations<'_>,
+    ) -> Result<(Surface, Marks, Vec<ItemFailure>), RenderError> {
         // `(int)(Width * scale)`, as the previews of the C# make their bitmaps.
         let side = |side: i32| (side as f32 * context.scale) as i32;
         let size = (side(profile.width), side(profile.height));
@@ -75,48 +121,21 @@ impl Renderer {
         if let Some(background) = parse_color(&profile.background_color) {
             canvas.clear(Color::new(background));
         }
-        let now = context.charts.now;
-        self.images.receive(now);
-        self.shapes.start(items, now);
+        self.images.receive(context.charts.now);
+        self.shapes.start(items, context.charts.now);
         let mut painter = self.painter(canvas, profile, context, decorations);
         painter.items(items);
-        painter.decorate(profile, items);
-        let counted = (!context.charts.preview).then_some(profile.guid);
-        painter.images.videos.end_frame(counted, now);
-        painter.charts.forget(now);
-        painter.images.sweep(now);
-        let failures = painter.failures;
-        let frame = surface.frame()?;
-        self.surface = Some(surface);
-        Ok(Rendered { frame, failures })
+        let (marks, failures) = (painter.marks, painter.failures);
+        Ok((surface, marks, failures))
     }
 
-    /// The frame everybody sees, without the `FPS` band, and, when the band shows, that of
-    /// an overlay window with it: the profile is drawn once.
-    pub fn render_for_windows(
-        &mut self,
-        profile: &Profile,
-        items: &[DisplayItem],
-        context: &FrameContext<'_>,
-        decorations: &Decorations<'_>,
-    ) -> Result<(Rendered, Option<Frame>), RenderError> {
-        let clean = Decorations {
-            fps: None,
-            ..*decorations
-        };
-        let rendered = self.render_decorated(profile, items, context, &clean)?;
-        let Some(fps) = decorations.fps.filter(|_| profile.show_fps) else {
-            return Ok((rendered, None));
-        };
-        let Some(mut surface) = self.surface.take() else {
-            return Ok((rendered, None));
-        };
-        let mut painter = self.painter(surface.canvas(), profile, context, decorations);
-        // A band that fails leaves the windows with the frame of everybody.
-        let drawn = painter.fps_band(profile, fps);
-        let banded = drawn.and_then(|()| surface.frame());
-        self.surface = Some(surface);
-        Ok((rendered, banded.ok()))
+    /// What no consumer of the frame just drawn needs any more is let go.
+    fn end_frame(&mut self, profile: &Profile, context: &FrameContext<'_>) {
+        let now = context.charts.now;
+        let counted = (!context.charts.preview).then_some(profile.guid);
+        self.images.videos.end_frame(counted, now);
+        self.charts.forget(now);
+        self.images.sweep(now);
     }
 
     /// The state of one frame of `profile` on `canvas`.

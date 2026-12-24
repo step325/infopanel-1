@@ -10,6 +10,7 @@ use ip_overlay::Overlays;
 use ip_store::Store;
 use ip_ui::{AppState, Backend};
 
+use super::editing::Editing;
 use super::engine::Engine;
 use super::sensors::driver_to_ask_about;
 use super::{Ended, Program};
@@ -18,7 +19,7 @@ use crate::app::Wiring;
 use crate::hook::Keyboard;
 use crate::logging::Log;
 use crate::mail::{Inbox, Mail};
-use crate::session::Windows;
+use crate::session::{Grip, Windows};
 
 /// What the program is made of at its start.
 pub(crate) struct Opening {
@@ -32,6 +33,8 @@ pub(crate) struct Opening {
     pub(crate) inbox: Inbox,
     /// `None` where this system has no overlay windows.
     pub(crate) overlays: Option<Overlays>,
+    /// Shared with whoever hears the windows.
+    pub(crate) grip: Grip,
     pub(crate) ended: Ended,
 }
 
@@ -57,6 +60,7 @@ impl Program {
             mail,
             inbox,
             overlays,
+            grip,
             ended,
         } = opening;
         let locale = crate::tools::locale(&log);
@@ -67,6 +71,7 @@ impl Program {
         let made_up = settings_made_up.then(|| state.settings.clone());
         let mut program = Self::assembled(wiring, engine, &state, (mail, inbox), log, ended);
         program.windows = windows;
+        program.grip = grip;
         program.made_up = made_up;
         // Before the window: the overlays do not wait for it.
         program.sync(&state);
@@ -107,6 +112,8 @@ impl Program {
             sensors: engine.sensors,
             history: engine.history,
             windows: None,
+            editing: Editing::default(),
+            grip: Grip::default(),
             waiting: HashSet::new(),
             canvas: None,
             settings_save: Default::default(),

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use eframe::egui::Pos2;
-use ip_editor::{ItemId, MoveStep, Pointer, SensorKey, Surface};
+use ip_editor::{ItemId, Pointer, SensorKey, Surface};
 use ip_model::{DisplayItem, Guid};
 
 use crate::pages::design::list::Followed;
@@ -60,8 +60,6 @@ pub(crate) struct DesignView {
     /// Points of the screen for a pixel of the profile; `None` fits the canvas.
     pub zoom: Option<f32>,
     pub pointer: CanvasPointer,
-    /// The step of the arrows and of the drags, the same for every profile.
-    pub step: MoveStep,
     pub picture: Pictures,
     /// The items the program was last told of.
     pub published: Option<(Guid, Arc<[DisplayItem]>)>,

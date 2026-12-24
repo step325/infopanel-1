@@ -41,9 +41,12 @@ impl<B: Backend> UiApp<B> {
             self.state.want_no_picture();
             hotkeys::stop_listening(&self.state);
         }
-        // The original drops the selection when the window is minimized.
         if facts.minimized {
             number::commit_all(ctx, &mut self.state);
+        }
+        // The original drops the selection when the window is minimized, once: a click
+        // on an overlay window selects again while it stays so.
+        if self.window.just_minimized() {
             pages::leave(&mut self.screen());
         }
     }

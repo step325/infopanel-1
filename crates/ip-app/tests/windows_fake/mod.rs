@@ -5,6 +5,7 @@
 
 mod headless;
 mod play;
+mod thread_body;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -14,10 +15,11 @@ use std::time::{Duration, Instant};
 
 use ip_frame::Frame;
 use ip_model::{Guid, Profile};
-use ip_overlay::{Command, FrameSource, Listener, OverlayError, OverlayEvent, Overlays, Ready};
+use ip_overlay::{FrameSource, Listener, OverlayError, OverlayEvent, Overlays, Response};
 
 pub use headless::{Window, frame, headless, to_the_end, until, window};
 pub use play::{demo, play, wait};
+use thread_body::{Asked, body};
 
 pub const LIMIT: Duration = Duration::from_secs(20);
 
@@ -32,13 +34,15 @@ pub fn slow_to_end(delay: Duration) {
 }
 
 type Opened = (Guid, Box<dyn FrameSource>);
+/// What happens on a window, and who wants to know the answer.
+type Told = (Guid, OverlayEvent, Option<Sender<Response>>);
 
 /// What the script of a test sees of the windows.
 pub struct Seen {
     opened: Receiver<Opened>,
     closed: Receiver<Guid>,
     updated: Receiver<Profile>,
-    events: Sender<(Guid, OverlayEvent)>,
+    events: Sender<Told>,
     last: std::cell::RefCell<Option<Opened>>,
     started: Instant,
     deaf: Arc<AtomicBool>,
@@ -111,8 +115,19 @@ impl Seen {
 
     /// Something happens on the last window.
     pub fn tell(&self, event: OverlayEvent) {
+        self.send(event, None);
+    }
+
+    /// The same, giving what the program answered the window.
+    pub fn ask(&self, event: OverlayEvent) -> Response {
+        let (answer, answered) = channel();
+        self.send(event, Some(answer));
+        answered.recv_timeout(LIMIT).unwrap()
+    }
+
+    fn send(&self, event: OverlayEvent, answer: Option<Sender<Response>>) {
         let id = self.last.borrow().as_ref().unwrap().0;
-        self.events.send((id, event)).unwrap();
+        self.events.send((id, event, answer)).unwrap();
     }
 }
 
@@ -124,15 +139,18 @@ pub fn fake_windows(
         let (open, opened) = channel();
         let (close, closed) = channel();
         let (update, updated) = channel();
-        let told_of = Told {
+        let told_of = Asked {
             open,
             close,
             update,
         };
-        let (events, told) = channel::<(Guid, OverlayEvent)>();
+        let (events, told) = channel::<Told>();
         thread::spawn(move || {
-            while let Ok((id, event)) = told.recv() {
-                listener.event(id, &event);
+            while let Ok((id, event, answer)) = told.recv() {
+                let response = listener.event(id, &event);
+                if let Some(answer) = answer {
+                    let _ = answer.send(response);
+                }
             }
         });
         let seen = Seen {
@@ -151,33 +169,5 @@ pub fn fake_windows(
             body(commands, ready, told_of, deaf);
             thread::sleep(delay);
         })
-    }
-}
-
-/// Where the window thread tells what it was asked.
-struct Told {
-    open: Sender<Opened>,
-    close: Sender<Guid>,
-    update: Sender<Profile>,
-}
-
-fn body(commands: Receiver<Command>, ready: Ready, told: Told, deaf: Arc<AtomicBool>) {
-    let mut held = Vec::new();
-    let (wake, woken) = channel::<()>();
-    ready.up(Box::new(move || {
-        let _ = wake.send(());
-    }));
-    while woken.recv().is_ok() {
-        for command in commands.try_iter() {
-            match command {
-                Command::Open(profile, source) => drop(told.open.send((profile.guid, source))),
-                Command::Close(profile) => drop(told.close.send(profile)),
-                Command::Update(profile) => drop(told.update.send(*profile)),
-                Command::Ping(reply) if !deaf.load(Ordering::SeqCst) => drop(reply.send(())),
-                // Held: a thread that is stuck neither answers nor refuses.
-                Command::Ping(reply) => held.push(reply),
-                Command::Quit => return,
-            }
-        }
     }
 }

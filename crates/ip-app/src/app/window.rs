@@ -14,7 +14,7 @@ use crate::AppError;
 use crate::logging::{Level, Limits, Log};
 use crate::mail::{Inbox, Mail};
 use crate::program::{Ended, Opening, Program};
-use crate::session::Forward;
+use crate::session::{Forward, Grip};
 use crate::startup::{self, Mode};
 
 const SOURCE: &str = "program";
@@ -90,7 +90,8 @@ where
     W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
     I: FnOnce(AppState, Program) -> Result<(), AppError>,
 {
-    let overlays = match windows(Box::new(Forward(mail.clone()))) {
+    let grip = Grip::default();
+    let overlays = match windows(Box::new(Forward::new(mail.clone(), grip.clone()))) {
         Ok(overlays) => Some(overlays),
         // The main window works without them.
         Err(error @ OverlayError::Unsupported) => {
@@ -109,6 +110,7 @@ where
         mail,
         inbox,
         overlays,
+        grip,
         ended: ended.clone(),
     };
     let (state, program) = Program::open(wiring, opening)?;

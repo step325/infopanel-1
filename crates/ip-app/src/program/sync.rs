@@ -56,9 +56,12 @@ impl Program {
     /// Says what the screen needs and takes what has been drawn for it.
     pub(super) fn exchange(&mut self, state: &mut AppState) {
         let wanted = state.wanted_thumbnails().to_vec();
+        let marks = self.editing.marks(state);
         let mut desk = self.studio.lock();
         desk.previews = state.wanted_previews().to_vec();
         desk.canvas = state.wanted_canvas();
+        desk.edited = state.selected();
+        desk.marks = marks;
         desk.thumbnails.clone_from(&wanted);
         state.previews.extend(desk.made_previews.drain());
         let made = std::mem::take(&mut desk.made_thumbnails);

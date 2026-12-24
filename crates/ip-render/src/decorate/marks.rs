@@ -111,7 +111,7 @@ impl Painter<'_, '_> {
     }
 
     /// Draws over the items what the caller asked for.
-    pub(crate) fn decorate(&mut self, profile: &Profile, items: &[DisplayItem]) {
+    pub(super) fn decorate(&mut self, profile: &Profile, items: &[DisplayItem]) {
         let shown = self
             .decorations
             .selection

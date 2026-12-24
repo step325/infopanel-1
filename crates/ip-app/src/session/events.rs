@@ -3,8 +3,9 @@
 use std::sync::mpsc::Sender;
 
 use ip_model::Guid;
-use ip_overlay::{Listener, OverlayEvent, Response};
+use ip_overlay::{Button, Listener, OverlayEvent, PointerAction, PointerEvent, Response};
 
+use super::grip::Grip;
 use crate::mail::Mail;
 
 /// What the program hears while it runs.
@@ -21,25 +22,76 @@ pub enum Event {
         profile: Guid,
         /// What happened.
         event: OverlayEvent,
+        /// A left press that the window thread answered by keeping the window still:
+        /// the selected elements follow the pointer.
+        held: bool,
     },
 }
 
 /// Hands what the windows say to the interface thread, which the window thread does not
-/// wait for. The mouse and the keyboard of the overlays are for the editor, which does
-/// not take them yet.
-pub(crate) struct Forward(pub(crate) Mail);
+/// wait for.
+pub(crate) struct Forward {
+    mail: Mail,
+    grip: Grip,
+    /// The window whose selected elements are being dragged: only its movements are
+    /// told, so that a pointer that just passes over a window wakes nobody.
+    dragging: Option<Guid>,
+}
+
+impl Forward {
+    pub(crate) fn new(mail: Mail, grip: Grip) -> Self {
+        Self {
+            mail,
+            grip,
+            dragging: None,
+        }
+    }
+
+    /// Whether the mouse is worth telling, and whether it takes the elements.
+    fn pointer(&mut self, profile: Guid, pointer: &PointerEvent) -> Option<bool> {
+        match pointer.action {
+            PointerAction::Down(Button::Left) => {
+                let held = self.grip.holds(profile, pointer.at);
+                self.dragging = held.then_some(profile);
+                Some(held)
+            }
+            PointerAction::Down(_) => Some(false),
+            PointerAction::Move => (self.dragging == Some(profile)).then_some(false),
+            PointerAction::Up(_) | PointerAction::Lost => {
+                self.dragging = None;
+                Some(false)
+            }
+        }
+    }
+}
 
 impl Listener for Forward {
     fn event(&mut self, profile: Guid, event: &OverlayEvent) -> Response {
-        if !matches!(event, OverlayEvent::Pointer(_) | OverlayEvent::Key(_)) {
-            let event = event.clone();
-            // Nobody listens only when the program ends.
-            let _ = self.0.send(Event::Overlay { profile, event });
+        let held = match event {
+            OverlayEvent::Pointer(pointer) => match self.pointer(profile, pointer) {
+                Some(held) => held,
+                None => return Response::Pass,
+            },
+            _ => false,
+        };
+        let event = event.clone();
+        // Nobody listens only when the program ends.
+        let _ = self.mail.send(Event::Overlay {
+            profile,
+            event,
+            held,
+        });
+        if held {
+            Response::Consumed
+        } else {
+            Response::Pass
         }
-        Response::Pass
     }
 
     fn close_requested(&mut self) {
-        let _ = self.0.send(Event::Quit);
+        let _ = self.mail.send(Event::Quit);
     }
 }
+
+#[cfg(test)]
+mod tests;

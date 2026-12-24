@@ -29,6 +29,20 @@ impl AppState {
         Ok(())
     }
 
+    /// Makes sure a profile has its session, for a change made outside the Design page,
+    /// on its overlay window. A copy left behind is not written over until the page has
+    /// asked about it.
+    pub fn open_for_overlay(&mut self, guid: Guid) -> Result<(), UiError> {
+        if self.sessions.contains_key(&guid) {
+            return Ok(());
+        }
+        self.open_session(guid)?;
+        if let Some(session) = self.sessions.get_mut(&guid) {
+            session.guard_copy(&self.store);
+        }
+        Ok(())
+    }
+
     /// A session with no items, for a profile whose file is damaged and that the user
     /// chooses to start again.
     pub(crate) fn start_empty_session(&mut self, guid: Guid) {

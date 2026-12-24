@@ -8,6 +8,7 @@
 mod backend;
 mod closing;
 mod desktop;
+mod editing;
 mod engine;
 mod online;
 mod open;
@@ -35,9 +36,10 @@ use crate::mail::Mail;
 use crate::publish::Publisher;
 use crate::saving::Debounce;
 use crate::service::Service;
-use crate::session::{Event, Feed, Windows};
+use crate::session::{Event, Feed, Grip, Windows};
 use crate::sources::Sources;
 use crate::studio::Studio;
+use editing::Editing;
 pub(crate) use open::Opening;
 
 const SOURCE: &str = "program";
@@ -68,6 +70,10 @@ pub struct Program {
     sensors: Arc<SensorStore>,
     history: Arc<History>,
     windows: Option<Windows>,
+    /// The mouse and the keyboard of the overlay windows.
+    editing: Editing,
+    /// What the window thread knows of the selection.
+    grip: Grip,
     /// The profiles told to wait for their program.
     waiting: HashSet<Guid>,
     canvas: Option<Canvas>,

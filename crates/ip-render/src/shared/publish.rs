@@ -29,8 +29,9 @@ impl SharedFrames {
         self.publish_banded(profile, frame, None)
     }
 
-    /// The same with `banded`, the frame the windows alone are to see in its place
-    /// (`FPS` band); `None` shows them `frame` again. Says whether `frame` changed.
+    /// The same with `banded`, the frame the windows alone are to see in its place (the
+    /// `FPS` band, the marks of the editor); `None` shows them `frame` again. Says whether
+    /// `frame` changed.
     pub fn publish_banded(&self, profile: Guid, frame: Frame, banded: Option<Frame>) -> bool {
         let mut state = self.lock();
         let (first, second) = (state.next(), state.next());

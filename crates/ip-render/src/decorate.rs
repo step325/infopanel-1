@@ -6,7 +6,9 @@ mod bounds;
 mod marks;
 mod measure;
 
-use ip_model::ItemId;
+use ip_model::{DisplayItem, ItemId, Profile};
+
+use crate::scene::{ItemFailure, Painter};
 
 pub(crate) use marks::Marks;
 pub use measure::ItemBounds;
@@ -52,4 +54,19 @@ pub struct Grid<'a> {
     pub spacing: f32,
     /// `GridLinesColor`.
     pub color: &'a str,
+}
+
+impl Painter<'_, '_> {
+    /// Draws over the items what the caller asked for, with the rectangles noted while
+    /// they were drawn, and gives what of it could not be drawn.
+    pub(crate) fn decorated(
+        mut self,
+        profile: &Profile,
+        items: &[DisplayItem],
+        marks: Marks,
+    ) -> Vec<ItemFailure> {
+        self.marks = marks;
+        self.decorate(profile, items);
+        self.failures
+    }
 }

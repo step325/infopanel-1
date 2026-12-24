@@ -47,6 +47,8 @@ impl Facts {
 pub(crate) struct Window {
     started: bool,
     was_minimized: bool,
+    /// The last round found it minimized for the first time.
+    just_minimized: bool,
     hidden: bool,
     exiting: bool,
     /// Some overlay is open: without an icon a closed window could not come back.
@@ -69,6 +71,7 @@ impl Window {
         request: Option<WindowRequest>,
     ) -> Vec<ViewportCommand> {
         let first = !std::mem::replace(&mut self.started, true);
+        self.just_minimized = false;
         match request {
             Some(WindowRequest::Exit) => {
                 self.exiting = true;
@@ -95,13 +98,18 @@ impl Window {
             commands.push(ViewportCommand::CancelClose);
             commands.push(ViewportCommand::Minimized(true));
         }
-        let just_minimized = facts.minimized && !self.was_minimized;
+        self.just_minimized = facts.minimized && !self.was_minimized;
         self.was_minimized = facts.minimized;
-        if just_minimized && settings.minimize_to_tray && tray {
+        if self.just_minimized && settings.minimize_to_tray && tray {
             self.hidden = true;
             commands.push(ViewportCommand::Visible(false));
         }
         commands
+    }
+
+    /// Whether the last [`Window::update`] saw the window become minimized.
+    pub(crate) fn just_minimized(&self) -> bool {
+        self.just_minimized
     }
 
     /// Keeps the size of a window in its normal state, and says whether it changed.

@@ -1,12 +1,17 @@
 //! Which item is under a point (`DisplayWindow.Window_MouseDown`).
 
-use crate::geometry::{Measure, Point, contains};
+use crate::geometry::{Bounds, Measure, Point, contains};
 use crate::node::{ItemId, Node};
 use crate::session::EditSession;
 
-fn covers(node: &Node, point: Point, measure: Measure) -> bool {
+/// The rectangle of an item and the degrees it is turned by.
+fn area(node: &Node, measure: Measure) -> Option<(Bounds, i32)> {
     let rotation = node.item.base().map_or(0, |base| base.rotation);
-    measure(&node.item).is_some_and(|bounds| contains(bounds, rotation, point))
+    measure(&node.item).map(|bounds| (bounds, rotation))
+}
+
+fn covers(node: &Node, point: Point, measure: Measure) -> bool {
+    area(node, measure).is_some_and(|(bounds, rotation)| contains(bounds, rotation, point))
 }
 
 /// The item drawn on top among those under the point. A hidden group hides its items; a
@@ -29,18 +34,23 @@ impl EditSession {
         topmost(&self.tree.0, point, measure)
     }
 
-    /// Whether the point is on a selected item that is not hidden, which is where a drag
-    /// of the selection can start, whatever is drawn above it.
+    /// The rectangles, each with its rotation, of the selected items that are not
+    /// hidden: a drag of the selection can start on any of them, whatever is drawn above.
+    pub fn selected_areas(&self, measure: Measure) -> Vec<(Bounds, i32)> {
+        let selected = self.selected_ids().into_iter();
+        let shown = selected.filter_map(|id| self.tree.find(id).filter(|node| !node.is_hidden()));
+        shown.filter_map(|node| area(node, measure)).collect()
+    }
+
+    /// Whether the point is on one of [`EditSession::selected_areas`].
     pub(crate) fn on_selection(&self, point: Point, measure: Measure) -> bool {
-        let mut selected = self.selected_ids().into_iter();
-        selected.any(|id| {
-            let node = self.tree.find(id).filter(|node| !node.is_hidden());
-            node.is_some_and(|node| covers(node, point, measure))
-        })
+        let areas = self.selected_areas(measure);
+        let under = |&(bounds, rotation): &(Bounds, i32)| contains(bounds, rotation, point);
+        areas.iter().any(under)
     }
 
     /// Deselects what is visible, as a click outside the selection does.
-    pub(crate) fn deselect_visible(&mut self) {
+    pub fn deselect_visible(&mut self) {
         let tree = &self.tree;
         self.selection
             .retain(|id| tree.find(*id).is_some_and(Node::is_hidden));

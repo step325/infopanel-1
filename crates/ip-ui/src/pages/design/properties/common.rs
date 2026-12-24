@@ -21,7 +21,7 @@ fn coordinate(ui: &mut Ui, label: &str, step: i32, value: i32, target: Target) {
 }
 
 fn arrows(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
-    let step = screen.view.design.step;
+    let step = screen.state.move_step;
     let session = screen.state.sessions.get(&guid);
     let movable = session.is_some_and(EditSession::panel_can_move);
     let mut asked = None;
@@ -38,7 +38,7 @@ fn arrows(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
             }
         }
         if ui.button(format!("{} px", step.pixels())).clicked() {
-            screen.view.design.step = step.next();
+            screen.state.move_step = step.next();
         }
     });
     if let Some(arrow) = asked
@@ -53,7 +53,7 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, at: (Guid, ItemId), ite
         return;
     };
     let (guid, id) = at;
-    let step = screen.view.design.step.pixels();
+    let step = screen.state.move_step.pixels();
     let x = Target::Item(guid, id, |item, v| {
         base_mut(item)
             .into_iter()

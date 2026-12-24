@@ -30,7 +30,7 @@ undocumented_unsafe_blocks = "deny"
 
 [dependencies]
 ip-dotnet.workspace = true
-# Only for the rules of which profiles have a window.
+# The rules of which profiles have a window and the editing on the overlay windows.
 ip-editor.workspace = true
 ip-eval.workspace = true
 ip-frame.workspace = true

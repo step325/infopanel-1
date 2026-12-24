@@ -15,6 +15,11 @@
 //! original: the profile is drawn once and, when it shows the band, a second copy of the
 //! frame gets it; previews, canvas and whoever else asks get the frame without.
 //!
+//! The overlay windows are also where a profile is edited, as in the original: the mouse
+//! and the keyboard go to the one editing session of the edited profile, that of the
+//! Design page, and while something is selected its window, alone, shows the grid, the
+//! blinking boxes and the group a drag would enter.
+//!
 //! Differences from the original, as it is now:
 //!
 //! - a second start asks the first to show its windows and ends; only when the first
@@ -29,6 +34,12 @@
 //!   only minimizes it while some overlay is open, with "Exit" in the menu;
 //! - a window that is moved or resized is saved half a second later, where the original
 //!   waits for "Save position" in its menu: there is no menu here yet;
+//! - the grid, the boxes and the hovered group are on the overlay window only, where the
+//!   original draws them for panels and web page too;
+//! - a left press on the window of another profile drops the selection and nothing
+//!   else, where the original starts a drag of the selected elements if the point falls
+//!   on their rectangles; and the first press beside the selection always moves the
+//!   window, which the original does not do while its deselection is still on the way;
 //! - USB panels, plugins, the web server and the global hotkeys are not connected yet;
 //! - nothing is sent anywhere when something fails: the report is a local file.
 

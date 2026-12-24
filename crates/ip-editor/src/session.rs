@@ -77,6 +77,11 @@ impl EditSession {
         &self.tree.0
     }
 
+    /// The row of an item, at any depth; `None` once it is gone.
+    pub fn node(&self, id: ItemId) -> Option<&Node> {
+        self.tree.find(id)
+    }
+
     /// The items as they are now, for whoever draws them: an unchanging copy, replaced
     /// by a new one after a change.
     pub fn items(&self) -> Arc<[DisplayItem]> {

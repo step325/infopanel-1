@@ -10,6 +10,8 @@ use ip_model::{DisplayItem, Guid, ItemId};
 use ip_render::ItemBounds;
 use ip_ui::{Bounds, Thumbnail};
 
+use crate::drawing::Marks;
+
 /// Where the elements of the profile on the canvas are, as whoever draws them knows.
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct Measured(HashMap<ItemId, (ItemBounds, i32, i32)>);
@@ -59,6 +61,10 @@ pub(crate) struct Desk {
     pub(crate) previews: Vec<Guid>,
     /// The profile of the canvas of the Design page.
     pub(crate) canvas: Option<Guid>,
+    /// The profile being edited, whose elements are measured.
+    pub(crate) edited: Option<Guid>,
+    /// What its overlay window shows of the editing.
+    pub(crate) marks: Option<Marks>,
     /// The pictures of the panels on the screen.
     pub(crate) thumbnails: Vec<Thumbnail>,
     /// Files and addresses to be read again.
@@ -67,7 +73,7 @@ pub(crate) struct Desk {
     pub(crate) made_previews: HashMap<Guid, Frame>,
     /// Pictures drawn and not yet taken.
     pub(crate) made_thumbnails: HashMap<Thumbnail, Frame>,
-    /// The rectangles of the profile of the canvas.
+    /// The rectangles of the profile being edited.
     pub(crate) measured: Measured,
 }
 

@@ -3,6 +3,7 @@
 //! the windows have a thread of their own.
 
 mod events;
+mod grip;
 
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
@@ -17,6 +18,7 @@ use crate::logging::Log;
 use crate::scenes::Scenes;
 pub use events::Event;
 pub(crate) use events::Forward;
+pub(crate) use grip::{Grip, Held};
 
 const SOURCE: &str = "session";
 
@@ -140,6 +142,11 @@ impl Windows {
     pub(crate) fn reopen(&mut self) {
         self.open.clear();
         self.dismissed.clear();
+    }
+
+    /// Whether this profile has its window.
+    pub(crate) fn shows(&self, profile: Guid) -> bool {
+        self.open.contains_key(&profile)
     }
 
     /// Whether some window is open.

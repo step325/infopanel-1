@@ -62,7 +62,7 @@ pub(super) fn handle(ctx: &Context, screen: &mut Screen<'_>, guid: Guid) {
     if ctx.memory(|memory| memory.focused().is_some()) {
         asked.retain(|key| !is_arrow(*key));
     }
-    let step = screen.view.design.step;
+    let step = screen.state.move_step;
     let Some(session) = screen.state.sessions.get_mut(&guid) else {
         return;
     };

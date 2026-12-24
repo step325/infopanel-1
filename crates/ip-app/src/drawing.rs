@@ -2,6 +2,8 @@
 //! somebody looks at once, at the pace of its fastest consumer. Only bytes leave it.
 
 mod guard;
+mod marks;
+mod measured;
 mod pictures;
 mod report;
 
@@ -10,7 +12,6 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ip_eval::{Locale, TextContext};
-use ip_model::Guid;
 use ip_render::{ChartClock, Decorations, FrameContext, Renderer, SharedFrames};
 use ip_sensors::{History, SensorStore, Snapshot};
 
@@ -20,8 +21,10 @@ use crate::mail::Mail;
 use crate::network::HttpImages;
 use crate::scenes::{Scene, Scenes};
 use crate::service::Cancel;
-use crate::studio::{Measured, Studio};
+use crate::studio::Studio;
 use guard::Panics;
+pub(crate) use marks::Marks;
+use measured::LastMeasure;
 use pictures::Pictures;
 use report::Reports;
 
@@ -78,9 +81,6 @@ pub(crate) fn context<'a>(
     }
 }
 
-/// The rectangles of the canvas are measured again this often, as texts change.
-const MEASURED_EVERY: Duration = Duration::from_millis(200);
-
 /// What the drawing thread works with.
 pub(crate) struct Painting {
     pub(crate) assets: PathBuf,
@@ -99,9 +99,6 @@ pub(crate) struct Painting {
     pub(crate) log: Log,
 }
 
-/// When the canvas was last measured.
-type LastMeasure = Option<(Guid, Duration)>;
-
 impl Painting {
     fn draw(
         &self,
@@ -119,13 +116,19 @@ impl Painting {
         };
         let context = context(&readings, now, self.rate.get(), false);
         let guid = scene.profile.guid;
-        // The band is for the windows alone: the others get the frame without it.
+        // The band and the marks are for the windows alone: the others get the frame
+        // without them.
         let shows = scene.profile.show_fps;
-        let decorations = Decorations {
+        let (canvas, edited, marks) = {
+            let desk = self.studio.lock();
+            let marks = desk.marks.clone().filter(|marks| marks.profile == guid);
+            (desk.canvas == Some(guid), desk.edited == Some(guid), marks)
+        };
+        let base = Decorations {
             fps: shows.then(|| self.meters.reading(guid)),
             ..DECORATIONS
         };
-        let canvas = self.studio.lock().canvas == Some(guid);
+        let decorations = marks.as_ref().map_or(base, |marks| marks.over(base));
         let started = Instant::now();
         match renderer.render_for_windows(&scene.profile, &scene.items, &context, &decorations) {
             Ok((rendered, banded)) => {
@@ -138,19 +141,8 @@ impl Painting {
             }
             Err(error) => said.frame(&self.log, &scene.profile.name, &error),
         }
-        let recent = |&(of, at): &(Guid, Duration)| of == guid && now < at + MEASURED_EVERY;
-        if !canvas || measured.as_ref().is_some_and(recent) {
-            return;
-        }
-        *measured = Some((guid, now));
-        if let Ok(bounds) = renderer.measure(&scene.profile, &scene.items, &context) {
-            let found = Measured::new(&bounds, &scene.items);
-            let mut desk = self.studio.lock();
-            if desk.measured != found {
-                desk.measured = found;
-                drop(desk);
-                self.mail.wake();
-            }
+        if edited {
+            self.measure(renderer, scene, &context, measured);
         }
     }
 

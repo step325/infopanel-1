@@ -22,7 +22,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::SystemTime;
 
 use ip_dotnet::{Culture, DateTimeCulture};
-use ip_editor::EditSession;
+use ip_editor::{EditSession, MoveStep};
 use ip_frame::Frame;
 use ip_model::{Guid, Profiles, Settings};
 use ip_sensors::pawnio;
@@ -79,6 +79,9 @@ pub struct AppState {
     /// [`AppState::wanted_thumbnails`]. The program also removes what is no longer
     /// wanted: the interface frees the texture of a picture once it is gone from here.
     pub thumbnails: HashMap<Thumbnail, Frame>,
+    /// The step of the arrows and of the drags, the same for every profile and for the
+    /// overlay windows. It is not saved.
+    pub move_step: MoveStep,
     /// What the sensor sources publish, for the trees of the Design page.
     pub sensors: Sensors,
     /// The state of the USB panels.
@@ -134,6 +137,7 @@ impl AppState {
             previews: HashMap::new(),
             canvas: HashMap::new(),
             thumbnails: HashMap::new(),
+            move_step: MoveStep::default(),
             sensors: Sensors::default(),
             panels: Panels::default(),
             plugins: Plugins::default(),
