@@ -1,6 +1,6 @@
 //! The sections `ffprobe -of default` prints.
 
-use crate::info::Header;
+use crate::info::{Header, KEPT_MATRICES};
 use crate::{Rate, Size, VideoInfo};
 
 #[derive(Default)]
@@ -66,14 +66,13 @@ pub(super) fn parse(text: &str) -> Option<VideoInfo> {
         .average
         .and_then(fraction)
         .or_else(|| fields.base.and_then(fraction));
-    let unnamed = ["unknown", "unspecified"];
     Some(VideoInfo::new(Header {
         size,
         degrees: number(fields.rotation),
         frame_rate: rate,
         video_seconds: number(fields.stream_duration),
         file_seconds: number(fields.file_duration),
-        declares_matrix: fields.matrix.is_some_and(|m| !unnamed.contains(&m)),
+        declares_matrix: fields.matrix.is_some_and(|m| KEPT_MATRICES.contains(&m)),
     }))
 }
 

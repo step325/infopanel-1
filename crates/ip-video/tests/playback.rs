@@ -117,6 +117,41 @@ fn a_video_shorter_than_two_seconds_wraps_inside_one_process() -> TestResult {
     Ok(())
 }
 
+/// The limit written in the crate documentation: with a sound, `ffmpeg` may send the last
+/// frame twice where one process starts the video again.
+#[test]
+fn at_29_97_the_position_is_at_most_one_frame_ahead_at_a_seam() -> TestResult {
+    let Some(ffmpeg) = ffmpeg() else {
+        return Ok(());
+    };
+    let file = scratch("play-ntsc")?.join("short.mp4");
+    let picture = "testsrc=size=64x48:rate=30000/1001";
+    let inputs = ["-f", "lavfi", "-i", picture, "-f", "lavfi", "-i"];
+    // 36 frames, 1.2 s, under a longer sound: played twice by each process.
+    let codecs = [
+        "sine=duration=1.7",
+        "-frames:v",
+        "36",
+        "-c:v",
+        "mpeg4",
+        "-c:a",
+        "aac",
+    ];
+    make(&ffmpeg, &file, &[inputs.as_slice(), &codecs].concat())?;
+    let player = VideoPlayer::open(&ffmpeg, &file, PlayerOptions::default())?;
+    let got = frames(&player, 0, 100)?;
+    let pictures: Vec<&[u8]> = got[..36].iter().map(|f| f.picture.data()).collect();
+    let rate = player.info().frame_rate;
+    for frame in &got {
+        let shown = (0..36u32).find(|&i| pictures[i as usize] == frame.picture.data());
+        let told = (0..36u32).find(|&i| rate.time_of(i.into()) == frame.position);
+        let (shown, told) = shown.zip(told).ok_or("a frame outside the video")?;
+        let ahead = (told + 36 - shown) % 36;
+        assert!(ahead <= 1, "frame {}: {ahead}", number(frame));
+    }
+    Ok(())
+}
+
 #[test]
 fn a_new_size_applies_to_the_frames_that_follow() -> TestResult {
     let Some(ffmpeg) = ffmpeg() else {

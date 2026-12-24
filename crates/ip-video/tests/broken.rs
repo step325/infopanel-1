@@ -1,0 +1,56 @@
+//! A play that stops half way is not the length of the video, however ffmpeg leaves.
+
+#![cfg(unix)]
+
+mod common;
+
+use std::fs;
+use std::path::Path;
+use std::time::Duration;
+
+use common::{TestResult, ffmpeg, frames, make, scratch};
+use ip_video::{Ffmpeg, PlayerOptions, VideoPlayer};
+
+const FRAME: Duration = Duration::from_millis(40);
+
+/// 75 frames in MKV, which gives no duration of the video: only the passes can count it.
+fn after_a_broken_pass(how: &str) -> TestResult {
+    let Some(ffmpeg) = ffmpeg() else {
+        return Ok(());
+    };
+    let video = scratch("broken")?.join(format!("{how}.mkv"));
+    let source = "testsrc=size=64x48:rate=25:duration=3";
+    make(
+        &ffmpeg,
+        &video,
+        &["-f", "lavfi", "-i", source, "-c:v", "mpeg4"],
+    )?;
+    let marker = format!("{}.broke", video.display());
+    if Path::new(&marker).exists() {
+        fs::remove_file(&marker)?;
+    }
+    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/breaking-ffmpeg.sh");
+    let player = VideoPlayer::open(&Ffmpeg::new(script, None), &video, PlayerOptions::default())?;
+    let got = frames(&player, 0, 84)?;
+    assert!(Path::new(&marker).exists(), "no pass was broken");
+    for (n, frame) in (0u32..).zip(&got[4..]) {
+        assert_eq!(frame.position, FRAME * (n % 75), "{how}: frame {n}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_process_that_dies_half_way_does_not_set_the_length() -> TestResult {
+    after_a_broken_pass("dies")
+}
+
+#[test]
+fn a_process_that_ends_with_errors_does_not_set_the_length() -> TestResult {
+    after_a_broken_pass("complains")
+}
+
+/// Nothing says it failed: a count short of the file is believed only when seen twice.
+#[test]
+fn a_read_that_stops_in_silence_does_not_set_the_length() -> TestResult {
+    after_a_broken_pass("silent")
+}

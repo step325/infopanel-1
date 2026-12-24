@@ -1,27 +1,7 @@
 //! The description `ffmpeg -i` writes on its error output.
 
-use crate::info::Header;
+use crate::info::{Header, KEPT_MATRICES};
 use crate::{Rate, Size, VideoInfo};
-
-/// The names FFmpeg gives the color matrices.
-const MATRICES: [&str; 16] = [
-    "gbr",
-    "bt709",
-    "fcc",
-    "bt470bg",
-    "smpte170m",
-    "smpte240m",
-    "ycgco",
-    "bt2020nc",
-    "bt2020c",
-    "smpte2085",
-    "chroma-derived-nc",
-    "chroma-derived-c",
-    "ictcp",
-    "ipt-c2",
-    "ycgco-re",
-    "ycgco-ro",
-];
 
 /// What the description says.
 #[derive(Debug, PartialEq, Eq)]
@@ -89,13 +69,13 @@ fn rotation(line: &str) -> Option<f64> {
 }
 
 /// `yuv420p(tv, bt709/unknown/unknown, progressive)`: the matrix is the first of the
-/// three names, or the only one when they agree.
+/// three names, or the only one when they agree. Only those that are kept count.
 fn declares_matrix(format: &str) -> bool {
     let inside = format.split_once('(').map(|(_, inside)| inside);
     inside.is_some_and(|inside| {
         inside.trim_end_matches(')').split(',').any(|item| {
             let name = item.split('/').next().unwrap_or_default().trim();
-            MATRICES.contains(&name)
+            KEPT_MATRICES.contains(&name)
         })
     })
 }

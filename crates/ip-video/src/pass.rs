@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use ip_frame::{AlphaType, Frame, PixelFormat};
 
-use crate::decoder::Next;
+use crate::decoder::{Decoder, Ending, Next};
 use crate::worker::{Pass, Worker};
 use crate::{Size, VideoFrame, schedule};
 
@@ -16,8 +16,12 @@ const SLICE: Duration = Duration::from_millis(100);
 pub(crate) enum Outcome {
     /// The player was stopped, or wants another size.
     Interrupted,
-    /// The process closed its output.
-    Ended { frames: u64, reason: String },
+    /// The process closed its output; `complete` if it ended well and with no error.
+    Ended {
+        frames: u64,
+        complete: bool,
+        reason: String,
+    },
     /// The process went silent and was killed.
     Stalled { frames: u64, reason: String },
 }
@@ -25,7 +29,25 @@ pub(crate) enum Outcome {
 impl Outcome {
     /// A pass that never began.
     pub(crate) fn failed(reason: String) -> Self {
-        Self::Ended { frames: 0, reason }
+        Self::Ended {
+            frames: 0,
+            complete: false,
+            reason,
+        }
+    }
+}
+
+/// The outcome of a process that closed its output.
+fn ended(decoder: Decoder, frames: u64) -> Outcome {
+    let Ending { complete, said } = decoder.finish();
+    let reason = match said.is_empty() {
+        true => "ffmpeg ended with no frame".to_owned(),
+        false => said,
+    };
+    Outcome::Ended {
+        frames,
+        complete,
+        reason,
     }
 }
 
@@ -57,14 +79,7 @@ impl Worker {
                         return Outcome::Stalled { frames, reason };
                     }
                 }
-                Next::Ended => {
-                    let said = decoder.last_words();
-                    let reason = match said.is_empty() {
-                        true => "ffmpeg ended with no frame".to_owned(),
-                        false => said,
-                    };
-                    return Outcome::Ended { frames, reason };
-                }
+                Next::Ended => return ended(decoder, frames),
             }
         }
         Outcome::Interrupted

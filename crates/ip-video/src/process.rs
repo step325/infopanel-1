@@ -49,7 +49,8 @@ fn read_apart(pipe: Option<impl Read + Send + 'static>) -> Receiver<String> {
     receive
 }
 
-fn wait_until(child: &mut Child, deadline: Instant) -> io::Result<bool> {
+/// Whether the process left with success; kills it at `deadline`.
+pub(crate) fn wait_until(child: &mut Child, deadline: Instant) -> io::Result<bool> {
     while Instant::now() < deadline {
         if let Some(status) = child.try_wait()? {
             return Ok(status.success());

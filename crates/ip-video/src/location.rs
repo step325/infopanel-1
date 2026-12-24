@@ -1,5 +1,7 @@
 //! Which image paths are videos: the condition of `Models/LockedImage.cs`.
 
+use std::net::Ipv6Addr;
+
 const EXTENSIONS: [&str; 7] = [".mp4", ".mkv", ".webm", ".avi", ".mov", ".m3u", ".m3u8"];
 
 /// Where a video is.
@@ -30,6 +32,20 @@ fn port_reads(port: &str) -> bool {
     port.is_empty() || (digits && port.parse::<u16>().is_ok())
 }
 
+/// A name of a server as `.NET` reads it: letters, digits, `-`, `_` and what is not
+/// ASCII, in labels split by dots, none of them empty but one after a final dot.
+fn name_reads(host: &str) -> bool {
+    let plain = |c: char| c.is_ascii_alphanumeric() || !c.is_ascii() || "-_".contains(c);
+    let mut labels = host.strip_suffix('.').unwrap_or(host).split('.');
+    labels.all(|label| !label.is_empty() && label.chars().all(plain))
+}
+
+/// What is between brackets must be an IPv6 address, with or without a zone.
+fn ipv6_reads(address: &str) -> bool {
+    let plain = address.split('%').next().unwrap_or_default();
+    plain.parse::<Ipv6Addr>().is_ok()
+}
+
 /// Whether `.NET` can read the user, host and port of an address.
 fn server_reads(address: &str) -> bool {
     let server = address.split(['/', '?', '#']).next().unwrap_or_default();
@@ -37,14 +53,14 @@ fn server_reads(address: &str) -> bool {
     if server.contains('@') {
         return false;
     }
-    if server.starts_with('[') {
-        let port = server
-            .split_once(']')
-            .map(|(_, after)| after.strip_prefix(':'));
-        return port.is_some_and(|port| port.is_none_or(port_reads));
+    if let Some(bracketed) = server.strip_prefix('[') {
+        let parts = bracketed.split_once(']');
+        return parts.is_some_and(|(address, after)| {
+            ipv6_reads(address) && after.strip_prefix(':').is_none_or(port_reads)
+        });
     }
     let (host, port) = server.split_once(':').unwrap_or((server, ""));
-    !host.is_empty() && !host.contains(['%', ' ']) && port_reads(port)
+    name_reads(host) && port_reads(port)
 }
 
 /// The escapes of the characters that never need one, decoded as `.NET` does.
@@ -89,5 +105,5 @@ pub fn classify(path: &str) -> Option<VideoLocation> {
     if let Some(rest) = after(path, "http://").or_else(|| after(path, "https://")) {
         return web_video(rest).then_some(VideoLocation::Network);
     }
-    has_video_extension(path).then_some(VideoLocation::File)
+    has_video_extension(&unescaped(path)).then_some(VideoLocation::File)
 }

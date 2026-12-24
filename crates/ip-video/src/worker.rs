@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use crate::decoder::Decoder;
 use crate::frame::Pool;
+use crate::measure::Measure;
 use crate::pass::Outcome;
 use crate::schedule::{self, Clock};
 use crate::shared::Shared;
@@ -37,8 +38,8 @@ pub(crate) struct Worker {
     /// Process of the next pass, with the generation it was started for.
     next: Option<(u64, Pass)>,
     started: Option<Instant>,
-    /// Frames sent by the last whole pass that played the video once.
-    pub(crate) measured: Option<u64>,
+    /// Frames of one play, counted by the passes.
+    measure: Measure,
     /// Passes in a row that gave no frame.
     failures: u32,
     pub(crate) sequence: u64,
@@ -53,7 +54,7 @@ impl Worker {
             pool: Arc::default(),
             next: None,
             started: None,
-            measured: None,
+            measure: Measure::default(),
             failures: 0,
             sequence: 0,
         }
@@ -89,9 +90,12 @@ impl Worker {
                 self.next = None;
                 self.failures = 0;
             }
-            Outcome::Ended { frames, .. } if frames > 0 => {
-                if repetitions == 1 {
-                    self.measured = Some(frames);
+            Outcome::Ended {
+                frames, complete, ..
+            } if frames > 0 => {
+                // A process that died or complained may have stopped anywhere.
+                if complete {
+                    self.measure.count(&self.job.info, frames, repetitions);
                 }
                 self.failures = 0;
             }
@@ -116,7 +120,7 @@ impl Worker {
         } = self.job.options;
         self.next = None;
         // What comes back may not be what was counted.
-        self.measured = None;
+        self.measure.forget();
         self.failures = self.failures.saturating_add(1);
         if self.failures >= attempts {
             if self.sequence == 0 {
@@ -136,7 +140,7 @@ impl Worker {
 
     /// Frames of one play, if anything tells.
     pub(crate) fn play_frames(&self) -> Option<u64> {
-        schedule::frames_of_a_play(&self.job.info, self.measured)
+        schedule::frames_of_a_play(&self.job.info, self.measure.length())
     }
 
     fn start(&mut self, size: Size) -> std::io::Result<Pass> {
@@ -155,7 +159,8 @@ impl Worker {
 
     /// Starts the process of the next pass when this one is about to end.
     pub(crate) fn prepare(&mut self, size: Size, generation: u64, done: u64, repetitions: u32) {
-        let expected = schedule::expected_frames(&self.job.info, self.measured, repetitions);
+        let measured = self.measure.length();
+        let expected = schedule::expected_frames(&self.job.info, measured, repetitions);
         let due = schedule::prestart_due(done, expected, self.job.info.frame_rate);
         if self.next.is_none() && due && self.spacing_left().is_zero() {
             // A failure here is met again, and counted, when the pass begins.

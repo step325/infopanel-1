@@ -52,7 +52,7 @@ fn a_video_that_names_its_matrix_keeps_it() {
         let line = format!("height=48\ncolor_space={matrix}");
         parse(&PLAIN.replace("height=48", &line)).map(|i| i.assumed_matrix)
     };
-    for matrix in ["bt709", "bt470bg", "bt2020nc", "gbr"] {
+    for matrix in ["bt709", "bt470bg", "bt2020nc", "bt2020c", "gbr"] {
         assert_eq!(tagged(matrix), Some(None), "{matrix}");
     }
     assert_eq!(tagged("unknown"), Some(Some(Matrix::Bt601)));
@@ -62,6 +62,20 @@ fn a_video_that_names_its_matrix_keeps_it() {
         parse(&tall).and_then(|i| i.assumed_matrix),
         Some(Matrix::Bt709)
     );
+}
+
+/// The player of the original reads bt709, bt470bg, bt2020nc and bt2020c from a file
+/// (`tools/oracle/video-player`): for any other label it goes by the height.
+#[test]
+fn a_matrix_the_original_does_not_read_is_chosen_by_the_height() {
+    for label in ["smpte170m", "smpte240m", "fcc", "ycgco"] {
+        for (height, matrix) in [(480, Matrix::Bt601), (720, Matrix::Bt709)] {
+            let lines = format!("height={height}\ncolor_space={label}");
+            let info = parse(&PLAIN.replace("height=48", &lines));
+            let assumed = info.and_then(|i| i.assumed_matrix);
+            assert_eq!(assumed, Some(matrix), "{label} {height}");
+        }
+    }
 }
 
 #[test]

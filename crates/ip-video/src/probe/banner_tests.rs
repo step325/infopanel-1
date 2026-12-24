@@ -93,6 +93,9 @@ fn a_video_that_names_its_matrix_keeps_it() {
     }
     let primaries_alone = "yuv420p(tv, unknown/bt709/unknown)";
     assert_eq!(assumed(primaries_alone), Some(Some(Matrix::Bt601)));
+    // Not one of the labels the original reads: the height decides.
+    let not_read = "yuv420p(tv, smpte170m/bt709/bt709)";
+    assert_eq!(assumed(not_read), Some(Some(Matrix::Bt601)));
 }
 
 /// Made up: a cover picture beside the video, a tag with digits around an `x`, and a

@@ -84,7 +84,13 @@ impl fmt::Display for Rate {
     }
 }
 
-/// The matrix that turns the colors of a video into RGB, when the file declares none.
+/// The labels the player of the original reads from a file (`VideoStream` of FlyleafLib);
+/// for any other, `smpte170m` included, it goes by the height. `gbr` is RGB, with no
+/// matrix to choose.
+pub(crate) const KEPT_MATRICES: [&str; 5] = ["gbr", "bt709", "bt470bg", "bt2020nc", "bt2020c"];
+
+/// The matrix that turns the colors of a video into RGB, when the file declares none of
+/// [`KEPT_MATRICES`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Matrix {
     Bt601,
@@ -120,6 +126,7 @@ pub(crate) struct Header {
     pub(crate) video_seconds: Option<f64>,
     /// Length of the whole file, with its sound.
     pub(crate) file_seconds: Option<f64>,
+    /// Whether the file names one of [`KEPT_MATRICES`].
     pub(crate) declares_matrix: bool,
 }
 
@@ -138,7 +145,7 @@ pub struct VideoInfo {
     pub duration: Option<Duration>,
     /// Length of the video alone, when the file tells it apart from the sound.
     pub(crate) video_length: Option<Duration>,
-    /// What to convert the colors with, if the file does not say.
+    /// What to convert the colors with, if the file names no matrix that is kept.
     pub(crate) assumed_matrix: Option<Matrix>,
 }
 

@@ -15,13 +15,18 @@
 //! - **No HDR.** PQ and HLG videos are not tone mapped (the original applies Hable):
 //!   they look washed out.
 //! - Software decoding only.
+//! - **The position of a short video with sound is approximate.** One process plays a
+//!   video under two seconds several times over, and `ffmpeg` may send the last frame
+//!   twice at a seam: from there [`VideoFrame::position`] runs ahead of the picture by up
+//!   to one frame for each seam, until the next process.
 //!
 //! Differences from the original, on purpose: the size of a video turned by a quarter is
 //! the one it is shown with (see [`VideoInfo`]), and a relative entry of an `.m3u` is
 //! taken from the folder of the list.
 //!
-//! As in the original, a video that declares no color matrix is read as BT.601 up to 576
-//! lines and as BT.709 above.
+//! As in the original, the color matrix of a video is taken from the file only when it
+//! says `bt709`, `bt470bg`, `bt2020nc` or `bt2020c`; any other video, one labelled
+//! `smpte170m` included, is read as BT.601 up to 576 lines and as BT.709 above.
 //!
 //! FFmpeg is not built in: a full build, beside the program or in `PATH`, is run, with the path of
 //! the video as an argument of its own, never through a shell. If this program dies, however
@@ -35,6 +40,7 @@ mod error;
 mod frame;
 mod info;
 mod location;
+mod measure;
 mod pass;
 mod player;
 mod playlist;

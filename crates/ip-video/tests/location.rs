@@ -112,6 +112,76 @@ fn escapes_and_servers_observed_by_the_oracle() {
     }
 }
 
+/// .NET checks the name of the server, or the address between brackets.
+#[test]
+fn server_names_observed_by_the_oracle() {
+    for path in [
+        "http://h_st/clip.mp4",
+        "http://h-st/clip.mp4",
+        "http://h\u{e9}llo/clip.mp4",
+        "http://-host/clip.mp4",
+        "http://host-/clip.mp4",
+        "http://_host/clip.mp4",
+        "http://host./clip.mp4",
+        "http://999.999.999.999/clip.mp4",
+        "http://[fe80::1%25eth0]/clip.mp4",
+        "http://[fe80::1%3]/clip.mp4",
+        "http://[::ffff:1.2.3.4]/clip.mp4",
+        "rtsp://host./stream",
+        "rtsp://[::1]:554/stream",
+    ] {
+        assert_eq!(classify(path), Some(Network), "{path:?}");
+    }
+    for name in [
+        "a..b",
+        ".host",
+        "host..",
+        ".",
+        "..",
+        "[zz]",
+        "[1:2:3]",
+        "[]",
+        "[1.2.3.4]",
+        "[v1.a]",
+    ] {
+        let path = format!("http://{name}/clip.mp4");
+        assert_eq!(classify(&path), None, "{path:?}");
+    }
+    for forbidden in "<>\"|^`{}\\!$&'()*+,;=~[]".chars() {
+        let path = format!("http://h{forbidden}st/clip.mp4");
+        assert_eq!(classify(&path), None, "{path:?}");
+    }
+    for path in [
+        "rtsp://[zz]/stream",
+        "rtsp://a..b/stream",
+        "rtsp://h~st/stream",
+    ] {
+        assert_eq!(classify(path), None, "{path:?}");
+    }
+}
+
+/// The escapes are decoded in the path of a file too.
+#[test]
+fn escaped_local_paths_observed_by_the_oracle() {
+    for path in [
+        r"C:\v\a%2Emp4",
+        r"C:\v\a%2emp4",
+        r"C:\v\a.%6D%70%34",
+        r"\\server\share\a%2Emp4",
+        "ftp://host/a%2Emp4",
+    ] {
+        assert_eq!(classify(path), Some(File), "{path:?}");
+    }
+    for path in [
+        r"C:\v\a.mp4%20",
+        r"C:\v\a%252Emp4",
+        r"C:\v\a.mp4%3Fx",
+        r"C:\v\a.mp4%23a",
+    ] {
+        assert_eq!(classify(path), None, "{path:?}");
+    }
+}
+
 /// Where this port differs: the oracle refused these on Linux, because .NET asks for a
 /// drive or a scheme, and the original only runs on Windows.
 #[test]

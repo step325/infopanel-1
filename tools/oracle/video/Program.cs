@@ -29,6 +29,30 @@ string[] paths =
     "http://ho st/clip.mp4", "http://:80/clip.mp4", "http://a:b:80/clip.mp4",
     "rtsp://host:99999/stream", "rtsp://host:abc/stream", "rtsp://[bad/stream",
     "rtsp://user:p@ss@camera:554/stream", "rtsp:///stream",
+    // Names of servers and bracketed addresses.
+    "http://[zz]/clip.mp4", "http://a..b/clip.mp4", "http://h<st/clip.mp4",
+    "http://h>st/clip.mp4", "http://h\"st/clip.mp4", "http://h|st/clip.mp4",
+    "http://h^st/clip.mp4", "http://h`st/clip.mp4", "http://h{st/clip.mp4",
+    "http://h}st/clip.mp4", @"http://h\st/clip.mp4", "http://h!st/clip.mp4",
+    "http://h$st/clip.mp4", "http://h&st/clip.mp4", "http://h'st/clip.mp4",
+    "http://h(st/clip.mp4", "http://h)st/clip.mp4", "http://h*st/clip.mp4",
+    "http://h+st/clip.mp4", "http://h,st/clip.mp4", "http://h;st/clip.mp4",
+    "http://h=st/clip.mp4", "http://h~st/clip.mp4", "http://h_st/clip.mp4",
+    "http://h-st/clip.mp4", "http://h]st/clip.mp4", "http://h[st/clip.mp4",
+    "http://héllo/clip.mp4", "http://-host/clip.mp4", "http://host-/clip.mp4",
+    "http://_host/clip.mp4", "http://.host/clip.mp4", "http://host./clip.mp4",
+    "http://host../clip.mp4", "http://./clip.mp4", "http://../clip.mp4",
+    "http://192.168.1.10/clip.mp4", "http://999.999.999.999/clip.mp4",
+    "http://[fe80::1%25eth0]/clip.mp4", "http://[fe80::1%3]/clip.mp4",
+    "http://[1:2:3]/clip.mp4", "http://[::ffff:1.2.3.4]/clip.mp4", "http://[]/clip.mp4",
+    "http://[1.2.3.4]/clip.mp4", "http://[v1.a]/clip.mp4", "rtsp://[zz]/stream",
+    "rtsp://a..b/stream", "rtsp://h<st/stream", "rtsp://host./stream",
+    "rtsp://h!st/stream", "rtsp://h~st/stream", "rtsp://h_st/stream", "rtsp://h*st/stream",
+    "rtsp://[::1]:554/stream", "rtsp://[fe80::1%25eth0]/stream", "rtsp://.host/stream",
+    // Escapes of a local path.
+    @"C:\v\a%2Emp4", @"C:\v\a%2emp4", @"C:\v\a.%6D%70%34", @"C:\v\a.mp4%20",
+    @"C:\v\a%252Emp4", @"C:\v\a.mp4%3Fx", @"C:\v\a.mp4%23a", @"\\server\share\a%2Emp4",
+    "ftp://host/a%2Emp4", "/home/user/a%2Emp4", "a%2Emp4",
 ];
 
 foreach (var path in paths)

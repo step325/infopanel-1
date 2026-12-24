@@ -56,8 +56,8 @@ pub(crate) fn repetitions(duration: Option<Duration>) -> u32 {
     u32::try_from(times).map_or(MOST_REPETITIONS, |t| t.clamp(1, MOST_REPETITIONS))
 }
 
-/// Frames of one play of the video: from the length of its stream, or from a whole
-/// pass that played it once. The length of the file also counts a longer sound.
+/// Frames of one play of the video: from the length of its stream, or from what the
+/// passes counted. The length of the file also counts a longer sound.
 pub(crate) fn frames_of_a_play(info: &VideoInfo, measured: Option<u64>) -> Option<u64> {
     let stated = info
         .video_length

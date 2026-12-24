@@ -9,13 +9,24 @@ use std::process::Child;
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::frame::Pool;
 use crate::process;
 
 /// Last lines of the error output that are kept.
 const LINES: usize = 5;
+
+/// Longest a process that has closed its output may take to leave.
+const LEAVING: Duration = Duration::from_secs(2);
+
+/// How a process that closed its output ended.
+pub(crate) struct Ending {
+    /// It reported success and no error.
+    pub(crate) complete: bool,
+    /// The last lines of its error output.
+    pub(crate) said: String,
+}
 
 /// What a decoder had to give.
 pub(crate) enum Next {
@@ -104,11 +115,19 @@ impl Decoder {
         let _ = self.child.wait();
     }
 
-    /// Kills the process and tells the last thing it said.
-    pub(crate) fn last_words(mut self) -> String {
+    /// Waits for a process that has closed its output, killing it if it stays, and tells
+    /// how it ended.
+    pub(crate) fn finish(mut self) -> Ending {
+        let deadline = Instant::now() + LEAVING;
+        let success = process::wait_until(&mut self.child, deadline).unwrap_or(false);
+        // For the process that could not be waited for.
         self.end();
         let errors = self.errors.take();
-        errors.and_then(|t| t.join().ok()).unwrap_or_default()
+        let said = errors.and_then(|t| t.join().ok()).unwrap_or_default();
+        Ending {
+            complete: success && said.trim().is_empty(),
+            said,
+        }
     }
 }
 

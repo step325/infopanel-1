@@ -25,20 +25,21 @@ foreach (var type in reader.TypeDefinitions.Select(reader.GetTypeDefinition))
     {
         if (method.RelativeVirtualAddress == 0) continue;
         var lines = Decode(pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes()!);
-        for (var at = 0; at < lines.Count; at++)
-        {
-            var found = lines[at].Contains(" 576") || lines[at].Contains("\"m3u\"")
-                || lines[at].Contains("#EXT")
-                || lines[at].Contains("set_Width") || lines[at].Contains("set_Height");
-            if (!found) continue;
-            Console.WriteLine($"== {name}.{reader.GetString(method.Name)}");
-            var whole = name == "M3UPlaylist" || lines[at].Contains("\"m3u\"");
-            foreach (var line in whole ? lines : lines.Skip(Math.Max(0, at - 6)).Take(14))
-                Console.WriteLine(line);
-            break;
-        }
+        var full = name == "M3UPlaylist" || lines.Any(l => l.Contains("\"m3u\""))
+            // The colour matrix: the labels recognised and the rule of the height.
+            || (name == "VideoStream" && lines.Any(l => l.EndsWith(" set_ColorSpace")));
+        var shown = full ? lines : Around(lines, "set_Width", "set_Height");
+        if (shown.Count == 0) continue;
+        Console.WriteLine($"== {name}.{reader.GetString(method.Name)}");
+        foreach (var line in shown) Console.WriteLine(line);
     }
 }
+
+// The lines around every match, each once.
+List<string> Around(List<string> lines, params string[] wanted) => lines
+    .Where((_, at) => Enumerable.Range(Math.Max(0, at - 7), 14)
+        .Any(near => near < lines.Count && wanted.Any(lines[near].Contains)))
+    .ToList();
 
 List<string> Decode(byte[] il)
 {
