@@ -3,6 +3,8 @@
 # Uso: tests/run_all_tests.sh [crate ...]   (senza argomenti: tutti i crate)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Nessuna prova apre finestre sullo schermo dell'utente, nemmeno quelle sotto Wine.
+unset DISPLAY WAYLAND_DISPLAY
 
 crates=("$@")
 if [ ${#crates[@]} -eq 0 ]; then
