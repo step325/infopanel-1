@@ -19,6 +19,9 @@ Files.WriteSettings(At("settings_default.xml"), new Settings());
 Files.WriteSettings(At("settings_custom.xml"), Values.Settings());
 var lines = new Settings { WebServerListenIp = "a\r\nb\rc\nd\te \"q\" 'a' <>&", SelectedItemColor = "" };
 Files.WriteSettings(At("settings_texts.xml"), lines);
+Files.WriteSettings(At("settings_devices_default.xml"), Devices.Default());
+Files.WriteSettings(At("settings_devices_custom.xml"), Devices.Custom());
+Devices.Names(At("panel_enums.tsv"));
 Files.Write(At("profiles_default.xml"), new List<Profile> { Values.DefaultProfile() });
 Files.Write(At("profiles_custom.xml"), Values.Profiles());
 Files.Write(At("profiles_empty.xml"), new List<Profile>());
@@ -50,7 +53,7 @@ foreach (var (name, body) in ReadCases.ProfileCases)
         {
             foreach (var profile in value.Where(_ => !body.Contains("<Guid>"))) profile.Guid = Guid.Empty;
         });
-foreach (var (name, body) in ReadCases.SettingsCases)
+foreach (var (name, body) in ReadCases.SettingsCases.Concat(DeviceCases.All))
     Case<Settings>(name, ReadCases.Settings(body), (value, path) => Files.WriteSettings(path, value, "\n"), _ => { });
 
 EnumTables.Keys(At("keys.tsv"));

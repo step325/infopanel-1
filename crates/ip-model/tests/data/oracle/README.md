@@ -15,11 +15,13 @@ of SkiaSharp 3.119.2), with tab and line feed written `\t` and `\n`.
 
 ## `config/`
 
-Written by `tools/oracle/xml-settings`, which compiles `Profile.cs`, `Settings.cs` and
-`HotkeyBinding.cs` of the Windows program, unchanged, and serialises them as
+Written by `tools/oracle/xml-settings`, which compiles `Profile.cs`, `Settings.cs`,
+`HotkeyBinding.cs`, the panel devices and their model tables of the Windows program,
+unchanged, and serialises them as
 `ConfigModel` does: `profiles*.xml` and `profile_archive.xml` with a byte order mark,
-`settings*.xml` without. The line end is `\r\n`; `read_*.out.xml` use `\n`. The panel
-devices are stubs, so their lists are always empty. `keys.tsv` and `modifiers.tsv` hold
+`settings*.xml` without. The line end is `\r\n`; `read_*.out.xml` use `\n`.
+`settings_devices_*.xml` hold one panel device of each family, `panel_enums.tsv` the name
+written for every declared member of the enums a device saves. `keys.tsv` and `modifiers.tsv` hold
 what is written for every member of the two WPF enums, `*_reads.tsv` what each text is
 read as. The default font is fixed to `Arial`.
 

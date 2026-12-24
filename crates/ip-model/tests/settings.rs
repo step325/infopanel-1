@@ -3,24 +3,11 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 mod common;
 
-use common::{data, text_of};
-use ip_model::{FileFormat, Layout, Listed, ModelError, Settings, read_settings, write_settings};
+use common::{data, forget_settings as forget, text_of};
+use ip_model::{FileFormat, Listed, ModelError, Settings, read_settings, write_settings};
 
 fn load(name: &str) -> Settings {
     read_settings(&data(name)).unwrap_or_else(|error| panic!("{name}: {error}"))
-}
-
-/// The settings as if the program had just created them, in a given format.
-fn forget(mut settings: Settings, mut format: FileFormat) -> Settings {
-    settings.layout = Layout::default();
-    for binding in &mut settings.hotkey_bindings {
-        if let Listed::Known(binding) = binding {
-            binding.layout = Layout::default();
-        }
-    }
-    format.bom = false;
-    settings.format = format;
-    settings
 }
 
 fn text(settings: &Settings) -> String {
@@ -30,7 +17,13 @@ fn text(settings: &Settings) -> String {
 /// Observed: the sample of the Linux port, which has a panel device, and the oracle.
 #[test]
 fn settings_files_are_kept_byte_for_byte() {
-    for name in ["default", "custom", "texts"] {
+    for name in [
+        "default",
+        "custom",
+        "texts",
+        "devices_default",
+        "devices_custom",
+    ] {
         let path = format!("oracle/config/settings_{name}.xml");
         assert_eq!(write_settings(&load(&path)), data(&path), "{path}");
     }
@@ -93,7 +86,14 @@ fn every_value_is_read() {
 /// Observed: documents written by hand, against what .NET saves after reading them.
 #[test]
 fn hand_written_settings_are_read_as_dotnet_reads_them() {
-    for case in ["no_elements", "any_order"] {
+    let cases = [
+        "no_elements",
+        "any_order",
+        "devices_no_elements",
+        "devices_setters",
+        "devices_vmax_bounds",
+    ];
+    for case in cases {
         let read = load(&format!("oracle/config/read_settings_{case}.in.xml"));
         let expected = text_of(&format!("oracle/config/read_settings_{case}.out.xml"));
         assert_eq!(text(&forget(read, FileFormat::unix())), expected, "{case}");
@@ -112,18 +112,29 @@ fn a_value_dotnet_refuses_is_an_error() {
     assert_eq!(other, Err(ModelError::WrongRoot("ArrayOfProfile".into())));
 }
 
-/// Deduced: the panel devices, which the model does not know yet, outlive a change.
+/// Deduced: on the sample of the Linux port, only what was changed is written anew.
 #[test]
-fn panel_devices_are_kept_after_a_change() {
+fn only_what_is_changed_differs() {
     let mut settings = load("settings.xml");
     assert!(settings.multi_device.thermalright);
     assert_eq!((settings.version, settings.ui.app_theme), (131, 1));
     settings.ui.ui_width = 1000.0;
     settings.web_server.enabled = true;
+    let device = match &mut settings.devices.thermalright[0] {
+        Listed::Known(device) => device,
+        Listed::Opaque(opaque) => panic!("{opaque:?}"),
+    };
+    device.base.brightness = 40;
+    device.options.flicker_fix = true;
     let original = text_of("settings.xml");
     let expected = original
         .replace("<UiWidth>1854<", "<UiWidth>1000<")
-        .replace("<WebServer>false<", "<WebServer>true<");
+        .replace("<WebServer>false<", "<WebServer>true<")
+        .replace("<Brightness>100<", "<Brightness>40<")
+        .replace(
+            "<JpegQuality>95</JpegQuality>\n",
+            "<JpegQuality>95</JpegQuality>\n      <FlickerFix>true</FlickerFix>\n",
+        );
     assert_eq!(text(&settings), expected);
 }
 

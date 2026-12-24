@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BeadaPanelDevices>
+    <BeadaPanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model />
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>RotateNone</Rotation>
+      <Brightness>100</Brightness>
+    </BeadaPanelDevice>
+  </BeadaPanelDevices>
+  <TuringPanelDevices>
+    <TuringPanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model />
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>RotateNone</Rotation>
+      <Brightness>100</Brightness>
+      <TargetFrameRate>30</TargetFrameRate>
+      <JpegQuality>90</JpegQuality>
+    </TuringPanelDevice>
+  </TuringPanelDevices>
+  <LianLiPanelDevices>
+    <LianLiPanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model>UniversalScreen88Inch</Model>
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>RotateNone</Rotation>
+      <Brightness>100</Brightness>
+      <TargetFrameRate>30</TargetFrameRate>
+      <JpegQuality>90</JpegQuality>
+    </LianLiPanelDevice>
+  </LianLiPanelDevices>
+  <ThermalrightPanelDevices>
+    <ThermalrightPanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model>WonderVision360</Model>
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>RotateNone</Rotation>
+      <Brightness>100</Brightness>
+      <TargetFrameRate>15</TargetFrameRate>
+      <JpegQuality>95</JpegQuality>
+      <DisplayMask>None</DisplayMask>
+      <FlickerFix>false</FlickerFix>
+    </ThermalrightPanelDevice>
+  </ThermalrightPanelDevices>
+  <ThermaltakePanelDevices>
+    <ThermaltakePanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model>ToughLiquid6Inch</Model>
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>RotateNone</Rotation>
+      <Brightness>100</Brightness>
+      <TargetFrameRate>15</TargetFrameRate>
+      <JpegQuality>85</JpegQuality>
+    </ThermaltakePanelDevice>
+  </ThermaltakePanelDevices>
+  <JlPanelDevices>
+    <JlPanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model>ChillArc360</Model>
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>RotateNone</Rotation>
+      <Brightness>100</Brightness>
+      <TargetFrameRate>15</TargetFrameRate>
+      <JpegQuality>80</JpegQuality>
+    </JlPanelDevice>
+  </JlPanelDevices>
+  <JonsboPanelDevices>
+    <JonsboPanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model>DS916</Model>
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>Rotate90FlipNone</Rotation>
+      <Brightness>100</Brightness>
+      <TargetFrameRate>15</TargetFrameRate>
+      <JpegQuality>80</JpegQuality>
+    </JonsboPanelDevice>
+  </JonsboPanelDevices>
+  <VmaxPanelDevices>
+    <VmaxPanelDevice>
+      <DeviceId />
+      <DeviceLocation />
+      <Model>Vmax46Inch</Model>
+      <Enabled>false</Enabled>
+      <ProfileGuid>00000000-0000-0000-0000-000000000000</ProfileGuid>
+      <Rotation>RotateNone</Rotation>
+      <Brightness>99</Brightness>
+      <ScreenSwitch>true</ScreenSwitch>
+      <TargetFrameRate>1</TargetFrameRate>
+      <JpegQuality>85</JpegQuality>
+    </VmaxPanelDevice>
+  </VmaxPanelDevices>
+  <HotkeyBindings />
+  <UiWidth>1300</UiWidth>
+  <UiHeight>900</UiHeight>
+  <UiScale>1</UiScale>
+  <AppTheme>1</AppTheme>
+  <IsPaneOpen>true</IsPaneOpen>
+  <AutoStart>false</AutoStart>
+  <AutoStartDelay>5</AutoStartDelay>
+  <StartMinimized>false</StartMinimized>
+  <MinimizeToTray>true</MinimizeToTray>
+  <CloseToMinimize>false</CloseToMinimize>
+  <SelectedItemColor>#FF00FF00</SelectedItemColor>
+  <ShowGridLines>true</ShowGridLines>
+  <GridLinesSpacing>20</GridLinesSpacing>
+  <GridLinesColor>#1A808080</GridLinesColor>
+  <LibreHardwareMonitor>true</LibreHardwareMonitor>
+  <LibreHardwareMonitorStorage>true</LibreHardwareMonitorStorage>
+  <LibreHardwareMonitorStorageInterval>30</LibreHardwareMonitorStorageInterval>
+  <BeadaPanelMultiDeviceMode>false</BeadaPanelMultiDeviceMode>
+  <TuringPanelMultiDeviceMode>false</TuringPanelMultiDeviceMode>
+  <LianLiPanelMultiDeviceMode>false</LianLiPanelMultiDeviceMode>
+  <ThermalrightPanelMultiDeviceMode>false</ThermalrightPanelMultiDeviceMode>
+  <ThermaltakePanelMultiDeviceMode>false</ThermaltakePanelMultiDeviceMode>
+  <JlPanelMultiDeviceMode>false</JlPanelMultiDeviceMode>
+  <JonsboPanelMultiDeviceMode>false</JonsboPanelMultiDeviceMode>
+  <VmaxPanelMultiDeviceMode>false</VmaxPanelMultiDeviceMode>
+  <StopwatchHotkeyStartModifiers>None</StopwatchHotkeyStartModifiers>
+  <StopwatchHotkeyStartKey>None</StopwatchHotkeyStartKey>
+  <StopwatchHotkeyStopModifiers>None</StopwatchHotkeyStopModifiers>
+  <StopwatchHotkeyStopKey>None</StopwatchHotkeyStopKey>
+  <StopwatchHotkeyResetModifiers>None</StopwatchHotkeyResetModifiers>
+  <StopwatchHotkeyResetKey>None</StopwatchHotkeyResetKey>
+  <WebServer>false</WebServer>
+  <WebServerListenIp>127.0.0.1</WebServerListenIp>
+  <WebServerListenPort>80</WebServerListenPort>
+  <WebServerRefreshRate>66</WebServerRefreshRate>
+  <TargetFrameRate>15</TargetFrameRate>
+  <TargetGraphUpdateRate>1000</TargetGraphUpdateRate>
+  <Version>114</Version>
+  <AutosaveEnabled>false</AutosaveEnabled>
+  <AutosaveIdleSeconds>3</AutosaveIdleSeconds>
+  <ProgramSpecificPanelsEnabled>false</ProgramSpecificPanelsEnabled>
+  <HideOtherProfilesWhenProgramSpecificShown>true</HideOtherProfilesWhenProgramSpecificShown>
+</Settings>

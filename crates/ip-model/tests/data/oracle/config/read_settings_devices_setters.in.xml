@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"><VmaxPanelDevices><VmaxPanelDevice><Brightness>200</Brightness><TargetFrameRate>0</TargetFrameRate></VmaxPanelDevice></VmaxPanelDevices><JlPanelDevices><JlPanelDevice><Brightness>200</Brightness><TargetFrameRate>0</TargetFrameRate><JpegQuality>-1</JpegQuality></JlPanelDevice></JlPanelDevices><VmaxPanelMultiDeviceMode>true</VmaxPanelMultiDeviceMode></Settings>

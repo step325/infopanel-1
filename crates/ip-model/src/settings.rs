@@ -1,6 +1,6 @@
-//! The settings of the program. The panel devices are not modelled yet: their lists are
-//! kept as they are.
+//! The settings of the program.
 
+mod devices;
 mod document;
 mod editor;
 mod hardware;
@@ -11,8 +11,8 @@ mod schema;
 use crate::document::FileFormat;
 use crate::item::properties::Layout;
 use crate::listed::Listed;
-use crate::xml::XmlElement;
 
+pub use devices::PanelDevices;
 pub use document::{read_settings, write_settings};
 pub use editor::EditorSettings;
 pub use hardware::{MultiDeviceModes, SensorSettings, WebServerSettings};
@@ -25,6 +25,8 @@ const OLDEST_VERSION: i32 = 114;
 /// `settings.xml`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
+    /// The configured USB panels.
+    pub devices: PanelDevices,
     /// Main window and startup.
     pub ui: InterfaceSettings,
     /// Editor and autosave.
@@ -53,8 +55,6 @@ pub struct Settings {
     pub layout: Layout,
     /// How to write the file.
     pub format: FileFormat,
-    /// The lists of devices, one for each family.
-    devices: [Option<XmlElement>; schema::DEVICE_LISTS.len()],
 }
 
 impl Default for Settings {
@@ -63,6 +63,7 @@ impl Default for Settings {
         let mut format = FileFormat::default();
         format.bom = false;
         Self {
+            devices: PanelDevices::default(),
             ui: InterfaceSettings::default(),
             editor: EditorSettings::default(),
             sensors: SensorSettings::default(),
@@ -77,14 +78,15 @@ impl Default for Settings {
             hide_other_profiles_when_program_specific_shown: true,
             layout: Layout::default(),
             format,
-            devices: Default::default(),
         }
     }
 }
 
 impl Settings {
-    /// What the program changes while loading: the autosave delay stays in 1 to 60.
+    /// What the program changes while loading: the autosave delay stays in 1 to 60,
+    /// and an old name of a panel model becomes the current one.
     pub fn normalize(&mut self) {
+        self.devices.normalize();
         let delay = &mut self.editor.autosave_idle_seconds;
         *delay = (*delay).clamp(1, 60);
     }

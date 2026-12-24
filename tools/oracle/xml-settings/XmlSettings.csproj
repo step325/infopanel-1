@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Oracle for crates/ip-model (profiles and settings): compiles Profile.cs, Settings.cs
-       and HotkeyBinding.cs of the Windows program, linked and unchanged, against stubs for
-       WPF, SkiaSharp and the panel devices, and lets the real XmlSerializer write and read
-       them. Argument: an output directory. -->
+  <!-- Oracle for crates/ip-model (profiles and settings): compiles Profile.cs, Settings.cs,
+       HotkeyBinding.cs, the panel devices and their model tables of the Windows program,
+       linked and unchanged, against stubs for WPF, SkiaSharp and logging, and lets the
+       real XmlSerializer write and read them. Argument: an output directory. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
@@ -24,5 +24,11 @@
     <Compile Include="../../../InfoPanel/Models/Profile.cs" Link="Models/Profile.cs" />
     <Compile Include="../../../InfoPanel/Models/Settings.cs" Link="Models/Settings.cs" />
     <Compile Include="../../../InfoPanel/Models/HotkeyBinding.cs" Link="Models/HotkeyBinding.cs" />
+    <Compile Include="../../../InfoPanel/Models/*PanelDevice.cs" LinkBase="Models" />
+    <Compile Include="../../../InfoPanel/*Panel/*PanelModel.cs" LinkBase="Panels" />
+    <Compile Include="../../../InfoPanel/*Panel/*ModelInfo.cs" LinkBase="Panels" />
+    <Compile Include="../../../InfoPanel/*Panel/*ModelDatabase.cs" LinkBase="Panels" />
+    <Compile Include="../../../InfoPanel/BeadaPanel/BeadaPanelModelType.cs" LinkBase="Panels" />
+    <Compile Include="../../../InfoPanel/BeadaPanel/BeadaPanelInfo.cs" LinkBase="Panels" />
   </ItemGroup>
 </Project>

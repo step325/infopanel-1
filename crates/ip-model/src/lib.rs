@@ -1,7 +1,7 @@
 //! Elements, profiles and settings of InfoPanel, with XML reading and writing that the
 //! C# program accepts: the display items of a profile, with every type of the Windows
-//! program, the list of profiles and the settings, whose panel devices are not modelled
-//! yet. What is not known is kept as it is.
+//! program, the list of profiles and the settings, with the configured USB panels. What
+//! is not known is kept as it is.
 //!
 //! Reading is tolerant, writing is faithful: a file written by .NET, read and written
 //! back untouched, comes out byte for byte the same. What the C# program changes while
@@ -13,6 +13,7 @@ mod field;
 mod input;
 mod item;
 mod listed;
+mod panel;
 mod profile;
 mod settings;
 mod xml;
@@ -30,11 +31,19 @@ pub use item::{
     TableSensorItem, TextItem, TextStyle,
 };
 pub use listed::Listed;
+pub use panel::{
+    BeadaDevice, BeadaPanelModel, DeviceBase, DisplayMask, JlDevice, JlPanelModel, JonsboDevice,
+    JonsboPanelModel, LcdRotation, LianLiDevice, LianLiPanelModel, PanelDevice, PanelModel,
+    StreamSettings, ThermalrightDevice, ThermalrightOptions, ThermalrightPanelModel,
+    ThermaltakeDevice, ThermaltakePanelModel, TuringDevice, TuringPanelModel, VmaxDevice,
+    VmaxOptions, VmaxPanelModel,
+};
 pub use profile::{
     Profile, Profiles, TargetWindow, read_profile, read_profiles, write_profile, write_profiles,
 };
 pub use settings::{
-    EditorSettings, HotkeyBinding, InterfaceSettings, MultiDeviceModes, SensorSettings, Settings,
-    Shortcut, StopwatchHotkeys, WebServerSettings, read_settings, write_settings,
+    EditorSettings, HotkeyBinding, InterfaceSettings, MultiDeviceModes, PanelDevices,
+    SensorSettings, Settings, Shortcut, StopwatchHotkeys, WebServerSettings, read_settings,
+    write_settings,
 };
 pub use xml::{XmlContent, XmlElement};

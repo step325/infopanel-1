@@ -35,7 +35,7 @@ macro_rules! xml_enum {
             }
         }
 
-        impl XmlName for $name {
+        impl $crate::item::enums::XmlName for $name {
             fn read(&mut self, text: &str) {
                 *self = Self::from_xml(text);
             }
@@ -46,6 +46,8 @@ macro_rules! xml_enum {
         }
     };
 }
+
+pub(crate) use xml_enum;
 
 xml_enum! {
     /// Where a sensor value comes from.

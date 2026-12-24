@@ -6,7 +6,7 @@ mod chart;
 mod chart_items;
 mod color;
 mod donut;
-mod enums;
+pub(crate) mod enums;
 mod gauge;
 mod group;
 mod guide;

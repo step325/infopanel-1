@@ -3,8 +3,9 @@
 #![allow(dead_code, clippy::unwrap_used, clippy::panic)]
 
 use ip_model::{
-    DisplayItem, DisplayItems, FileFormat, GaugeImage, ImageItem, ItemBase, Layout, ReadRadius,
-    TextStyle, read_display_items, write_display_items,
+    DisplayItem, DisplayItems, FileFormat, GaugeImage, ImageItem, ItemBase, Layout, Listed,
+    PanelDevice, PanelModel, ReadRadius, Settings, TextStyle, read_display_items,
+    write_display_items,
 };
 
 /// The bytes of a file under `tests/data`.
@@ -157,4 +158,35 @@ pub fn frame(name: &str) -> ImageItem {
     image.image.file_path = Some(name.into());
     image.image.relative_path = true;
     image
+}
+
+fn forget_devices<M: PanelModel>(devices: &mut [Listed<PanelDevice<M>>]) {
+    for device in devices {
+        if let Listed::Known(device) = device {
+            device.layout = Layout::default();
+        }
+    }
+}
+
+/// The settings as if the program had just created them, in a given format without
+/// byte order mark.
+pub fn forget_settings(mut settings: Settings, mut format: FileFormat) -> Settings {
+    settings.layout = Layout::default();
+    for binding in &mut settings.hotkey_bindings {
+        if let Listed::Known(binding) = binding {
+            binding.layout = Layout::default();
+        }
+    }
+    let devices = &mut settings.devices;
+    forget_devices(&mut devices.beada);
+    forget_devices(&mut devices.turing);
+    forget_devices(&mut devices.lian_li);
+    forget_devices(&mut devices.thermalright);
+    forget_devices(&mut devices.thermaltake);
+    forget_devices(&mut devices.jl);
+    forget_devices(&mut devices.jonsbo);
+    forget_devices(&mut devices.vmax);
+    format.bom = false;
+    settings.format = format;
+    settings
 }

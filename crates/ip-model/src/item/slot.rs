@@ -55,6 +55,8 @@ pub(crate) enum Slot<'a> {
     CalendarFormat(&'a mut String),
     /// Negative values become zero.
     Seconds(&'a mut i32),
+    /// Kept between a least and a most.
+    Clamped(&'a mut i32, i32, i32),
     /// A text SkiaSharp does not read as a color is ignored.
     CheckedColor(&'a mut String),
     Enum(&'a mut dyn XmlName),
@@ -121,7 +123,8 @@ impl Slot<'_> {
             | Self::Radius(..)
             | Self::Span(_)
             | Self::GlowRadius(_)
-            | Self::Seconds(_) => self.read_bounded(xml::parse_i32(text)?),
+            | Self::Seconds(_)
+            | Self::Clamped(..) => self.read_bounded(xml::parse_i32(text)?),
             Self::CheckedColor(value) => {
                 if is_color(text) {
                     text.clone_into(value);
@@ -159,6 +162,7 @@ impl Slot<'_> {
             Self::Span(value) if (1..=360).contains(&read) => *value = read,
             Self::GlowRadius(value) => *value = read.clamp(2, 20),
             Self::Seconds(value) => *value = read.max(0),
+            Self::Clamped(value, least, most) => *value = read.clamp(least, most),
             _ => {}
         }
     }

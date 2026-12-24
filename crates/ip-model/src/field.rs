@@ -54,17 +54,3 @@ impl Field for Guid {
         leaf(name, self.to_string())
     }
 }
-
-/// An element kept whole, such as a list of devices the model does not know yet; a new
-/// one is written empty.
-impl Field for Option<XmlElement> {
-    fn read(&mut self, element: &XmlElement) -> Result<(), ItemError> {
-        *self = Some(element.clone());
-        Ok(())
-    }
-
-    fn write(&self, name: &str) -> Option<XmlElement> {
-        let empty = || XmlElement::new(name, Vec::new(), XmlContent::Empty);
-        Some(self.clone().unwrap_or_else(empty))
-    }
-}

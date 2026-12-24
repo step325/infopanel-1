@@ -51,6 +51,7 @@ impl Slot<'_> {
             Self::Bool(value) => xml::write_bool(**value).to_owned(),
             Self::Int(value) | Self::Positive(value) | Self::Side(value, _) => value.to_string(),
             Self::GlowRadius(value) | Self::Span(value) | Self::Seconds(value) => value.to_string(),
+            Self::Clamped(value, ..) => value.to_string(),
             Self::Count(value) => value.to_string(),
             Self::UInt(value) => value.to_string(),
             Self::Double(value) => xml::write_f64(**value),

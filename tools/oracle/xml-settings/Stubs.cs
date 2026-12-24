@@ -1,8 +1,6 @@
-// Stand-ins for what the linked model files use. The panel devices are left empty: their
-// lists are written as empty elements, which is all this oracle needs of them.
+// Stand-ins for what the linked model files use.
+using System;
 using System.Collections.Generic;
-using System.Xml.Serialization;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace System.Windows.Media
 {
@@ -20,51 +18,54 @@ namespace SkiaSharp
 
 namespace InfoPanel.ViewModels
 {
-    internal static class Unused { }
-}
-
-namespace InfoPanel.BeadaPanel
-{
-    public enum BeadaPanelModel { Unknown }
-
-    public class BeadaModelInfo { public string Name = ""; }
-
-    public static class BeadaPanelModelDatabase
+    // Copy of the enum of UsbPanelsViewModel.cs, which cannot be linked without the whole
+    // view model: the names are what the file holds.
+    public enum LCD_ROTATION
     {
-        public static Dictionary<BeadaPanelModel, BeadaModelInfo> Models = new();
+        RotateNone = 0,
+        Rotate90FlipNone = 1,
+        Rotate180FlipNone = 2,
+        Rotate270FlipNone = 3,
     }
 }
 
-namespace InfoPanel.Models
+// What the device classes use to log and to reach the interface thread: never called
+// while serializing.
+namespace Serilog
 {
-    public class PanelInfo { public BeadaPanel.BeadaModelInfo ModelInfo = null; }
-
-    public class Runtime { public PanelInfo PanelInfo = null; public string Name = null; }
-
-    public class PanelDevice : ObservableObject
+    public interface ILogger
     {
-        public string DeviceId { get; set; } = "";
-        public string Model { get; set; } = "";
-
-        [XmlIgnore]
-        public string Name { get; set; }
-
-        [XmlIgnore]
-        public Runtime RuntimeProperties { get; set; }
-
-        [XmlIgnore]
-        public BeadaPanel.BeadaModelInfo ModelInfo { get; set; }
+        void Debug(string template, params object[] values);
     }
 
-    public class BeadaPanelDevice : PanelDevice { }
-    public class TuringPanelDevice : PanelDevice { }
-    public class LianLiPanelDevice : PanelDevice { }
-    public class ThermalrightPanelDevice : PanelDevice { }
-    public class ThermaltakePanelDevice : PanelDevice { }
-    public class JlPanelDevice : PanelDevice { }
-    public class JonsboPanelDevice : PanelDevice { }
-    public class VmaxPanelDevice : PanelDevice { }
+    public static class Log
+    {
+        public static ILogger ForContext<T>() => null;
+    }
 }
+
+namespace System.Windows
+{
+    public class Application
+    {
+        public static Application Current => null;
+
+        public Threading.Dispatcher Dispatcher => null;
+    }
+}
+
+namespace System.Windows.Threading
+{
+    public class Dispatcher
+    {
+        public void BeginInvoke(Action action) { }
+    }
+}
+
+// Namespaces the linked files import and do not use.
+namespace Flurl.Util { internal static class Unused { } }
+namespace Org.BouncyCastle.Bcpg.OpenPgp { internal static class Unused { } }
+namespace System.Drawing.Text { internal static class Unused { } }
 
 namespace InfoPanel
 {
