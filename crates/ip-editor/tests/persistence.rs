@@ -100,3 +100,25 @@ fn a_copy_is_kept_when_the_backup_was_read_on_opening() {
     again.discard_autosave(&store).unwrap();
     assert_eq!(again.reload(&store).unwrap(), Opened::Read);
 }
+
+/// Nearest: `a_copy_is_kept_when_the_backup_was_read_on_opening`, where the copy is
+/// still the one to protect when the file is reloaded; here it is written over first.
+#[test]
+fn a_copy_written_again_is_dropped_by_reload() {
+    let (folder, store) = setup();
+    let file = store.dir().items(&one().guid);
+    std::fs::copy(&file, file.with_extension("xml.bak")).unwrap();
+    std::fs::write(&file, "broken").unwrap();
+    let copy = store.dir().autosave_items(&one().guid);
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::write(&copy, "broken").unwrap();
+    let (mut editor, how) = EditSession::open(&store, one()).unwrap();
+    assert!(matches!(how, Opened::Restored { .. }));
+    editor.add_item(item("b", false));
+    assert!(idle(&mut editor, &store, rules(true)));
+    assert_eq!(editor.reload(&store).unwrap(), Opened::Read);
+    assert!(!copy.exists(), "as in the C# program");
+    assert_eq!(editor.offers_restore(&store).unwrap(), None);
+    let left = std::fs::read_dir(folder.path().join("autosave/profiles")).unwrap();
+    assert_eq!(left.count(), 0, "no damaged copy left behind");
+}

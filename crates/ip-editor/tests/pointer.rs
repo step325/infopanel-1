@@ -123,10 +123,19 @@ fn a_drag_shows_the_group_it_would_enter_and_enters_it_on_release() {
     let mut pointer = Pointer::new(Surface::Canvas);
     press(&mut pointer, &mut session, ("5", "5"), false);
     drag(&mut pointer, &mut session, ("110", "5"));
-    assert_eq!(pointer.drop_target(&session, &stage()), Some(group));
+    assert_eq!(pointer.drop_target(&session), Some(group));
+    // The arrows take the item off the group, which stays the one of the last movement.
+    for _ in 0..4 {
+        session.key(EditKey::Down, MoveStep::default(), Instant::now());
+    }
+    assert_eq!(pointer.drop_target(&session), Some(group));
     pointer.release(&mut session, &stage());
-    assert_eq!(dump(&session), "G[b@100,0 c@120,0 a*@105,0]");
-    assert_eq!(pointer.drop_target(&session, &stage()), None);
+    assert_eq!(dump(&session), "G[b@100,0 c@120,0 a*@105,20]");
+    assert_eq!(pointer.drop_target(&session), None);
+    // DEDUCED: the oracle observes no undo. The gesture, arrows included, is one step.
+    assert!(session.undo());
+    assert_eq!(dump(&session), "a* G[b@100,0 c@120,0]");
+    assert!(!session.can_undo());
 }
 
 #[test]

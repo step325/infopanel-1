@@ -133,3 +133,40 @@ fn temporary_files_of_a_killed_process_are_removed() {
     assert!(left.iter().all(|name| !folder.join(name).exists()));
     assert!(kept.iter().all(|name| folder.join(name).exists()));
 }
+
+/// Nearest: `a_damaged_file_is_set_aside_and_never_becomes_the_backup`, which keeps the
+/// damaged copy; only those of the automatic copy can be removed.
+#[test]
+fn only_the_damaged_automatic_copies_of_a_profile_are_removed() {
+    let (folder, store) = store();
+    // No folder yet: nothing to remove.
+    store.remove_damaged_autosaves(&guid(1)).unwrap();
+    let copy = store.dir().autosave_items(&guid(1));
+    let beside = |end: &str| {
+        let mut name = copy.clone().into_os_string();
+        name.push(end);
+        std::path::PathBuf::from(name)
+    };
+    let damaged = [beside(".corrupt-1"), beside(".corrupt-1766000000")];
+    let mut kept = vec![copy.clone(), beside(".bak"), beside(".corrupt-")];
+    kept.extend([".corrupt-1x", ".corrupt-1-2", ".bak.corrupt-1"].map(beside));
+    kept.push(store.dir().autosave_items(&guid(2)));
+    kept.push(store.dir().items(&guid(1)).with_extension("xml.corrupt-1"));
+    kept.push(beside(".corrupt-2").join("inside.corrupt-3"));
+    for path in damaged.iter().chain(&kept) {
+        put(path, b"x");
+    }
+    #[cfg(unix)]
+    let link = {
+        let link = beside(".corrupt-4");
+        std::os::unix::fs::symlink(folder.join("elsewhere"), &link).unwrap();
+        put(folder.join("elsewhere"), b"x");
+        link
+    };
+
+    store.remove_damaged_autosaves(&guid(1)).unwrap();
+    assert!(damaged.iter().all(|path| !path.exists()));
+    assert!(kept.iter().all(|path| path.is_file()));
+    #[cfg(unix)]
+    assert!(link.is_symlink() && folder.join("elsewhere").is_file());
+}

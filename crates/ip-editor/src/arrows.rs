@@ -48,10 +48,9 @@ impl MoveStep {
 
 impl EditSession {
     /// Moves the selected items with an arrow. Locked items stay, unlike in the
-    /// original. During a drag the items follow the pointer no more, but letting go
-    /// still applies the rule of the groups; the C# program also keeps them following.
+    /// original. A drag under way goes on, as in the C# program: the next movement of
+    /// the pointer overwrites what the arrow did.
     pub fn nudge(&mut self, arrow: Arrow, step: MoveStep, now: Instant) {
-        self.stop_following();
         let by = step.pixels();
         let (dx, dy) = match arrow {
             Arrow::Up => (0, -by),

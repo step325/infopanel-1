@@ -109,6 +109,8 @@ impl EditSession {
         // The same place as `DataDir::autosave_items`, written as safely as the file.
         let copies = Store::new(DataDir::new(store.dir().root().join("autosave")));
         copies.save_items(&self.profile.guid, &self.document())?;
+        // What an older file could not replace is gone: there is nothing left to protect.
+        self.autosave.unanswered = false;
         self.autosave.state = AutosaveState::Saved;
         Ok(true)
     }

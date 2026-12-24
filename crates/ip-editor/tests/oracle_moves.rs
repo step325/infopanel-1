@@ -84,8 +84,9 @@ fn the_arrows_and_delete_do_what_the_keys_of_the_overlay_do() {
 }
 
 #[test]
-fn an_arrow_during_a_drag_leaves_the_group_rule_to_the_release() {
+fn an_arrow_during_a_drag_leaves_it_going_as_the_original_does() {
     let table = include_str!("data/oracle/interrupted.tsv");
+    let mut wrong = Vec::new();
     for row in table
         .lines()
         .map(|line| line.split('\t').collect::<Vec<_>>())
@@ -101,17 +102,30 @@ fn an_arrow_during_a_drag_leaves_the_group_rule_to_the_release() {
         let mut pointer = Pointer::new(Surface::Overlay);
         let (start, held) = (point("5", "5"), Modifiers::default());
         pointer.press(&mut session, &stage, start, Button::Left, held);
-        pointer.moved(&mut session, &stage, point(row[3], row[4]), held);
-        let arrow = match row[5] {
-            "Up" => EditKey::Up,
-            "Down" => EditKey::Down,
-            "Left" => EditKey::Left,
-            _ => EditKey::Right,
-        };
-        session.key(arrow, stage.step, stage.now);
-        assert_eq!(dump(&session), row[6], "{row:?}");
+        let mut seen = Vec::new();
+        for event in row[3].split(';') {
+            if let Some((x, y)) = event.split_once(',') {
+                pointer.moved(&mut session, &stage, point(x, y), held);
+            } else {
+                session.key(arrow(event), stage.step, stage.now);
+            }
+            seen.push(dump(&session));
+        }
         pointer.release(&mut session, &stage);
-        assert_eq!(dump(&session), row[7], "{row:?}");
+        seen.push(dump(&session));
+        if seen.join("|") != row[4] {
+            wrong.push(format!("{:?} gave {}", &row[..4], seen.join("|")));
+        }
     }
-    assert_eq!(table.lines().count(), 6);
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    assert_eq!(table.lines().count(), 14);
+}
+
+fn arrow(name: &str) -> EditKey {
+    match name {
+        "Up" => EditKey::Up,
+        "Down" => EditKey::Down,
+        "Left" => EditKey::Left,
+        _ => EditKey::Right,
+    }
 }

@@ -126,6 +126,7 @@ fn drag(editor: &mut EditSession, rows: &str, dx: i32, dy: i32) {
     select(editor, rows);
     editor.begin_drag();
     editor.move_selected(dx, dy, Instant::now());
+    editor.hover(&ten);
     editor.end_drag(&ten);
 }
 
@@ -157,7 +158,8 @@ fn a_drag_is_one_step_however_long_it_lasts() {
         now += std::time::Duration::from_secs(2);
         editor.move_selected(33, 0, now);
     }
-    assert_eq!(editor.drop_target(&ten), Some(id(&editor, "G")));
+    editor.hover(&ten);
+    assert_eq!(editor.drop_target(), Some(id(&editor, "G")));
     editor.end_drag(&ten);
     assert_eq!(tree(&editor), "G[b@100,0 a@99,0]");
     assert!(editor.undo());

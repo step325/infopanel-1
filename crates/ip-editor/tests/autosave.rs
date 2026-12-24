@@ -53,9 +53,15 @@ fn saving_removes_the_copy() {
         editor.add_item(item(name, false));
         assert!(idle(&mut editor, &store, rules(true)));
     }
+    // A damaged copy is set aside when the next one is written over it.
+    let copy = store.dir().autosave_items(&one().guid);
+    std::fs::write(&copy, "broken").unwrap();
+    editor.add_item(item("d", false));
+    assert!(idle(&mut editor, &store, rules(true)));
     editor.save(&store, &list()).unwrap();
     assert_eq!(editor.autosave_state(), AutosaveState::Idle);
-    assert!(!store.dir().autosave_items(&one().guid).exists());
+    let left = std::fs::read_dir(copy.parent().unwrap()).unwrap();
+    assert_eq!(left.count(), 0, "no copy, whole or damaged");
     assert_eq!(opened(&store).offers_restore(&store).unwrap(), None);
 }
 

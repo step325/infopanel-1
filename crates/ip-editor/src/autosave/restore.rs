@@ -122,11 +122,12 @@ impl EditSession {
         Ok(true)
     }
 
-    /// Deletes the copy.
+    /// Deletes the copy, with the damaged ones set aside while writing it.
     pub fn discard_autosave(&mut self, store: &Store) -> Result<(), EditorError> {
         let path = self.copy_path(store);
         remove(&path)?;
         remove(&previous_of(&path))?;
+        store.remove_damaged_autosaves(&self.profile.guid)?;
         self.autosave.unanswered = false;
         Ok(())
     }

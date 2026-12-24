@@ -126,6 +126,7 @@ impl Pointer {
         match &mut self.gesture {
             Some(Gesture::Drag(drag)) => {
                 drag.follow(session, to, held.shift, stage.step, stage.now);
+                session.hover(stage.measure);
             }
             Some(Gesture::Resize(resize)) => resize.follow(session, to, stage.now),
             None => {}
@@ -143,11 +144,9 @@ impl Pointer {
     }
 
     /// The group a drag under way would enter, to be highlighted.
-    pub fn drop_target(&self, session: &EditSession, stage: &Stage) -> Option<ItemId> {
+    pub fn drop_target(&self, session: &EditSession) -> Option<ItemId> {
         match &self.gesture {
-            Some(Gesture::Drag(drag)) if drag.moved && self.holds(session) => {
-                session.drop_target(stage.measure)
-            }
+            Some(Gesture::Drag(_)) if self.holds(session) => session.drop_target(),
             _ => None,
         }
     }

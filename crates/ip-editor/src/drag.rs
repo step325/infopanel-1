@@ -16,8 +16,6 @@ pub(crate) struct Drag {
     /// How far from each dragged item that was.
     offsets: Vec<(ItemId, f64, f64)>,
     lock: Option<Axis>,
-    /// Whether the pointer moved at all.
-    pub(crate) moved: bool,
 }
 
 impl Drag {
@@ -37,7 +35,6 @@ impl Drag {
                 .filter_map(offset)
                 .collect(),
             lock: None,
-            moved: false,
         }
     }
 
@@ -54,7 +51,6 @@ impl Drag {
         let point = locked(&mut self.lock, shift, self.origin, point);
         let selected = session.selected_ids();
         let offsets = &self.offsets;
-        self.moved = true;
         session.follow(now, |tree, _| {
             for &(id, dx, dy) in offsets {
                 let free = |node: &&Node| !node.is_locked() && !node.is_hidden();

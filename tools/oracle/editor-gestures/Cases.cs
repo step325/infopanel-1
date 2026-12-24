@@ -120,29 +120,47 @@ internal static class Cases
         }
     }
 
-    // An arrow let go while a drag is under way, then the button released: the handler of
-    // the keyboard leaves the drag alone, so the release still regroups.
-    // tree selection step movex movey arrow => dump after the arrow, dump after release
+    // Arrows let go while a drag is under way, between movements, then the button
+    // released. The press is at 5,5; an event is a movement `x,y` or an arrow.
+    // tree selection step events(;) => dumps after each event and after release(|)
     public static IEnumerable<string> Interrupted()
     {
-        var cases = new (string Tree, string Selection, int Step, double X, double Y, Key Arrow)[]
+        var cases = new (string Tree, string Selection, int Step, string Events)[]
         {
-            ("a@0,0 G[b@40,0]", "a", 5, 45, 5, Key.Down),
-            ("a@0,0 G[b@40,0]", "a", 5, 45, 5, Key.Left),
-            ("G[b@40,0] a@0,0", "a", 1, 45, 5, Key.Up),
-            ("G[a@0,0 b@40,0]", "a", 5, 5, 45, Key.Right),
-            ("G[a@0,0 b@40,0] c@80,0", "a,c", 5, 5, 45, Key.Down),
-            ("a@0,0 G[b@40,0] H[c@80,0]", "a", 5, 85, 5, Key.Down),
+            ("a@0,0 G[b@40,0]", "a", 5, "45,5;Down"),
+            ("a@0,0 G[b@40,0]", "a", 5, "45,5;Left"),
+            ("G[b@40,0] a@0,0", "a", 1, "45,5;Up"),
+            ("G[a@0,0 b@40,0]", "a", 5, "5,45;Right"),
+            ("G[a@0,0 b@40,0] c@80,0", "a,c", 5, "5,45;Down"),
+            ("a@0,0 G[b@40,0] H[c@80,0]", "a", 5, "85,5;Down"),
+            ("a@0,0 G[b@20,0]", "a", 20, "Right"),
+            ("a@0,0 G[b@20,0]", "a", 5, "Right;Right;Right"),
+            ("a@0,0 G[b@40,0]", "a", 20, "45,5;Down"),
+            ("a@0,0 G[b@40,0]", "a", 20, "25,5;Right"),
+            ("a@0,0 G[b@40,0]", "a", 5, "45,5;Down;85,85"),
+            ("a@0,0 G[b@40,0]", "a", 5, "45,5;Down;65,5"),
+            // Back where it started: the group of the last movement still takes it.
+            ("a@0,0 G[b@40,0]", "a", 20, "45,5;Left;Left"),
+            // A movement that moves nothing still looks for a group.
+            ("a@0,0 G[b@5,0]", "a", 5, "5,5"),
         };
-        foreach (var (tree, selection, step, x, y, arrow) in cases)
+        foreach (var (tree, selection, step, events) in cases)
         {
             var scene = new Scene(tree, selection, "", step);
             scene.Press(5, 5, MouseButton.Left);
-            scene.Move(x, y, false);
-            scene.Window.KeyUp(arrow);
-            var moved = scene.Dump();
+            var dumps = new List<string>();
+            foreach (var one in events.Split(';'))
+            {
+                var at = one.Split(',');
+                if (at.Length == 2)
+                    scene.Move(double.Parse(at[0], CultureInfo.InvariantCulture), double.Parse(at[1], CultureInfo.InvariantCulture), false);
+                else
+                    scene.Window.KeyUp(Enum.Parse<Key>(one));
+                dumps.Add(scene.Dump());
+            }
             scene.Window.Release();
-            yield return $"{tree}\t{selection}\t{step}\t{F(x)}\t{F(y)}\t{arrow}\t{moved}\t{scene.Dump()}";
+            dumps.Add(scene.Dump());
+            yield return $"{tree}\t{selection}\t{step}\t{events}\t{string.Join("|", dumps)}";
         }
     }
 

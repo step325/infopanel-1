@@ -82,6 +82,7 @@ fn a_drag_moves_items_between_groups_as_the_original_does() {
         select(&mut editor, selection);
         editor.begin_drag();
         editor.move_selected(dx.parse().unwrap(), dy.parse().unwrap(), Instant::now());
+        editor.hover(&bounds);
         editor.end_drag(&bounds);
         if dump(&editor) != expected {
             wrong.push(format!(

@@ -6,6 +6,7 @@ mod regroup;
 
 use std::time::Instant;
 
+use crate::node::ItemId;
 use crate::session::EditSession;
 use crate::tree::Tree;
 
@@ -18,6 +19,8 @@ pub(crate) struct UnderWay {
     origin: Tree,
     /// A change made meanwhile stopped the items from following the pointer.
     stopped: bool,
+    /// The group under the items at the last movement of the pointer.
+    hovered: Option<ItemId>,
 }
 
 impl EditSession {
@@ -52,9 +55,10 @@ impl EditSession {
             .is_some_and(|gesture| !gesture.stopped)
     }
 
-    /// Closes the step of the gesture before another change, so that a gesture left open
-    /// never takes in what follows. Letting go still applies the rule of the groups, as
-    /// the C# program does after an arrow.
+    /// Closes the step of the gesture before a change from the panels, and stops the
+    /// items from following the pointer, which would overwrite it: a choice of ours. It
+    /// also keeps a gesture left open from taking in what follows. Letting go still
+    /// applies the rule of the groups. The arrows do not come through here.
     pub(crate) fn stop_following(&mut self) {
         if let Some(gesture) = self.under_way.as_mut().filter(|gesture| !gesture.stopped) {
             gesture.stopped = true;

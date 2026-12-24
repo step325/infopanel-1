@@ -28,6 +28,7 @@ impl EditSession {
             number: NEXT.fetch_add(1, Ordering::Relaxed),
             origin: self.tree.clone(),
             stopped: false,
+            hovered: None,
         });
     }
 
@@ -51,9 +52,24 @@ impl EditSession {
         dragged.filter(|id| origin.find(*id).is_some()).collect()
     }
 
-    /// The group the dragged items would enter, to be highlighted: the topmost visible
-    /// and unlocked one whose other items they overlap.
-    pub fn drop_target(&self, measure: Measure) -> Option<ItemId> {
+    /// Remembers the group under the dragged items; to be called after each movement of
+    /// the pointer, never after an arrow, as the C# program does (`DragHoverGroup`).
+    pub fn hover(&mut self, measure: Measure) {
+        let found = self.group_under(measure);
+        if let Some(gesture) = &mut self.under_way {
+            gesture.hovered = found;
+        }
+    }
+
+    /// The group the drag would enter, to be highlighted: the one found at the last
+    /// movement of the pointer, unless it has been removed since.
+    pub fn drop_target(&self) -> Option<ItemId> {
+        let hovered = self.under_way.as_ref()?.hovered;
+        hovered.filter(|id| self.tree.find(*id).is_some_and(Node::is_group))
+    }
+
+    /// The topmost visible and unlocked group whose other items the dragged ones overlap.
+    fn group_under(&self, measure: Measure) -> Option<ItemId> {
         let dragged = self.dragged();
         let items = dragged.iter().filter_map(|id| self.tree.find(*id));
         let covered = union(items.filter_map(|node| measure(&node.item)))?;
@@ -80,8 +96,12 @@ impl EditSession {
     }
 
     /// The items that change group, each with its new one.
-    fn regrouped(&self, origin: &Tree, measure: Measure) -> Vec<(ItemId, Option<ItemId>)> {
-        let target = self.drop_target(measure);
+    fn regrouped(
+        &self,
+        origin: &Tree,
+        target: Option<ItemId>,
+        measure: Measure,
+    ) -> Vec<(ItemId, Option<ItemId>)> {
         let mut moves = Vec::new();
         for id in self.carried(origin) {
             let group = self.tree.parent(id);
@@ -109,13 +129,15 @@ impl EditSession {
             .any(|id| place(&self.tree, *id) != place(origin, *id))
     }
 
-    /// Ends a drag: items that moved enter the group they are let go on, or leave the
-    /// one they no longer touch. A click that moved nothing changes no group.
+    /// Ends a drag: the items enter the group found at the last movement of the
+    /// pointer, or leave the one they no longer touch. With no such group, a drag that
+    /// left every item where it was changes nothing.
     pub fn end_drag(&mut self, measure: Measure) {
+        let target = self.drop_target();
         if let Some(gesture) = self.under_way.take()
-            && self.moved(&gesture.origin)
+            && (target.is_some() || self.moved(&gesture.origin))
         {
-            let moves = self.regrouped(&gesture.origin, measure);
+            let moves = self.regrouped(&gesture.origin, target, measure);
             if gesture.stopped {
                 // The groups are part of the step of what stopped the drag.
                 self.history.join_last();
