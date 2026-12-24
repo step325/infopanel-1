@@ -8,42 +8,60 @@ use std::time::{Duration, Instant};
 
 use ip_model::Settings;
 use ip_sensors::hwinfo::{FakeSource, HwInfoService};
-use ip_sensors::libre::{LibreService, LibreState};
 use ip_sensors::{BlockKey, SensorStore};
 
 use crate::logging::Log;
 
 mod helper;
+mod libre;
 mod live;
 
-use helper::{Supervised, check_driver, libre, starter};
+use helper::Supervised;
+use libre::{Failure, Libre, starter};
 
 const SOURCE: &str = "sensors";
 const STOP_LIMIT: Duration = Duration::from_secs(5);
 
-/// The settings of LibreHardwareMonitor: in use, with the drives, how often.
-#[derive(Clone, Copy, PartialEq, Eq)]
+/// The settings of LibreHardwareMonitor: in use, with the drives, how often, and from
+/// which source.
+#[derive(Clone, PartialEq, Eq)]
 struct Asked {
     enabled: bool,
     storage: bool,
     interval: i32,
+    /// The address of another LibreHardwareMonitor, read instead of the helper.
+    external: Option<String>,
+    /// How many times the driver has arrived since the start: the helper reads it only
+    /// when it starts.
+    drivers: u32,
 }
 
 impl Asked {
-    fn of(settings: &Settings) -> Self {
+    fn of(settings: &Settings, drivers: u32) -> Self {
         let sensors = &settings.sensors;
         Self {
             enabled: sensors.libre_hardware_monitor,
             storage: sensors.libre_hardware_monitor_storage,
             interval: sensors.libre_hardware_monitor_storage_interval,
+            external: sensors.libre_hardware_monitor_external.clone(),
+            drivers,
         }
+    }
+
+    /// Whether the source started for `other` serves this too, the drives aside.
+    fn same_source(&self, other: &Self) -> bool {
+        self.interval == other.interval
+            && self.external == other.external
+            && self.drivers == other.drivers
     }
 }
 
 /// The sources that are running.
 pub(crate) struct Sources {
     hwinfo: Option<HwInfoService>,
-    libre: Supervised<LibreService>,
+    libre: Supervised<Libre>,
+    /// Why the source last asked for did not start.
+    failure: Failure,
     /// What the settings last asked of LibreHardwareMonitor.
     asked: Asked,
     /// Why a source is not running.
@@ -93,17 +111,25 @@ impl Sources {
                 None
             }
         };
-        let asked = Asked::of(settings);
-        let first = libre(asked, program, store.clone())
-            .map_err(|why| note("LibreHardwareMonitor", why))
-            .ok();
-        if first.is_some() {
-            check_driver(log);
+        let asked = Asked::of(settings, 0);
+        let failure = Failure::default();
+        let mut start = starter(
+            program.to_owned(),
+            store.clone(),
+            failure.clone(),
+            log.clone(),
+        );
+        let first = start(asked.clone());
+        if !asked.enabled {
+            note("LibreHardwareMonitor", "off in the settings".to_owned());
+        } else if let Some(why) = libre::failure_of(&failure) {
+            // The starter has already written it to the log.
+            notes.push(format!("LibreHardwareMonitor: {why}"));
         }
-        let start = starter(program.to_owned(), store.clone(), log.clone());
         Self {
             hwinfo,
-            libre: Supervised::new(first, asked, start, log.clone()),
+            libre: Supervised::new(first, asked.clone(), start, log.clone()),
+            failure,
             asked,
             notes,
         }
@@ -117,7 +143,7 @@ impl Sources {
         });
         let libre = self.libre.running().as_ref().is_none_or(|service| {
             let read = store.snapshot().block(&BlockKey::Libre).next().is_some();
-            read || service.status().state == LibreState::Failed
+            service.settled(read)
         });
         hwinfo && libre
     }
@@ -141,10 +167,7 @@ impl Sources {
             });
         }
         if let Some(service) = self.libre.running().as_ref() {
-            let status = service.status();
-            let error = status.last_error.unwrap_or_default();
-            let line = format!("LibreHardwareMonitor: {:?} {error}", status.state);
-            lines.push(line.trim_end().to_owned());
+            lines.push(service.status_line());
         }
         lines
     }

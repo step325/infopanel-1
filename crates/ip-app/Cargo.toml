@@ -45,6 +45,8 @@ ip-render.workspace = true
 ip-sensors.workspace = true
 ip-store.workspace = true
 ip-ui.workspace = true
+# The values of the plugin settings, as their host reports them.
+serde_json.workspace = true
 # The devices of the panels, and `--list-devices`.
 ip-transport = { workspace = true, features = ["bulk", "hid", "serial", "scsi"] }
 thiserror.workspace = true
@@ -72,6 +74,8 @@ jiff.workspace = true
 [dev-dependencies]
 # The main window without a screen.
 egui_kittest.workspace = true
+# The archives of plugins the tests install.
+zip.workspace = true
 
 # Only to pin where ffmpeg is looked for once the environment is rebuilt.
 [target.'cfg(windows)'.dev-dependencies]

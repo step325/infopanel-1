@@ -15,6 +15,7 @@ use crate::drawing::Painting;
 use crate::fps::{Meters, Rate};
 use crate::logging::Log;
 use crate::mail::Mail;
+use crate::plugins::{Plugins, Start};
 use crate::publish::Publisher;
 use crate::service::Service;
 use crate::session::Feed;
@@ -34,8 +35,27 @@ pub(super) struct Engine {
     pub(super) studio: Studio,
     pub(super) drawing: Service,
     pub(super) sources: Sources,
+    pub(super) plugins: Plugins,
     pub(super) sensors: Arc<SensorStore>,
     pub(super) history: Arc<History>,
+}
+
+/// The plugins that are on, started away from the interface.
+fn plugins(
+    wiring: &Wiring,
+    state: &AppState,
+    sensors: &Arc<SensorStore>,
+    log: &Log,
+    mail: &Mail,
+) -> Plugins {
+    Plugins::start(Start {
+        folders: &wiring.folders,
+        store: state.store.clone(),
+        sensors: sensors.clone(),
+        system: wiring.plugins.as_ref(),
+        log: log.clone(),
+        mail: mail.clone(),
+    })
 }
 
 impl Engine {
@@ -62,7 +82,9 @@ impl Engine {
             rate,
         };
         let studio = Studio::default();
+        let plugins = plugins(wiring, state, &sensors, log, mail);
         let painting = Painting {
+            plugins: plugins.images(),
             assets: state.store.dir().assets_root(),
             program: folder,
             scenes: feed.scenes.clone(),
@@ -84,6 +106,7 @@ impl Engine {
             studio,
             drawing,
             sources,
+            plugins,
             sensors,
             history,
         })

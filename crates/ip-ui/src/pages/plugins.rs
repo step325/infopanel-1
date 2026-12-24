@@ -14,11 +14,10 @@ use std::time::Duration;
 use eframe::egui::{Color32, Ui};
 use ip_plugins::Origin;
 
+use crate::PluginRequest;
 use crate::pages::Screen;
-use crate::plugins::check_archive;
 use crate::text::plugins as text;
 use crate::widgets::{help, section};
-use crate::{Notice, PluginRequest};
 
 /// The tab of the plugins of the user.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -37,15 +36,8 @@ pub(crate) struct PluginsView {
 }
 
 fn import(screen: &mut Screen<'_>) {
-    let Some(zip) = screen.backend.pick_file(&["zip"]) else {
-        return;
-    };
-    match check_archive(&zip) {
-        Ok(()) => screen.state.ask_plugins(PluginRequest::Import { zip }),
-        Err(error) => {
-            let notice = Notice::error(text::IMPORT_FAILED, error.to_string());
-            screen.state.notify(notice);
-        }
+    if let Some(zip) = screen.backend.pick_file(&["zip"]) {
+        screen.state.ask_plugins(PluginRequest::Import { zip });
     }
 }
 
@@ -53,6 +45,9 @@ fn header(ui: &mut Ui, screen: &mut Screen<'_>) {
     ui.heading(text::HEADING);
     ui.colored_label(Color32::ORANGE, text::WARNING);
     help(ui, text::DEVELOP);
+    for note in &screen.state.plugins.notes {
+        ui.colored_label(Color32::ORANGE, note);
+    }
     ui.horizontal(|ui| {
         if ui.button(text::IMPORT).clicked() {
             import(screen);

@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use eframe::egui::{Context, Event, Key, Rect};
 use ip_editor::ItemId;
-use ip_model::{DisplayItem, Guid, Profile};
+use ip_model::{DisplayItem, Guid, Profile, Settings};
 use ip_plugins::{ConfigType, ConfigValue};
 
 use super::draft::{Draft, SettingRef, Target, put, take};
@@ -31,6 +31,14 @@ fn commit_item(state: &mut AppState, at: (Guid, ItemId), edit: impl FnOnce(&mut 
     // Told here: the Design page may be gone before it looks again.
     if session.is_some_and(|session| session.update_item(id, Instant::now(), edit)) {
         state.record(Change::Items(guid));
+    }
+}
+
+fn commit_settings(state: &mut AppState, edit: impl FnOnce(&mut Settings)) {
+    let before = state.settings.clone();
+    edit(&mut state.settings);
+    if state.settings != before {
+        state.record(Change::Settings);
     }
 }
 
@@ -65,6 +73,10 @@ fn commit(state: &mut AppState, draft: &Draft) {
         commit_item(state, (guid, id), |item| set(item, &draft.text));
         return;
     }
+    if let Target::SettingsLine(set) = draft.target {
+        commit_settings(state, |settings| set(settings, &draft.text));
+        return;
+    }
     let Some(value) = draft.rule.accept(&draft.text) else {
         return;
     };
@@ -72,14 +84,8 @@ fn commit(state: &mut AppState, draft: &Draft) {
         Target::Profile(guid, set) => commit_profile(state, guid, set, value),
         Target::Item(guid, id, set) => commit_item(state, (guid, id), |item| set(item, value)),
         // Taken above.
-        Target::Line(..) | Target::Setting(_) => {}
-        Target::Settings(set) => {
-            let before = state.settings.clone();
-            set(&mut state.settings, value);
-            if state.settings != before {
-                state.record(Change::Settings);
-            }
-        }
+        Target::Line(..) | Target::SettingsLine(_) | Target::Setting(_) => {}
+        Target::Settings(set) => commit_settings(state, |settings| set(settings, value)),
     }
 }
 

@@ -1,5 +1,4 @@
-//! What is asked of the network and of the system, answered on threads of their own, and
-//! what the program cannot do yet.
+//! What is asked of the network and of the system, answered on threads of their own.
 
 use std::sync::Arc;
 use std::sync::mpsc::Sender;
@@ -8,7 +7,7 @@ use std::time::Instant;
 
 use ip_model::Settings;
 use ip_plugins::{Catalog, Category, HttpFetch, RegistryEntry, Release};
-use ip_ui::{AppState, Notice, PanelFamily, PluginRequest, Request};
+use ip_ui::{AppState, PanelFamily, Request};
 
 use super::Program;
 use crate::latest::Latest;
@@ -17,13 +16,11 @@ use crate::panels::Found;
 
 /// Where this program publishes its releases (the page is `ip_ui::RELEASES_URL`).
 const REPOSITORY: &str = "step325/infopanel-1";
-const PLUGINS_LATER: &str = "Plugins are not connected to the program yet.";
 
 /// What comes back to the interface thread.
 pub(super) enum Answer {
     Releases(Result<Vec<Release>, String>),
     Panels(PanelFamily, Result<Found, String>),
-    Plugin(PluginRequest),
     /// Something of the system failed, with its title and why.
     Failed(&'static str, String),
 }
@@ -108,7 +105,7 @@ impl Program {
                 let search = self.panels.search();
                 reply.after(move || Some(Answer::Panels(family, search.run(family))));
             }
-            Request::Plugin(request) => reply.send(Answer::Plugin(request)),
+            Request::Plugin(request) => self.plugins.ask(request),
         }
     }
 
@@ -117,7 +114,6 @@ impl Program {
             match answer {
                 Answer::Releases(found) => state.updates_checked(found),
                 Answer::Panels(family, found) => self.searched(state, family, found),
-                Answer::Plugin(request) => not_yet(state, request),
                 Answer::Failed(title, why) => self.failed(state, title, &why),
             }
         }
@@ -137,20 +133,5 @@ impl Program {
             let why = error.to_string();
             self.reply().send(Answer::Failed("Run on startup", why));
         }
-    }
-}
-
-/// The plugins are not there yet: whatever waits is told so.
-fn not_yet(state: &mut AppState, request: PluginRequest) {
-    match request {
-        PluginRequest::LoadCatalog => state.catalog_loaded(Err(PLUGINS_LATER.to_owned())),
-        PluginRequest::LoadReleases { repo } => {
-            state.releases_loaded(&repo, Err(PLUGINS_LATER.to_owned()));
-        }
-        PluginRequest::Install { entry, .. } => {
-            state.install_finished(&entry.repo);
-            state.notify(Notice::info("Plugins", PLUGINS_LATER));
-        }
-        _ => state.notify(Notice::info("Plugins", PLUGINS_LATER)),
     }
 }

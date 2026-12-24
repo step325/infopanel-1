@@ -1,17 +1,22 @@
-//! What of the address of a picture may be written: the log, and what `--render-once`
-//! prints, are what a user sends to get help. Paths of files stay whole.
+//! What of an address may be written: the log, and what `--render-once` prints, are what
+//! a user sends to get help. Paths of files stay whole.
 
 use ip_render::ImageLoadError;
 
 const HIDDEN: &str = "***";
+
+/// `message` with no user, password, query or fragment in the addresses it holds.
+pub(crate) fn words(message: &str) -> String {
+    let words: Vec<String> = message.split(' ').map(word).collect();
+    words.join(" ")
+}
 
 /// The line that tells a picture that was not loaded, with no user, password, query or
 /// fragment of an address, in the address itself or in what went wrong with it.
 pub(crate) fn picture_not_loaded(error: &ImageLoadError) -> String {
     let source = address(&error.source);
     let reason = error.reason.replace(&error.source, &source);
-    let words: Vec<String> = reason.split(' ').map(word).collect();
-    format!("picture not loaded: {source}: {}", words.join(" "))
+    format!("picture not loaded: {source}: {}", words(&reason))
 }
 
 fn word(word: &str) -> String {

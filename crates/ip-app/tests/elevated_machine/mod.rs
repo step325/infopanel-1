@@ -130,6 +130,7 @@ impl Machine {
             folders: self.folders.clone(),
             demo_sensors: true,
             hardware: std::sync::Arc::new(crate::common::Bench::default()),
+            plugins: std::sync::Arc::new(ip_app::SystemPlugins),
             owns_process: false,
         }
     }

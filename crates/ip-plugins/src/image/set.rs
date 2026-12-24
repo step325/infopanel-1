@@ -20,10 +20,16 @@ pub struct ImageFailure {
 /// `None` while the memory could not be opened.
 type Shared = Option<Arc<Mutex<ImageReader>>>;
 
+/// An image with the width and height its plugin declares.
+struct Held {
+    reader: Shared,
+    declared: (u32, u32),
+}
+
 struct Plugin {
     /// The plugin folder whose host has it.
     key: String,
-    images: BTreeMap<String, Shared>,
+    images: BTreeMap<String, Held>,
 }
 
 /// The open images, by plugin id and image id.
@@ -70,8 +76,8 @@ impl PluginImages {
         self.plugins().retain(|_, plugin| plugin.key != key);
         for metadata in loaded {
             let images = metadata.image_descriptors.iter().map(|image| {
-                let shared = self.open(&metadata.id, image, failures);
-                (image.id.clone(), shared)
+                let held = self.open(&metadata.id, image, failures);
+                (image.id.clone(), held)
             });
             let plugin = Plugin {
                 key: key.to_owned(),
@@ -97,9 +103,9 @@ impl PluginImages {
         if !known {
             return;
         }
-        let shared = self.open(plugin_id, image, failures);
+        let held = self.open(plugin_id, image, failures);
         if let Some(plugin) = self.plugins().get_mut(plugin_id) {
-            plugin.images.insert(image.id.clone(), shared);
+            plugin.images.insert(image.id.clone(), held);
         }
     }
 
@@ -108,8 +114,10 @@ impl PluginImages {
         plugin_id: &str,
         image: &ImageDescriptor,
         failures: &mut Vec<ImageFailure>,
-    ) -> Shared {
-        match ImageReader::open(self.opener.as_ref(), image) {
+    ) -> Held {
+        let side = |value: i32| u32::try_from(value).unwrap_or(0);
+        let declared = (side(image.width), side(image.height));
+        let reader = match ImageReader::open(self.opener.as_ref(), image) {
             Ok(reader) => Some(Arc::new(Mutex::new(reader))),
             Err(error) => {
                 failures.push(ImageFailure {
@@ -119,7 +127,15 @@ impl PluginImages {
                 });
                 None
             }
-        }
+        };
+        Held { reader, declared }
+    }
+
+    /// The width and height a loaded image declares; `None` for one no plugin has.
+    pub fn declared(&self, plugin_id: &str, image_id: &str) -> Option<(u32, u32)> {
+        let plugins = self.plugins();
+        let held = plugins.get(plugin_id)?.images.get(image_id)?;
+        Some(held.declared)
     }
 
     /// The latest frame of an image, as [`ImageReader::read_into`]. A resize meanwhile
@@ -134,7 +150,7 @@ impl PluginImages {
             .plugins()
             .get(plugin_id)
             .and_then(|plugin| plugin.images.get(image_id))
-            .cloned()
+            .map(|held| held.reader.clone())
             .ok_or(ImageError::NoSuchImage)?
             .ok_or(ImageError::NotOpen)?;
         // The list is free again: only readers of this image wait for the copy.

@@ -21,7 +21,6 @@ pub(crate) const STARTING: &str = "Starting...";
 pub(crate) const STARTING_SLOWLY: &str = "Still starting...";
 pub(crate) const OPEN_CONFIG: &str = "Open Config File";
 pub(crate) const RELOAD: &str = "Reload";
-pub(crate) const IMPORT_FAILED: &str = "The plugin was not imported";
 
 pub(crate) const UNINSTALL_TITLE: &str = "Uninstall Plugin";
 pub(crate) const UNINSTALL: &str = "Uninstall";

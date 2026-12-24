@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use acl::*;
 use disk::{DIRECTORY, Fake, REPARSE_POINT};
-use ip_platform::{PlatformError, ensure_judged};
+use ip_platform::{PlatformError, ensure_judged, judge_folder, judge_tree};
 
 const OWN: &str = "/disk/ProgramData/infopanel-rs";
 const PLUGINS: &str = "/disk/ProgramData/infopanel-rs/plugins";
@@ -112,4 +112,23 @@ fn a_refusal_says_how_to_get_out_of_it() {
     assert!(!said.contains("Program Files"), "{said}");
     let said = PlatformError::CrowdedPluginFolder(PLUGINS.into()).to_string();
     assert!(said.contains(PLUGINS) && said.contains("remove"), "{said}");
+}
+
+/// For a removal: what only administrators can change may be taken away even when one of
+/// its files could be changed by others, which the whole judgement refuses.
+#[test]
+fn the_folder_alone_is_judged_without_what_is_inside() {
+    let dll = format!("{PLUGINS}/one/a.dll");
+    let with = |path: &str, attributes: u32, mask: u32| {
+        let mut fake = made();
+        fake.file(&dll);
+        let security = granting(usual(Path::new(path)), EVERYONE, mask, false);
+        fake.set(path, attributes, security);
+        fake
+    };
+    let alone = |fake: &Fake| judge_folder(Path::new(PLUGINS), fake).is_ok();
+    let fake = with(&dll, disk::ARCHIVE, FORBIDDEN_PROGRAM[0]);
+    assert!(judge_tree(Path::new(PLUGINS), &fake).is_err() && alone(&fake));
+    assert!(!alone(&with(PLUGINS, DIRECTORY, FORBIDDEN_FOLDER[0])));
+    assert!(!alone(&with(OWN, DIRECTORY, FORBIDDEN_ABOVE[0])));
 }

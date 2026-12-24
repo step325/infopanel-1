@@ -11,6 +11,7 @@ use ip_render::FontLibrary;
 use ip_sensors::pawnio;
 use ip_ui::{AppState, Backend, Bounds, Change, PanelFamily, PanelModelInfo, Request, Waker};
 
+use super::sensors::lacking;
 use super::{Program, SOURCE};
 
 impl Backend for Program {
@@ -76,14 +77,10 @@ impl Backend for Program {
     }
 
     fn pawnio_status(&mut self) -> pawnio::Status {
-        #[cfg(windows)]
-        {
-            pawnio::detect()
-        }
-        #[cfg(not(windows))]
-        {
-            pawnio::Status::NotInstalled
-        }
+        self.watch_driver();
+        let status = self.hardware.pawnio();
+        self.driver_lacking = status.is_some_and(lacking);
+        status.unwrap_or(pawnio::Status::NotInstalled)
     }
 
     fn measure(&self, _profile: &Profile, item: &DisplayItem) -> Option<Bounds> {

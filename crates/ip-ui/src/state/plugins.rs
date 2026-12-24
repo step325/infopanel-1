@@ -124,6 +124,8 @@ pub struct Plugins {
     pub cards: Vec<PluginCard>,
     /// The folder of the added plugins.
     pub folder: PathBuf,
+    /// What the user is to know about the plugins as a whole, filled by the program.
+    pub notes: Vec<String>,
     pub(crate) catalog: CatalogShown,
     pub(crate) replacement: Option<PluginReplacement>,
 }

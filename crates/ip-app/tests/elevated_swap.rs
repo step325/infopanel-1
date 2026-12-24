@@ -75,6 +75,7 @@ fn run(folders: AppFolders) -> Result<(), AppError> {
         folders,
         demo_sensors: true,
         hardware: std::sync::Arc::new(common::Bench::default()),
+        plugins: std::sync::Arc::new(ip_app::SystemPlugins),
         owns_process: false,
     };
     run_window(&wiring, events, windows, headless)

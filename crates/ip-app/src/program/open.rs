@@ -1,19 +1,19 @@
 //! The services started and the state the interface begins with.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Instant, SystemTime};
 
 use ip_eval::Locale;
 use ip_model::{Profiles, Settings};
 use ip_overlay::Overlays;
 use ip_store::Store;
-use ip_ui::{AppState, Backend, Warning};
+use ip_ui::{AppState, Warning};
 
 use super::editing::Editing;
 use super::engine::Engine;
-use super::online::{Reply, startup_task};
-use super::sensors::driver_to_ask_about;
+use super::online::{Answer, Reply, startup_task};
+use super::sensors::{driver_to_ask_about, lacking};
 use super::{Ended, Program};
 use crate::AppError;
 use crate::app::Wiring;
@@ -51,6 +51,18 @@ fn first_state(store: Store, settings: Settings, profiles: Profiles, locale: &Lo
     state
 }
 
+type Answers = (Sender<Answer>, Receiver<Answer>);
+
+/// Where the answers of the threads of one call come back, and the way there.
+fn answering(mail: &Mail) -> (Answers, Reply) {
+    let answers = channel();
+    let reply = Reply {
+        answers: answers.0.clone(),
+        mail: mail.clone(),
+    };
+    (answers, reply)
+}
+
 impl Program {
     /// Starts the sensors, the drawing and the overlay windows, and gives the state of
     /// the interface with the program behind it.
@@ -80,6 +92,7 @@ impl Program {
         program.grip = grip;
         program.made_up = made_up;
         program.run_panels(&mut state, Instant::now());
+        state.plugins.folder = wiring.folders.plugins.clone();
         // Before the window: the overlays do not wait for it.
         program.sync(&state);
         program.warn_of_the_reads(&mut state);
@@ -87,12 +100,10 @@ impl Program {
         if wiring.owns_process {
             state.check_updates();
             program.autostart(&state.settings);
-            // The driver exists on Windows alone.
-            if cfg!(windows) {
-                let status = program.pawnio_status();
-                state.driver_missing = driver_to_ask_about(&state.settings, status);
-            }
         }
+        let driver = program.hardware.pawnio();
+        state.driver_missing = driver.and_then(|d| driver_to_ask_about(&state.settings, d));
+        program.driver_lacking = driver.is_some_and(lacking);
         Ok((state, program))
     }
 
@@ -105,15 +116,15 @@ impl Program {
         log: Log,
         ended: Ended,
     ) -> Self {
-        let answers = channel();
-        let reply = Reply {
-            answers: answers.0.clone(),
-            mail: mail.clone(),
-        };
-        let frames = engine.feed.frames.clone();
+        let (answers, reply) = answering(&mail);
         let hardware = wiring.hardware.clone();
+        let frames = engine.feed.frames.clone();
         Self {
-            panels: Panels::new(hardware, frames, log.clone(), mail.clone()),
+            panels: Panels::new(hardware.clone(), frames, log.clone(), mail.clone()),
+            plugins: engine.plugins,
+            plugins_told: None,
+            hardware,
+            driver_lacking: false,
             panels_told: None,
             startup: startup_task(reply),
             keyboard: Keyboard::new(state.hotkey_listening()),

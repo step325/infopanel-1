@@ -4,12 +4,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 
-use ip_app::Hardware;
 use ip_app::app::Wiring;
+use ip_app::{Hardware, SystemPlugins};
 use ip_platform::AppFolders;
+use ip_sensors::pawnio::Status;
 use ip_transport::{DeviceEnumerator, DeviceOpener, FakeEnumerator, FakeOpener};
 
 /// The profile of the demo data folder.
@@ -111,6 +112,7 @@ pub fn wiring(scratch: &Scratch) -> Wiring {
         folders: folders(scratch),
         demo_sensors: true,
         hardware: Arc::new(Bench::default()),
+        plugins: Arc::new(SystemPlugins),
         owns_process: false,
     }
 }
@@ -121,6 +123,8 @@ pub fn wiring(scratch: &Scratch) -> Wiring {
 pub struct Bench {
     pub devices: FakeEnumerator,
     pub opener: FakeOpener,
+    /// The driver of the sensors, as the test says; none to have unless it does.
+    pub driver: Arc<Mutex<Option<Status>>>,
 }
 
 impl Hardware for Bench {
@@ -134,6 +138,10 @@ impl Hardware for Bench {
 
     fn judges_drivers(&self) -> bool {
         true
+    }
+
+    fn pawnio(&self) -> Option<Status> {
+        *self.driver.lock().unwrap()
     }
 }
 

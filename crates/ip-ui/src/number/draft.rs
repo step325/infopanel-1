@@ -33,6 +33,8 @@ pub(crate) enum Target {
     Profile(Guid, fn(&mut Profile, f64)),
     Item(Guid, ItemId, fn(&mut DisplayItem, f64)),
     Settings(fn(&mut Settings, f64)),
+    /// A line of text of the settings.
+    SettingsLine(fn(&mut Settings, &str)),
     /// A line of text of an item (see [`super::line`]).
     Line(Guid, ItemId, fn(&mut DisplayItem, &str)),
     /// A number or a text of a plugin. Its widgets are told apart by the ids around them.
@@ -45,7 +47,7 @@ impl Target {
         match self {
             Self::Profile(guid, _) => (Some(*guid), None),
             Self::Item(guid, id, _) | Self::Line(guid, id, _) => (Some(*guid), Some(*id)),
-            Self::Settings(_) | Self::Setting(_) => (None, None),
+            Self::Settings(_) | Self::SettingsLine(_) | Self::Setting(_) => (None, None),
         }
     }
 }

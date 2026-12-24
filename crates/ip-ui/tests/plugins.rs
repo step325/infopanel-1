@@ -6,9 +6,7 @@
 
 mod common;
 
-use std::fs::File;
-use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use common::*;
 use eframe::egui::accesskit::Role;
@@ -143,33 +141,19 @@ fn the_plugins_folder_is_opened() {
     );
 }
 
-/// A ZIP holding these files.
-fn zip(path: &Path, names: &[&str]) {
-    let mut writer = zip::ZipWriter::new(File::create(path).unwrap());
-    for name in names {
-        let options = zip::write::SimpleFileOptions::default();
-        writer.start_file(*name, options).unwrap();
-        writer.write_all(b"x").unwrap();
-    }
-    writer.finish().unwrap();
-}
-
+/// The program opens and checks the archive: the interface only says which one.
 #[test]
-fn an_archive_is_checked_before_the_program_installs_it() {
+fn the_archive_chosen_goes_to_the_program() {
     let dir = TempDir::new();
-    let good = dir.path().join("InfoPanel.Mine.zip");
-    zip(&good, &["InfoPanel.Mine/InfoPanel.Mine.dll"]);
-    let broken = dir.path().join("InfoPanel.Broken.zip");
-    std::fs::write(&broken, b"not a zip").unwrap();
-    let mut ui = plugins_page(&dir, Vec::new(), |_| {});
+    let zip = dir.path().join("InfoPanel.Mine.zip");
+    let mut ui = plugins_page(&dir, Vec::new(), |state| {
+        state.plugins.notes = vec!["Add the plugins of the original again.".to_owned()];
+    });
+    assert!(shows(&ui, "Add the plugins of the original again."));
     click(&mut ui, "Import Plugin");
     assert_eq!(ui.state().backend().asked_extensions, ["zip"]);
     assert!(asked_plugins(&ui).is_empty(), "nothing was picked");
-    ui.state_mut().backend_mut().file = Some(broken);
+    ui.state_mut().backend_mut().file = Some(zip.clone());
     click(&mut ui, "Import Plugin");
-    assert!(says(&ui, "broken archive"));
-    assert!(asked_plugins(&ui).is_empty());
-    ui.state_mut().backend_mut().file = Some(good.clone());
-    click(&mut ui, "Import Plugin");
-    assert_eq!(asked_plugins(&ui), [PluginRequest::Import { zip: good }]);
+    assert_eq!(asked_plugins(&ui), [PluginRequest::Import { zip }]);
 }

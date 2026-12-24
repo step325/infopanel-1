@@ -1395,10 +1395,12 @@ dependencies = [
  "ip-video",
  "jiff",
  "rfd",
+ "serde_json",
  "thiserror 2.0.24",
  "ureq",
  "windows-sys 0.61.2",
  "winit",
+ "zip",
 ]
 
 [[package]]
@@ -1584,7 +1586,6 @@ dependencies = [
  "ip-store",
  "serde_json",
  "thiserror 2.0.24",
- "zip",
 ]
 
 [[package]]

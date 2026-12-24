@@ -11,6 +11,9 @@ pub struct SensorSettings {
     pub libre_hardware_monitor_storage: bool,
     /// Seconds between two readings of the drives.
     pub libre_hardware_monitor_storage_interval: i32,
+    /// `host:port` of a LibreHardwareMonitor already open, read through its web server in
+    /// place of the helper of this program. Not of the C# program: written only when set.
+    pub libre_hardware_monitor_external: Option<String>,
 }
 
 impl Default for SensorSettings {
@@ -19,6 +22,7 @@ impl Default for SensorSettings {
             libre_hardware_monitor: true,
             libre_hardware_monitor_storage: true,
             libre_hardware_monitor_storage_interval: 30,
+            libre_hardware_monitor_external: None,
         }
     }
 }
@@ -28,6 +32,7 @@ impl SensorSettings {
         "LibreHardwareMonitor",
         "LibreHardwareMonitorStorage",
         "LibreHardwareMonitorStorageInterval",
+        "LibreHardwareMonitorExternal",
     ];
 
     pub(super) fn slot(&mut self, name: &str) -> Option<Slot<'_>> {
@@ -36,6 +41,9 @@ impl SensorSettings {
             "LibreHardwareMonitorStorage" => Slot::Bool(&mut self.libre_hardware_monitor_storage),
             "LibreHardwareMonitorStorageInterval" => {
                 Slot::Int(&mut self.libre_hardware_monitor_storage_interval)
+            }
+            "LibreHardwareMonitorExternal" => {
+                Slot::OptionalText(&mut self.libre_hardware_monitor_external)
             }
             _ => return None,
         })

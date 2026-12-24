@@ -39,6 +39,9 @@ fn hwinfo(ui: &mut Ui, screen: &mut Screen<'_>) -> Option<Vec<TreeNode>> {
 
 fn libre(ui: &mut Ui, screen: &mut Screen<'_>) -> Option<Vec<TreeNode>> {
     if screen.state.settings.sensors.libre_hardware_monitor {
+        if let Some(note) = &screen.state.sensors.libre_note {
+            ui.label(note);
+        }
         return Some(libre_tree(&screen.state.sensors.libre));
     }
     ui.label(text::LIBRE_HELP);

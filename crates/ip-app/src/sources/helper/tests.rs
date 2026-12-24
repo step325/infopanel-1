@@ -37,6 +37,8 @@ fn asked(enabled: bool, interval: i32) -> Asked {
         enabled,
         storage: true,
         interval,
+        external: None,
+        drivers: 0,
     }
 }
 
@@ -47,9 +49,12 @@ fn supervised() -> (Supervised<Fake>, Events) {
         events: events.clone(),
     };
     let told = events.clone();
+    // The real one starts nothing while it is off.
     let start = move |wanted: Asked| {
-        said(&told, format!("started {}", wanted.interval));
-        Some(fake(wanted.interval, &told))
+        wanted.enabled.then(|| {
+            said(&told, format!("started {}", wanted.interval));
+            fake(wanted.interval, &told)
+        })
     };
     let first = fake(5, &events);
     let helper = Supervised::new(Some(first), asked(true, 5), start, Log::silent());
@@ -92,4 +97,23 @@ fn switched_off_it_is_ended_and_the_end_of_the_program_waits_for_that() {
     helper.ask(asked(false, 5)).unwrap();
     helper.stop();
     assert_eq!(*events.lock().unwrap(), ["ended 5"]);
+}
+
+/// Another address, the helper in place of it, or the driver that has just arrived: each
+/// is another source, the old one ended first.
+#[test]
+fn another_address_or_an_arrived_driver_starts_the_source_again() {
+    let (helper, events) = supervised();
+    let mut external = asked(true, 5);
+    external.external = Some("nas:8085".to_owned());
+    helper.ask(external).unwrap();
+    assert!(helper.settle(LIMIT));
+    let mut again = asked(true, 5);
+    again.drivers = 1;
+    helper.ask(asked(true, 5)).unwrap();
+    assert!(helper.settle(LIMIT));
+    helper.ask(again).unwrap();
+    assert!(helper.settle(LIMIT));
+    let twice = ["ended 5", "started 5"].repeat(3);
+    assert_eq!(*events.lock().unwrap(), twice);
 }

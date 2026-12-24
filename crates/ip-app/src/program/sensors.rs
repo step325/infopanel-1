@@ -47,22 +47,43 @@ fn rows(snapshot: &Snapshot, status: &HwInfoStatus) -> Vec<HwInfoRow> {
     found
 }
 
+/// Whether the driver is missing or too old.
+pub(super) fn lacking(status: pawnio::Status) -> bool {
+    !status.is_installed() || status.needs_update()
+}
+
 /// The driver LibreHardwareMonitor wants and the computer does not have, for the
-/// question the original asks at its start.
+/// question the original asks at its start. Another LibreHardwareMonitor reads through
+/// its own.
 pub(super) fn driver_to_ask_about(
     settings: &Settings,
     status: pawnio::Status,
 ) -> Option<pawnio::Status> {
-    let wanting = !status.is_installed() || status.needs_update();
-    (settings.sensors.libre_hardware_monitor && wanting).then_some(status)
+    let sensors = &settings.sensors;
+    let helper =
+        sensors.libre_hardware_monitor && sensors.libre_hardware_monitor_external.is_none();
+    (helper && lacking(status)).then_some(status)
 }
 
 impl Program {
+    /// The driver found missing may be installed while the program runs: the helper,
+    /// which reads it at its start, is started again.
+    pub(super) fn watch_driver(&mut self) {
+        if !self.driver_lacking || self.hardware.pawnio().is_none_or(lacking) {
+            return;
+        }
+        self.driver_lacking = false;
+        if let Some(sources) = &mut self.sources {
+            sources.driver_arrived(&self.log);
+        }
+    }
+
     /// Fills the lists and the values of the state.
     pub(super) fn read_sensors(&mut self, state: &mut AppState, now: Instant) {
         if self.sensors_read.is_some_and(|at| now < at + EVERY) {
             return;
         }
+        self.watch_driver();
         let Some(sources) = &self.sources else {
             return;
         };
@@ -72,6 +93,8 @@ impl Program {
         state.sensors.hwinfo = rows(&snapshot, &status);
         state.sensors.connections = status.connections;
         let catalog = sources.libre_catalog();
+        state.sensors.libre_note = sources.libre_trouble();
+        state.sensors.plugins = self.plugins.rows(&snapshot);
         state.sensors.libre = catalog.map(|found| (*found).clone()).unwrap_or_default();
         state.sensors.readings = snapshot;
     }
@@ -128,5 +151,7 @@ mod tests {
             driver_to_ask_about(&settings, Status::NotInstalled),
             Some(Status::NotInstalled)
         );
+        settings.sensors.libre_hardware_monitor_external = Some("nas:8085".to_owned());
+        assert_eq!(driver_to_ask_about(&settings, Status::NotInstalled), None);
     }
 }

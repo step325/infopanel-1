@@ -1,13 +1,16 @@
 //! LibreHardwareMonitor, the PawnIO driver and the rates.
 
-use eframe::egui::{Slider, SliderClamping, Ui};
+use eframe::egui::{Color32, Slider, SliderClamping, Ui};
 
 use crate::Notice;
 use crate::dialog::Dialog;
-use crate::number::{Rule, Target, field};
+use crate::number::{Rule, Target, field, line_to};
 use crate::pages::Screen;
 use crate::text::{dialogs, settings as text};
 use crate::widgets::{help, section, switch};
+
+/// The web server of LibreHardwareMonitor on this computer.
+const DEFAULT_ADDRESS: &str = "127.0.0.1:8085";
 
 /// Reads the driver again; a missing or old one opens the question about its site.
 fn check_pawnio(screen: &mut Screen<'_>) {
@@ -35,6 +38,33 @@ fn pawnio(ui: &mut Ui, screen: &mut Screen<'_>) {
     help(ui, text::PAWNIO_HELP);
 }
 
+/// The mode that reads another LibreHardwareMonitor; `true` while it is chosen, and the
+/// rows of the helper do not apply.
+fn external(ui: &mut Ui, screen: &mut Screen<'_>) -> bool {
+    let address = &mut screen
+        .state
+        .settings
+        .sensors
+        .libre_hardware_monitor_external;
+    let mut chosen = address.is_some();
+    if ui.checkbox(&mut chosen, text::EXTERNAL_LIBRE).changed() {
+        *address = chosen.then(|| DEFAULT_ADDRESS.to_owned());
+    }
+    help(ui, text::EXTERNAL_LIBRE_HELP);
+    let Some(address) = address.clone() else {
+        return false;
+    };
+    let target = Target::SettingsLine(|settings, typed| {
+        let written = &mut settings.sensors.libre_hardware_monitor_external;
+        // Switched off meanwhile: what was being typed goes with the box.
+        if written.is_some() {
+            *written = Some(typed.trim().to_owned());
+        }
+    });
+    ui.horizontal(|ui| line_to(ui, text::EXTERNAL_ADDRESS, &address, target));
+    true
+}
+
 fn libre(ui: &mut Ui, screen: &mut Screen<'_>) {
     let sensors = &mut screen.state.settings.sensors;
     switch(
@@ -44,6 +74,12 @@ fn libre(ui: &mut Ui, screen: &mut Screen<'_>) {
         text::LIBRE_HELP,
     );
     if !sensors.libre_hardware_monitor {
+        return;
+    }
+    if let Some(note) = &screen.state.sensors.libre_note {
+        ui.colored_label(Color32::ORANGE, note);
+    }
+    if external(ui, screen) {
         return;
     }
     pawnio(ui, screen);

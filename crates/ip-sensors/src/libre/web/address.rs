@@ -60,6 +60,26 @@ impl WebSource {
         })
     }
 
+    /// The source a line of the settings names: `host`, `host:port` or, for an IPv6
+    /// address with a port, `[address]:port`; an empty line is the one of this PC.
+    pub fn from_address(written: &str) -> Result<Self, WebError> {
+        let written = written.trim();
+        if written.is_empty() {
+            return Ok(Self::default());
+        }
+        let colons = written.matches(':').count();
+        let (host, port) = match written.rsplit_once(':') {
+            // The brackets close before the port; more colons without them are IPv6.
+            Some((host, port)) if host.ends_with(']') || colons == 1 => (host, Some(port)),
+            _ => (written, None),
+        };
+        let port = match port {
+            Some(port) => port.parse().map_err(|_| WebError::InvalidAddress)?,
+            None => DEFAULT_PORT,
+        };
+        Self::new(host, port)
+    }
+
     /// Adds the user name and password of the web server. HttpListener of Windows splits
     /// them at the first colon and reads their bytes as Latin-1.
     pub fn with_credentials(mut self, user: &str, password: &str) -> Result<Self, WebError> {

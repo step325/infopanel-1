@@ -10,11 +10,14 @@ use std::net::Ipv4Addr;
 use common::{
     Fake, TempDir, Ui, choose, click, click_last, on_page, says, settings, settings_page,
 };
-use common::{shows, state};
+use common::{shows, state, write};
 use eframe::egui;
 use egui_kittest::kittest::{NodeT, Queryable};
 use ip_sensors::pawnio;
 use ip_ui::Page;
+
+const EXTERNAL: &str = "Read an external LibreHardwareMonitor";
+const ADDRESS: &str = "Address of the external program";
 
 #[test]
 fn the_web_server_lists_offer_the_values_of_the_original() {
@@ -117,4 +120,37 @@ fn an_outdated_pawnio_can_be_left_as_it_is() {
     click_last(&mut ui, "Cancel");
     assert!(!says(&ui, "PawniO is outdated"));
     assert!(ui.state().backend().opened_links.is_empty());
+}
+
+/// LibreHardwareMonitor mode B, which the original does not have.
+#[test]
+fn an_external_monitor_is_chosen_with_its_address() {
+    let dir = TempDir::new();
+    let mut ui = settings_page(&dir, Fake::default());
+    let external = |ui: &Ui| settings(ui).sensors.libre_hardware_monitor_external.clone();
+    assert!(!shows(&ui, ADDRESS));
+    click(&mut ui, EXTERNAL);
+    assert_eq!(external(&ui).as_deref(), Some("127.0.0.1:8085"));
+    assert!(!shows(&ui, "Storage Monitoring") && !shows(&ui, "PawniO Driver"));
+    write(&mut ui, ADDRESS, "nas:9000");
+    assert_eq!(external(&ui).as_deref(), Some("nas:9000"));
+    click(&mut ui, EXTERNAL);
+    assert_eq!(external(&ui), None);
+    assert!(shows(&ui, "Storage Monitoring"));
+}
+
+/// Why LibreHardwareMonitor gives nothing, on the page of the settings and on the tree of
+/// the Design page (`design_sensors.rs` is at its limit of lines).
+#[test]
+fn why_the_hardware_monitor_gives_nothing_is_said() {
+    for page in [Page::Settings, Page::Design] {
+        let dir = TempDir::new();
+        let mut state = state(&dir, &["Desk"]);
+        state.sensors.libre_note = Some("the helper is not there".to_owned());
+        let mut ui = on_page(state, page, Fake::default());
+        if page == Page::Design {
+            click(&mut ui, "Libre");
+        }
+        assert!(shows(&ui, "the helper is not there"), "{page:?}");
+    }
 }

@@ -16,7 +16,7 @@ use egui_kittest::kittest::Queryable;
 use ip_app::app::run_window;
 use ip_app::mailbox;
 use ip_ui::Page;
-use windows_fake::{demo, fake_windows, frame, play, until, wait};
+use windows_fake::{demo, fake_windows, frame, play, until};
 
 /// CFG-29: the page switches, edits and removes; the overlay windows follow.
 #[test]
@@ -108,23 +108,6 @@ fn an_unused_picture_goes_to_the_trash_at_the_end() {
     assert!(!unused.exists());
     assert!(assets.join("alpha.png").exists());
     assert!(assets.join("g2.png").exists());
-}
-
-/// What the program cannot do yet is answered, so that no page waits for ever.
-#[test]
-fn a_search_and_the_plugins_are_answered_as_not_there_yet() {
-    let scratch = Scratch::new();
-    let wiring = wiring(&scratch);
-    play(&wiring, |window, _| {
-        window.state_mut().state_mut().go_to(Page::Plugins);
-        window.run_steps(2);
-        window.get_by_label("Discover").click();
-        wait(window, Duration::from_millis(500));
-        let said = window.query_all_by_label_contains("not connected to the program yet");
-        assert!(said.count() > 0);
-    });
-    let log = logged(&wiring.folders.logs);
-    assert!(log.contains("ending"), "{log}");
 }
 
 /// A second start while the main window runs: it is told that the windows were shown.

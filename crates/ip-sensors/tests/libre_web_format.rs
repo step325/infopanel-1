@@ -110,3 +110,30 @@ fn the_password_is_never_printed() {
     assert!(!printed.contains("s3cret"), "{printed}");
     assert!(!printed.contains(&header[6..]), "{printed}");
 }
+
+/// The one line of the settings: `host`, `host:port` or `[address]:port`.
+#[test]
+fn an_address_is_read_as_host_and_port() {
+    let url = |written: &str| WebSource::from_address(written).map(|s| s.url().to_owned());
+    assert_eq!(url(""), Ok(WebSource::default().url().to_owned()));
+    assert_eq!(url(" nas "), Ok("http://nas:8085/data.json".to_owned()));
+    assert_eq!(
+        url("10.0.0.2:9000"),
+        Ok("http://10.0.0.2:9000/data.json".to_owned())
+    );
+    assert_eq!(url("::1"), Ok("http://[::1]:8085/data.json".to_owned()));
+    assert_eq!(
+        url("[::1]:9000"),
+        Ok("http://[::1]:9000/data.json".to_owned())
+    );
+    for refused in [
+        "nas:",
+        "nas:0",
+        "nas:70000",
+        "http://nas",
+        "me:pw@nas",
+        "[::1]x",
+    ] {
+        assert_eq!(url(refused), Err(WebError::InvalidAddress), "{refused}");
+    }
+}

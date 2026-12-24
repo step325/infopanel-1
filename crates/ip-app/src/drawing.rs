@@ -12,6 +12,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ip_eval::{Locale, TextContext};
+use ip_plugins::PluginImages;
 use ip_render::{ChartClock, Decorations, FrameContext, Renderer, SharedFrames};
 use ip_sensors::{History, SensorStore, Snapshot};
 
@@ -19,6 +20,7 @@ use crate::fps::{Meters, Rate};
 use crate::logging::Log;
 use crate::mail::Mail;
 use crate::network::HttpImages;
+use crate::plugins::Pictures as PluginPictures;
 use crate::scenes::{Scene, Scenes};
 use crate::service::Cancel;
 use crate::studio::Studio;
@@ -97,6 +99,8 @@ pub(crate) struct Painting {
     /// Wakes the interface when there is something new for it.
     pub(crate) mail: Mail,
     pub(crate) log: Log,
+    /// What the plugins draw.
+    pub(crate) plugins: Arc<PluginImages>,
 }
 
 impl Painting {
@@ -148,7 +152,12 @@ impl Painting {
 
     /// Draws until asked to end. The renderer is made here: it cannot change thread.
     pub(crate) fn run(self, cancel: Cancel) {
-        let fresh = || renderer(self.assets.clone(), &self.program);
+        let fresh = || {
+            let mut renderer = renderer(self.assets.clone(), &self.program);
+            let pictures = PluginPictures::new(self.plugins.clone());
+            renderer.set_plugin_images(Box::new(pictures));
+            renderer
+        };
         let mut renderer = fresh();
         let mut said = Reports::default();
         let mut panics = Panics::default();

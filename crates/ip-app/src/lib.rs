@@ -40,9 +40,12 @@
 //!   else, where the original starts a drag of the selected elements if the point falls
 //!   on their rectangles; and the first press beside the selection always moves the
 //!   window, which the original does not do while its deselection is still on the way;
-//! - plugins, the web server and the global hotkeys are not connected yet; the USB
-//!   panels are, but the events of suspend, resume and end of the session do not reach
-//!   them yet ([`Program::suspend_panels`]);
+//! - the web server and the global hotkeys are not connected yet; the USB panels and
+//!   the plugins are, but the events of suspend, resume and end of the session do not
+//!   reach them yet ([`Program::suspend_panels`], [`Program::suspend_plugins`]);
+//! - a plugin the user adds is run only if nobody but administrators can change its
+//!   folder, and those of the C# program are not taken along;
+//! - a LibreHardwareMonitor already open can be read in place of the helper;
 //! - nothing is sent anywhere when something fails: the report is a local file.
 
 pub mod app;
@@ -59,6 +62,7 @@ pub mod logging;
 mod mail;
 pub mod network;
 mod panels;
+mod plugins;
 mod program;
 mod publish;
 mod redact;
@@ -77,5 +81,6 @@ pub mod tools;
 pub use error::AppError;
 pub use mail::{Inbox, Mail, Unheard, mailbox};
 pub use panels::{Hardware, SystemHardware};
+pub use plugins::{Guard, PluginSystem, Protected, SystemPlugins};
 pub use program::Program;
 pub use relink::rebind_imported;

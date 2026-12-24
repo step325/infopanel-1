@@ -128,3 +128,15 @@ fn the_value_of_an_image_entry_names_the_image() {
     assert_eq!(uri("plugin-image://p"), None);
     assert_eq!(uri("https://example.org/a.png"), None);
 }
+
+/// What a placeholder is sized from, also when the memory could not be opened.
+#[test]
+fn the_declared_size_of_an_image_is_kept_also_when_it_cannot_be_opened() {
+    let (_, images) = start();
+    assert_eq!(images.declared("p", "canvas"), Some((2, 1)));
+    let gone = descriptor("canvas", "gone", 5, 4);
+    assert_eq!(images.apply(&resized("k", "p", gone)).len(), 1);
+    assert_eq!(images.declared("p", "canvas"), Some((5, 4)));
+    images.apply(&unloaded("k", "p"));
+    assert_eq!(images.declared("p", "canvas"), None);
+}

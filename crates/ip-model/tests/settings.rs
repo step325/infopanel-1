@@ -148,3 +148,18 @@ fn the_autosave_delay_is_clamped_only_on_request() {
     settings.normalize();
     assert_eq!(settings.editor.autosave_idle_seconds, 1);
 }
+
+/// Ours, not of the C# program, which ignores an element it does not know: the address of
+/// an external LibreHardwareMonitor is written only when one is set.
+#[test]
+fn the_external_hardware_monitor_is_written_only_when_set() {
+    let mut settings = Settings::default();
+    let written = text(&settings);
+    assert!(!written.contains("LibreHardwareMonitorExternal"));
+    settings.sensors.libre_hardware_monitor_external = Some("127.0.0.1:8085".to_owned());
+    let written = text(&settings);
+    let element = "<LibreHardwareMonitorExternal>127.0.0.1:8085</LibreHardwareMonitorExternal>";
+    assert!(written.contains(element), "{written}");
+    let read = read_settings(written.as_bytes()).unwrap();
+    assert_eq!(read.sensors, settings.sensors);
+}

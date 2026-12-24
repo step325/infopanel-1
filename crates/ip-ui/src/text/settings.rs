@@ -44,6 +44,11 @@ pub(crate) const HIDE_OTHERS_HELP: &str = "When a game or app triggers its panel
 pub(crate) const LIBRE_SECTION: &str = "Libre";
 pub(crate) const LIBRE: &str = "Enable LibreHardwareMonitor";
 pub(crate) const LIBRE_HELP: &str = "Enables polling LibreHardwareMonitor sensor data.";
+pub(crate) const EXTERNAL_LIBRE: &str = "Read an external LibreHardwareMonitor";
+pub(crate) const EXTERNAL_LIBRE_HELP: &str = "Read the sensors of a LibreHardwareMonitor \
+    that is already open, through its web server, instead of the helper of this program. \
+    Turn on its web server, without authentication.";
+pub(crate) const EXTERNAL_ADDRESS: &str = "Address of the external program";
 pub(crate) const PAWNIO: &str = "PawniO Driver";
 pub(crate) const PAWNIO_HELP: &str = "Required for low-level hardware access (CPU temps, \
     voltages, etc.). Click Check Status to verify installation.";

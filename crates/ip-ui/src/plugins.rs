@@ -1,22 +1,10 @@
 //! The logic of the plugins page, without the window.
 
-use std::fs::File;
-use std::io::BufReader;
-use std::path::Path;
-
 use ip_dotnet::{Culture, NumberFormat, format_number};
-use ip_plugins::{ConfigProperty, ConfigType, InstallError, Limits, inspect_archive};
+use ip_plugins::{ConfigProperty, ConfigType};
 use serde_json::Value;
 
 use crate::number::Rule;
-
-/// Checks an archive the user chose, so that a wrong one is told at once.
-pub(crate) fn check_archive(path: &Path) -> Result<(), InstallError> {
-    let stem = path.file_stem().and_then(|stem| stem.to_str());
-    let file = BufReader::new(File::open(path)?);
-    inspect_archive(file, stem, Limits::default())?;
-    Ok(())
-}
 
 /// Whether the address of a manifest is one a browser opens. Anything else could name a
 /// program to start.

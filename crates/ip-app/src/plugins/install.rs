@@ -1,0 +1,162 @@
+//! Adding, updating and removing the plugins of the user, one at a time.
+
+use std::fs::File;
+use std::io::BufReader;
+use std::path::Path;
+
+use ip_plugins::{
+    CatalogError, Installed, Limits, PluginPackage, RegistryEntry, Release, inspect_archive,
+    install_zip, installed_package, uninstall_plugin,
+};
+use ip_ui::{Notice, PluginReplacement};
+
+use super::news::News;
+use super::shared::Shared;
+
+fn installed(shared: &Shared, title: &str, done: &Installed) {
+    let name = &done.folder_name;
+    shared.tell.success(title, format!("{name} was installed."));
+    if let Some(version) = done.newer_runtime {
+        let why =
+            format!("{name} needs .NET {version}, newer than the plugin host: it may not load.");
+        shared.tell.send(News::Notice(Notice::info("Plugins", why)));
+    }
+}
+
+/// Marks a folder busy and stops its host, so that its files are free.
+fn take(shared: &Shared, packages: &[PluginPackage]) -> Result<(), String> {
+    for package in packages {
+        let key = &package.state_key;
+        shared.book().busy.insert(key.clone());
+        shared.tell.changed();
+        shared.leave(key)?;
+    }
+    Ok(())
+}
+
+/// The added plugins whose folder is one of `names`.
+fn added(shared: &Shared, names: &[&str]) -> Vec<PluginPackage> {
+    let external = &shared.places.external;
+    let book = shared.book();
+    let found = book.packages.iter().filter(|package| {
+        let name = &package.folder_name;
+        package.folder.parent() == Some(external.as_path())
+            && names.iter().any(|wanted| wanted.eq_ignore_ascii_case(name))
+    });
+    found.cloned().collect()
+}
+
+/// Done with the folders: they are read again and their hosts started.
+fn give_back(shared: &Shared) {
+    shared.book().busy.clear();
+    shared.refresh();
+}
+
+/// The name of the folder an archive installs.
+fn folder_of(zip: &Path) -> Result<String, String> {
+    let file = File::open(zip).map_err(|error| error.to_string())?;
+    let stem = zip.file_stem().and_then(|stem| stem.to_str());
+    let plan = inspect_archive(BufReader::new(file), stem, Limits::default());
+    plan.map(|plan| plan.folder_name)
+        .map_err(|error| error.to_string())
+}
+
+fn imported(shared: &Shared, zip: &Path) -> Result<Installed, String> {
+    let name = folder_of(zip)?;
+    shared.places.may_write(&[&name])?;
+    take(shared, &added(shared, &[&name]))?;
+    install_zip(&shared.places.external, zip).map_err(|error| error.to_string())
+}
+
+/// Installs the archive the user chose.
+pub(super) fn import(shared: &Shared, zip: &Path) {
+    match imported(shared, zip) {
+        Ok(done) => installed(shared, "Plugin imported", &done),
+        Err(why) => {
+            let why = format!("The plugin was not imported: {why}");
+            shared.tell.error("Import Plugin", &why);
+        }
+    }
+    give_back(shared);
+}
+
+/// The folders an install of `entry` may write in.
+fn targets(shared: &Shared, entry: &RegistryEntry, replace: Option<&str>) -> Vec<String> {
+    let found = installed_package(entry, &shared.book().packages).map(|p| p.folder_name.clone());
+    let mut names = vec![entry.repo_name().to_owned()];
+    names.extend(found);
+    names.extend(replace.map(str::to_owned));
+    names
+}
+
+fn downloaded(
+    shared: &Shared,
+    entry: &RegistryEntry,
+    release: &Release,
+    replace: Option<&str>,
+) -> Result<Installed, CatalogError> {
+    let names = targets(shared, entry, replace);
+    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+    let refused =
+        |why: String| CatalogError::from(ip_plugins::InstallError::Io(std::io::Error::other(why)));
+    shared.places.may_write(&names).map_err(refused)?;
+    take(shared, &added(shared, &names)).map_err(refused)?;
+    let external = &shared.places.external;
+    match replace {
+        Some(agreed) => shared
+            .catalog
+            .install_over(entry, release, external, agreed),
+        None => shared.catalog.install(entry, release, external),
+    }
+}
+
+/// Installs a release of the catalogue, or asks before writing over another plugin.
+pub(super) fn install(
+    shared: &Shared,
+    entry: RegistryEntry,
+    release: Release,
+    replace: Option<&str>,
+) {
+    let done = downloaded(shared, &entry, &release, replace);
+    give_back(shared);
+    let repo = entry.repo.clone();
+    match done {
+        Ok(done) => installed(shared, "Plugin installed", &done),
+        Err(CatalogError::OtherPlugin { folder, hub }) => {
+            let asked = PluginReplacement {
+                entry,
+                release,
+                folder,
+                hub,
+            };
+            return shared.tell.send(News::Replace(Box::new(asked)));
+        }
+        Err(error) => shared
+            .tell
+            .error("Plugin not installed", &error.to_string()),
+    }
+    shared.tell.send(News::Installed(repo));
+}
+
+fn removed(shared: &Shared, package: &PluginPackage) -> Result<(), String> {
+    shared.places.may_remove(&package.folder)?;
+    take(shared, std::slice::from_ref(package))?;
+    let done = uninstall_plugin(&shared.places.external, package);
+    done.map_err(|error| error.to_string())
+}
+
+/// Deletes the folder of an added plugin.
+pub(super) fn uninstall(shared: &Shared, key: &str) {
+    let Some(package) = shared.package(key) else {
+        return;
+    };
+    match removed(shared, &package) {
+        Ok(()) => {
+            shared.save_state(key, true);
+            let said = format!("{} was removed.", package.display_name());
+            shared.tell.success("Plugin removed", said);
+        }
+        Err(why) => shared.tell.error("Plugin not removed", &why),
+    }
+    give_back(shared);
+}

@@ -16,6 +16,7 @@ use ip_ui::AppState;
 use crate::AppError;
 use crate::cli::{Command, Options, USAGE, parse};
 use crate::panels::{Hardware, SystemHardware};
+use crate::plugins::{PluginSystem, SystemPlugins};
 use crate::program::Program;
 use crate::service::Cancel;
 use crate::session::Event;
@@ -36,6 +37,8 @@ pub struct Wiring {
     pub demo_sensors: bool,
     /// Where the USB panels are listed and opened.
     pub hardware: Arc<dyn Hardware>,
+    /// Where the plugins meet the system.
+    pub plugins: Arc<dyn PluginSystem>,
     /// This is the process of the program: the log also goes to the console and panics
     /// are reported.
     pub owns_process: bool,
@@ -75,6 +78,7 @@ fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
             folders: startup::folders(options.data_dir.as_deref())?,
             demo_sensors: options.demo_sensors,
             hardware: Arc::new(SystemHardware),
+            plugins: Arc::new(SystemPlugins),
             owns_process,
         })
     };

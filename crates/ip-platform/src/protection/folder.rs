@@ -48,6 +48,15 @@ fn check_way(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
 
 /// [`check_protected_tree`] over what `disk` tells.
 pub fn judge_tree(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
+    judge_folder(folder, disk)?;
+    tree::check_inside(folder, disk).map_err(|fault| match fault {
+        Fault::Unprotected(path) => PlatformError::UnprotectedPlugins(path),
+        Fault::Crowded => PlatformError::CrowdedPluginFolder(folder.to_path_buf()),
+    })
+}
+
+/// [`check_protected_folder`] over what `disk` tells.
+pub fn judge_folder(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> {
     if !plain(folder) || !disk.on_fixed_drive(folder) {
         return Err(unprotected(folder));
     }
@@ -61,10 +70,7 @@ pub fn judge_tree(folder: &Path, disk: &impl Disk) -> Result<(), PlatformError> 
     if !disk.resolve(folder).is_some_and(same) {
         return Err(unprotected(folder));
     }
-    tree::check_inside(folder, disk).map_err(|fault| match fault {
-        Fault::Unprotected(path) => PlatformError::UnprotectedPlugins(path),
-        Fault::Crowded => PlatformError::CrowdedPluginFolder(folder.to_path_buf()),
-    })
+    Ok(())
 }
 
 /// [`ensure_protected_folder`] over what `disk` tells; `create` makes one folder with its
@@ -97,6 +103,21 @@ pub fn check_protected_tree(folder: &Path) -> Result<(), PlatformError> {
     #[cfg(windows)]
     {
         judge_tree(folder, &super::windows::System)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = folder;
+        Err(PlatformError::Unsupported("judging permissions"))
+    }
+}
+
+/// Whether only administrators and the system can change `folder` itself and take away
+/// what leads to it, whatever is inside: enough to remove something from it, not to run
+/// or to read what it holds.
+pub fn check_protected_folder(folder: &Path) -> Result<(), PlatformError> {
+    #[cfg(windows)]
+    {
+        judge_folder(folder, &super::windows::System)
     }
     #[cfg(not(windows))]
     {

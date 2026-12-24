@@ -14,6 +14,7 @@ mod online;
 mod open;
 mod panels;
 mod places;
+mod plugins;
 mod round;
 mod saves;
 mod sensors;
@@ -35,7 +36,8 @@ use crate::hook::Keyboard;
 use crate::latest::Latest;
 use crate::logging::Log;
 use crate::mail::Mail;
-use crate::panels::Panels;
+use crate::panels::{Hardware, Panels};
+use crate::plugins::Plugins;
 use crate::publish::Publisher;
 use crate::saving::Debounce;
 use crate::service::Service;
@@ -70,6 +72,14 @@ pub struct Program {
     drawing: Service,
     /// The USB panels.
     panels: Panels,
+    /// The plugins and their hosts.
+    plugins: Plugins,
+    /// When the plugins were last put in the page.
+    plugins_told: Option<Instant>,
+    /// Where the devices and the driver are read.
+    hardware: Arc<dyn Hardware>,
+    /// The driver of the sensors was missing or old when last looked at.
+    driver_lacking: bool,
     /// When their state was last put in the page.
     panels_told: Option<Instant>,
     sources: Option<Sources>,

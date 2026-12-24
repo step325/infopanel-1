@@ -17,6 +17,8 @@ pub struct Sensors {
     pub hwinfo: Vec<HwInfoRow>,
     /// What the LibreHardwareMonitor helper found.
     pub libre: Catalog,
+    /// Why LibreHardwareMonitor gives nothing now, while it is on.
+    pub libre_note: Option<String>,
     /// The entries of the loaded plugins.
     pub plugins: Vec<PluginRow>,
     /// The latest values; HWiNFO counts as reachable while it publishes here.
