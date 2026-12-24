@@ -132,6 +132,40 @@ Ogni fase finisce con qualcosa di provato: test verdi qui, e dove serve una cons
 
 Le fasi 4, 5 e 6 non dipendono tra loro e possono andare in parallelo. Fino alla fase 7 i profili si disegnano con il programma originale: il formato resta lo stesso.
 
+## Esiti delle fasi
+
+### Fase 1 — chiusa il 24/12/2026
+
+Crate `ip-dotnet`, `ip-model`, `ip-store`: otto compiti, tutti chiusi con i controlli verdi.
+
+**Criterio della fase**: i file di prova `displayitems.xml`, `profiles.xml` e `settings.xml` (scritti da .NET, presi dal port Linux e mai modificati: verificato con `cmp` contro gli originali) vengono letti e riscritti identici byte per byte. Test: `the_linux_sample_is_kept_byte_for_byte`, `profile_files_are_kept_byte_for_byte`, `settings_files_are_kept_byte_for_byte`. Il primo confrontava due testi dopo una conversione tollerante da UTF-8: l'orchestratore lo ha stretto al confronto sui byte grezzi (`f70a043`) e passa.
+
+**Controlli rieseguiti dall'orchestratore** sul ramo `rust` dopo l'unione delle corsie (`tests/run_all_tests.sh`, uscita 0, «TUTTO VERDE»): `cargo fmt --check`, `cargo clippy -D warnings`, `cargo audit` su 76 dipendenze senza segnalazioni, nessun file oltre 200 righe; test passati `ip-dotnet` 32, `ip-model` 104, `ip-store` 79 (1 ignorato: chiede una cartella dati di esempio, cioè quella dell'amico).
+
+**Revisione** (agente Opus diverso da chi ha scritto il codice, con correzioni affidate a un terzo agente):
+
+| Crate | Giri | Rilievi gravi corretti | Esito finale |
+|---|---|---|---|
+| `ip-dotnet` | 3 | 3 (più 7 minori) | nessun rilievo grave, 2 minori aperti |
+| `ip-model` | 2 | 2 (più 7 minori) | nessun rilievo grave, 5 minori aperti |
+| `ip-store` | 2 | 3 (più 7 minori) | nessun rilievo grave, 8 minori aperti |
+
+Il revisore di `ip-model` ha confrontato il Rust con le classi C# vere su circa 61.500 documenti generati; quello di `ip-dotnet` ha confrontato date e numeri con .NET su 60.000 valori e su tutte le lingue.
+
+**Osservato e dedotto.** I valori attesi vengono da un oracolo: .NET 8 su Linux che esegue il vero `XmlSerializer` sui file modello C# di Windows. Non è stato osservato nessun file scritto da .NET su Windows: fine riga, lingua di sistema e separatori di Windows restano da confermare con la cartella dati dell'amico.
+
+**Rilievi minori aperti**, da chiudere in un giro di pulizia prima del pacchetto finale. I due che contano di più:
+
+- `ip-store`, pulizia dei file temporanei (`upkeep.rs`): cancella in modo definitivo i file degli asset il cui nome finisce in `.<cifre>-<cifre>.tmp` e segue le cartelle di asset che sono collegamenti. Va limitata ai file creati dal programma e non deve seguire i collegamenti.
+- `ip-store` e `ip-sensors` pubblicano due tipi diversi con lo stesso nome `HwInfoKey`: va unificato prima di collegare i sensori in `ip-app`.
+
+**Vincoli per chi usa questi crate**, emersi dal lavoro:
+
+- chi carica un profilo per disegnarlo o modificarlo deve chiamare `normalize` (per esempio la ciambella che impone larghezza e altezza);
+- i colori restano il testo letto dal file: il `#` mancante non viene aggiunto, chi disegna deve tollerarlo;
+- `first_run` va chiamato prima di `Store::new` e prima di scrivere qualsiasi cosa, log compresi: è l'unico controllo che impedisce di usare come cartella dati quella del programma C#;
+- `import` restituisce il profilo ma non lo aggiunge alla lista: chi chiama deve aggiungerlo e salvare prima di lanciare la pulizia, altrimenti i file appena importati finiscono nel cestino.
+
 ## Da ricordare per `ip-dotnet`
 
 Cose che mancano, da aggiungere al crate quando servono:

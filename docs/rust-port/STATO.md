@@ -12,12 +12,14 @@ Ogni corsia è una copia di lavoro git con un suo ramo. Alla fine di una corsia 
 
 Pausa del 24/12/2026 (01:25-02:05 circa, ordine del titolare) terminata: corsie riprese una alla volta dal punto in cui erano. Gli script di ripresa con i parametri incorporati si rigenerano da `docs/rust-port/corsie/*.json` e `fase-rust.workflow.js`. Sono pronti anche i parametri delle corsie successive: `disegno-app` (fasi 2-3), `editor-interfaccia` (fase 7), `web-piattaforma-pacchetto` (fasi 8-9).
 
-| Corsia | Copia di lavoro | Ramo | Contenuto | Fatto prima della pausa | Workflow |
-|---|---|---|---|---|---|
-| 1 | radice del repo | `rust` | fase 1: `ip-dotnet`, `ip-model`, `ip-store` | compiti 1.1 e 1.2 committati (`ip-dotnet`); revisione di `ip-dotnet` interrotta | `wf_b51016a3-414` |
-| 2 | `.worktrees/pannelli` | `rust-pannelli` | fase 5: `ip-frame`, `ip-transport`, `ip-panels` | compito 5.1 e sue correzioni committati (`ip-frame`); il resto interrotto | `wf_a9a10747-6df` |
-| 3 | `.worktrees/sensori` | `rust-sensori` | fasi 4 e 6: `ip-sensors`, `ip-plugins`, progetti `dotnet/` | compito 4.1 committato; 4.2 interrotto con file non committati | `wf_54a2ba17-b9f` |
-| kit | radice, `spikes/` | `rust` | kit di prova per l'amico (S1, S3, S4, S5) | interrotto, nulla committato | agente singolo |
+| Corsia | Copia di lavoro | Ramo | Contenuto | Stato al 24/12 |
+|---|---|---|---|---|
+| 1 | radice del repo | `rust` | fase 1: `ip-dotnet`, `ip-model`, `ip-store` | **chiusa**, verificata dall'orchestratore, pushata (esito in `PIANO.md`) |
+| 2 | `.worktrees/pannelli` | `rust-pannelli` | fase 5: `ip-frame`, `ip-transport`, `ip-panels` | in corso; fatti fotogrammi, trasporti, Beada, Turing USB, Lian Li, Turing seriale |
+| 3 | `.worktrees/sensori` | `rust-sensori` | fasi 4 e 6: `ip-sensors`, `ip-plugins`, progetti `dotnet/` | in corso; fatti HWiNFO, LibreHardwareMonitor nei due modi, protocollo dei plugin |
+| 4 | radice del repo | `rust` | fasi 2 e 3: `ip-eval`, `ip-render`, `ip-platform`, `ip-overlay`, `ip-app` | lanciata dopo la chiusura della fase 1 |
+
+Unioni parziali: il 24/12 i rami `rust-pannelli` e `rust-sensori` sono stati uniti in `rust` allo stato in cui erano (commit `f64d934` e `04fafb3`), perché la corsia 4 ha bisogno di `ip-frame` e `ip-sensors`. Gli otto crate risultano verdi sul ramo unito. `ip-panels` e `ip-plugins` sono quindi in `rust` in forma parziale e non ancora del tutto revisionata. Alla fine delle corsie 2 e 3 i rami vanno uniti di nuovo: farlo tra un compito e l'altro della corsia 4, mai mentre un suo agente sta compilando.
 
 Per riprendere una corsia: rilanciare il suo workflow con lo stesso script e gli stessi parametri, indicando il workflow precedente come punto di ripresa (i compiti già chiusi non vengono rifatti). Script e parametri sono salvati in `docs/rust-port/corsie/`. Nelle copie di lavoro possono esserci file non committati del compito interrotto: l'agente che riprende parte da `git status`.
 
