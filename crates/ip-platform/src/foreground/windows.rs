@@ -7,40 +7,15 @@ use windows_sys::Win32::Foundation::INVALID_HANDLE_VALUE;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
-use windows_sys::Win32::System::Threading::{
-    OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
-};
 use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 
 use super::process_name;
 use crate::from_wide;
+use crate::process::{image, opened};
 
-/// The longest path of Windows.
-const LONGEST_PATH: usize = 32_767;
-
-/// The path of the executable of a process, with the least rights, which those of a
-/// program with more rights than this one also grant.
+/// The path of the executable of a process.
 fn image_path(process: u32) -> Option<String> {
-    // SAFETY: a null handle is a failure; a new one is owned by nothing else.
-    let handle = unsafe {
-        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, process);
-        if handle.is_null() {
-            return None;
-        }
-        OwnedHandle::from_raw_handle(handle)
-    };
-    let mut buffer = vec![0_u16; LONGEST_PATH];
-    let mut length = LONGEST_PATH as u32;
-    // SAFETY: `length` is the size of `buffer` and receives that of the path.
-    let read = unsafe {
-        QueryFullProcessImageNameW(
-            handle.as_raw_handle(),
-            PROCESS_NAME_WIN32,
-            buffer.as_mut_ptr(),
-            &mut length,
-        )
-    };
-    (read != 0).then(|| from_wide(&buffer))
+    image(&opened(process)?)
 }
 
 /// `Process.ProcessName`: the file name without `.exe`.

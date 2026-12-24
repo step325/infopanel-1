@@ -21,6 +21,7 @@ use crate::known::{known_folder, units};
 
 mod acl;
 mod create;
+mod lock;
 mod root;
 #[cfg(test)]
 mod system_tests;

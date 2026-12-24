@@ -22,10 +22,16 @@ pub(crate) struct Pass {
     pub(crate) repetitions: u32,
 }
 
+/// What is told in the place of what `ffmpeg` says, which names the file, when the file
+/// is the entry of a list (see `playlist`).
+const OF_A_LIST: &str = "the first video of the list cannot be played";
+
 /// What is being played.
 pub(crate) struct Job {
     pub(crate) program: PathBuf,
     pub(crate) file: PathBuf,
+    /// Whether the file is the entry of a list.
+    pub(crate) listed: bool,
     pub(crate) info: VideoInfo,
     pub(crate) options: PlayerOptions,
 }
@@ -122,6 +128,10 @@ impl Worker {
             retry_delay,
             ..
         } = self.job.options;
+        let reason = match self.job.listed {
+            true => OF_A_LIST.to_owned(),
+            false => reason,
+        };
         self.next = None;
         // What comes back may not be what was counted.
         self.measure.forget();

@@ -22,7 +22,8 @@ impl Ffmpeg {
     /// Reads the video without playing it. Blocks while a program looks at the file.
     /// For an `.m3u` list, reads its first entry.
     pub fn probe(&self, file: &Path) -> Result<VideoInfo, VideoError> {
-        self.read(&playlist::target(file)?)
+        let target = playlist::target(file)?;
+        self.read(&target.video).map_err(|error| target.told(error))
     }
 
     /// Reads a video that is not a list to be opened here.

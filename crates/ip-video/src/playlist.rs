@@ -69,22 +69,57 @@ fn is_named(file: &Path, kind: &str) -> bool {
     extension.is_some_and(|e| e.eq_ignore_ascii_case(kind))
 }
 
+/// What a path plays.
+#[derive(Debug)]
+pub(crate) struct Target {
+    /// The video itself.
+    pub(crate) video: PathBuf,
+    /// The list it is the first entry of.
+    list: Option<PathBuf>,
+}
+
+impl Target {
+    /// Whether the video is the entry of a list.
+    pub(crate) fn listed(&self) -> bool {
+        self.list.is_some()
+    }
+
+    /// `error` as it is to be told. Of the video of a list only the list is named, with
+    /// nothing of what it holds: a profile can name a list that the user cannot read and
+    /// an elevated program can, and its first line would come back in the message.
+    pub(crate) fn told(&self, error: VideoError) -> VideoError {
+        let names_the_video = matches!(
+            error,
+            VideoError::FileNotFound(_)
+                | VideoError::NoVideo(_)
+                | VideoError::Unreadable { .. }
+                | VideoError::NetworkPath(_)
+                | VideoError::HlsList(_)
+        );
+        match &self.list {
+            Some(list) if names_the_video => VideoError::ListedVideo(list.clone()),
+            _ => error,
+        }
+    }
+}
+
 /// The video to play for `file`: the file itself, or the first entry of an `.m3u`. What
 /// is on another computer or is a device, or leads there, is refused.
-pub(crate) fn target(file: &Path) -> Result<PathBuf, VideoError> {
+pub(crate) fn target(file: &Path) -> Result<Target, VideoError> {
     if leads_away(file) {
         return Err(VideoError::NetworkPath(file.to_owned()));
     }
     let listed = is_named(file, "m3u");
-    let target = match listed {
+    let video = match listed {
         true => entry_of(file)?,
         false => file.to_owned(),
     };
     // No HLS list, and no list that an `.m3u` leads to.
-    if is_named(&target, "m3u8") || (listed && is_named(&target, "m3u")) {
+    if is_named(&video, "m3u8") || (listed && is_named(&video, "m3u")) {
         return Err(VideoError::HlsList(file.to_owned()));
     }
-    Ok(target)
+    let list = listed.then(|| file.to_owned());
+    Ok(Target { video, list })
 }
 
 #[cfg(test)]

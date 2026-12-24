@@ -24,6 +24,22 @@ const CONSOLE_WAIT: Duration = Duration::from_millis(500);
 /// The events of the program: who tells them and who hears them ([`crate::mailbox`]).
 pub type Channel = (Mail, Inbox);
 
+/// The number of this process beside the data folder, taken away when dropped: before
+/// the claim is given up, so that it is never that of another run.
+struct Number {
+    data: DataDir,
+    log: Log,
+}
+
+impl Drop for Number {
+    fn drop(&mut self) {
+        if let Err(error) = ip_platform::forget_process(&self.data) {
+            let why = format!("process number left behind: {error}");
+            self.log.warning(SOURCE, &why);
+        }
+    }
+}
+
 /// What was read at the start.
 struct Start {
     store: Store,
@@ -47,7 +63,7 @@ fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
     log
 }
 
-fn read(wiring: &Wiring) -> Result<Start, AppError> {
+fn read(wiring: &Wiring) -> Result<(Start, Number), AppError> {
     let (store, first) = startup::open_store(&wiring.folders)?;
     // Only now: a log written before the first run would stop the copy.
     let log = log_of(wiring, store.dir());
@@ -56,6 +72,10 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     if let Err(error) = ip_platform::record_process(store.dir()) {
         log.warning(SOURCE, &format!("process number not written: {error}"));
     }
+    let number = Number {
+        data: store.dir().clone(),
+        log: log.clone(),
+    };
     let version = env!("CARGO_PKG_VERSION");
     let data = wiring.folders.data.display();
     let started = format!("infopanel-rs {version}, data in {data}, {first:?}");
@@ -81,14 +101,15 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     if let Some(selected) = startup::initial_profile(&profiles) {
         log.info(SOURCE, &format!("selected profile: {:?}", selected.name));
     }
-    Ok(Start {
+    let start = Start {
         store,
         settings,
         settings_made_up,
         profiles,
         warnings,
         log,
-    })
+    };
+    Ok((start, number))
 }
 
 fn serve<W, I>(
@@ -153,12 +174,13 @@ where
     let _instance = claim_data(wiring, events.0.clone())?;
     // Dropped before the claim on every way out, so that a request meets nobody.
     let events = events;
-    let start = read(wiring)?;
+    let (start, number) = read(wiring)?;
     let log = start.log.clone();
     let ran = serve(wiring, start, events, windows, interface);
     if let Err(error) = &ran {
         log.write(Level::Fatal, SOURCE, &error.to_string());
     }
+    drop(number);
     log.settle(CONSOLE_WAIT);
     ran
 }

@@ -8,6 +8,7 @@ use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::{AsRawHandle, RawHandle};
 use std::path::Path;
 use std::ptr;
+use std::time::Duration;
 
 use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
 use windows_sys::Win32::Storage::FileSystem::{
@@ -20,12 +21,16 @@ use windows_sys::Win32::System::Registry::{
 };
 
 use super::create::create_new;
+use super::lock::Locked;
 use crate::protection::SharedSystem;
 use crate::protection::folder::FOLDER_SDDL;
 
 #[cfg(test)]
 mod tests;
 
+/// How long another program that settles the folder is waited for: it takes moments, and
+/// one that keeps the lock longer is not one of ours.
+const WAIT: Duration = Duration::from_secs(30);
 /// The value that holds the identity.
 const VALUE: &str = "SharedFolder";
 /// Room for the identity as text, and for its NUL.
@@ -74,6 +79,14 @@ fn identity_of(handle: RawHandle) -> io::Result<String> {
 }
 
 impl SharedSystem for Marked {
+    type Held = Locked;
+
+    fn lock(&self) -> io::Result<Locked> {
+        // One mutex for each mark: that of the tests is not that of the program.
+        let name = format!(r"Global\{}-settle", self.subkey.replace('\\', "-"));
+        Locked::take(&name, WAIT)
+    }
+
     fn identity(&self, path: &Path) -> io::Result<Option<String>> {
         let opened = OpenOptions::new()
             .access_mode(FILE_READ_ATTRIBUTES)

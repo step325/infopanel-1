@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 use ip_store::{DataDir, StoreError};
 
+use crate::process::of_this_program_since;
+
 /// The name under which `data` is claimed: the same for every spelling of the path with
 /// trailing separators and, on Windows, any case.
 pub fn instance_name(data: &Path) -> String {
@@ -33,17 +35,30 @@ pub(super) fn beside(data: &Path, suffix: &str) -> PathBuf {
 /// Writes the number of this process beside the claim, for a later start to read. To be
 /// called once the data folder is open, never by the claim: the program is elevated, and
 /// only `data` knows whether the folder still leads where it was judged to. Best effort:
-/// a start that comes between the claim and this finds no number, or that of an earlier
-/// run, and without it a program that does not answer is reported with none.
+/// a start that comes between the claim and this finds no number, or one that names no
+/// run of this program, and without it a program that does not answer is reported with
+/// none.
 ///
 /// Anyone of the user can put a link at this name: see [`DataDir::write_beside`].
 pub fn record_process(data: &DataDir) -> Result<(), StoreError> {
     data.write_beside("pid", std::process::id().to_string().as_bytes())
 }
 
+/// Takes the number away, to be called as the program ends, before its claim is given
+/// up: see [`DataDir::remove_beside`].
+pub fn forget_process(data: &DataDir) -> Result<(), StoreError> {
+    data.remove_beside("pid")
+}
+
+/// The number beside the claim, while it names a run of this program that was there when
+/// it was written: the file of a run that did not end well stays, and its number passes
+/// to any other process.
 pub(super) fn recorded_process(data: &Path) -> Option<u32> {
-    let text = fs::read_to_string(beside(data, ".pid")).ok()?;
-    text.trim().parse().ok()
+    let file = beside(data, ".pid");
+    // Anyone of the user can put something else at the name: only a plain file is read.
+    let about = fs::symlink_metadata(&file).ok().filter(|m| m.is_file())?;
+    let number = fs::read_to_string(&file).ok()?.trim().parse().ok()?;
+    of_this_program_since(number, about.modified().ok()?).then_some(number)
 }
 
 /// The programs a waiting start has asked: the one that ran, and each that took its

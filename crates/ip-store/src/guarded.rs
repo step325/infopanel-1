@@ -97,6 +97,23 @@ impl DataDir {
             .map_err(io_error("write", &file))
     }
 
+    /// Removes `<folder>.suffix`, as [`DataDir::write_beside`] wrote it: the data folder
+    /// must still lead where it did, and only a plain file goes. One that is not there is
+    /// removed already.
+    pub fn remove_beside(&self, suffix: &str) -> Result<(), StoreError> {
+        self.still_leads()?;
+        let file = self.beside(suffix).root().to_path_buf();
+        if !matches!(look(&file), Ok(Entry::File)) {
+            return Ok(());
+        }
+        match fs::remove_file(&file) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => {
+                Err(io_error("remove", &file)(error))
+            }
+            _ => Ok(()),
+        }
+    }
+
     fn make_each(&self, steps: &[PathBuf]) -> Result<(), StoreError> {
         // Before anything is made: not even a folder is to appear where a link leads.
         self.still_leads()?;
@@ -139,12 +156,25 @@ impl DataDir {
 /// anywhere, and a path is then compared as it is written: it is an error. A part not made
 /// yet is none, unless it is the root itself, as a disk taken away.
 pub fn followable(path: &Path) -> io::Result<()> {
+    followable_on(path, &resolves)
+}
+
+/// Whether something is at `part`, and if so where it leads: one that is there and does
+/// not resolve is an error whatever its kind.
+fn resolves(part: &Path) -> io::Result<bool> {
+    match fs::symlink_metadata(part) {
+        Ok(_) => part.canonicalize().map(|_| true),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+
+/// [`followable`] over what `look` tells of each part.
+fn followable_on(path: &Path, look: &dyn Fn(&Path) -> io::Result<bool>) -> io::Result<()> {
     let parts = path.ancestors().filter(|part| !part.as_os_str().is_empty());
     for part in parts {
-        match fs::symlink_metadata(part) {
-            Ok(_) => drop(part.canonicalize()?),
-            Err(error) if error.kind() == io::ErrorKind::NotFound && part.parent().is_some() => {}
-            Err(error) => return Err(error),
+        if !look(part)? && part.parent().is_none() {
+            return Err(io::ErrorKind::NotFound.into());
         }
     }
     Ok(())
@@ -153,3 +183,7 @@ pub fn followable(path: &Path) -> io::Result<()> {
 fn make_all(folder: &Path) -> Result<(), StoreError> {
     fs::create_dir_all(folder).map_err(io_error("create", folder))
 }
+
+#[cfg(test)]
+#[path = "guarded_tests.rs"]
+mod tests;

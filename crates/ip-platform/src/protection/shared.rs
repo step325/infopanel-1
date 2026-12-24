@@ -15,6 +15,11 @@ const ASIDE: u32 = 1000;
 
 /// What the trust in the shared folder asks of the system.
 pub trait SharedSystem {
+    /// What holds the lock of [`SharedSystem::lock`] until dropped.
+    type Held;
+    /// Keeps every other program that settles the folder waiting. An error if it cannot
+    /// be had, and then nothing is looked at nor changed.
+    fn lock(&self) -> io::Result<Self::Held>;
     /// The identity of what is at `path`, a link not followed; `None` if nothing is.
     fn identity(&self, path: &Path) -> io::Result<Option<String>>;
     /// Creates the folder with its permissions from the start; `false` if something was
@@ -81,11 +86,14 @@ fn make(shared: &Path, system_of: &impl SharedSystem) -> io::Result<()> {
 }
 
 /// Makes `shared` a folder of our making, to be done before anything in it is used. One
-/// that is there and is not ours is set aside, and its new path given to be told.
+/// that is there and is not ours is set aside, and its new path given to be told. All of
+/// it is done under one lock: two programs at their first start would otherwise set
+/// aside what the other had made and not yet marked.
 pub fn settle_shared(
     shared: &Path,
     system_of: &impl SharedSystem,
 ) -> Result<Option<PathBuf>, PlatformError> {
+    let _held = system_of.lock().map_err(foreign(shared))?;
     let aside = match read(shared, system_of)? {
         Verdict::Ours => return Ok(None),
         Verdict::Create => None,

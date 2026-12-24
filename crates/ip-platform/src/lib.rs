@@ -35,6 +35,7 @@ mod open;
 mod placement;
 mod pressed;
 mod privilege;
+mod process;
 mod protection;
 mod router;
 mod service;
@@ -57,7 +58,8 @@ pub use hotkeys::{
     SwitchError, hotkey_plan, modifier_bits, switch_profile, virtual_key,
 };
 pub use instance::{
-    ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, instance_name, record_process,
+    ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, forget_process, instance_name,
+    record_process,
 };
 pub use linked::has_other_names;
 pub use monitor::{Monitor, Rect};
@@ -70,6 +72,7 @@ pub use pressed::{PressedKey, is_system_chord, pressed_of, system_chord_of};
 #[cfg(windows)]
 pub use pressed::{held_system_chord, pressed_from_message};
 pub use privilege::is_elevated;
+pub use process::same_program;
 pub use protection::{
     Disk, Element, Grant, MAX_ENTRIES, Making, Security, SharedSystem, check_ours, check_protected,
     check_protected_folder, check_protected_tree, ensure_judged, ensure_private_folder,

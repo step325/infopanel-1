@@ -30,8 +30,8 @@ use windows as system;
 #[cfg(not(windows))]
 use files::beside;
 pub use files::instance_name;
-pub use files::record_process;
 use files::{Ask, Asking, recorded_process};
+pub use files::{forget_process, record_process};
 
 /// How long [`claim`] waits for the program that runs to answer: the time the C# gives a
 /// process it ends (`App.xaml.cs:295`).
@@ -55,8 +55,8 @@ pub enum Claim {
     Running {
         /// What came of asking it to show its window.
         answer: Answer,
-        /// Its process number, when it could be read. Before ending that process, check
-        /// that it is this program.
+        /// Its process number, when one was found beside the claim that names a run of
+        /// this program.
         process: Option<u32>,
     },
 }

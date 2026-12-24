@@ -53,6 +53,14 @@ pub enum VideoError {
         .0.display()
     )]
     HlsList(PathBuf),
+    /// The video an `.m3u` lists first cannot be played. Why, and which it is, is not
+    /// said: see `playlist`.
+    #[error(
+        "the first video of the list {} cannot be played: check that it is there and \
+         that it is an MP4, MOV, MKV, WebM or AVI file",
+        .0.display()
+    )]
+    ListedVideo(PathBuf),
     /// FFmpeg cannot make sense of the file.
     #[error("{} cannot be read as a video: {reason}", .file.display())]
     Unreadable {

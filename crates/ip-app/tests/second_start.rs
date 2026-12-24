@@ -86,6 +86,20 @@ fn a_second_start_during_the_end_of_the_first_takes_its_place() {
     first.join().unwrap().unwrap();
 }
 
+/// Nobody after the program is to read its number: it may name any process by then.
+#[test]
+fn the_number_of_the_process_is_beside_the_data_folder_only_while_it_runs() {
+    let scratch = Scratch::new();
+    let wiring = wiring(&scratch);
+    let number = scratch.path().join("data.pid");
+    windows_fake::play(&wiring, |_, seen| {
+        seen.opened();
+        let written = std::fs::read_to_string(&number).unwrap();
+        assert_eq!(written, std::process::id().to_string());
+    });
+    assert!(!number.exists(), "left behind");
+}
+
 /// The main thread answers, the thread of the windows does not.
 #[test]
 fn a_first_whose_window_thread_is_stuck_is_not_said_to_have_shown_its_windows() {

@@ -23,7 +23,7 @@ use super::Local;
 mod tests;
 
 /// The security descriptor that `sddl` describes, freed when dropped.
-fn descriptor(sddl: &str) -> io::Result<Local> {
+pub(super) fn descriptor(sddl: &str) -> io::Result<Local> {
     let text: Vec<u16> = sddl.encode_utf16().chain([0]).collect();
     let mut made: *mut c_void = ptr::null_mut();
     // SAFETY: a NUL terminated description and a place for the descriptor; its size is
@@ -42,8 +42,8 @@ fn descriptor(sddl: &str) -> io::Result<Local> {
     Ok(Local(made))
 }
 
-/// What `CreateDirectoryW` is given: the descriptor in `held`, which it must not outlive.
-fn attributes(held: &Local) -> SECURITY_ATTRIBUTES {
+/// What the system is given to create something: the descriptor in `held`, which it must not outlive.
+pub(super) fn attributes(held: &Local) -> SECURITY_ATTRIBUTES {
     SECURITY_ATTRIBUTES {
         nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
         lpSecurityDescriptor: held.0,

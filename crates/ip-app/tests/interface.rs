@@ -94,6 +94,28 @@ fn a_changed_setting_is_saved_half_a_second_later() {
     assert_eq!(missing, 2, "{log}");
 }
 
+/// CFG-05: closed before the half second is over, the end writes the change.
+#[test]
+fn a_setting_changed_just_before_closing_is_saved_by_the_end() {
+    let scratch = Scratch::new();
+    let wiring = wiring(&scratch);
+    let path = scratch.path().join("data/settings.xml");
+    let grid_off = || {
+        let text = fs::read_to_string(&path).unwrap();
+        text.contains("<ShowGridLines>false<")
+    };
+    play(&wiring, |window, seen| {
+        seen.opened();
+        window.state_mut().state_mut().go_to(Page::Settings);
+        window.run_steps(3);
+        window.get_by_label("Show grid lines").click();
+        window.step();
+        assert!(!window.state().state().settings.editor.show_grid_lines);
+        assert!(!grid_off(), "written before the delay: nothing is proven");
+    });
+    assert!(grid_off(), "{}", fs::read_to_string(&path).unwrap());
+}
+
 /// CFG-53, 01-37: a picture no list names goes to the trash, the others stay.
 #[test]
 fn an_unused_picture_goes_to_the_trash_at_the_end() {

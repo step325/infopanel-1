@@ -79,15 +79,18 @@ impl VideoPlayer {
         if let Some(size) = options.size {
             size.frame_bytes()?;
         }
-        let file = playlist::target(file)?;
-        let info = ffmpeg.read(&file)?;
+        let target = playlist::target(file)?;
+        let info = ffmpeg
+            .read(&target.video)
+            .map_err(|error| target.told(error))?;
         ffmpeg.check_raw_video()?;
         let size = options.size.unwrap_or(info.size);
         size.frame_bytes()?;
         let shared = Arc::new(Shared::new(size, options.paused));
         let job = Job {
             program: ffmpeg.program().to_owned(),
-            file,
+            listed: target.listed(),
+            file: target.video,
             info,
             options,
         };

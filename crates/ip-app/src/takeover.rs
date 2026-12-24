@@ -3,6 +3,8 @@
 
 use ip_platform::{Answer, Claim, PlatformError};
 
+pub use ip_platform::same_program;
+
 /// What the system does about another program that does not answer.
 pub trait OtherProgram {
     /// A hold on a process, so that its number stays its own meanwhile.
@@ -42,14 +44,4 @@ pub fn claim_or_end_other<O: OtherProgram>(
         return Ok(Some(found));
     }
     claim().map(Some)
-}
-
-/// Whether two program files are the same program: the same file name, in any case. The
-/// original compares the process names.
-pub fn same_program(one: &str, other: &str) -> bool {
-    let name = |path: &str| {
-        let name = path.rsplit(['/', '\\']).next().unwrap_or_default();
-        name.to_lowercase()
-    };
-    !name(one).is_empty() && name(one) == name(other)
 }

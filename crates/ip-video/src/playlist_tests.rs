@@ -32,7 +32,7 @@ fn an_address_is_not_a_path() {
 #[test]
 fn what_is_not_an_m3u_is_left_as_it_is() {
     for file in ["/v/a.mp4", "/v/m3u8", "/v/m3u"] {
-        let answer = target(Path::new(file)).ok();
+        let answer = target(Path::new(file)).ok().map(|found| found.video);
         assert_eq!(answer.as_deref(), Some(Path::new(file)));
     }
 }

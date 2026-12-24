@@ -5,6 +5,7 @@
 
 mod claim;
 
+use std::process::{Command, Stdio};
 use std::sync::mpsc::channel;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -125,6 +126,13 @@ fn an_endless_wait_is_taken_for_a_long_one() {
     assert!(matches!(found, Claim::First(_)), "{found:?}");
 }
 
+/// Not a test: another process of this program, asleep, for the one below.
+#[test]
+#[ignore = "a process for another test to name"]
+fn sleeps_until_ended() {
+    thread::sleep(Duration::from_secs(30));
+}
+
 /// The program that was asked ends and another takes its place while a start waits: the
 /// new one has not seen the request, so it is made again. Here the change is only the
 /// recorded process number, which is how the waiting start learns of it.
@@ -146,8 +154,15 @@ fn a_start_asks_again_when_another_program_takes_the_place() {
         let waiting = scope.spawn(|| second(&data, SOON));
         requests.recv_timeout(SOON).unwrap();
         assert!(requests.recv_timeout(QUIET).is_err(), "one request so far");
-        std::fs::write(data.0.join("data.pid"), "4000000").unwrap();
-        assert_eq!(waiting.join().unwrap(), (Answer::Shown, Some(4_000_000)));
+        let mut other = Command::new(std::env::current_exe().unwrap())
+            .args(["sleeps_until_ended", "--exact", "--ignored"])
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        std::fs::write(data.0.join("data.pid"), other.id().to_string()).unwrap();
+        assert_eq!(waiting.join().unwrap(), (Answer::Shown, Some(other.id())));
+        other.kill().unwrap();
+        other.wait().unwrap();
     });
 }
 
