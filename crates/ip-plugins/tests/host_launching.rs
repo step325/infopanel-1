@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 
 use host_common::{PATIENCE, Rig, containers, plugins, rig, rig_with, spec, timings};
 use ip_plugins::fake::FakeHost;
+use ip_plugins::{HostEvent, HostState};
 
 const DELAY: Duration = Duration::from_millis(300);
 const SHORT: Duration = Duration::from_millis(100);
@@ -36,6 +37,13 @@ fn a_reload_while_launching_starts_the_new_host_after_the_old_one() {
     let start = Instant::now();
     let rig = launching();
     rig.manager.reload("p").unwrap();
+    // It says it is starting at once, while the old launch is still waited for.
+    rig.until_state(|state| *state == HostState::Off);
+    let next = rig.events.recv_timeout(SHORT);
+    assert!(
+        matches!(&next, Ok(HostEvent::State { state, .. }) if *state == HostState::Starting),
+        "after Off came {next:?}"
+    );
     let old = rig.next_host();
     let _new = rig.next_host();
     assert!(start.elapsed() >= DELAY * 2);

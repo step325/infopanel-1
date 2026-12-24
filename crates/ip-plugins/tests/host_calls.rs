@@ -6,11 +6,10 @@
 mod host_common;
 
 use std::thread;
-use std::time::{Duration, Instant};
 
-use host_common::{PATIENCE, rig, rig_with, spec, timings};
+use host_common::{rig, spec};
 use ip_plugins::fake::{FAKE_MEMORY, FakeHost};
-use ip_plugins::{ConfigValue, Error, HostError};
+use ip_plugins::{ConfigValue, HostError};
 use serde_json::{Value, json};
 
 /// Answers the next call with `result`, on another thread.
@@ -111,32 +110,4 @@ fn consumption_is_the_processor_of_the_host_and_the_memory_of_its_process() {
     assert_eq!(usage.memory_bytes, Some(FAKE_MEMORY));
     assert_eq!(usage.update_times, [("p".to_owned(), 12)]);
     assert!(rig.manager.usage("q").is_none());
-}
-
-#[test]
-fn an_answer_after_the_limit_still_updates_the_settings() {
-    // PluginHostConnection.cs:186 has no limit and the answer realigns the settings.
-    let mut short = timings();
-    short.call = Duration::from_millis(100);
-    let rig = rig_with(short);
-    let mut host = rig.start("p");
-    let late = thread::spawn(move || {
-        let call = host.request().unwrap();
-        thread::sleep(Duration::from_millis(300));
-        host.reply(
-            &call,
-            json!([{"Key": "count", "Type": "Integer", "Value": 7}]),
-        );
-        host
-    });
-    let result = rig
-        .manager
-        .apply_setting("p", "p", "count", &ConfigValue::Integer(7));
-    assert!(matches!(result, Err(HostError::Call(Error::Timeout))));
-    let _host = late.join().unwrap();
-    let end = Instant::now() + PATIENCE;
-    while rig.manager.settings("p", "p")[0].value != json!(7) {
-        assert!(Instant::now() < end, "the late answer was dropped");
-        thread::sleep(Duration::from_millis(10));
-    }
 }

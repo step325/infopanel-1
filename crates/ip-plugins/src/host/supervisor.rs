@@ -15,6 +15,8 @@ use super::{HostState, Restarts};
 /// `previous` disconnects when the earlier thread of this folder, and what it was launching,
 /// have ended.
 pub(super) fn supervise(context: &Context, previous: Option<Receiver<()>>) {
+    // Said before the wait for the earlier host, which may be long.
+    context.slot.set_state(HostState::Starting);
     if let Some(previous) = previous {
         let limits = context.timings;
         let leaving = limits.shutdown + limits.exit + limits.exit;
@@ -26,7 +28,9 @@ pub(super) fn supervise(context: &Context, previous: Option<Receiver<()>>) {
         return;
     }
     for run in 0_u64.. {
-        context.slot.set_state(HostState::Starting);
+        if run > 0 {
+            context.slot.set_state(HostState::Starting);
+        }
         let End::Lost { why, healthy } = one_run(context, run) else {
             return;
         };

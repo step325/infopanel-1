@@ -14,6 +14,9 @@ use crate::{Error, Result};
 /// The result of a call, still to be decoded.
 pub(crate) type Answer = Result<Box<RawValue>>;
 
+/// An answer and its place among those of the connection, from 1.
+pub(crate) type Numbered = (u64, Answer);
+
 /// StreamJsonRpc 2.24 numbers its first request 2.
 const FIRST_ID: i64 = 2;
 
@@ -25,7 +28,8 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 #[derive(Default)]
 struct State {
     sent: i64,
-    waiting: HashMap<i64, Sender<Answer>>,
+    answered: u64,
+    waiting: HashMap<i64, Sender<Numbered>>,
     closed: bool,
 }
 
@@ -35,7 +39,7 @@ pub(crate) struct Calls(Arc<Mutex<State>>);
 
 impl Calls {
     /// The id and the channel of a new call.
-    pub(crate) fn register(&self) -> Result<(i64, Receiver<Answer>)> {
+    pub(crate) fn register(&self) -> Result<(i64, Receiver<Numbered>)> {
         let mut state = lock(&self.0);
         if state.closed {
             return Err(Error::Closed);
@@ -49,9 +53,11 @@ impl Calls {
 
     /// Hands an answer to its caller; dropped when nobody waits for it any more.
     pub(crate) fn answer(&self, id: i64, answer: Answer) {
-        if let Some(sender) = lock(&self.0).waiting.remove(&id) {
+        let mut state = lock(&self.0);
+        if let Some(sender) = state.waiting.remove(&id) {
+            state.answered += 1;
             // The caller may have dropped its `Pending`: nothing to do then.
-            let _ = sender.send(answer);
+            let _ = sender.send((state.answered, answer));
         }
     }
 
@@ -72,7 +78,7 @@ impl Calls {
 pub struct Pending<T> {
     pub(crate) id: i64,
     pub(crate) calls: Calls,
-    pub(crate) receiver: Receiver<Answer>,
+    pub(crate) receiver: Receiver<Numbered>,
     /// The result to assume when the pipe closes instead of answering.
     pub(crate) if_closed: Option<&'static str>,
     pub(crate) result: PhantomData<T>,
@@ -81,19 +87,26 @@ pub struct Pending<T> {
 impl<T: DeserializeOwned> Pending<T> {
     /// Waits for the answer. After a timeout a late answer is dropped.
     pub fn wait(self, timeout: Duration) -> Result<T> {
-        self.wait_or_keep(timeout).unwrap_or_else(|late| {
-            late.calls.forget(late.id);
-            Err(Error::Timeout)
-        })
+        match self.wait_or_keep(timeout) {
+            Ok((_, answer)) => answer,
+            Err(late) => {
+                late.calls.forget(late.id);
+                Err(Error::Timeout)
+            }
+        }
     }
 
-    /// Like [`wait`](Self::wait), but an unanswered call is given back, still waiting.
-    pub(crate) fn wait_or_keep(self, timeout: Duration) -> std::result::Result<Result<T>, Self> {
+    /// Like [`wait`](Self::wait), with the place of the answer (0 when the pipe closed
+    /// instead), but an unanswered call is given back, still waiting.
+    pub(crate) fn wait_or_keep(
+        self,
+        timeout: Duration,
+    ) -> std::result::Result<(u64, Result<T>), Self> {
         let decode = |text: &str| Ok(serde_json::from_str(text)?);
         match self.receiver.recv_timeout(timeout) {
-            Ok(answer) => Ok(answer.and_then(|raw| decode(raw.get()))),
+            Ok((order, answer)) => Ok((order, answer.and_then(|raw| decode(raw.get())))),
             Err(RecvTimeoutError::Disconnected) => {
-                Ok(self.if_closed.ok_or(Error::Closed).and_then(decode))
+                Ok((0, self.if_closed.ok_or(Error::Closed).and_then(decode)))
             }
             Err(RecvTimeoutError::Timeout) => Err(self),
         }
@@ -102,7 +115,7 @@ impl<T: DeserializeOwned> Pending<T> {
     /// `true` if the host answered, `false` if it closed the pipe where that counts as done.
     pub(crate) fn wait_answered(self, timeout: Duration) -> Result<bool> {
         match self.receiver.recv_timeout(timeout) {
-            Ok(answer) => answer.map(|_| true),
+            Ok((_, answer)) => answer.map(|_| true),
             Err(RecvTimeoutError::Disconnected) if self.if_closed.is_some() => Ok(false),
             Err(RecvTimeoutError::Disconnected) => Err(Error::Closed),
             Err(RecvTimeoutError::Timeout) => Err(Error::Timeout),

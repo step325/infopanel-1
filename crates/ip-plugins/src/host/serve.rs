@@ -59,6 +59,12 @@ pub(super) fn serve(context: &Context, run: u64, running: &mut Running) -> End {
 /// then exits by itself. One that answers stays until the app closes its pipe
 /// (`Program.cs:80-84`), so it is killed at once, as the original does
 /// (`PluginHostConnection.cs:205-217`); so is one that does neither.
+///
+/// A deviation: the original's limit on `ShutdownAsync` ends nothing once the request is
+/// out, so it waits for a slow `Close()` however long (observed,
+/// `tools/oracle/plugin-limits`). Here the wait ends at
+/// [`Timings::shutdown`](super::Timings) and the host is killed (08, 6.5 point 13): a
+/// plugin still saving then loses what it had not written.
 pub(super) fn shutdown(context: &Context, running: &mut Running) {
     let limits = context.timings;
     let asked = running.client.shutdown();

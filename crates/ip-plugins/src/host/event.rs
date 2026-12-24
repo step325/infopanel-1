@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use crate::{Container, Notification, PluginMetadata};
+use crate::{ConfigProperty, Container, Notification, PluginMetadata};
 
 /// Where the host of a plugin folder stands.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,6 +55,16 @@ pub enum HostEvent {
         key: String,
         /// The ids that were loaded.
         plugin_ids: Vec<String>,
+    },
+    /// The settings of a plugin changed after the call that changed them had given up.
+    /// [`settings`](super::HostManager::settings) has the latest ones.
+    Settings {
+        /// The plugin folder.
+        key: String,
+        /// The plugin.
+        plugin_id: String,
+        /// All of its settings, as the late answer gave them.
+        properties: Vec<ConfigProperty>,
     },
     /// A notification of a host other than `OnPluginsLoaded`.
     Notification {

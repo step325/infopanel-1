@@ -5,8 +5,12 @@ using System.IO.Pipes;
 using InfoPanel.Plugins.Ipc;
 using StreamJsonRpc;
 
-// Scaled down, then the real 30 seconds of PluginHostConnection.cs:142.
-foreach (var (limit, work) in new[] { (1_000, 4_000), (30_000, 33_000) })
+// Scaled down, then the real 30 seconds of PluginHostConnection.cs:142, then the real 5
+// seconds that PluginHostConnection.cs:205 puts on ShutdownAsync.
+foreach (var (limit, work, shutdown) in new[]
+{
+    (1_000, 4_000, false), (30_000, 33_000, false), (5_000, 9_000, true),
+})
 {
     var name = $"InfoPanel.Oracle.{Guid.NewGuid():N}";
     using var server = new NamedPipeServerStream(
@@ -23,6 +27,19 @@ foreach (var (limit, work) in new[] { (1_000, 4_000), (30_000, 33_000) })
     var watch = Stopwatch.StartNew();
     try
     {
+        if (shutdown)
+        {
+            // PluginHostConnection.cs:205-209, with the limit as a parameter.
+            using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(limit));
+            await _jsonRpc.InvokeWithCancellationAsync(
+                nameof(IPluginHostService.ShutdownAsync),
+                cancellationToken: cts.Token);
+
+            Console.WriteLine($"ShutdownAsync, limit {limit} ms, method {work} ms: answer after "
+                + $"{watch.ElapsedMilliseconds} ms, token cancelled: {cts.IsCancellationRequested}");
+            continue;
+        }
+
         // PluginHostConnection.cs:141-146, with the limit as a parameter.
         using var initCts = new CancellationTokenSource();
         initCts.CancelAfter(TimeSpan.FromMilliseconds(limit));
@@ -43,6 +60,9 @@ foreach (var (limit, work) in new[] { (1_000, 4_000), (30_000, 33_000) })
 
 internal sealed class SlowHost(int work)
 {
+    // A plugin that is slow to stop: HostService.ShutdownAsync awaits its update and Close().
+    public async Task ShutdownAsync() => await Task.Delay(work);
+
     public async Task<List<PluginMetadataDto>> InitializeAsync()
     {
         await Task.Delay(work);

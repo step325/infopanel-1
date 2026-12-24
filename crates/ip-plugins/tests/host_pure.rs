@@ -8,7 +8,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use ip_plugins::{ConfigProperty, ConfigType, ConfigValue};
-use ip_plugins::{HostProgram, RestartPolicy, Restarts, pipe_name};
+use ip_plugins::{HostProgram, RestartPolicy, Restarts, Timings, pipe_name};
 
 fn texts(arguments: Vec<OsString>) -> Vec<String> {
     let text = |argument: OsString| argument.into_string().unwrap();
@@ -71,6 +71,13 @@ fn only_a_long_healthy_run_forgets_the_earlier_failures() {
     }
     let after = restarts.after_run(Duration::from_secs(61));
     assert_eq!(after, Some(Duration::from_secs(2)));
+}
+
+#[test]
+fn a_plugin_slow_to_close_is_given_as_long_as_a_slow_one_to_start() {
+    // The original waits for ShutdownAsync to the end, past its 5 seconds (observed,
+    // tools/oracle/plugin-limits): a plugin that saves in Close() must not be cut off early.
+    assert_eq!(Timings::default().shutdown, Duration::from_secs(30));
 }
 
 fn property(kind: ConfigType, min: Option<f64>, max: Option<f64>) -> ConfigProperty {

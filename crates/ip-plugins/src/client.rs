@@ -65,6 +65,11 @@ impl<W: Write> Client<W> {
         self.link.broken.load(Ordering::SeqCst)
     }
 
+    /// Whether both talk over the same connection.
+    pub(crate) fn is_same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.link, &other.link)
+    }
+
     /// `InitializeAsync`: loads the plugins. Not to be called twice on one host.
     pub fn initialize(&self) -> Result<Pending<Vec<PluginMetadata>>> {
         let no_arguments: [(); 0] = [];
