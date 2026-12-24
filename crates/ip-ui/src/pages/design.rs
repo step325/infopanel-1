@@ -5,7 +5,7 @@ mod bar;
 mod canvas;
 mod keys;
 mod list;
-mod properties;
+pub(crate) mod properties;
 mod sensors;
 mod session;
 mod view;

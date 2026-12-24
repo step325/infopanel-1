@@ -2,25 +2,20 @@
 
 use eframe::egui::{TextEdit, Ui};
 use ip_editor::ItemId;
-use ip_model::{DisplayItem, Guid, SensorItem, SensorValueType};
+use ip_model::{DisplayItem, Guid, SensorBinding, SensorItem, SensorValueType};
 
 use crate::number::{Rule, Target, field};
 use crate::text::properties as text;
-use crate::widgets::{choice, color_field, help};
+use crate::widgets::{color_field, help, named};
 
-fn readings(ui: &mut Ui, value: &mut SensorValueType) {
+pub(super) fn readings(ui: &mut Ui, value: &mut SensorValueType) {
     let names = [
         SensorValueType::Now,
         SensorValueType::Min,
         SensorValueType::Max,
         SensorValueType::Average,
     ];
-    let shown = value.as_xml().to_owned();
-    let options = names.map(|name| {
-        let label = name.as_xml().to_owned();
-        (name, label)
-    });
-    choice(ui, text::READING, value, shown, options);
+    named(ui, text::READING, value, &names, SensorValueType::as_xml);
 }
 
 fn switches(ui: &mut Ui, item: &mut SensorItem) {
@@ -32,6 +27,16 @@ fn switches(ui: &mut Ui, item: &mut SensorItem) {
         ui.checkbox(&mut item.auto_scale, text::AUTO_SCALE);
         ui.checkbox(&mut item.separate_unit_with_space, text::UNIT_SPACE);
     });
+}
+
+/// The sensor of an item and where it comes from.
+pub(super) fn bound(ui: &mut Ui, binding: &SensorBinding) {
+    ui.horizontal(|ui| {
+        ui.label(text::SENSOR);
+        ui.strong(&binding.sensor_name);
+    });
+    let source = text::sensor_source(&binding.sensor_type, binding.hw_info_remote_index);
+    help(ui, &source);
 }
 
 /// Where a number of the sensor of `at` goes.
@@ -105,13 +110,7 @@ fn thresholds(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
 }
 
 pub(super) fn show(ui: &mut Ui, at: (Guid, ItemId), item: &mut SensorItem) {
-    ui.horizontal(|ui| {
-        ui.label(text::SENSOR);
-        ui.strong(&item.binding.sensor_name);
-    });
-    let binding = &item.binding;
-    let source = text::sensor_source(&binding.sensor_type, binding.hw_info_remote_index);
-    help(ui, &source);
+    bound(ui, &item.binding);
     switches(ui, item);
     readings(ui, &mut item.binding.value_type);
     modifiers(ui, at, item);

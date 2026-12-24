@@ -92,6 +92,10 @@ pub trait Backend {
     /// Asks for a file with one of these extensions, without the dot.
     fn pick_file(&mut self, extensions: &[&str]) -> Option<PathBuf>;
 
+    /// Asks for any number of files with one of these extensions, without the dot;
+    /// none if the user gives up.
+    fn pick_files(&mut self, extensions: &[&str]) -> Vec<PathBuf>;
+
     /// Asks for a folder.
     fn pick_folder(&mut self) -> Option<PathBuf>;
 

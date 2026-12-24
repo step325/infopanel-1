@@ -8,6 +8,7 @@ use ip_editor::{ItemId, MoveStep, Pointer, SensorKey, Surface};
 use ip_model::{DisplayItem, Guid};
 
 use crate::pages::design::list::Followed;
+use crate::pages::design::properties::Picks;
 use crate::picture::Pictures;
 
 /// The pointer on the canvas.
@@ -70,6 +71,8 @@ pub(crate) struct DesignView {
     pub sensor_search: String,
     /// The user asked not to be warned about the glow again.
     pub glow_silenced: bool,
+    /// The images picked in the list of a gauge.
+    pub images: Picks,
     /// The styles of the families asked for so far.
     pub styles: HashMap<String, Vec<String>>,
 }

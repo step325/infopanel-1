@@ -1475,6 +1475,7 @@ dependencies = [
  "egui_kittest",
  "ip-dotnet",
  "ip-editor",
+ "ip-eval",
  "ip-frame",
  "ip-model",
  "ip-paths",

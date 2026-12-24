@@ -18,6 +18,7 @@ mod library;
 mod number;
 mod pages;
 mod picture;
+mod refusal;
 mod state;
 mod text;
 mod toast;

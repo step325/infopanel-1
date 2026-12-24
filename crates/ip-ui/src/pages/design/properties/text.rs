@@ -1,8 +1,6 @@
 //! The properties of the text family (`TextProperties.xaml`), with its limits.
 
-use std::ops::RangeInclusive;
-
-use eframe::egui::{Slider, SliderClamping, Ui};
+use eframe::egui::Ui;
 use ip_editor::ItemId;
 use ip_model::{DisplayItem, Guid, TextStyle};
 
@@ -11,7 +9,7 @@ use crate::number::{Rule, Target, field};
 use crate::pages::Screen;
 use crate::pages::design::properties::font;
 use crate::text::properties as text;
-use crate::widgets::{choice, color_field};
+use crate::widgets::{choice, color_field, slider, text_box};
 
 /// The blend modes the original offers for the glow (`TextProperties.xaml.cs:44-52`).
 const BLEND_MODES: [&str; 6] = [
@@ -24,16 +22,6 @@ const BLEND_MODES: [&str; 6] = [
 ];
 
 type At = (Guid, ItemId);
-
-fn name_field(ui: &mut Ui, item: &mut DisplayItem) {
-    let Some(base) = ip_editor::base_mut(item) else {
-        return;
-    };
-    ui.horizontal(|ui| {
-        let label = ui.label(text::TEXT).id;
-        ui.text_edit_singleline(&mut base.name).labelled_by(label);
-    });
-}
 
 fn switches(ui: &mut Ui, style: &mut TextStyle) {
     ui.horizontal_wrapped(|ui| {
@@ -63,19 +51,6 @@ fn styled(
 ) {
     let target = Target::Item(at.0, at.1, set);
     field(ui, label, rule, value.into(), target);
-}
-
-/// A slider of the original with its number beside it. A value outside it stays until
-/// the slider is moved.
-fn slider(ui: &mut Ui, label: &str, value: &mut i32, range: RangeInclusive<i32>) {
-    ui.horizontal(|ui| {
-        let name = ui.label(label).id;
-        let slider = Slider::new(value, range)
-            .show_value(false)
-            .clamping(SliderClamping::Edits);
-        ui.add(slider).labelled_by(name);
-        ui.label(value.to_string());
-    });
 }
 
 fn sizes(ui: &mut Ui, at: At, style: &mut TextStyle) {
@@ -126,7 +101,9 @@ fn glow(ui: &mut Ui, screen: &mut Screen<'_>, style: &mut TextStyle) {
 }
 
 pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut DisplayItem) {
-    name_field(ui, item);
+    if let Some(base) = ip_editor::base_mut(item) {
+        text_box(ui, text::TEXT, &mut base.name, usize::MAX);
+    }
     if let Some(style) = item.style_mut() {
         switches(ui, style);
         font::show(ui, screen, style);

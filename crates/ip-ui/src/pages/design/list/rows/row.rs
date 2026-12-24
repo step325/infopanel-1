@@ -2,9 +2,10 @@
 
 use eframe::egui::{Button, Color32, Rect, RichText, Role, Sense, Ui, WidgetInfo};
 use ip_editor::{EditSession, ItemId, Node, kind};
-use ip_model::{DisplayItem, ImageProperties};
+use ip_model::DisplayItem;
 
 use super::Action;
+use crate::refusal::{self, Refusal};
 use crate::text::design as text;
 
 /// Points each level of groups is moved to the right.
@@ -26,7 +27,7 @@ pub(in super::super) struct Row {
     /// For a group: open or not, and how many items it holds.
     pub group: Option<(bool, usize)>,
     /// A path of the item is one the program does not open.
-    refused: bool,
+    refused: Option<Refusal>,
 }
 
 /// The source of the sensor of an item, as the file names it.
@@ -45,20 +46,16 @@ fn source(item: &DisplayItem) -> String {
     binding.sensor_type.as_xml().to_owned()
 }
 
-/// Network and device paths are refused for pictures and videos (`ip-paths`).
-fn refused(item: &DisplayItem) -> bool {
-    let bad = |image: &ImageProperties| {
-        let path = image.file_path.as_deref();
-        path.is_some_and(ip_paths::is_remote_or_device)
-    };
+/// Why a picture or a video of the item is not opened, if one is not.
+fn refused(item: &DisplayItem) -> Option<Refusal> {
     match item {
-        DisplayItem::Image(it) => bad(&it.image),
-        DisplayItem::SensorImage(it) => bad(&it.image),
-        DisplayItem::Gauge(it) => it.images.iter().any(|image| match image {
-            ip_model::GaugeImage::Image(image) => bad(&image.image),
-            ip_model::GaugeImage::Opaque(_) => false,
+        DisplayItem::Image(it) => refusal::image(&it.image),
+        DisplayItem::SensorImage(it) => refusal::image(&it.image),
+        DisplayItem::Gauge(it) => it.images.iter().find_map(|image| match image {
+            ip_model::GaugeImage::Image(image) => refusal::image(&image.image),
+            ip_model::GaugeImage::Opaque(_) => None,
         }),
-        _ => false,
+        _ => None,
     }
 }
 
@@ -192,8 +189,8 @@ impl Row {
                 actions.push(Action::Hide(self.id, !visible));
             }
         });
-        if self.refused {
-            ui.colored_label(Color32::from_rgb(218, 54, 51), text::REJECTED_PATH);
+        if let Some(refusal) = self.refused {
+            ui.colored_label(Color32::from_rgb(218, 54, 51), refusal.reason());
         }
         drawn.response.rect
     }

@@ -1,7 +1,9 @@
 //! The controls the pages share. Each one carries its label, so that it can be found by
 //! it, also by a screen reader.
 
-use eframe::egui::{ComboBox, RichText, TextEdit, Ui};
+use std::ops::RangeInclusive;
+
+use eframe::egui::{ComboBox, RichText, Slider, SliderClamping, TextEdit, Ui};
 
 use crate::color::{format, parse, typed};
 
@@ -41,6 +43,52 @@ pub(crate) fn choice<T: PartialEq>(
                 ui.selectable_value(value, option, text);
             }
         });
+}
+
+/// A list of the names of an enum of a file, shown as the file writes them.
+pub(crate) fn named<T: PartialEq + Clone>(
+    ui: &mut Ui,
+    label: &str,
+    value: &mut T,
+    options: &[T],
+    name: fn(&T) -> &str,
+) {
+    let shown = name(value).to_owned();
+    let entry = |option: &T| (option.clone(), name(option).to_owned());
+    choice(ui, label, value, shown, options.iter().map(entry));
+}
+
+/// A slider of the original with its number beside it, which acts while it is dragged.
+/// A value outside it stays until the slider is moved.
+pub(crate) fn slider(ui: &mut Ui, label: &str, value: &mut i32, range: RangeInclusive<i32>) {
+    ui.horizontal(|ui| {
+        let name = ui.label(label).id;
+        let slider = Slider::new(value, range)
+            .show_value(false)
+            .clamping(SliderClamping::Edits);
+        ui.add(slider).labelled_by(name);
+        ui.label(value.to_string());
+    });
+}
+
+/// A line of text that follows the typing, such as a name; `limit` is its `MaxLength`,
+/// which does not cut what a file holds.
+pub(crate) fn text_box(ui: &mut Ui, label: &str, value: &mut String, limit: usize) {
+    ui.horizontal(|ui| {
+        let name = ui.label(label).id;
+        let edit = TextEdit::singleline(value).char_limit(limit);
+        ui.add(edit).labelled_by(name);
+    });
+}
+
+/// A box that can only be read, as a `TextBox` with `IsReadOnly`.
+pub(crate) fn read_only(ui: &mut Ui, label: &str, value: &str) {
+    ui.horizontal(|ui| {
+        let name = ui.label(label).id;
+        let mut shown = value;
+        let edit = TextEdit::singleline(&mut shown).desired_width(260.0);
+        ui.add(edit).labelled_by(name);
+    });
 }
 
 /// Items in rows of as many tiles of `width` as fit; `horizontal_wrapped` does not

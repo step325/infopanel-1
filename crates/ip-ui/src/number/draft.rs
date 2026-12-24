@@ -12,6 +12,8 @@ pub(crate) enum Target {
     Profile(Guid, fn(&mut Profile, f64)),
     Item(Guid, ItemId, fn(&mut DisplayItem, f64)),
     Settings(fn(&mut Settings, f64)),
+    /// A line of text of an item (see [`super::line`]).
+    Line(Guid, ItemId, fn(&mut DisplayItem, &str)),
 }
 
 impl Target {
@@ -19,7 +21,7 @@ impl Target {
     pub(super) fn owner(&self) -> (Option<Guid>, Option<ItemId>) {
         match self {
             Self::Profile(guid, _) => (Some(*guid), None),
-            Self::Item(guid, id, _) => (Some(*guid), Some(*id)),
+            Self::Item(guid, id, _) | Self::Line(guid, id, _) => (Some(*guid), Some(*id)),
             Self::Settings(_) => (None, None),
         }
     }
@@ -99,9 +101,16 @@ pub(super) fn keep(ui: &Ui, id: Id, typed: Typed, (rule, target): (Rule, Target)
 pub(crate) fn pending_undo(ctx: &Context, profile: Guid) -> bool {
     let drafts: Vec<Draft> = ctx.data(|data| data.get_temp(key())).unwrap_or_default();
     drafts.iter().any(|draft| {
-        let value = draft.rule.accept(&draft.text);
-        draft.unwritten
-            && matches!(draft.target, Target::Item(guid, ..) if guid == profile)
-            && value.is_some_and(|value| value != draft.value)
+        let changes = match draft.target {
+            Target::Item(guid, ..) if guid == profile => {
+                let value = draft.rule.accept(&draft.text);
+                // Two empty boxes are the same, though `NaN` is not equal to itself.
+                let same = |v: f64| v == draft.value || (v.is_nan() && draft.value.is_nan());
+                value.is_some_and(|value| !same(value))
+            }
+            Target::Line(guid, ..) => guid == profile,
+            _ => false,
+        };
+        draft.unwritten && changes
     })
 }

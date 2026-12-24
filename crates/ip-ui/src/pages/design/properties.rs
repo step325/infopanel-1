@@ -3,10 +3,20 @@
 //! session, so that showing an item never changes it (`TextProperties.xaml.cs:93-215`
 //! does).
 
+mod bar;
+mod chart;
 mod common;
 mod date;
+mod donut;
 mod font;
+mod gauge;
+mod graph;
+mod group;
+mod guide;
+mod image;
+mod pick;
 mod sensor;
+mod shape;
 mod table;
 mod text;
 
@@ -18,6 +28,8 @@ use ip_model::{DisplayItem, Guid};
 
 use crate::pages::Screen;
 use crate::text::properties as words;
+
+pub(crate) use gauge::Picks;
 
 /// The item of the panels, for the fields that write to it.
 type At = (Guid, ItemId);
@@ -45,8 +57,8 @@ fn text_family(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut DisplayI
     });
 }
 
-/// The panels of the kind of the item; only the text family has its own for now. Every
-/// kind is named, so that a new one is not forgotten.
+/// The panels of the kind of the item. Every kind is named, so that a new one is not
+/// forgotten.
 fn panels(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut DisplayItem) {
     match item {
         DisplayItem::Text(_)
@@ -54,18 +66,18 @@ fn panels(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut DisplayItem) 
         | DisplayItem::TableSensor(_)
         | DisplayItem::Clock(_)
         | DisplayItem::Calendar(_) => text_family(ui, screen, at, item),
-        DisplayItem::Image(_)
-        | DisplayItem::HttpImage(_)
-        | DisplayItem::SensorImage(_)
-        | DisplayItem::Gauge(_)
-        | DisplayItem::Graph(_)
-        | DisplayItem::Bar(_)
-        | DisplayItem::Donut(_)
-        | DisplayItem::Shape(_)
-        | DisplayItem::Guide(_)
-        | DisplayItem::Group(_)
-        | DisplayItem::Opaque(_) => {
-            ui.label(words::NOT_YET);
+        DisplayItem::Image(_) | DisplayItem::HttpImage(_) | DisplayItem::SensorImage(_) => {
+            image::show(ui, screen, at, item);
+        }
+        DisplayItem::Gauge(it) => gauge::show(ui, screen, at, it),
+        DisplayItem::Graph(it) => graph::show(ui, at, it),
+        DisplayItem::Bar(it) => bar::show(ui, at, it),
+        DisplayItem::Donut(it) => donut::show(ui, at, it),
+        DisplayItem::Shape(it) => shape::show(ui, at, it),
+        DisplayItem::Guide(it) => guide::show(ui, at, it),
+        DisplayItem::Group(it) => group::show(ui, it),
+        DisplayItem::Opaque(_) => {
+            ui.label(words::UNKNOWN_KIND);
         }
     }
 }

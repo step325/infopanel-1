@@ -39,7 +39,6 @@ pub(crate) const EXPAND: &str = "Expand";
 pub(crate) const COLLAPSE: &str = "Collapse";
 pub(crate) const DELETE_GROUP: &str = "Delete Group and Children";
 pub(crate) const UNGROUP: &str = "Ungroup";
-pub(crate) const REJECTED_PATH: &str = "Path refused: network and device paths are not opened.";
 
 pub(crate) const TOP: &str = "Top";
 pub(crate) const TOP_HINT: &str = "Push selected item to the top (overlapped by items below)";

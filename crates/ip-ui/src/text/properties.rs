@@ -6,8 +6,8 @@ pub(crate) const CLOSE: &str = "Close Properties";
 pub(crate) const NOTHING: &str = "Select an item in the list or on the canvas to change \
     its properties. The left button selects and drags; Ctrl or Shift add to the \
     selection; the arrows move and Delete removes.";
-pub(crate) const NOT_YET: &str = "The properties of this kind of item are not available \
-    yet.";
+pub(crate) const UNKNOWN_KIND: &str = "This version does not know this kind of item; it \
+    is kept as it is.";
 
 pub(crate) const MOVE_LEFT: &str = "Move Left";
 pub(crate) const MOVE_RIGHT: &str = "Move Right";

@@ -1,10 +1,12 @@
 //! The one numeric field of the interface, as the `NumberBox` of the original: a text box
 //! with two buttons, whose text reaches the model when the box is left, or, for the fields
 //! of [`Rule::while_typing`], as it is typed. What is typed waits in a draft (see
-//! [`draft`]); the steps apply it and add to it.
+//! [`draft`]); the steps apply it and add to it. A line of text bound to an item waits in
+//! the same drafts (see [`line`]), so that it reaches the model in the same cases.
 
 mod apply;
 mod draft;
+mod line;
 mod rule;
 mod steps;
 
@@ -13,6 +15,7 @@ use eframe::egui::{TextEdit, Ui};
 
 pub(crate) use apply::{after_drawing, before_drawing, commit_all};
 pub(crate) use draft::{Target, pending_undo};
+pub(crate) use line::line;
 pub(crate) use rule::Rule;
 
 /// A numeric field with its label, showing `value`. What the user puts in it is written

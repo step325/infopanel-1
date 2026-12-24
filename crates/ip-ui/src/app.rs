@@ -69,6 +69,11 @@ impl<B: Backend> UiApp<B> {
         &self.backend
     }
 
+    /// The backend, to be changed from outside.
+    pub fn backend_mut(&mut self) -> &mut B {
+        &mut self.backend
+    }
+
     fn screen(&mut self) -> Screen<'_> {
         Screen {
             state: &mut self.state,

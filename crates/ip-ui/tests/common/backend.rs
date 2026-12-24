@@ -35,6 +35,7 @@ pub struct Fake {
     pub addresses: Vec<Ipv4Addr>,
     pub pawnio: pawnio::Status,
     pub file: Option<PathBuf>,
+    pub files: Vec<PathBuf>,
     pub folder: Option<PathBuf>,
     pub asked_extensions: Vec<String>,
     pub opened_folders: Vec<PathBuf>,
@@ -55,6 +56,7 @@ impl Default for Fake {
             addresses: Vec::new(),
             pawnio: pawnio::Status::NotInstalled,
             file: None,
+            files: Vec::new(),
             folder: None,
             asked_extensions: Vec::new(),
             opened_folders: Vec::new(),
@@ -131,6 +133,11 @@ impl Backend for Fake {
     fn pick_file(&mut self, extensions: &[&str]) -> Option<PathBuf> {
         self.asked_extensions = extensions.iter().map(|&e| e.to_owned()).collect();
         self.file.clone()
+    }
+
+    fn pick_files(&mut self, extensions: &[&str]) -> Vec<PathBuf> {
+        self.asked_extensions = extensions.iter().map(|&e| e.to_owned()).collect();
+        self.files.clone()
     }
 
     fn pick_folder(&mut self) -> Option<PathBuf> {

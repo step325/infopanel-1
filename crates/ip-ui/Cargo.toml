@@ -15,6 +15,7 @@ workspace = true
 eframe.workspace = true
 ip-dotnet.workspace = true
 ip-editor.workspace = true
+ip-eval.workspace = true
 ip-frame.workspace = true
 ip-model.workspace = true
 ip-paths.workspace = true

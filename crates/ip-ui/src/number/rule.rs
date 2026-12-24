@@ -14,6 +14,8 @@ pub(crate) struct Rule {
     least: f64,
     /// The model follows the typing, not only the leaving.
     pub(super) live: bool,
+    /// An empty box is a value, `NaN`: a `double?` of the original.
+    optional: bool,
 }
 
 impl Rule {
@@ -32,6 +34,7 @@ impl Rule {
             decimals: 0,
             least: f64::MIN,
             live: false,
+            optional: false,
         }
     }
 
@@ -66,8 +69,17 @@ impl Rule {
         self
     }
 
+    /// For a `double?`: emptied, the box stands for no number, written as `NaN`.
+    pub(crate) const fn optional(mut self) -> Self {
+        self.optional = true;
+        self
+    }
+
     /// The value with the decimals it needs, up to those of the field.
     pub(super) fn shown(&self, value: f64) -> String {
+        if value.is_nan() {
+            return String::new();
+        }
         let mut text = format!("{value:.*}", self.decimals);
         if text.contains('.') {
             let kept = text.trim_end_matches('0').trim_end_matches('.').len();
@@ -82,6 +94,9 @@ impl Rule {
 
     /// The value a typed text stands for; `None` if the model has to keep its own.
     pub(super) fn accept(&self, text: &str) -> Option<f64> {
+        if self.optional && text.trim().is_empty() {
+            return Some(f64::NAN);
+        }
         let mut number = typed_number(text)?;
         if self.decimals == 0 {
             // The handlers cast with `(int)`; `NumberBox` itself uses `Math.Round`.
@@ -96,6 +111,7 @@ impl Rule {
     }
 
     pub(super) fn stepped(&self, from: f64, delta: f64) -> f64 {
+        let from = if from.is_nan() { 0.0 } else { from };
         self.rounded(from + delta).clamp(self.min, self.max)
     }
 }

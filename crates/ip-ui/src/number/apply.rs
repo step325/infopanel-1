@@ -6,10 +6,12 @@
 use std::time::Instant;
 
 use eframe::egui::{Context, Event, Key, Rect};
+use ip_editor::ItemId;
 use ip_model::{DisplayItem, Guid, Profile};
 
 use super::draft::{Draft, Target, put, take};
-use crate::{AppState, Change, Page};
+use crate::text::media;
+use crate::{AppState, Change, Notice, Page, refusal};
 
 fn commit_profile(state: &mut AppState, guid: Guid, set: fn(&mut Profile, f64), value: f64) {
     let Some(before) = state.profile(&guid) else {
@@ -22,20 +24,32 @@ fn commit_profile(state: &mut AppState, guid: Guid, set: fn(&mut Profile, f64), 
     }
 }
 
+fn commit_item(state: &mut AppState, at: (Guid, ItemId), edit: impl FnOnce(&mut DisplayItem)) {
+    let (guid, id) = at;
+    let session = state.sessions.get_mut(&guid);
+    // Told here: the Design page may be gone before it looks again.
+    if session.is_some_and(|session| session.update_item(id, Instant::now(), edit)) {
+        state.record(Change::Items(guid));
+    }
+}
+
 fn commit(state: &mut AppState, draft: &Draft) {
+    if let Target::Line(guid, id, set) = draft.target {
+        // An address that is a path of the network is not taken: the user is told why.
+        if let Some(refusal) = refusal::address(&draft.text) {
+            state.notify(Notice::error(media::REFUSED_TITLE, refusal.reason()));
+        }
+        commit_item(state, (guid, id), |item| set(item, &draft.text));
+        return;
+    }
     let Some(value) = draft.rule.accept(&draft.text) else {
         return;
     };
     match draft.target {
         Target::Profile(guid, set) => commit_profile(state, guid, set, value),
-        Target::Item(guid, id, set) => {
-            let session = state.sessions.get_mut(&guid);
-            let edit = |item: &mut DisplayItem| set(item, value);
-            // Told here: the Design page may be gone before it looks again.
-            if session.is_some_and(|session| session.update_item(id, Instant::now(), edit)) {
-                state.record(Change::Items(guid));
-            }
-        }
+        Target::Item(guid, id, set) => commit_item(state, (guid, id), |item| set(item, value)),
+        // Taken above.
+        Target::Line(..) => {}
         Target::Settings(set) => {
             let before = state.settings.clone();
             set(&mut state.settings, value);

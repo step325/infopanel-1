@@ -1,12 +1,14 @@
 //! Temporary data folders, a state with saved profiles and a backend that records.
 // Clippy only exempts `#[test]` bodies, not the helpers of a test crate.
-#![allow(dead_code, unused_imports, clippy::unwrap_used, clippy::panic)]
+#![allow(dead_code, unused_imports, unused_macros)]
+#![allow(clippy::unwrap_used, clippy::panic)]
 
 mod backend;
 mod design;
 mod folder;
 mod harness;
 mod pages;
+mod panels;
 
 pub use backend::{Fake, monitor};
 pub use design::*;
@@ -16,6 +18,7 @@ pub use harness::{
     menu, on_page, same_frame, says, shows, told, type_in, type_number, write, write_number,
 };
 pub use pages::{detail, first, settings, settings_page};
+pub use panels::*;
 
 use ip_model::{DisplayItem, DisplayItems, Guid, Listed, Profile, Profiles, Settings, TextItem};
 use ip_store::{DataDir, Store};
