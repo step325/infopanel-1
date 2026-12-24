@@ -21,8 +21,8 @@ pub enum Status {
 }
 
 /// The installed package of a plugin of the registry: the one whose `.hub` names it, or
-/// else the one whose folder is named after the repository, whatever the case. A `.hub`
-/// written by the original holds the name of the plugin in its catalogue.
+/// else one without a `.hub` whose folder is named after the repository, whatever the case.
+/// A `.hub` written by the original holds the name of the plugin in its catalogue.
 pub fn installed_package<'a>(
     entry: &RegistryEntry,
     packages: &'a [PluginPackage],
@@ -32,9 +32,10 @@ pub fn installed_package<'a>(
         .find(|p| p.hub.as_deref().is_some_and(|hub| entry.is_marked_by(hub)));
     by_hub.or_else(|| {
         let name = entry.repo_name();
+        // A folder marked for another plugin is not this one, even with the same name.
         packages
             .iter()
-            .find(|p| p.folder_name.eq_ignore_ascii_case(name))
+            .find(|p| p.hub.is_none() && p.folder_name.eq_ignore_ascii_case(name))
     })
 }
 

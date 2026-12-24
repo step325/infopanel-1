@@ -10,8 +10,8 @@ use std::time::{Duration, Instant};
 use catalog_common::{API, ASSET, answer, catalog, entry, release};
 use files_common::{TempDir, data, zip_of};
 use ip_plugins::{
-    CatalogError, Fetch, HttpFetch, PluginFolders, Response, Status, discover_plugins,
-    latest_release, status_of,
+    CatalogError, Fetch, HttpFetch, PluginFolders, Registry, RegistryEntry, Response, Status,
+    discover_plugins, installed_package, latest_release, status_of,
 };
 
 #[test]
@@ -136,6 +136,38 @@ fn installed_and_updatable_follow_the_folder_and_the_hub_file() {
     assert_eq!(status(), Status::Installed);
     root.write("plugins/Renamed/.hub", "other-infopanel.a");
     assert_eq!(status(), Status::NotInstalled);
+}
+
+#[test]
+fn a_folder_marked_for_another_plugin_is_not_taken_for_its_namesake() {
+    let json = br#"{"plugins":[{"repo":"alice/Foo"},{"repo":"mallory/Foo"}]}"#;
+    let registry = Registry::parse(json).unwrap();
+    let [alice, mallory] = registry.entries() else {
+        panic!("two entries expected");
+    };
+    let root = TempDir::new();
+    let folders = PluginFolders {
+        bundled: root.path().join("none"),
+        external: root.path().join("plugins"),
+    };
+    root.write("plugins/Foo/PluginInfo.ini", "[PluginInfo]\nVersion=1.0\n");
+    let installed = |entry: &RegistryEntry| {
+        let packages = discover_plugins(&folders).packages;
+        let found = installed_package(entry, &packages).is_some();
+        assert_eq!(
+            status_of(entry, &packages, None) == Status::Installed,
+            found
+        );
+        found
+    };
+    // Installed by hand: the name of the folder is all there is to go by.
+    assert_eq!((installed(alice), installed(mallory)), (true, true));
+    root.write("plugins/Foo/.hub", " \r\n");
+    assert_eq!((installed(alice), installed(mallory)), (true, true));
+    for mark in ["alice/Foo", "alice-foo\r\n"] {
+        root.write("plugins/Foo/.hub", mark);
+        assert_eq!((installed(alice), installed(mallory)), (true, false));
+    }
 }
 
 #[test]
