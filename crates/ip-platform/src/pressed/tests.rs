@@ -1,8 +1,8 @@
 use ip_model::Modifiers;
 
+use super::{PressedKey, is_system_chord, pressed_of, system_chord_of};
 #[cfg(windows)]
-use super::pressed_from_message;
-use super::{PressedKey, is_system_chord, pressed_of};
+use super::{held_system_chord, pressed_from_message};
 
 const KEYDOWN: u32 = 0x0100;
 const KEYUP: u32 = 0x0101;
@@ -94,10 +94,38 @@ fn the_chords_of_the_window_are_those_windows_acts_on() {
     }
 }
 
+/// A repeat of Alt+F4 reaching Windows closes the window: it is kept from it too.
+#[test]
+fn a_repeat_of_a_system_chord_is_held_and_is_no_new_press() {
+    let alt = |code: u8| code == 0x12;
+    let cases = [
+        (0x73, 0x2000_0001, true, true),
+        (0x73, 0x6000_0001, false, true),
+        (0x41, 0x2000_0001, true, false),
+        (0x41, 0x6000_0001, false, false),
+    ];
+    for (code, lparam, new, kept) in cases {
+        let told = pressed_of(SYSKEYDOWN, code, lparam, alt);
+        assert_eq!(told.is_some(), new, "{code:#x} {lparam:#x}");
+        let held = system_chord_of(SYSKEYDOWN, code, alt);
+        assert_eq!(held, kept, "{code:#x} {lparam:#x}");
+    }
+    assert!(!system_chord_of(KEYUP, 0x73, alt));
+}
+
 #[cfg(windows)]
 #[test]
 fn a_message_is_read_with_the_modifiers_of_the_system() {
     assert_eq!(pressed_from_message(KEYUP, 0x41, 1), None);
     let told = pressed_from_message(KEYDOWN, 0x41, 1);
     assert_eq!(told.map(|press| press.code), Some(0x41));
+}
+
+#[cfg(windows)]
+#[test]
+fn a_repeated_message_of_a_system_chord_is_held() {
+    // F10 alone needs nothing held.
+    assert_eq!(pressed_from_message(SYSKEYDOWN, 0x79, 0x6000_0001), None);
+    assert!(held_system_chord(SYSKEYDOWN, 0x79));
+    assert!(!held_system_chord(KEYDOWN, 0x41));
 }

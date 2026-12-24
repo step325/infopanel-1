@@ -5,6 +5,11 @@
 //! hook of the window gives those of `egui` to several rounds. A press goes to the round
 //! that has the event `egui` tells for it, so that it stays with the box that had the
 //! focus then.
+//!
+//! Known limit: a press `egui` tells nothing of (keys without an event, and Alt+F4,
+//! Alt+Space and F10 kept by the hook) followed by a click on another box in the same batch
+//! may go to the box clicked or be lost: it takes a frozen interface (about 100 ms) or
+//! gestures almost at once. A press between the button going down and up is lost.
 
 use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
@@ -51,13 +56,15 @@ fn on_the_keypad(code: u8, name: &str) -> bool {
 }
 
 /// Whether the event is what `egui` says of a press of the key with this code. The events
-/// of the clipboard stand for C, X and V, or for Insert and Delete.
+/// of the clipboard stand for C, X and V, or for Insert and Delete. A repeat is no press:
+/// the system queues none.
 fn is_press_of(event: &Event, code: u8) -> bool {
     match event {
         Event::Key {
             key,
             physical_key,
             pressed: true,
+            repeat: false,
             ..
         } => name_of(*key, *physical_key)
             .is_some_and(|name| name_of_code(code) == Some(name) || on_the_keypad(code, name)),
@@ -68,21 +75,51 @@ fn is_press_of(event: &Event, code: u8) -> bool {
     }
 }
 
+/// Whether the event tells a new press of a key that has a name, so no modifier. Its
+/// code may still be another one: the name of a sign is that of its place on a US keyboard.
+fn is_named_press(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::Key { key, physical_key, pressed: true, repeat: false, .. }
+            if name_of(*key, *physical_key).is_some()
+    )
+}
+
+/// The oldest press that none of these events has the code of.
+fn unclaimed<'a>(
+    queue: &VecDeque<PressedKey>,
+    events: impl Iterator<Item = &'a Event>,
+) -> Option<usize> {
+    let mut claimed = vec![false; queue.len()];
+    for event in events {
+        let mut free = queue.iter().zip(claimed.iter_mut()).filter(|(_, c)| !**c);
+        if let Some((_, taken)) = free.find(|(p, _)| is_press_of(event, p.code)) {
+            *taken = true;
+        }
+    }
+    claimed.iter().position(|taken| !taken)
+}
+
 impl Presses {
-    /// The presses of a round with these events: for each, those up to its own. What
-    /// `egui` does not tell goes with the next one it does, or else with the last round
-    /// of the batch (`batch_ends`).
-    fn gather(&mut self, backend: &mut dyn Backend, events: &[Event], batch_ends: bool) {
+    /// The presses of the round with `events`, `later` being those of the batch that wait
+    /// for the next rounds: for each event, those up to its own, or, where no code is
+    /// that of its name, the oldest no other event claims. What `egui` does not tell goes
+    /// with the next one it does, or else with the last round of the batch.
+    fn gather(&mut self, backend: &mut dyn Backend, events: &[Event], later: &[Event]) {
         self.queue
             .extend(std::iter::from_fn(|| backend.take_pressed_key()));
         self.round.clear();
-        for event in events {
+        for (at, event) in events.iter().enumerate() {
             let own = self.queue.iter().position(|p| is_press_of(event, p.code));
-            if let Some(at) = own {
-                self.round.extend(self.queue.drain(..=at));
+            if let Some(own) = own {
+                self.round.extend(self.queue.drain(..=own));
+            } else if is_named_press(event) {
+                let following = events.iter().skip(at + 1).chain(later);
+                let free = unclaimed(&self.queue, following);
+                self.round.extend(free.and_then(|at| self.queue.remove(at)));
             }
         }
-        if batch_ends {
+        if later.is_empty() {
             self.round.extend(self.queue.drain(..));
         }
         self.system_tells |= !self.round.is_empty();
@@ -96,10 +133,7 @@ pub(crate) fn stop_listening(state: &AppState) {
 
 /// Before the boxes are drawn: none listens until one says so, and the presses of the
 /// round are set apart.
-pub(crate) fn begin_round(screen: &mut Screen<'_>, events: &[Event], batch_ends: bool) {
+pub(crate) fn begin_round(screen: &mut Screen<'_>, events: &[Event], later: &[Event]) {
     stop_listening(screen.state);
-    screen
-        .view
-        .presses
-        .gather(screen.backend, events, batch_ends);
+    screen.view.presses.gather(screen.backend, events, later);
 }

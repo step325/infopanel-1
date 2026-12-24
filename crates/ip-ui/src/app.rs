@@ -147,10 +147,10 @@ impl<B: Backend> UiApp<B> {
         let ctx = ui.ctx().clone();
         number::before_drawing(&ctx, &mut self.state, self.drawn);
         menu::show(ui, &mut self.state);
-        let batch_ends = !self.frames.waiting();
+        let later = self.frames.later().to_vec();
         let events = ctx.input(|input| input.events.clone());
         let mut screen = self.screen();
-        hotkeys::begin_round(&mut screen, &events, batch_ends);
+        hotkeys::begin_round(&mut screen, &events, &later);
         if screen.state.page() != Page::Design && screen.view.design.shown.is_some() {
             pages::leave(&mut screen);
         }

@@ -10,7 +10,7 @@ mod common;
 use std::sync::atomic::Ordering;
 
 use common::*;
-use eframe::egui::{Key, Modifiers, accesskit::Role};
+use eframe::egui::{Key, Modifiers, ViewportId, accesskit::Role};
 use egui_kittest::kittest::{NodeT, Queryable};
 
 const WAITING: &str = "Press a key combo...";
@@ -77,4 +77,33 @@ fn a_press_the_program_alone_tells_is_captured() {
     ui.run();
     assert_eq!(captured(&ui, "Hotkey"), "Alt+F4");
     assert!(listening(&ui));
+}
+
+/// Minimized, or hidden in the notification area, `eframe` draws nothing: only `logic`
+/// runs, and no box listens.
+#[test]
+fn a_window_minimized_or_hidden_listens_to_nothing() {
+    for tray in [false, true] {
+        let dir = TempDir::new();
+        let mut ui = hotkeys_page(&dir);
+        let state = ui.state_mut().state_mut();
+        state.tray_available = tray;
+        state.settings.ui.minimize_to_tray = tray;
+        focus(&mut ui, "Hotkey");
+        minimized(&mut ui, true);
+        if tray {
+            // Hidden, the system no longer says it is minimized.
+            minimized(&mut ui, false);
+        }
+        assert!(listening(&ui), "drawn by the harness");
+        let ctx = ui.ctx.clone();
+        ui.state_mut().logic(&ctx);
+        assert!(!listening(&ui), "tray: {tray}");
+    }
+}
+
+fn minimized(ui: &mut Ui, is: bool) {
+    let root = ui.input_mut().viewports.entry(ViewportId::ROOT);
+    root.or_default().minimized = Some(is);
+    ui.step();
 }

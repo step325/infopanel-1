@@ -23,18 +23,18 @@ fn native_options(window: ViewportBuilder, hook: Option<EventLoopBuilderHook>) -
 /// `eframe` uses), so that [`Backend::take_pressed_key`] can answer. Without it a hotkey
 /// is captured from what `egui` says alone.
 ///
-/// The rule of the hook, for every message it is given:
+/// The rule of the hook, for every message it is given, with `message`, `wParam` and
+/// `lParam` of its `MSG`. What goes in the queue and what is kept from Windows are two
+/// questions: an automatic repeat is no new press, and Alt+F4 repeated still closes.
 ///
-/// 1. `message`, `wParam` and `lParam` go to `ip_platform::pressed_from_message`; with no
-///    press, return `false`.
-/// 2. A press goes at the back of the queue of [`Backend::take_pressed_key`], the oldest
-///    dropped beyond a few.
-/// 3. If [`AppState::hotkey_listening`] (taken before this call) is true and
-///    `ip_platform::is_system_chord` says so of the press (F4 or Space with Alt and
-///    anything else, F10 alone or with Shift), wake the interface ([`crate::Waker::wake`],
-///    as `egui` will not see the message) and return `true`: Alt+F4 is then captured
-///    instead of closing the window.
-/// 4. Otherwise return `false`.
+/// 1. `ip_platform::pressed_from_message` gives a new press: it goes at the back of the
+///    queue of [`Backend::take_pressed_key`], the oldest dropped beyond a few.
+/// 2. [`AppState::hotkey_listening`] (taken before this call) is true and
+///    `ip_platform::held_system_chord` says so of the message (F4 or Space with Alt and
+///    anything else, F10 alone or with Shift; repeats included): return `true`, and
+///    Alt+F4 does not close the window. If the message was also a new press, wake the
+///    interface first ([`crate::Waker::wake`]), as `egui` will not see it.
+/// 3. Otherwise return `false`.
 ///
 /// If the program has other windows on the same event loop, the hook looks at the `hwnd`
 /// of the message and does all this for the window of the interface alone.

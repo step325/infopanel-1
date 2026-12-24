@@ -8,8 +8,10 @@
 
 mod common;
 
+use std::sync::Arc;
+
 use common::*;
-use eframe::egui::{Event, Key, Modifiers, accesskit::Role};
+use eframe::egui::{Color32, ColorImage, Event, Key, Modifiers, accesskit::Role};
 use egui_kittest::kittest::{NodeT, Queryable};
 use ip_model::Shortcut;
 
@@ -97,4 +99,22 @@ fn a_tab_pressed_and_released_together_still_moves_the_focus() {
     assert_eq!(captured(&ui, "Hotkey"), "Ctrl+Alt+K");
     let lists = ui.query_all_by_role_and_label(Role::ComboBox, "Panel");
     assert!(lists.last().unwrap().accesskit_node().is_focused());
+}
+
+/// `egui-winit` says Ctrl+V with a picture in the clipboard as `PasteImage`.
+#[test]
+fn a_paste_of_a_picture_after_a_click_is_not_lost() {
+    let dir = TempDir::new();
+    let mut ui = stopwatch(&dir);
+    same_frame(&mut ui, vec![Event::ModifiersChanged(Modifiers::CTRL)]);
+    let mut events = click_on(&ui, Role::TextInput, "Stop");
+    let picture = ColorImage::filled([1, 1], Color32::BLACK);
+    events.push(Event::PasteImage(Arc::new(picture)));
+    tell(&mut ui, pressed(0x56, Modifiers::CTRL));
+    same_frame(&mut ui, events);
+    let v = Shortcut {
+        modifiers: "Control".to_owned(),
+        key: "V".to_owned(),
+    };
+    assert_eq!(saved(&ui), [Shortcut::default(), v]);
 }

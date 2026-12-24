@@ -98,8 +98,9 @@ pub trait Backend {
     /// combination is guessed from `egui`.
     ///
     /// The queue is filled by the hook of the messages that the program hands to
-    /// [`crate::run`]: see there for its whole rule, system chords included. This method
-    /// takes from the front of that queue.
+    /// [`crate::run`], with new presses alone, no automatic repeat. Which messages the hook
+    /// keeps from Windows is another question, repeats included: see the whole rule there.
+    /// This method takes from the front of that queue.
     fn take_pressed_key(&mut self) -> Option<PressedKey>;
 
     /// The PawnIO driver of this computer.

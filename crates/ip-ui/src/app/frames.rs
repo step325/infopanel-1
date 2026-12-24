@@ -72,7 +72,7 @@ fn repeats(last: Option<&Event>, next: &Event) -> bool {
 /// Whether a key was pressed; `egui-winit` says some of them as what they ask for.
 fn strikes(event: &Event) -> bool {
     match event {
-        Event::Copy | Event::Cut | Event::Paste(_) => true,
+        Event::Copy | Event::Cut | Event::Paste(_) | Event::PasteImage(_) => true,
         Event::Key { pressed, .. } => *pressed,
         _ => false,
     }
@@ -138,15 +138,15 @@ impl Frames {
         (self.given, self.drawn) = (events.len(), false);
     }
 
-    /// Whether some events of those that arrived are for a later frame.
-    pub(super) fn waiting(&self) -> bool {
-        !self.later.is_empty()
+    /// Those of the events that arrived that are for later frames.
+    pub(super) fn later(&self) -> &[Event] {
+        &self.later
     }
 
     /// Notes a drawing; true if more events wait, and then asks for another frame.
     pub(super) fn drawn(&mut self, ctx: &Context) -> bool {
         self.drawn = true;
-        let waiting = self.waiting();
+        let waiting = !self.later.is_empty();
         if waiting {
             ctx.request_repaint();
         }

@@ -1,4 +1,6 @@
-use eframe::egui::{Context, Event, Key, Modifiers, PointerButton, Pos2};
+use std::sync::Arc;
+
+use eframe::egui::{Color32, ColorImage, Context, Event, Key, Modifiers, PointerButton, Pos2};
 
 use super::{Frames, slices};
 
@@ -118,6 +120,8 @@ fn a_stepping_button_held_down_stays_in_one_frame() {
 fn a_press_after_the_mouse_button_waits_for_the_next_frame() {
     let (k, let_go) = (stroke(Key::K, true), stroke(Key::K, false));
     let paste = Event::Paste("x".to_owned());
+    let black = ColorImage::filled([1, 1], Color32::BLACK);
+    let picture = Event::PasteImage(Arc::new(black));
     let cases = [
         (
             vec![button(false), k.clone()],
@@ -131,6 +135,10 @@ fn a_press_after_the_mouse_button_waits_for_the_next_frame() {
         (
             vec![button(false), paste.clone()],
             vec![vec![button(false)], vec![paste]],
+        ),
+        (
+            vec![button(false), picture.clone()],
+            vec![vec![button(false)], vec![picture]],
         ),
         (
             vec![button(false), Event::Copy],

@@ -8,7 +8,7 @@ mod windows;
 use ip_model::Modifiers;
 
 #[cfg(windows)]
-pub use windows::pressed_from_message;
+pub use windows::{held_system_chord, pressed_from_message};
 
 const WM_KEYDOWN: u32 = 0x0100;
 const WM_SYSKEYDOWN: u32 = 0x0104;
@@ -36,17 +36,9 @@ pub struct PressedKey {
     pub modifiers: Modifiers,
 }
 
-/// The press a message of Windows tells, if it is one: `held` says whether the key of a
-/// virtual-key code is down. An automatic repeat is no press, and neither is a modifier
-/// by itself.
-pub fn pressed_of(
-    message: u32,
-    wparam: usize,
-    lparam: isize,
-    held: impl Fn(u8) -> bool,
-) -> Option<PressedKey> {
-    let down = matches!(message, WM_KEYDOWN | WM_SYSKEYDOWN);
-    if !down || lparam & WAS_DOWN != 0 {
+/// The key down that a message tells, new or repeated, unless it is a modifier.
+fn key_down(message: u32, wparam: usize, held: impl Fn(u8) -> bool) -> Option<PressedKey> {
+    if !matches!(message, WM_KEYDOWN | WM_SYSKEYDOWN) {
         return None;
     }
     let code = u8::try_from(wparam).ok()?;
@@ -62,6 +54,21 @@ pub fn pressed_of(
     Some(PressedKey { code, modifiers })
 }
 
+/// The press a message of Windows tells, if it is one: `held` says whether the key of a
+/// virtual-key code is down. An automatic repeat is no press, and neither is a modifier
+/// by itself.
+pub fn pressed_of(
+    message: u32,
+    wparam: usize,
+    lparam: isize,
+    held: impl Fn(u8) -> bool,
+) -> Option<PressedKey> {
+    if lparam & WAS_DOWN != 0 {
+        return None;
+    }
+    key_down(message, wparam, held)
+}
+
 /// Whether Windows acts on this press by itself (closes the window, opens its menu)
 /// unless the message is kept from it: F4 and Space with Alt, whatever else is held, and
 /// F10 alone or with Shift.
@@ -72,6 +79,13 @@ pub fn is_system_chord(press: PressedKey) -> bool {
         VK_F10 => !held.alt && !held.control && !held.windows,
         _ => false,
     }
+}
+
+/// Whether a message is a key down of a chord of [`is_system_chord`]: to be kept from
+/// Windows, which would act on each of them. An automatic repeat counts, so `lParam`,
+/// which tells it apart, is not asked.
+pub fn system_chord_of(message: u32, wparam: usize, held: impl Fn(u8) -> bool) -> bool {
+    key_down(message, wparam, held).is_some_and(is_system_chord)
 }
 
 #[cfg(test)]

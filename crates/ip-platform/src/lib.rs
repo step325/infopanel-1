@@ -48,9 +48,9 @@ pub use open::{ADDRESSES, OpenRefusal, OpenTarget, RELEASES_PAGE, judge_target, 
 pub use placement::{
     Placement, assign, choose, current_entry, fill, monitor_at, pick, place, primary, remember,
 };
+pub use pressed::{PressedKey, is_system_chord, pressed_of, system_chord_of};
 #[cfg(windows)]
-pub use pressed::pressed_from_message;
-pub use pressed::{PressedKey, is_system_chord, pressed_of};
+pub use pressed::{held_system_chord, pressed_from_message};
 pub use privilege::is_elevated;
 pub use router::{Effect, RESUME_DELAY, Router, Signal};
 pub use service::{

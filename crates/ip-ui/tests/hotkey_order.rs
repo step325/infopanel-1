@@ -69,6 +69,8 @@ fn a_press_egui_does_not_tell_goes_with_the_one_after_it() {
     let mut ui = on_start(&dir);
     let mut events = chord(ctrl_alt(), Key::K).to_vec();
     events.extend(click_stop(&ui));
+    // A round after the one of the click: a press left behind would reach Stop.
+    events.push(Event::ModifiersChanged(Modifiers::CTRL));
     tell(&mut ui, pressed(MULTIPLY, ctrl_alt()));
     tell(&mut ui, pressed(0x4B, ctrl_alt()));
     same_frame(&mut ui, events);
@@ -123,4 +125,65 @@ fn keypad_and_clipboard_presses_are_matched_too() {
         let expected = [combination(modifiers, name), Shortcut::default()];
         assert_eq!(saved(&ui), expected, "{code:#x}");
     }
+}
+
+/// The `è` of an Italian keyboard: `egui` names it by where it is on a US one.
+const OEM_1: u8 = 0xBA;
+
+fn e_grave() -> [Event; 2] {
+    let at = Key::OpenBracket;
+    [
+        Event::ModifiersChanged(ctrl_alt()),
+        key_event(ctrl_alt(), at, at),
+    ]
+}
+
+#[test]
+fn a_press_whose_name_has_another_code_stays_with_its_box() {
+    let dir = TempDir::new();
+    let mut ui = on_start(&dir);
+    let mut events = e_grave().to_vec();
+    events.extend(click_stop(&ui));
+    events.push(Event::ModifiersChanged(Modifiers::NONE));
+    tell(&mut ui, pressed(OEM_1, ctrl_alt()));
+    same_frame(&mut ui, events);
+    let e = combination("Alt Control", "Oem1");
+    assert_eq!(saved(&ui), [e, Shortcut::default()]);
+}
+
+#[test]
+fn a_press_named_otherwise_leaves_the_next_one_to_its_event() {
+    let dir = TempDir::new();
+    let mut ui = on_start(&dir);
+    let mut events = e_grave().to_vec();
+    events.extend(click_stop(&ui));
+    events.extend(chord(ctrl_alt(), Key::J));
+    tell(&mut ui, pressed(OEM_1, ctrl_alt()));
+    tell(&mut ui, pressed(0x4A, ctrl_alt()));
+    same_frame(&mut ui, events);
+    let expected = ["Oem1", "J"].map(|name| combination("Alt Control", name));
+    assert_eq!(saved(&ui), expected);
+}
+
+/// The system queues no repeat: that of `egui` must not take the press after it.
+#[test]
+fn a_repeat_of_egui_takes_no_press() {
+    let dir = TempDir::new();
+    let mut ui = on_start(&dir);
+    tell(&mut ui, pressed(0x4B, ctrl_alt()));
+    let down = key_event(ctrl_alt(), Key::K, Key::K);
+    same_frame(&mut ui, vec![down.clone()]);
+    let mut up = down.clone();
+    if let Event::Key { pressed, .. } = &mut up {
+        *pressed = false;
+    }
+    let held = Modifiers::CTRL | Modifiers::SHIFT;
+    let mut events = vec![down, up];
+    events.extend(click_stop(&ui));
+    events.extend(chord(held, Key::K));
+    tell(&mut ui, pressed(0x4B, held));
+    same_frame(&mut ui, events);
+    let first = combination("Alt Control", "K");
+    let second = combination("Control Shift", "K");
+    assert_eq!(saved(&ui), [first, second]);
 }
