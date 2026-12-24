@@ -81,7 +81,7 @@ impl ImageProperties {
 
     pub(crate) fn slot(&mut self, name: &str) -> Option<Slot<'_>> {
         Some(match name {
-            "Type" => Slot::ImageType(&mut self.image_type),
+            "Type" => Slot::Enum(&mut self.image_type),
             "ReadOnly" => Slot::Fixed("false"),
             "FilePath" => Slot::OptionalText(&mut self.file_path),
             "RelativePath" => Slot::Bool(&mut self.relative_path),
@@ -91,7 +91,7 @@ impl ImageProperties {
             "RefreshInterval" => Slot::Seconds(&mut self.refresh_interval),
             "Scale" => Slot::Int(&mut self.scale),
             "Layer" => Slot::Bool(&mut self.layer),
-            "LayerColor" => Slot::LayerColor(&mut self.layer_color),
+            "LayerColor" => Slot::CheckedColor(&mut self.layer_color),
             "ShowPanel" => Slot::Bool(&mut self.show_panel),
             "Volume" => Slot::Int(&mut self.volume),
             "Width" => Slot::Int(&mut self.width),

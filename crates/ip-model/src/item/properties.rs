@@ -36,6 +36,9 @@ pub(crate) trait Properties: Default + Clone {
     fn slot(&mut self, name: &str) -> Option<Slot<'_>>;
 
     fn layout(&mut self) -> &mut Layout;
+
+    /// Called once every element of the file has been read.
+    fn finish_read(&mut self) {}
 }
 
 fn names<T: Properties>() -> impl Iterator<Item = &'static str> {
@@ -62,6 +65,7 @@ pub(crate) fn read<T: Properties>(element: &XmlElement) -> Result<T, ItemError> 
     }
     let as_read = renamed.then(|| element.children().to_vec());
     *item.layout() = Layout(Some(Source { entries, as_read }));
+    item.finish_read();
     Ok(item)
 }
 
@@ -73,10 +77,7 @@ pub(crate) fn write<T: Properties>(item: &T) -> Vec<XmlElement> {
     };
     let element = |entry| match entry {
         Entry::Unknown(element) => Some(element),
-        Entry::Known(name) => {
-            let content = current.slot(name)?.write()?;
-            Some(XmlElement::new(name, Vec::new(), content))
-        }
+        Entry::Known(name) => current.slot(name)?.write(name),
     };
     let written = entries.into_iter().filter_map(element).collect();
     match as_read {
@@ -105,8 +106,8 @@ fn with_changes<T: Properties>(item: &mut T, mut entries: Vec<Entry>) -> Vec<Ent
         if present(name) || twin(name).is_some_and(present) {
             continue;
         }
-        let value = item.slot(name).and_then(|slot| slot.write());
-        if value == defaults.slot(name).and_then(|slot| slot.write()) {
+        let value = item.slot(name).and_then(|slot| slot.write(name));
+        if value == defaults.slot(name).and_then(|slot| slot.write(name)) {
             continue;
         }
         let before = |entry: &Entry| matches!(entry, Entry::Known(other) if position(other) < position(name));

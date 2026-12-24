@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>Named</Name>
+    <Hidden>true</Hidden>
+    <X>-7</X>
+    <Y>2147483647</Y>
+    <IsLocked>true</IsLocked>
+    <Rotation>270</Rotation>
+    <_valueType>MIN</_valueType>
+    <SensorName>CPU Package</SensorName>
+    <SensorType>Libre</SensorType>
+    <HwInfoRemoteIndex>2</HwInfoRemoteIndex>
+    <Id>4294967295</Id>
+    <Instance>1</Instance>
+    <EntryId>134217728</EntryId>
+    <LibreSensorId>/amdcpu/0/load/0</LibreSensorId>
+    <PluginSensorId>/plugin/x</PluginSensorId>
+    <ValueType>MIN</ValueType>
+    <MinValue>-5</MinValue>
+    <MaxValue>250</MaxValue>
+    <AutoValue>true</AutoValue>
+    <Width>320</Width>
+    <Height>64</Height>
+    <FlipX>true</FlipX>
+    <Frame>false</Frame>
+    <FrameColor>#80112233</FrameColor>
+    <Background>false</Background>
+    <BackgroundColor>#123456</BackgroundColor>
+    <Color>#abc</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#FFFF00</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#00FF00</Threshold2Color>
+    <Gradient>false</Gradient>
+    <GradientColor>#112233</GradientColor>
+    <CornerRadius>7</CornerRadius>
+  </DisplayItem>
+</ArrayOfDisplayItem>

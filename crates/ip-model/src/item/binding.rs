@@ -61,9 +61,9 @@ impl SensorBinding {
 
     pub(crate) fn slot(&mut self, name: &str) -> Option<Slot<'_>> {
         Some(match name {
-            "_valueType" | "ValueType" => Slot::ValueType(&mut self.value_type),
+            "_valueType" | "ValueType" => Slot::Enum(&mut self.value_type),
             "SensorName" => Slot::Text(&mut self.sensor_name),
-            "SensorType" => Slot::SensorType(&mut self.sensor_type),
+            "SensorType" => Slot::Enum(&mut self.sensor_type),
             "HwInfoRemoteIndex" => Slot::Int(&mut self.hw_info_remote_index),
             "Id" => Slot::UInt(&mut self.id),
             "Instance" => Slot::UInt(&mut self.instance),

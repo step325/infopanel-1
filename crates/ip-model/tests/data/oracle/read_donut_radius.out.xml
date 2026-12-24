@@ -1,0 +1,435 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>100</Width>
+    <Height>100</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>50</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>400</Width>
+    <Height>400</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>200</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>60</Width>
+    <Height>60</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>30</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>101</Width>
+    <Height>80</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>50</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>90</Width>
+    <Height>70</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>45</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>90</Width>
+    <Height>70</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>45</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>90</Width>
+    <Height>70</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>45</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>60</Width>
+    <Height>70</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>30</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>60</Width>
+    <Height>60</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>30</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>90</Width>
+    <Height>70</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>45</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>1294967296</Width>
+    <Height>1294967296</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>647483648</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>60</Width>
+    <Height>60</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>30</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+</ArrayOfDisplayItem>

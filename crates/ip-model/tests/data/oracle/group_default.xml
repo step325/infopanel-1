@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GroupDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <DisplayItems />
+    <DisplayItemsCount>0</DisplayItemsCount>
+    <IsExpanded>true</IsExpanded>
+  </DisplayItem>
+</ArrayOfDisplayItem>

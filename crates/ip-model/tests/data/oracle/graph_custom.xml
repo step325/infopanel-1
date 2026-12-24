@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>Named</Name>
+    <Hidden>true</Hidden>
+    <X>-7</X>
+    <Y>2147483647</Y>
+    <IsLocked>true</IsLocked>
+    <Rotation>270</Rotation>
+    <_valueType>MIN</_valueType>
+    <SensorName>CPU Package</SensorName>
+    <SensorType>Libre</SensorType>
+    <HwInfoRemoteIndex>2</HwInfoRemoteIndex>
+    <Id>4294967295</Id>
+    <Instance>1</Instance>
+    <EntryId>134217728</EntryId>
+    <LibreSensorId>/amdcpu/0/load/0</LibreSensorId>
+    <PluginSensorId>/plugin/x</PluginSensorId>
+    <ValueType>MIN</ValueType>
+    <MinValue>-5</MinValue>
+    <MaxValue>250</MaxValue>
+    <AutoValue>true</AutoValue>
+    <Width>320</Width>
+    <Height>64</Height>
+    <FlipX>true</FlipX>
+    <Frame>false</Frame>
+    <FrameColor>#80112233</FrameColor>
+    <Background>false</Background>
+    <BackgroundColor>#123456</BackgroundColor>
+    <Color>#abc</Color>
+    <Threshold>60.5</Threshold>
+    <ThresholdColor>#FFFF00</ThresholdColor>
+    <Threshold2>1E+20</Threshold2>
+    <Threshold2Color>#00FF00</Threshold2Color>
+    <Type>HISTOGRAM</Type>
+    <Thickness>5</Thickness>
+    <Step>9</Step>
+    <Fill>false</Fill>
+    <FillColor>#80FF0000</FillColor>
+  </DisplayItem>
+</ArrayOfDisplayItem>

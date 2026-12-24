@@ -1,3 +1,11 @@
+/// An enum held as its member name, whatever the enum.
+pub(crate) trait XmlName {
+    /// Takes the member with this name.
+    fn read(&mut self, text: &str);
+    /// The name to write.
+    fn written(&self) -> &str;
+}
+
 /// Declares an enum written by member name, which also holds the names it does not know.
 macro_rules! xml_enum {
     ($(#[$doc:meta])* $name:ident { $($(#[$member:meta])* $variant:ident = $text:literal,)+ }) => {
@@ -24,6 +32,16 @@ macro_rules! xml_enum {
                     $(Self::$variant => $text,)+
                     Self::Unknown(text) => text,
                 }
+            }
+        }
+
+        impl XmlName for $name {
+            fn read(&mut self, text: &str) {
+                *self = Self::from_xml(text);
+            }
+
+            fn written(&self) -> &str {
+                self.as_xml()
             }
         }
     };
@@ -66,5 +84,63 @@ xml_enum! {
         Url = "URL",
         /// A video stream.
         Rtsp = "RTSP",
+    }
+}
+
+xml_enum! {
+    /// How a graph is drawn (`GraphDisplayItem.GraphType`).
+    GraphType {
+        /// A line through the values.
+        Line = "LINE",
+        /// One column per value.
+        Histogram = "HISTOGRAM",
+    }
+}
+
+xml_enum! {
+    /// The outline of a shape (`ShapeDisplayItem.ShapeType`).
+    ShapeType {
+        /// Rectangle.
+        Rectangle = "Rectangle",
+        /// Capsule.
+        Capsule = "Capsule",
+        /// Trapezoid.
+        Trapezoid = "Trapezoid",
+        /// Parallelogram.
+        Parallelogram = "Parallelogram",
+        /// Ellipse.
+        Ellipse = "Ellipse",
+        /// Triangle.
+        Triangle = "Triangle",
+        /// Pentagon.
+        Pentagon = "Pentagon",
+        /// Hexagon.
+        Hexagon = "Hexagon",
+        /// Octagon.
+        Octagon = "Octagon",
+        /// Star.
+        Star = "Star",
+        /// Plus sign.
+        Plus = "Plus",
+        /// Arrow.
+        Arrow = "Arrow",
+    }
+}
+
+xml_enum! {
+    /// How the gradient of a shape runs (`Drawing.GradientType`).
+    GradientType {
+        /// Along a line.
+        Linear = "Linear",
+        /// Around the center.
+        Sweep = "Sweep",
+        /// From the center outwards.
+        Radial = "Radial",
+        /// In diamonds.
+        Diamond = "Diamond",
+        /// Mirrored.
+        Reflected = "Reflected",
+        /// In a spiral.
+        Spiral = "Spiral",
     }
 }

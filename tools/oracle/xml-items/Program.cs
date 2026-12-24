@@ -23,10 +23,10 @@ Files.Write(At("escaping.xml"), Values.Escaping());
 Files.Write(At("escaping_lf.xml"), Values.Escaping(), "\n");
 Files.Write(At("empty_list.xml"), new());
 Unknown.Write(At("unknown.xml"), "\r\n");
-foreach (var (name, items) in ImageValues.All) Files.Write(At($"{name}.xml"), items);
+foreach (var (name, items) in ImageValues.All.Concat(ShapeValues.All)) Files.Write(At($"{name}.xml"), items);
 Colors.Write(At("layer_colors.tsv"));
 
-foreach (var (name, body) in ReadCases.All.Concat(ImageCases.All))
+foreach (var (name, body) in ReadCases.All.Concat(ImageCases.All).Concat(ChartCases.All))
 {
     var input = At($"read_{name}.in.xml");
     File.WriteAllText(input, ReadCases.Root + body + "</ArrayOfDisplayItem>");

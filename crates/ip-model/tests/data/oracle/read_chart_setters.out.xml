@@ -1,0 +1,218 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GraphDisplayItem">
+    <Name>Graph</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>400</Width>
+    <Height>50</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#123456</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#abc</Threshold2Color>
+    <Type>LINE</Type>
+    <Thickness>2</Thickness>
+    <Step>4</Step>
+    <Fill>true</Fill>
+    <FillColor>#3C888DFF</FillColor>
+  </DisplayItem>
+  <DisplayItem xsi:type="BarDisplayItem">
+    <Name>Bar</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>400</Width>
+    <Height>50</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#FF000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#123</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Gradient>true</Gradient>
+    <GradientColor>#445566</GradientColor>
+    <CornerRadius>-4</CornerRadius>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>400</Width>
+    <Height>50</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>200</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>400</Width>
+    <Height>50</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>200</Radius>
+    <Thickness>10</Thickness>
+    <Span>360</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="DonutDisplayItem">
+    <Name>Donut</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>90</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <AutoValue>false</AutoValue>
+    <Width>400</Width>
+    <Height>50</Height>
+    <FlipX>false</FlipX>
+    <Frame>true</Frame>
+    <FrameColor>#000000</FrameColor>
+    <Background>true</Background>
+    <BackgroundColor>#FFFFFF</BackgroundColor>
+    <Color>#808080</Color>
+    <Threshold xsi:nil="true" />
+    <ThresholdColor>#DD8800</ThresholdColor>
+    <Threshold2 xsi:nil="true" />
+    <Threshold2Color>#FF0000</Threshold2Color>
+    <Radius>200</Radius>
+    <Thickness>10</Thickness>
+    <Span>1</Span>
+  </DisplayItem>
+  <DisplayItem xsi:type="ShapeDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <Type>Rectangle</Type>
+    <Width>0</Width>
+    <Height>100</Height>
+    <CornerRadius>25</CornerRadius>
+    <ShowFrame>true</ShowFrame>
+    <FrameThickness>5</FrameThickness>
+    <FrameColor>abc</FrameColor>
+    <ShowFill>true</ShowFill>
+    <FillColor>#FFFF0000</FillColor>
+    <ShowGradient>true</ShowGradient>
+    <GradientColor>#FF00FF00</GradientColor>
+    <GradientColor2>#FF0000FF</GradientColor2>
+    <GradientType>Linear</GradientType>
+    <GradientAngle>0</GradientAngle>
+    <GradientAnimationSpeed>300</GradientAnimationSpeed>
+  </DisplayItem>
+  <DisplayItem xsi:type="GuideDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <Length>-5</Length>
+    <Color>abc</Color>
+  </DisplayItem>
+</ArrayOfDisplayItem>

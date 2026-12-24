@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ShapeDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <Type>Rectangle</Type>
+    <Width>100</Width>
+    <Height>100</Height>
+    <CornerRadius>25</CornerRadius>
+    <ShowFrame>true</ShowFrame>
+    <FrameThickness>5</FrameThickness>
+    <FrameColor>#FFFF0000</FrameColor>
+    <ShowFill>true</ShowFill>
+    <FillColor>#FFFF0000</FillColor>
+    <ShowGradient>true</ShowGradient>
+    <GradientColor>#FF00FF00</GradientColor>
+    <GradientColor2>#FF0000FF</GradientColor2>
+    <GradientType>Linear</GradientType>
+    <GradientAngle>0</GradientAngle>
+    <GradientAnimationSpeed>300</GradientAnimationSpeed>
+  </DisplayItem>
+</ArrayOfDisplayItem>

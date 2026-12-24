@@ -2,15 +2,24 @@
 
 mod base;
 mod binding;
+mod chart;
+mod chart_items;
 mod color;
+mod donut;
 mod enums;
 mod gauge;
+mod group;
+mod guide;
 mod image;
 mod image_items;
+mod normalize;
+mod opaque;
 mod other_name;
 mod properties;
 mod sensor;
+mod shape;
 mod slot;
+mod slot_write;
 mod style;
 mod table;
 mod text;
@@ -20,12 +29,19 @@ use crate::xml::{XmlContent, XmlElement};
 
 pub use base::ItemBase;
 pub use binding::SensorBinding;
-pub use enums::{ImageType, SensorType, SensorValueType};
+pub use chart::ChartProperties;
+pub use chart_items::{BarItem, GraphItem};
+pub use donut::{DonutItem, ReadRadius};
+pub use enums::{GradientType, GraphType, ImageType, SensorType, SensorValueType, ShapeType};
 pub use gauge::{GaugeImage, GaugeItem};
+pub use group::GroupItem;
+pub use guide::GuideItem;
 pub use image::ImageProperties;
 pub use image_items::{HttpImageItem, ImageItem, SensorImageItem};
+pub use opaque::OpaqueItem;
 pub use properties::Layout;
 pub use sensor::SensorItem;
+pub use shape::ShapeItem;
 pub use style::TextStyle;
 pub use table::TableSensorItem;
 pub use text::{CalendarItem, ClockItem, TextItem};
@@ -33,72 +49,68 @@ pub use text::{CalendarItem, ClockItem, TextItem};
 const TAG: &str = "DisplayItem";
 const TYPE: &str = "xsi:type";
 
-/// An element the model has no type for, or could not understand: written back as read.
-#[derive(Debug, Clone, PartialEq)]
-pub struct OpaqueItem {
-    element: XmlElement,
-    problem: Option<ItemError>,
+/// The typed items: each with its variant, its struct and the name of its C# class.
+macro_rules! display_items {
+    ($($variant:ident($item:ident) = $class:ident,)+) => {
+        /// One item of a profile, by concrete type.
+        #[derive(Debug, Clone, PartialEq)]
+        pub enum DisplayItem {
+            $(
+                #[doc = concat!("`", stringify!($class), "`.")]
+                $variant($item),
+            )+
+            /// Anything else, kept untouched.
+            Opaque(OpaqueItem),
+        }
+
+        impl DisplayItem {
+            /// The part common to every item; `None` for an opaque one.
+            pub fn base(&self) -> Option<&ItemBase> {
+                match self {
+                    $(Self::$variant(item) => Some(&item.base),)+
+                    Self::Opaque(_) => None,
+                }
+            }
+
+            pub(crate) fn from_element(element: &XmlElement) -> Self {
+                let typed = match element.attribute(TYPE).filter(|_| element.name() == TAG) {
+                    $(Some(stringify!($class)) => properties::read(element).map(Self::$variant),)+
+                    _ => return Self::opaque(element, None),
+                };
+                typed.unwrap_or_else(|problem| Self::opaque(element, Some(problem)))
+            }
+
+            pub(crate) fn to_element(&self) -> XmlElement {
+                let (class, children) = match self {
+                    $(Self::$variant(item) => (stringify!($class), properties::write(item)),)+
+                    Self::Opaque(item) => return item.element.clone(),
+                };
+                let attributes = vec![(TYPE.to_owned(), class.to_owned())];
+                XmlElement::new(TAG, attributes, XmlContent::Elements(children))
+            }
+        }
+    };
 }
 
-impl OpaqueItem {
-    /// The .NET class name the element declares.
-    pub fn type_name(&self) -> Option<&str> {
-        self.element.attribute(TYPE)
-    }
-
-    /// Why an item of a type the model knows could not be read.
-    pub fn problem(&self) -> Option<&ItemError> {
-        self.problem.as_ref()
-    }
-
-    /// The element as read.
-    pub fn element(&self) -> &XmlElement {
-        &self.element
-    }
-}
-
-/// One item of a profile, by concrete type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DisplayItem {
-    /// `TextDisplayItem`.
-    Text(TextItem),
-    /// `SensorDisplayItem`.
-    Sensor(SensorItem),
-    /// `ClockDisplayItem`.
-    Clock(ClockItem),
-    /// `CalendarDisplayItem`.
-    Calendar(CalendarItem),
-    /// `TableSensorDisplayItem`.
-    TableSensor(TableSensorItem),
-    /// `ImageDisplayItem`.
-    Image(ImageItem),
-    /// `HttpImageDisplayItem`.
-    HttpImage(HttpImageItem),
-    /// `SensorImageDisplayItem`.
-    SensorImage(SensorImageItem),
-    /// `GaugeDisplayItem`.
-    Gauge(GaugeItem),
-    /// Anything else, kept untouched.
-    Opaque(OpaqueItem),
+display_items! {
+    Text(TextItem) = TextDisplayItem,
+    Sensor(SensorItem) = SensorDisplayItem,
+    Clock(ClockItem) = ClockDisplayItem,
+    Calendar(CalendarItem) = CalendarDisplayItem,
+    TableSensor(TableSensorItem) = TableSensorDisplayItem,
+    Image(ImageItem) = ImageDisplayItem,
+    HttpImage(HttpImageItem) = HttpImageDisplayItem,
+    SensorImage(SensorImageItem) = SensorImageDisplayItem,
+    Gauge(GaugeItem) = GaugeDisplayItem,
+    Graph(GraphItem) = GraphDisplayItem,
+    Bar(BarItem) = BarDisplayItem,
+    Donut(DonutItem) = DonutDisplayItem,
+    Shape(ShapeItem) = ShapeDisplayItem,
+    Guide(GuideItem) = GuideDisplayItem,
+    Group(GroupItem) = GroupDisplayItem,
 }
 
 impl DisplayItem {
-    /// The part common to every item; `None` for an opaque one.
-    pub fn base(&self) -> Option<&ItemBase> {
-        match self {
-            Self::Text(item) => Some(&item.base),
-            Self::Sensor(item) => Some(&item.base),
-            Self::Clock(item) => Some(&item.base),
-            Self::Calendar(item) => Some(&item.base),
-            Self::TableSensor(item) => Some(&item.base),
-            Self::Image(item) => Some(&item.base),
-            Self::HttpImage(item) => Some(&item.base),
-            Self::SensorImage(item) => Some(&item.base),
-            Self::Gauge(item) => Some(&item.base),
-            Self::Opaque(_) => None,
-        }
-    }
-
     /// The text style of the items of the text family; `None` for the others.
     pub fn style_mut(&mut self) -> Option<&mut TextStyle> {
         match self {
@@ -107,42 +119,8 @@ impl DisplayItem {
             Self::Clock(item) => Some(&mut item.style),
             Self::Calendar(item) => Some(&mut item.style),
             Self::TableSensor(item) => Some(&mut item.style),
-            Self::Image(_) | Self::HttpImage(_) | Self::SensorImage(_) | Self::Gauge(_) => None,
-            Self::Opaque(_) => None,
+            _ => None,
         }
-    }
-
-    pub(crate) fn from_element(element: &XmlElement) -> Self {
-        let typed = match element.attribute(TYPE).filter(|_| element.name() == TAG) {
-            Some("TextDisplayItem") => properties::read(element).map(Self::Text),
-            Some("SensorDisplayItem") => properties::read(element).map(Self::Sensor),
-            Some("ClockDisplayItem") => properties::read(element).map(Self::Clock),
-            Some("CalendarDisplayItem") => properties::read(element).map(Self::Calendar),
-            Some("TableSensorDisplayItem") => properties::read(element).map(Self::TableSensor),
-            Some("ImageDisplayItem") => properties::read(element).map(Self::Image),
-            Some("HttpImageDisplayItem") => properties::read(element).map(Self::HttpImage),
-            Some("SensorImageDisplayItem") => properties::read(element).map(Self::SensorImage),
-            Some("GaugeDisplayItem") => properties::read(element).map(Self::Gauge),
-            _ => return Self::opaque(element, None),
-        };
-        typed.unwrap_or_else(|problem| Self::opaque(element, Some(problem)))
-    }
-
-    pub(crate) fn to_element(&self) -> XmlElement {
-        let (kind, children) = match self {
-            Self::Text(item) => ("TextDisplayItem", properties::write(item)),
-            Self::Sensor(item) => ("SensorDisplayItem", properties::write(item)),
-            Self::Clock(item) => ("ClockDisplayItem", properties::write(item)),
-            Self::Calendar(item) => ("CalendarDisplayItem", properties::write(item)),
-            Self::TableSensor(item) => ("TableSensorDisplayItem", properties::write(item)),
-            Self::Image(item) => ("ImageDisplayItem", properties::write(item)),
-            Self::HttpImage(item) => ("HttpImageDisplayItem", properties::write(item)),
-            Self::SensorImage(item) => ("SensorImageDisplayItem", properties::write(item)),
-            Self::Gauge(item) => ("GaugeDisplayItem", properties::write(item)),
-            Self::Opaque(item) => return item.element.clone(),
-        };
-        let attributes = vec![(TYPE.to_owned(), kind.to_owned())];
-        XmlElement::new(TAG, attributes, XmlContent::Elements(children))
     }
 
     fn opaque(element: &XmlElement, problem: Option<ItemError>) -> Self {

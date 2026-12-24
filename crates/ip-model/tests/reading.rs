@@ -2,24 +2,12 @@
 //! saved again must give the oracle's `read_*.out.xml`.
 mod common;
 
-use common::{forget, load, saved_as, text_of};
-use ip_model::{DisplayItem, FileFormat, GaugeImage, read_display_items};
+use common::{assert_read_like_dotnet, case_items, forget, load, text_of};
+use ip_model::{DisplayItem, GaugeImage, read_display_items};
 
-/// The items of a case, with the font the oracle gives an item that names none.
+/// The items of a case as if they were new.
 fn items_of(case: &str) -> Vec<DisplayItem> {
-    let items = load(&format!("oracle/read_{case}.in.xml")).items;
-    let with_font = |mut item: DisplayItem| {
-        if let Some(style) = item.style_mut().filter(|style| style.font.is_empty()) {
-            style.font = "Arial".into();
-        }
-        item
-    };
-    items.into_iter().map(forget).map(with_font).collect()
-}
-
-fn assert_read_like_dotnet(case: &str, items: Vec<DisplayItem>) {
-    let expected = text_of(&format!("oracle/read_{case}.out.xml"));
-    assert_eq!(saved_as(items, FileFormat::unix()), expected, "{case}");
+    case_items(case).into_iter().map(forget).collect()
 }
 
 /// Observed: missing elements, any order, the first of two duplicates, the last of
@@ -36,22 +24,17 @@ fn elements_are_read_like_dotnet() {
     }
 }
 
-/// Observed, except the colors: .NET adds the missing `#`, the model keeps the text.
+/// Observed: .NET adds the missing `#`; the model keeps the text until asked to
+/// normalize.
 #[test]
 fn setters_apply_as_in_dotnet() {
     let mut items = items_of("setters");
     for item in &mut items {
-        if let DisplayItem::Text(text) = item {
-            assert_eq!(text.style.color, "abc");
-            text.style.color = "#abc".into();
-        }
         if let DisplayItem::Sensor(sensor) = item {
             assert_eq!(sensor.style.color, "");
             assert_eq!(sensor.threshold1_color, "FF00FF");
-            sensor.style.color = "#".into();
-            sensor.threshold1_color = "#FF00FF".into();
-            sensor.threshold2_color = "#".into();
         }
+        item.normalize();
     }
     assert_read_like_dotnet("setters", items);
 }
@@ -72,7 +55,14 @@ fn white_space_is_kept() {
 /// and is written back untouched.
 #[test]
 fn what_dotnet_refuses_becomes_an_opaque_item() {
-    for case in ["invalid_calendar", "invalid_number", "empty_number"] {
+    for case in [
+        "invalid_calendar",
+        "invalid_number",
+        "empty_number",
+        "fraction_in_chart_range",
+        "threshold_empty",
+        "threshold_not_nil_empty",
+    ] {
         assert_eq!(text_of(&format!("oracle/read_{case}.out.xml")), "error");
         let list = load(&format!("oracle/read_{case}.in.xml"));
         let Some(DisplayItem::Opaque(opaque)) = list.items.first() else {
@@ -90,16 +80,16 @@ fn image_elements_are_read_like_dotnet() {
     }
 }
 
-/// Observed, except the color: the setters of the addresses, of the interval, of
-/// `ReadOnly` and of `LayerColor`.
+/// Observed: the setters of the addresses, of the interval, of `ReadOnly` and of
+/// `LayerColor`.
 #[test]
 fn image_setters_apply_as_in_dotnet() {
     let mut items = items_of("image_setters");
-    let Some(DisplayItem::Image(first)) = items.first_mut() else {
+    let Some(DisplayItem::Image(first)) = items.first() else {
         panic!("{items:?}");
     };
     assert_eq!(first.image.layer_color, "123456");
-    first.image.layer_color = "#123456".into();
+    items.iter_mut().for_each(DisplayItem::normalize);
     assert_read_like_dotnet("image_setters", items);
 }
 

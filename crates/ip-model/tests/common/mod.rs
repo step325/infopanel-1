@@ -3,8 +3,8 @@
 #![allow(dead_code, clippy::unwrap_used, clippy::panic)]
 
 use ip_model::{
-    DisplayItem, DisplayItems, FileFormat, GaugeImage, ImageItem, ItemBase, Layout, TextStyle,
-    read_display_items, write_display_items,
+    DisplayItem, DisplayItems, FileFormat, GaugeImage, ImageItem, ItemBase, Layout, ReadRadius,
+    TextStyle, read_display_items, write_display_items,
 };
 
 /// The bytes of a file under `tests/data`.
@@ -56,9 +56,50 @@ pub fn forget(mut item: DisplayItem) -> DisplayItem {
                 }
             }
         }
+        DisplayItem::Graph(it) => it.layout = Layout::default(),
+        DisplayItem::Bar(it) => it.layout = Layout::default(),
+        DisplayItem::Donut(it) => {
+            it.layout = Layout::default();
+            it.radius = ReadRadius::default();
+        }
+        DisplayItem::Shape(it) => it.layout = Layout::default(),
+        DisplayItem::Guide(it) => it.layout = Layout::default(),
+        DisplayItem::Group(it) => {
+            it.layout = Layout::default();
+            it.items = it.items.drain(..).map(forget).collect();
+        }
         DisplayItem::Opaque(_) => {}
     }
     item
+}
+
+/// The items of `read_<case>.in.xml`, with the font the oracle gives an item that
+/// names none.
+pub fn case_items(case: &str) -> Vec<DisplayItem> {
+    let items = load(&format!("oracle/read_{case}.in.xml")).items;
+    items.into_iter().map(with_font).collect()
+}
+
+fn with_font(mut item: DisplayItem) -> DisplayItem {
+    if let Some(style) = item.style_mut().filter(|style| style.font.is_empty()) {
+        style.font = "Arial".into();
+    }
+    if let DisplayItem::Group(group) = &mut item {
+        group.items = group.items.drain(..).map(with_font).collect();
+    }
+    item
+}
+
+/// The items saved as the oracle saves what it has read must be what it saved.
+pub fn assert_read_like_dotnet(case: &str, items: Vec<DisplayItem>) {
+    let expected = text_of(&format!("oracle/read_{case}.out.xml"));
+    assert_eq!(saved_as(items, FileFormat::unix()), expected, "{case}");
+}
+
+/// Writing a read document gives back these very bytes.
+pub fn assert_kept(source: &str) {
+    let written = write_display_items(&parse(source));
+    assert_eq!(String::from_utf8_lossy(&written), source);
 }
 
 /// Default style with the font the oracle gives new items.

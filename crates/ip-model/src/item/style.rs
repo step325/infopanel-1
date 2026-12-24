@@ -109,7 +109,7 @@ impl TextStyle {
     pub(crate) fn slot(&mut self, name: &str) -> Option<Slot<'_>> {
         Some(match name {
             "Font" => Slot::Text(&mut self.font),
-            "FontSize" => Slot::FontSize(&mut self.font_size),
+            "FontSize" => Slot::Positive(&mut self.font_size),
             "Bold" => Slot::Bool(&mut self.bold),
             "Italic" => Slot::Bool(&mut self.italic),
             "Underline" => Slot::Bool(&mut self.underline),

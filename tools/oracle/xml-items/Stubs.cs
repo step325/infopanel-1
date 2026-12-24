@@ -1,6 +1,5 @@
 // Stand-ins for what the linked model files use but XmlSerializer never touches.
 using System;
-using System.Collections.Generic;
 using InfoPanel.Models;
 using SkiaSharp;
 
@@ -83,23 +82,4 @@ namespace InfoPanel.Models
             _ => null,
         };
     }
-
-    // The other concrete types: DisplayItem.cs names them, and the serializer is given
-    // the same fifteen types as in the program.
-    public class StubItem : DisplayItem
-    {
-        public override string EvaluateText() => "";
-        public override string EvaluateColor() => "";
-        public override (string, string) EvaluateTextAndColor() => ("", "");
-        public override SKSize EvaluateSize() => default;
-        public override SKRect EvaluateBounds() => default;
-        public override object Clone() => this;
-    }
-
-    public class GroupDisplayItem : StubItem { public List<DisplayItem> DisplayItems = new(); }
-    public class BarDisplayItem : StubItem { }
-    public class GraphDisplayItem : StubItem { }
-    public class DonutDisplayItem : StubItem { }
-    public class ShapeDisplayItem : StubItem { }
-    public class GuideDisplayItem : StubItem { }
 }

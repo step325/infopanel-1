@@ -1,0 +1,127 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="GroupDisplayItem">
+    <Name>Named</Name>
+    <Hidden>true</Hidden>
+    <X>-7</X>
+    <Y>2147483647</Y>
+    <IsLocked>true</IsLocked>
+    <Rotation>270</Rotation>
+    <DisplayItems>
+      <DisplayItem xsi:type="TextDisplayItem">
+        <Name>first</Name>
+        <Hidden>false</Hidden>
+        <X>100</X>
+        <Y>100</Y>
+        <IsLocked>false</IsLocked>
+        <Rotation>0</Rotation>
+        <Font>Arial</Font>
+        <FontSize>20</FontSize>
+        <Bold>false</Bold>
+        <Italic>false</Italic>
+        <Underline>false</Underline>
+        <Strikeout>false</Strikeout>
+        <Color>#000000</Color>
+        <Uppercase>false</Uppercase>
+        <GlowRadius>8</GlowRadius>
+        <FontStyle />
+        <RightAlign>false</RightAlign>
+        <CenterAlign>false</CenterAlign>
+        <Wrap>true</Wrap>
+        <Ellipsis>true</Ellipsis>
+        <Width>0</Width>
+        <Height>0</Height>
+        <Marquee>false</Marquee>
+        <MarqueeSpeed>50</MarqueeSpeed>
+        <MarqueeSpacing>40</MarqueeSpacing>
+        <GlowEnabled>false</GlowEnabled>
+        <GlowColor>#000000</GlowColor>
+        <GlowBlendMode>SrcOver</GlowBlendMode>
+      </DisplayItem>
+      <DisplayItem xsi:type="GroupDisplayItem">
+        <Name>Inner</Name>
+        <Hidden>false</Hidden>
+        <X>100</X>
+        <Y>100</Y>
+        <IsLocked>false</IsLocked>
+        <Rotation>0</Rotation>
+        <DisplayItems>
+          <DisplayItem xsi:type="ShapeDisplayItem">
+            <Name>Named</Name>
+            <Hidden>true</Hidden>
+            <X>-7</X>
+            <Y>2147483647</Y>
+            <IsLocked>true</IsLocked>
+            <Rotation>270</Rotation>
+            <Type>Star</Type>
+            <Width>250</Width>
+            <Height>-80</Height>
+            <CornerRadius>4</CornerRadius>
+            <ShowFrame>false</ShowFrame>
+            <FrameThickness>2</FrameThickness>
+            <FrameColor>red</FrameColor>
+            <ShowFill>false</ShowFill>
+            <FillColor>#01020304</FillColor>
+            <ShowGradient>false</ShowGradient>
+            <GradientColor>#111111</GradientColor>
+            <GradientColor2 />
+            <GradientType>Spiral</GradientType>
+            <GradientAngle>-90</GradientAngle>
+            <GradientAnimationSpeed>0</GradientAnimationSpeed>
+          </DisplayItem>
+          <DisplayItem xsi:type="GroupDisplayItem">
+            <Name>Empty</Name>
+            <Hidden>false</Hidden>
+            <X>100</X>
+            <Y>100</Y>
+            <IsLocked>false</IsLocked>
+            <Rotation>0</Rotation>
+            <DisplayItems />
+            <DisplayItemsCount>0</DisplayItemsCount>
+            <IsExpanded>true</IsExpanded>
+          </DisplayItem>
+        </DisplayItems>
+        <DisplayItemsCount>2</DisplayItemsCount>
+        <IsExpanded>true</IsExpanded>
+      </DisplayItem>
+      <DisplayItem xsi:type="DonutDisplayItem">
+        <Name>Named</Name>
+        <Hidden>true</Hidden>
+        <X>-7</X>
+        <Y>2147483647</Y>
+        <IsLocked>true</IsLocked>
+        <Rotation>270</Rotation>
+        <_valueType>MIN</_valueType>
+        <SensorName>CPU Package</SensorName>
+        <SensorType>Libre</SensorType>
+        <HwInfoRemoteIndex>2</HwInfoRemoteIndex>
+        <Id>4294967295</Id>
+        <Instance>1</Instance>
+        <EntryId>134217728</EntryId>
+        <LibreSensorId>/amdcpu/0/load/0</LibreSensorId>
+        <PluginSensorId>/plugin/x</PluginSensorId>
+        <ValueType>MIN</ValueType>
+        <MinValue>-5</MinValue>
+        <MaxValue>250</MaxValue>
+        <AutoValue>true</AutoValue>
+        <Width>120</Width>
+        <Height>120</Height>
+        <FlipX>true</FlipX>
+        <Frame>false</Frame>
+        <FrameColor>#80112233</FrameColor>
+        <Background>false</Background>
+        <BackgroundColor>#123456</BackgroundColor>
+        <Color>#abc</Color>
+        <Threshold>-0.5</Threshold>
+        <ThresholdColor>#FFFF00</ThresholdColor>
+        <Threshold2 xsi:nil="true" />
+        <Threshold2Color>#00FF00</Threshold2Color>
+        <Radius>60</Radius>
+        <Thickness>22</Thickness>
+        <Span>270</Span>
+      </DisplayItem>
+    </DisplayItems>
+    <DisplayItemsCount>3</DisplayItemsCount>
+    <IsExpanded>false</IsExpanded>
+  </DisplayItem>
+</ArrayOfDisplayItem>

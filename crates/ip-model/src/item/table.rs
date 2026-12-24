@@ -65,9 +65,9 @@ impl Properties for TableSensorItem {
 
     fn slot(&mut self, name: &str) -> Option<Slot<'_>> {
         Some(match name {
-            "_valueType" | "ValueType" => Slot::ValueType(&mut self.value_type),
+            "_valueType" | "ValueType" => Slot::Enum(&mut self.value_type),
             "SensorName" => Slot::Text(&mut self.sensor_name),
-            "SensorType" => Slot::SensorType(&mut self.sensor_type),
+            "SensorType" => Slot::Enum(&mut self.sensor_type),
             "PluginSensorId" => Slot::Text(&mut self.plugin_sensor_id),
             "MaxRows" => Slot::Int(&mut self.max_rows),
             "ShowHeader" => Slot::Bool(&mut self.show_header),

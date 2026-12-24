@@ -1,6 +1,9 @@
 //! A file written by .NET, read and written back untouched, is the same byte for byte.
 mod common;
 
+use std::collections::HashSet;
+use std::mem::discriminant;
+
 use common::{data, load};
 use ip_model::{DisplayItem, write_display_items};
 
@@ -46,6 +49,42 @@ fn oracle_files_are_kept_byte_for_byte() {
     for name in ["escaping", "escaping_lf", "empty_list", "unknown"] {
         assert_identical(&format!("oracle/{name}.xml"));
     }
+}
+
+/// Observed: the charts, the shape, the guide, the group, and a file holding every
+/// type of the program with nested groups.
+#[test]
+fn chart_shape_guide_and_group_files_are_kept_byte_for_byte() {
+    for kind in ["graph", "bar", "donut", "shape", "guide", "group"] {
+        assert_identical(&format!("oracle/{kind}_default.xml"));
+        assert_identical(&format!("oracle/{kind}_custom.xml"));
+    }
+    assert_identical("oracle/every_type.xml");
+}
+
+/// The items and, after each group, what it holds.
+fn all<'a>(items: &'a [DisplayItem], found: &mut Vec<&'a DisplayItem>) {
+    for item in items {
+        found.push(item);
+        if let DisplayItem::Group(group) = item {
+            all(&group.items, found);
+        }
+    }
+}
+
+/// Observed: no type of the program is left opaque, and normalizing what the program
+/// saved changes nothing.
+#[test]
+fn no_type_of_the_program_stays_opaque() {
+    let mut list = load("oracle/every_type.xml");
+    let mut found = Vec::new();
+    all(&list.items, &mut found);
+    let types: HashSet<_> = found.iter().map(|item| discriminant(*item)).collect();
+    assert_eq!(types.len(), 15);
+    assert!(!found.iter().any(|i| matches!(i, DisplayItem::Opaque(_))));
+    list.normalize();
+    let written = write_display_items(&list);
+    assert_eq!(written, data("oracle/every_type.xml"));
 }
 
 /// Observed: what `XmlWriter` does to newlines and special characters.

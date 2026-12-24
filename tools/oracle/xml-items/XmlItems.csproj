@@ -25,6 +25,11 @@
     <Compile Include="../../../InfoPanel/Models/SensorImageDisplayItem.cs" Link="Models/SensorImageDisplayItem.cs" />
     <Compile Include="../../../InfoPanel/Models/HttpImageDisplayItem.cs" Link="Models/HttpImageDisplayItem.cs" />
     <Compile Include="../../../InfoPanel/Models/GaugeDisplayItem.cs" Link="Models/GaugeDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/ChartDisplayItem.cs" Link="Models/ChartDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/ShapeDisplayItem.cs" Link="Models/ShapeDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/GroupDisplayItem.cs" Link="Models/GroupDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/GuideDisplayItem.cs" Link="Models/GuideDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Drawing/GradientType.cs" Link="Drawing/GradientType.cs" />
     <Compile Include="../../../InfoPanel/Models/ISensorItem.cs" Link="Models/ISensorItem.cs" />
     <Compile Include="../../../InfoPanel/Models/SensorReading.cs" Link="Models/SensorReading.cs" />
     <Compile Include="../../../InfoPanel/Enums/SensorType.cs" Link="Enums/SensorType.cs" />

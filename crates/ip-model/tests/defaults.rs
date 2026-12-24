@@ -3,8 +3,9 @@ mod common;
 
 use common::{arial, forget, load, saved, text_of};
 use ip_model::{
-    CalendarItem, ClockItem, DisplayItem, GaugeItem, HttpImageItem, ImageItem, SensorImageItem,
-    SensorItem, TableSensorItem, TextItem,
+    BarItem, CalendarItem, ClockItem, DisplayItem, DonutItem, GaugeItem, GraphItem, GroupItem,
+    GuideItem, HttpImageItem, ImageItem, SensorImageItem, SensorItem, ShapeItem, TableSensorItem,
+    TextItem,
 };
 
 /// Observed: names, order and default of every property, against the oracle.
@@ -83,4 +84,25 @@ fn sensor_image() {
 fn gauge() {
     let item = DisplayItem::Gauge(GaugeItem::default());
     check("oracle/gauge_default.xml", item);
+}
+
+/// Observed: the three charts, with both thresholds empty. A new donut is not square.
+#[test]
+fn charts() {
+    let graph = DisplayItem::Graph(GraphItem::default());
+    check("oracle/graph_default.xml", graph);
+    let bar = DisplayItem::Bar(BarItem::default());
+    check("oracle/bar_default.xml", bar);
+    let donut = DisplayItem::Donut(DonutItem::default());
+    check("oracle/donut_default.xml", donut);
+}
+
+#[test]
+fn shape_guide_and_group() {
+    let shape = DisplayItem::Shape(ShapeItem::default());
+    check("oracle/shape_default.xml", shape);
+    let guide = DisplayItem::Guide(GuideItem::default());
+    check("oracle/guide_default.xml", guide);
+    let group = DisplayItem::Group(GroupItem::default());
+    check("oracle/group_default.xml", group);
 }

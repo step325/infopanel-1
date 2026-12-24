@@ -1,8 +1,8 @@
 //! What the model does not know is kept, also after the items change.
 mod common;
 
-use common::{load, saved_as, text_of};
-use ip_model::{DisplayItem, FileFormat, SensorType, SensorValueType};
+use common::{assert_kept, case_items, load, saved_as, text_of};
+use ip_model::{DisplayItem, FileFormat, SensorType, SensorValueType, ShapeType};
 
 fn lines_of(items: Vec<DisplayItem>) -> Vec<String> {
     let text = saved_as(items, FileFormat::unix());
@@ -110,4 +110,29 @@ fn forbidden_characters_are_not_written() {
     };
     text.base.name = "a\u{0}b\u{1}c\u{b}d\u{ffff}e".into();
     assert!(lines_of(list.items).contains(&"<Name>abcde</Name>".to_owned()));
+}
+
+/// Observed input: .NET refuses the file for a shape it does not know; this port keeps
+/// the name.
+#[test]
+fn an_unknown_shape_is_kept() {
+    let items = case_items("unknown_shape");
+    let Some(DisplayItem::Shape(shape)) = items.first() else {
+        panic!("{items:?}");
+    };
+    assert_eq!(shape.shape_type, ShapeType::Unknown("Blob".into()));
+    assert!(lines_of(items).contains(&"<Type>Blob</Type>".to_owned()));
+}
+
+/// Deduced from the Linux sources: its charts have no thresholds, no remote index and
+/// none of them is added.
+#[test]
+fn a_chart_without_the_windows_only_elements_is_kept() {
+    let source = text_of("oracle/bar_default.xml");
+    let linux: String = source
+        .split_inclusive('\n')
+        .filter(|line| !line.contains("<Threshold") && !line.contains("<HwInfoRemoteIndex"))
+        .collect();
+    assert_ne!(linux, source);
+    assert_kept(&linux);
 }
