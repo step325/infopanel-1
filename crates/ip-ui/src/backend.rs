@@ -91,6 +91,13 @@ pub trait Backend {
     /// `VK_LWIN` and `VK_RWIN`); asked while a hotkey is being captured.
     fn windows_key_down(&mut self) -> bool;
 
+    /// The virtual-key code (`wParam` of `WM_KEYDOWN` and `WM_SYSKEYDOWN`) of the last
+    /// press, the modifiers excluded, since the previous call, then forgotten; asked
+    /// once per round while a hotkey is being captured. `egui` does not tell the keypad
+    /// from the main keyboard, the signs of the layout or Ctrl+Insert from Ctrl+C: where
+    /// this answers `None`, the name is guessed from what `egui` says.
+    fn take_pressed_key(&mut self) -> Option<u8>;
+
     /// The PawnIO driver of this computer.
     fn pawnio_status(&mut self) -> pawnio::Status;
 

@@ -73,6 +73,11 @@ impl<K: Clone + Eq + Hash + Debug> Pictures<K> {
         }
         self.0.get(of).map(|(_, texture)| texture)
     }
+
+    /// Frees the textures of the pictures the program no longer holds.
+    pub(crate) fn keep<V>(&mut self, held: &HashMap<K, V>) {
+        self.0.retain(|of, _| held.contains_key(of));
+    }
 }
 
 #[cfg(test)]

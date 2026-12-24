@@ -4,11 +4,11 @@ use eframe::egui::Ui;
 use ip_model::{Guid, HotkeyBinding, Listed, Shortcut};
 
 use super::targets::Target;
-use crate::Notice;
 use crate::hotkeys::{capture_box, display, meaning};
 use crate::pages::Screen;
 use crate::text::hotkeys as text;
 use crate::widgets::choice;
+use crate::{Change, Notice};
 
 /// What the form holds until it is added or given up.
 #[derive(Debug, Default)]
@@ -77,6 +77,9 @@ fn save(screen: &mut Screen<'_>) {
         }
         _ => bindings.push(Listed::Known(binding)),
     }
+    // Also a binding saved as it was: the original replaces the element and registers
+    // everything again, so one refused before is tried once more.
+    screen.state.record(Change::Settings);
     screen.view.hotkey = HotkeyForm::default();
 }
 
@@ -100,8 +103,7 @@ fn selectors(ui: &mut Ui, screen: &mut Screen<'_>, targets: Vec<Target>) {
 fn capture(ui: &mut Ui, screen: &mut Screen<'_>) {
     let chord = screen.view.hotkey.chord.as_ref();
     let shown = chord.map_or_else(|| text::EMPTY.to_owned(), display);
-    let backend = &mut *screen.backend;
-    let capture = capture_box(ui, text::HOTKEY, &shown, || backend.windows_key_down());
+    let capture = capture_box(ui, text::HOTKEY, &shown, screen.backend);
     // `GotFocus` of the original forgets the combination.
     if capture.entered {
         screen.view.hotkey.chord = None;

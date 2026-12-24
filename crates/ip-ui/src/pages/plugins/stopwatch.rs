@@ -31,8 +31,7 @@ fn set(screen: &mut Screen<'_>, slot: Slot, value: Shortcut) {
 fn row(ui: &mut Ui, screen: &mut Screen<'_>, label: &str, slot: Slot) {
     let saved = chord_text(slot(&mut screen.state.settings.stopwatch));
     let shown = saved.unwrap_or_else(|| text::STOPWATCH_EMPTY.to_owned());
-    let backend = &mut *screen.backend;
-    let capture = capture_box(ui, label, &shown, || backend.windows_key_down());
+    let capture = capture_box(ui, label, &shown, screen.backend);
     match capture.pressed {
         Some(pressed) if meaning(&pressed).0 == Default::default() => {
             let notice = Notice::error(text::ERROR, text::NEEDS_MODIFIER);

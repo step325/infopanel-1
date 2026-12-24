@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for crates/ip-ui (hotkeys): runs the real KeyInterop.KeyFromVirtualKey of
+       WindowsBase.dll and prints the name of System.Windows.Input.Key for each of the 256
+       virtual-key codes. That library is compiled for Windows only, so the program is
+       published for win-x64 and, on Linux, run under Wine:
+         dotnet publish -c Release -o <out> && wine <out>/VirtualCodes.exe -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <WpfRuntimeVersion>8.0.34</WpfRuntimeVersion>
+    <WpfPack>$(NuGetPackageRoot)microsoft.windowsdesktop.app.runtime.win-x64/$(WpfRuntimeVersion)</WpfPack>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Not referenced: only its WindowsBase.dll is loaded, from a folder of its own, next
+         to the one of the same name of the base runtime. -->
+    <PackageDownload Include="Microsoft.WindowsDesktop.App.Runtime.win-x64" Version="[$(WpfRuntimeVersion)]" />
+    <None Include="$(WpfPack)/runtimes/win-x64/lib/net8.0/WindowsBase.dll" Link="wpf/WindowsBase.dll"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

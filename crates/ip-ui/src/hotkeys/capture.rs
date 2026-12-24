@@ -7,8 +7,11 @@ use eframe::egui::{
 };
 use ip_model::Shortcut;
 
-use super::names::name_of;
+use super::events::chord;
+use super::virtual_codes::name_of_code;
+use crate::Backend;
 use crate::text::hotkeys as text;
+use crate::widgets::help;
 
 /// What happened to the box in this frame.
 pub(crate) struct Capture {
@@ -16,6 +19,12 @@ pub(crate) struct Capture {
     pub entered: bool,
     /// The combination pressed, modifiers or not.
     pub pressed: Option<Shortcut>,
+}
+
+/// What the box took, and whether its name may be that of another one.
+struct Taken {
+    shortcut: Shortcut,
+    guessed: bool,
 }
 
 fn shortcut(held: Modifiers, windows: bool, name: &str) -> Shortcut {
@@ -31,37 +40,13 @@ fn shortcut(held: Modifiers, windows: bool, name: &str) -> Shortcut {
     }
 }
 
-/// `egui` turns Ctrl+C, X and V, and on Windows Shift+Insert and Shift+Delete, into
-/// events of the clipboard: what was pressed is told back from them.
-fn of_clipboard(event: &Event, held: Modifiers, windows: bool) -> Option<Shortcut> {
-    let (shifted, plain) = match event {
-        Event::Copy => ("Insert", "C"),
-        Event::Cut => ("Delete", "X"),
-        Event::Paste(_) => ("Insert", "V"),
-        _ => return None,
-    };
-    let mut held = held;
-    held.ctrl |= !held.shift;
-    let name = if held.shift && !held.ctrl {
-        shifted
-    } else {
-        plain
-    };
-    Some(shortcut(held, windows, name))
-}
-
-fn chord(event: &Event, held: Modifiers, windows: bool) -> Option<Shortcut> {
-    if let Event::Key {
-        key,
-        physical_key,
-        pressed: true,
-        modifiers,
-        ..
-    } = event
-    {
-        return name_of(*key, *physical_key).map(|name| shortcut(*modifiers, windows, name));
-    }
-    of_clipboard(event, held, windows)
+/// Whether `egui-winit` gives this name both on the keypad and on the main keyboard.
+fn on_the_keypad_too(name: &str) -> bool {
+    let digit = name
+        .strip_prefix('D')
+        .is_some_and(|d| d.parse::<u8>().is_ok());
+    let signs = ["OemPlus", "OemMinus", "OemPeriod", "OemComma", "Oem2"];
+    digit || signs.contains(&name)
 }
 
 /// Tab and Escape alone leave the box.
@@ -75,7 +60,9 @@ fn leaves(events: &[Event]) -> bool {
     })
 }
 
-fn pressed(ui: &Ui, response: &Response, windows: impl FnOnce() -> bool) -> Option<Shortcut> {
+/// The combination of this round. `entered` drops the code of what was pressed before
+/// the box had the focus.
+fn taken(ui: &Ui, response: &Response, backend: &mut dyn Backend, entered: bool) -> Option<Taken> {
     let filter = EventFilter {
         tab: true,
         horizontal_arrows: true,
@@ -88,9 +75,15 @@ fn pressed(ui: &Ui, response: &Response, windows: impl FnOnce() -> bool) -> Opti
         response.surrender_focus();
         return None;
     }
-    let windows = windows();
-    let mut chords = events.iter().filter_map(|e| chord(e, held, windows));
-    chords.next_back()
+    let code = backend.take_pressed_key().filter(|_| !entered);
+    let told = code.and_then(name_of_code);
+    let seen = events.iter().filter_map(|e| chord(e, held)).next_back();
+    let held = seen.map_or(held, |(modifiers, _)| modifiers);
+    let name = told.or(seen.map(|(_, name)| name))?;
+    Some(Taken {
+        shortcut: shortcut(held, backend.windows_key_down(), name),
+        guessed: told.is_none() && on_the_keypad_too(name),
+    })
 }
 
 fn paint(ui: &Ui, response: &Response, shown: &str) {
@@ -108,12 +101,12 @@ fn paint(ui: &Ui, response: &Response, shown: &str) {
 }
 
 /// A labelled box that shows `shown`, and while it waits for a combination says so.
-/// `windows` tells whether a Windows key is held, which `egui` never says.
+/// `backend` tells what `egui` does not: the virtual-key code and the Windows key.
 pub(crate) fn capture_box(
     ui: &mut Ui,
     label: &str,
     shown: &str,
-    windows: impl FnOnce() -> bool,
+    backend: &mut dyn Backend,
 ) -> Capture {
     ui.horizontal(|ui| {
         let name: Id = ui.label(label).id;
@@ -127,16 +120,20 @@ pub(crate) fn capture_box(
         }
         let entered = response.gained_focus();
         let waiting_id = response.id.with("waiting");
-        let mut waiting = entered || ui.data(|data| data.get_temp(waiting_id).unwrap_or(false));
-        let pressed = response
-            .has_focus()
-            .then(|| pressed(ui, &response, windows))
+        let guessed_id = response.id.with("guessed");
+        let kept = |id| ui.data(|data| data.get_temp(id).unwrap_or(false));
+        let mut waiting = entered || kept(waiting_id);
+        let mut guessed = !entered && kept(guessed_id);
+        let has_focus = response.has_focus();
+        let taken = has_focus
+            .then(|| taken(ui, &response, backend, entered))
             .flatten();
-        if pressed.is_some() {
-            waiting = false;
+        if let Some(taken) = &taken {
+            (waiting, guessed) = (false, taken.guessed);
             ui.ctx().request_repaint();
         }
         ui.data_mut(|data| data.insert_temp(waiting_id, waiting));
+        ui.data_mut(|data| data.insert_temp(guessed_id, guessed));
         let shown = if waiting && response.has_focus() {
             text::WAITING
         } else {
@@ -144,7 +141,12 @@ pub(crate) fn capture_box(
         };
         paint(ui, &response, shown);
         response.widget_info(|| WidgetInfo::text_edit(ui.is_enabled(), shown, shown, ""));
+        let focused = response.has_focus();
         let _ = response.labelled_by(name);
+        if guessed && focused {
+            help(ui, text::KEYPAD_GUESSED);
+        }
+        let pressed = taken.map(|taken| taken.shortcut);
         Capture { entered, pressed }
     })
     .inner

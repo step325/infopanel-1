@@ -2,7 +2,9 @@
 //! `UsbPanelsPage.xaml.cs:295-322`).
 
 mod capture;
+mod events;
 mod names;
+mod virtual_codes;
 
 use ip_model::{Key, Modifiers, Shortcut};
 

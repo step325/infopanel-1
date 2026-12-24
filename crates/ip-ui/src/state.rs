@@ -72,7 +72,8 @@ pub struct AppState {
     /// filled by the program.
     pub canvas: HashMap<Guid, Frame>,
     /// The pictures of the property panels, filled by the program for
-    /// [`AppState::wanted_thumbnails`].
+    /// [`AppState::wanted_thumbnails`]. The program also removes what is no longer
+    /// wanted: the interface frees the texture of a picture once it is gone from here.
     pub thumbnails: HashMap<Thumbnail, Frame>,
     /// What the sensor sources publish, for the trees of the Design page.
     pub sensors: Sensors,

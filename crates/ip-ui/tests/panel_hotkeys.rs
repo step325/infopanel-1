@@ -74,6 +74,11 @@ fn a_hotkey_is_edited_in_its_place_and_removed() {
     assert_eq!(captured(&ui, "Hotkey"), "Ctrl+Alt+F1");
     click(&mut ui, "Cancel");
     assert_eq!(captured(&ui, "Hotkey"), EMPTY);
+    // Saving it as it is asks for a registration again (`bindings[index] = binding`).
+    edit_first(&mut ui);
+    let before = told(&ui).len();
+    click(&mut ui, "Save");
+    assert_eq!(told(&ui)[before..], [Change::Settings]);
     edit_first(&mut ui);
     // Its own combination is not a duplicate; the rest of the form is as saved.
     pick_in_form(&mut ui, "Profile", "Two");

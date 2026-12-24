@@ -94,3 +94,23 @@ fn a_gauge_shows_each_image_and_runs_through_them() {
         assert!(shown.contains(&source), "{name}");
     }
 }
+
+fn textures(ui: &Ui) -> usize {
+    ui.ctx.tex_manager().read().num_allocated()
+}
+
+/// A picture whose address changes, as the cover of a track, must not stay on the card.
+#[test]
+fn the_texture_of_a_picture_the_program_drops_is_freed() {
+    let dir = TempDir::new();
+    let mut ui = opened(&dir, DisplayItem::Image(image_item("a.png")));
+    let before = textures(&ui);
+    let frame = Frame::black(20, 11, PixelFormat::Rgba8888).unwrap();
+    let state = ui.state_mut().state_mut();
+    state.thumbnails.insert(asset("a.png", [200, 110]), frame);
+    ui.run();
+    assert_eq!(textures(&ui), before + 1);
+    ui.state_mut().state_mut().thumbnails.clear();
+    ui.run();
+    assert_eq!(textures(&ui), before);
+}

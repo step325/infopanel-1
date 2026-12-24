@@ -1,6 +1,6 @@
 //! The global hotkeys section of the USB panels page.
 
-use eframe::egui::{Key, Modifiers, accesskit::Role};
+use eframe::egui::{Event, Key, Modifiers, accesskit::Role};
 use egui_kittest::kittest::{NodeT, Queryable};
 use ip_model::{Listed, ThermalrightPanelModel, TuringPanelModel};
 
@@ -27,6 +27,33 @@ pub fn capture(ui: &mut Ui, label: &str, modifiers: Modifiers, key: Key) {
     ui.get_by_role_and_label(Role::TextInput, label).click();
     ui.run();
     ui.key_press_modifiers(modifiers, key);
+    ui.run();
+}
+
+/// A frame with the modifiers held and these events, then their release.
+pub fn strike(ui: &mut Ui, held: Modifiers, events: Vec<Event>) {
+    let held_too = std::iter::once(Event::ModifiersChanged(held));
+    ui.input_mut().events = held_too.chain(events).collect();
+    ui.step();
+    ui.input_mut().events = vec![Event::ModifiersChanged(Modifiers::NONE)];
+    ui.step();
+    ui.run();
+}
+
+/// A key event whose position may differ from what the layout writes on it.
+pub fn key_event(modifiers: Modifiers, key: Key, physical: Key) -> Event {
+    Event::Key {
+        key,
+        physical_key: Some(physical),
+        pressed: true,
+        repeat: false,
+        modifiers,
+    }
+}
+
+/// Clicks a capture box.
+pub fn focus(ui: &mut Ui, label: &str) {
+    ui.get_by_role_and_label(Role::TextInput, label).click();
     ui.run();
 }
 

@@ -35,6 +35,8 @@ pub struct Fake {
     pub addresses: Vec<Ipv4Addr>,
     pub pawnio: pawnio::Status,
     pub windows_down: bool,
+    /// What the next `take_pressed_key` answers.
+    pub pressed: Option<u8>,
     pub file: Option<PathBuf>,
     pub files: Vec<PathBuf>,
     pub folder: Option<PathBuf>,
@@ -59,6 +61,7 @@ impl Default for Fake {
             addresses: Vec::new(),
             pawnio: pawnio::Status::NotInstalled,
             windows_down: false,
+            pressed: None,
             file: None,
             files: Vec::new(),
             folder: None,
@@ -108,6 +111,10 @@ impl Backend for Fake {
 
     fn listen_addresses(&mut self) -> Vec<Ipv4Addr> {
         self.addresses.clone()
+    }
+
+    fn take_pressed_key(&mut self) -> Option<u8> {
+        self.pressed.take()
     }
 
     fn pawnio_status(&mut self) -> pawnio::Status {

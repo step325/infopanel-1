@@ -109,8 +109,12 @@ impl<B: Backend> UiApp<B> {
     /// hidden.
     pub fn logic(&mut self, ctx: &Context) {
         if self.context.replace(ctx.clone()).is_none() {
-            // The scale is the one of the settings, not of Ctrl +.
-            ctx.options_mut(|options| options.zoom_with_keyboard = false);
+            ctx.options_mut(|options| {
+                // The scale is the one of the settings, not of Ctrl +.
+                options.zoom_with_keyboard = false;
+                // Ctrl+Q of `egui` would close from any page, a capture box included.
+                options.quit_shortcuts.clear();
+            });
             self.backend.started(Waker(ctx.clone()));
         }
         self.backend.poll(&mut self.state);
@@ -151,6 +155,7 @@ impl<B: Backend> UiApp<B> {
         dialog::show(ui.ctx(), &mut screen);
         let fresh = std::mem::take(&mut screen.state.notices);
         screen.view.toasts.show(ui.ctx(), fresh);
+        screen.view.thumbnails.keep(&screen.state.thumbnails);
         number::after_drawing(&ctx, &mut self.state);
         self.drawn = (self.state.page(), self.state.selected());
         // A change made while drawing shows from the next frame.

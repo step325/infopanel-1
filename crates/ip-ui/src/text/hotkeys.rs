@@ -15,6 +15,7 @@ pub(crate) const EDIT: &str = "Edit Hotkey";
 pub(crate) const REMOVE: &str = "Remove Hotkey";
 pub(crate) const EMPTY: &str = "Click and press a key combo";
 pub(crate) const WAITING: &str = "Press a key combo...";
+pub(crate) const KEYPAD_GUESSED: &str = "The numeric keypad is taken as the main keyboard.";
 pub(crate) const NOT_SET: &str = "(not set)";
 pub(crate) const NOT_REGISTERED: &str = "(not registered)";
 pub(crate) const ERROR: &str = "Error";
