@@ -9,6 +9,7 @@ screen=$root/Utils/ScreenHelper.cs
 names=$root/Utils/DisplayNameHelper.cs
 window=$root/Views/DisplayWindow.xaml.cs
 picker=$root/ViewModels/ProfilesViewModel.cs
+page=$root/Views/Pages/ProfilesPage.xaml.cs
 
 # A member: from the line holding its signature to the brace closing it.
 member() {
@@ -40,7 +41,12 @@ between() {
   member "$screen" "public class MonitorInfo"
   member "$picker" "public class DisplayOption" |
     sed 's/System\.IO\.Path\.DirectorySeparatorChar/'"'\\\\\\\\'"'/'
+  echo "public class Picker { public List<DisplayOption> Displays = new();"
+  member "$picker" "public DisplayOption? FindDisplayFor("
+  echo "}"
   echo "public static partial class Copied {"
+  echo "public static void Pick(Profile profile, DisplayOption option) {"
+  between "$page" "var current = profile.TargetWindow;" "private void ButtonResetPosition_Click"
   member "$screen" "private static double DistanceSquared("
   member "$screen" "public static Point GetWindowRelativePosition("
   echo "public static MonitorInfo? GetWindowScreen(SKPoint windowPos, List<MonitorInfo> monitors) {"

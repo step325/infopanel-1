@@ -21,9 +21,11 @@ mod startup;
 pub use displays::monitors;
 pub use error::PlatformError;
 pub use folders::AppFolders;
-pub use instance::{Claim, Instance, claim, instance_name};
+pub use instance::{ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, instance_name};
 pub use monitor::{Monitor, Rect};
 pub use names::{apply_friendly_names, from_wide, picker_order};
-pub use placement::{Placement, assign, choose, monitor_at, place, primary, remember};
+pub use placement::{
+    Placement, assign, choose, current_entry, monitor_at, pick, place, primary, remember,
+};
 pub use privilege::is_elevated;
 pub use startup::prepare_process;

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Oracle for crates/ip-platform: the choice of the monitor of a profile, the monitor
-       under a window, the label of the display picker and the map of friendly names, cut
+       under a window, the label of the display picker and the map of friendly names, the entry of the
+       picker for a profile and what choosing one writes, cut
        out of the original by extract.sh.
        Run from the workspace root:
        dotnet run -c Release (with this project) crates/ip-platform/tests/data/monitors.tsv -->

@@ -33,6 +33,7 @@ namespace InfoPanel.Oracle
                 new[] { "LG ULTRAGEAR", "" }),
             ("three", new[] { Screen(2, 0, 0, 1920, 1080, true), Screen(10, 1920, -200, 1920, 1080),
                 Screen(1, -801, 300, 801, 481) }, new[] { "DELL U2415", "Beada", "" }),
+            ("mirrored", new[] { Screen(1, 0, 0, 1920, 1080), Screen(2, 0, 0, 1920, 1080, true) }, new[] { "", "" }),
             ("none", Array.Empty<MonitorInfo>(), Array.Empty<string>()),
         };
 
@@ -62,6 +63,7 @@ namespace InfoPanel.Oracle
                 Choices(rows, layout, monitors.ToList());
                 Under(rows, layout, monitors.ToList());
                 Labels(rows, layout, monitors, friendly);
+                Current(rows, layout, monitors);
             }
             Friendly(rows);
             File.WriteAllText(args[0], string.Join('\n', rows) + "\n");
@@ -119,6 +121,49 @@ namespace InfoPanel.Oracle
                 rows.Add(string.Join('\t', "label", layout, Array.IndexOf(monitors, m), option.Label));
             }
         }
+
+        // The entry of the picker for a saved monitor, and what choosing an entry writes.
+        private static void Current(List<string> rows, string layout, MonitorInfo[] monitors)
+        {
+            var listed = Copied.Ordered(monitors).Select(Option).ToList();
+            var picker = new Picker { Displays = listed };
+            // The places a profile can have saved: each monitor, the first one moved, none.
+            var places = monitors.Select(m => Option(m).ToTargetWindow())
+                .Select(t => (t.X, t.Y, t.Width, t.Height))
+                .Concat(monitors.Take(1).Select(m => ((int)m.Bounds.Left + 1, (int)m.Bounds.Top,
+                    (int)m.Bounds.Width, (int)m.Bounds.Height)))
+                .Append((0, 0, 1024, 600))
+                .ToList();
+            foreach (var name in Names.Append(""))
+                foreach (var (x, y, w, h) in places)
+                {
+                    var target = name == "none" ? null : new TargetWindow(x, y, w, h, name);
+                    var found = picker.FindDisplayFor(target);
+                    rows.Add(string.Join('\t', "current", layout, name ?? "null", x, y, w, h, Index(monitors, found)));
+                    foreach (var option in listed)
+                    {
+                        var before = name == "none" ? null : new TargetWindow(x, y, w, h, name);
+                        var profile = new Profile { TargetWindow = before, WindowX = 30, WindowY = -7 };
+                        Copied.Pick(profile, option);
+                        var changed = !ReferenceEquals(before, profile.TargetWindow);
+                        rows.Add(string.Join('\t', "pick", layout, name ?? "null", x, y, w, h,
+                            Index(monitors, option), changed ? 1 : 0, profile.WindowX, profile.WindowY));
+                    }
+                }
+        }
+
+        private static DisplayOption Option(MonitorInfo m) => new()
+        {
+            DeviceName = m.DeviceName ?? "",
+            X = (int)m.Bounds.Left,
+            Y = (int)m.Bounds.Top,
+            Width = (int)m.Bounds.Width,
+            Height = (int)m.Bounds.Height,
+            IsPrimary = m.IsPrimary,
+        };
+
+        private static int Index(MonitorInfo[] monitors, DisplayOption? option) =>
+            option == null ? -1 : Array.FindIndex(monitors, m => m.DeviceName == option.DeviceName);
 
         private static void Friendly(List<string> rows)
         {

@@ -7,7 +7,7 @@ mod common;
 
 use common::{layout, monitor, number, rows};
 use ip_model::{Profile, TargetWindow};
-use ip_platform::{Placement, choose, monitor_at, place, primary, remember};
+use ip_platform::{Placement, choose, current_entry, monitor_at, pick, place, primary, remember};
 
 fn index(monitors: &[ip_platform::Monitor], found: Option<&ip_platform::Monitor>) -> i32 {
     found.map_or(-1, |found| {
@@ -119,4 +119,53 @@ fn the_primary_monitor_is_the_one_marked_so() {
     let monitors = layout("primary-second");
     assert_eq!(primary(&monitors), Some(&monitors[1]));
     assert_eq!(primary(&[]), None);
+}
+
+/// The saved monitor of a row of the picker tables: name, x, y, width, height.
+fn saved(cells: &[&str]) -> Option<TargetWindow> {
+    let name = match cells[0] {
+        "none" => return None,
+        "null" => None,
+        name => Some(name),
+    };
+    let [x, y, width, height] = [1, 2, 3, 4].map(|at| number(cells[at]));
+    Some(TargetWindow {
+        x,
+        y,
+        ..target(name, width, height)
+    })
+}
+
+#[test]
+fn the_entry_of_the_picker_for_a_profile_is_that_of_the_original() {
+    for row in rows("current") {
+        let monitors = layout(row[0]);
+        let found = current_entry(&monitors, saved(&row[1..6]).as_ref());
+        assert_eq!(index(&monitors, found), number(row[6]), "{row:?}");
+    }
+}
+
+#[test]
+fn choosing_an_entry_of_the_picker_writes_what_the_original_writes() {
+    for row in rows("pick") {
+        let monitors = layout(row[0]);
+        let chosen = &monitors[number(row[6]) as usize];
+        let before = saved(&row[1..6]);
+        let mut profile = Profile {
+            target_window: before.clone(),
+            window_x: 30,
+            window_y: -7,
+            ..Profile::default()
+        };
+        let changed = number(row[7]) == 1;
+        assert_eq!(pick(&mut profile, chosen), changed, "{row:?}");
+        assert_eq!(profile.window_x, number(row[8]), "{row:?}");
+        assert_eq!(profile.window_y, number(row[9]), "{row:?}");
+        let expected = if changed {
+            Some(chosen.target_window())
+        } else {
+            before
+        };
+        assert_eq!(profile.target_window, expected, "{row:?}");
+    }
 }

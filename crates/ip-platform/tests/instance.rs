@@ -3,70 +3,27 @@
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
+mod claim;
+
 use std::path::PathBuf;
-use std::sync::mpsc::{Receiver, channel};
-use std::time::Duration;
 
-use ip_platform::{Claim, Instance, claim, instance_name};
-
-/// A data folder of its own that is never created, removed with what lies beside it.
-struct Data(PathBuf);
-
-impl Data {
-    fn new(test: &str) -> Self {
-        let name = format!("ip-platform-{}-{test}", std::process::id());
-        let root = std::env::temp_dir().join(name);
-        std::fs::create_dir_all(&root).unwrap();
-        Self(root)
-    }
-
-    fn folder(&self) -> PathBuf {
-        self.0.join("data")
-    }
-}
-
-impl Drop for Data {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-fn first(data: &Data) -> Instance {
-    match claim(&data.folder()).unwrap() {
-        Claim::First(instance) => instance,
-        Claim::Running { .. } => panic!("taken"),
-    }
-}
-
-fn second(data: &Data) -> bool {
-    match claim(&data.folder()).unwrap() {
-        Claim::First(_) => panic!("free"),
-        Claim::Running { asked } => asked,
-    }
-}
-
-fn listen(instance: &mut Instance) -> Receiver<()> {
-    let (sender, receiver) = channel();
-    instance
-        .on_show(move || {
-            let _ = sender.send(());
-        })
-        .unwrap();
-    receiver
-}
-
-const SOON: Duration = Duration::from_secs(10);
-const QUIET: Duration = Duration::from_millis(600);
+use claim::{Data, QUIET, SOON, first, listen, second};
+use ip_platform::{Answer, instance_name};
 
 #[test]
 fn a_second_start_asks_the_first_to_show_itself_and_every_time() {
     let data = Data::new("ask");
     let mut running = first(&data);
+    assert!(!running.listening());
     let shown = listen(&mut running);
+    assert!(running.listening());
     assert!(shown.recv_timeout(QUIET).is_err(), "nobody asked yet");
     for _ in 0..2 {
-        assert!(second(&data));
-        shown.recv_timeout(SOON).unwrap();
+        let answered = (Answer::Shown, Some(std::process::id()));
+        assert_eq!(second(&data, SOON), answered);
+        shown
+            .try_recv()
+            .expect("shown before the second is told so");
     }
     assert!(shown.recv_timeout(QUIET).is_err(), "one request, one call");
 }
@@ -75,7 +32,7 @@ fn a_second_start_asks_the_first_to_show_itself_and_every_time() {
 fn a_request_made_while_the_first_is_still_starting_is_not_lost() {
     let data = Data::new("early");
     let mut running = first(&data);
-    assert!(second(&data));
+    assert_eq!(second(&data, QUIET).0, Answer::Silent);
     listen(&mut running).recv_timeout(SOON).unwrap();
 }
 
@@ -86,10 +43,19 @@ fn the_first_to_come_after_the_program_ended_is_the_first_again() {
     let shown = listen(&mut running);
     drop(running);
     assert!(shown.recv_timeout(SOON).is_err(), "the listener is gone");
+    first(&data);
+}
+
+#[test]
+fn a_request_nobody_answered_is_not_left_for_the_next_run() {
+    let data = Data::new("stale");
+    let running = first(&data);
+    assert_eq!(second(&data, QUIET).0, Answer::Silent);
+    drop(running);
     let mut running = first(&data);
     assert!(
         listen(&mut running).recv_timeout(QUIET).is_err(),
-        "nothing left over"
+        "a request of the run before"
     );
 }
 
@@ -97,7 +63,7 @@ fn the_first_to_come_after_the_program_ended_is_the_first_again() {
 fn the_data_folder_is_not_touched_so_the_first_run_can_still_copy_into_it() {
     let data = Data::new("untouched");
     let _running = first(&data);
-    assert!(second(&data));
+    second(&data, QUIET);
     assert!(!data.folder().exists());
 }
 

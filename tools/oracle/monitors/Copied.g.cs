@@ -77,7 +77,37 @@ namespace InfoPanel.Oracle {
         public override string ToString() => Label;
     }
 
+public class Picker { public List<DisplayOption> Displays = new();
+        public DisplayOption? FindDisplayFor(TargetWindow? target)
+        {
+            if (target == null) return null;
+            if (!string.IsNullOrEmpty(target.DeviceName))
+            {
+                var byName = Displays.FirstOrDefault(d => string.Equals(d.DeviceName, target.DeviceName, StringComparison.OrdinalIgnoreCase));
+                if (byName != null) return byName;
+            }
+            return Displays.FirstOrDefault(d => d.X == target.X && d.Y == target.Y && d.Width == target.Width && d.Height == target.Height);
+        }
+
+}
 public static partial class Copied {
+public static void Pick(Profile profile, DisplayOption option) {
+            var current = profile.TargetWindow;
+            if (current != null
+                && string.Equals(current.DeviceName, option.DeviceName, StringComparison.OrdinalIgnoreCase)
+                && current.X == option.X && current.Y == option.Y
+                && current.Width == option.Width && current.Height == option.Height)
+            {
+                return; // no change
+            }
+
+            // Assign the display and park the window at its top-left. DisplayWindow listens for
+            // TargetWindow/WindowX/WindowY changes and repositions a running panel immediately.
+            profile.TargetWindow = option.ToTargetWindow();
+            profile.WindowX = 0;
+            profile.WindowY = 0;
+        }
+
         private static double DistanceSquared(SKPoint point, SKRect rect)
         {
             int centerX = (int)(rect.Left + rect.Width / 2);

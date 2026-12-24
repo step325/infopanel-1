@@ -230,6 +230,7 @@ Resta da fare: l'equivalente di `dismiss_damaged_list` per gli elementi di un pr
 Lacune emerse abbinando l'inventario al codice della fase 1 (24/12/2026). I crate dei dati le rendono possibili, ma finché `ip-app` non le chiama non hanno effetto:
 
 - **Profilo iniziale**: all'avvio va scelto il primo profilo attivo, o il primo dell'elenco (inventario 01-29, CFG-22).
+- **Secondo avvio** (`ip-platform::claim`): con `Answer::Shown` si esce; con `Silent` si avvisa l'utente e, come l'originale (`App.xaml.cs:270-306`), si propone di chiudere il processo indicato, dopo aver controllato che quel numero sia davvero di questo programma, poi si richiama `claim`; con `Unreachable` (l'altro gira con più diritti) si avvisa e si esce. `on_show` va chiamata il prima possibile (chi parte dopo aspetta 5 secondi). Nell'interfaccia il menu dei monitor usa `current_entry` e `pick`; `assign` resta per «ripristina posizione».
 - **Primo avvio senza dati da copiare**: `first_run` copia la cartella del programma C# se esiste, ma non crea il profilo iniziale «Profile 1» con le sue due scritte; va creato qui (01-33, CFG-25).
 - **Salvataggio alla chiusura** delle impostazioni (CFG-05) e **pulizia dei file orfani alla chiusura**, che in Rust non parte da sola dal salvataggio dei profili e sposta nel cestino (01-37, CFG-53).
 - **Riaggancio dei sensori HWiNFO** dopo un'importazione: `rebind_hwinfo` va chiamato quando arrivano le letture (01-40, CFG-50).

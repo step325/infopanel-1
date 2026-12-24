@@ -3,7 +3,7 @@
 
 use ip_model::{Profile, TargetWindow};
 
-use crate::{Monitor, Rect};
+use crate::{Monitor, Rect, picker_order};
 
 /// What to do with the window of a profile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,7 +95,52 @@ pub fn primary(monitors: &[Monitor]) -> Option<&Monitor> {
     monitors.iter().find(|found| found.primary)
 }
 
-/// Gives `profile` this monitor, with the window in its corner.
+/// The entry of the list of the user for the saved monitor: the one with the name, without
+/// regard to case, else the first listed at the saved position and size, else none
+/// (`ProfilesViewModel.cs:95-104`). Not [`choose`], which places the window and may fall
+/// back to a monitor the profile was never given.
+pub fn current_entry<'a>(
+    monitors: &'a [Monitor],
+    target: Option<&TargetWindow>,
+) -> Option<&'a Monitor> {
+    let target = target?;
+    let listed = picker_order(monitors);
+    let name = target
+        .device_name
+        .as_deref()
+        .filter(|name| !name.is_empty());
+    let named = name.and_then(|name| {
+        listed
+            .iter()
+            .find(|found| found.device_name.eq_ignore_ascii_case(name))
+    });
+    let at = (target.x, target.y, target.width, target.height);
+    named
+        .or_else(|| listed.iter().find(|found| place_of(found.bounds) == at))
+        .copied()
+}
+
+fn place_of(bounds: Rect) -> (i32, i32, i32, i32) {
+    (bounds.x, bounds.y, bounds.width, bounds.height)
+}
+
+/// What the choice of an entry of the list does (`ProfilesPage.xaml.cs:160-180`): as
+/// [`assign`], but false, and nothing changed, when the profile has that monitor already,
+/// with the same name, position and size. To be called when the user changes the entry.
+pub fn pick(profile: &mut Profile, monitor: &Monitor) -> bool {
+    let same = profile.target_window.as_ref().is_some_and(|saved| {
+        let name = saved.device_name.as_deref();
+        name.is_some_and(|name| name.eq_ignore_ascii_case(&monitor.device_name))
+            && (saved.x, saved.y, saved.width, saved.height) == place_of(monitor.bounds)
+    });
+    if !same {
+        assign(profile, monitor);
+    }
+    !same
+}
+
+/// Gives `profile` this monitor, with the window in its corner, also when it is the one it
+/// has: what "reset position" does. For the list of the user see [`pick`].
 pub fn assign(profile: &mut Profile, monitor: &Monitor) {
     profile.target_window = Some(monitor.target_window());
     profile.window_x = 0;
