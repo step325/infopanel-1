@@ -4,8 +4,8 @@ mod common;
 use common::{arial, forget, load, saved, text_of};
 use ip_model::{
     BarItem, CalendarItem, ClockItem, DisplayItem, DonutItem, GaugeItem, GraphItem, GroupItem,
-    GuideItem, HttpImageItem, ImageItem, SensorImageItem, SensorItem, ShapeItem, TableSensorItem,
-    TextItem,
+    GuideItem, HttpImageItem, ImageItem, ItemBase, SensorImageItem, SensorItem, ShapeItem,
+    TableSensorItem, TextItem,
 };
 
 /// Observed: names, order and default of every property, against the oracle.
@@ -105,4 +105,13 @@ fn shape_guide_and_group() {
     check("oracle/guide_default.xml", guide);
     let group = DisplayItem::Group(GroupItem::default());
     check("oracle/group_default.xml", group);
+}
+
+/// The `Guid` of `DisplayItem`, which `XmlIgnore` keeps out of the file.
+#[test]
+fn each_item_has_an_identity_which_a_copy_keeps_and_equality_ignores() {
+    let (first, second) = (ItemBase::default(), ItemBase::default());
+    assert_ne!(first.id, second.id);
+    assert_eq!(first, second);
+    assert_eq!(first.clone().id, first.id);
 }

@@ -62,3 +62,29 @@ fn a_bar_grows_from_zero_and_each_item_remembers_its_own_value() {
     let fresh = fresh.as_chunks::<4>().0.iter().filter(|p| p[2] > 127);
     assert_eq!(fresh.count(), first);
 }
+
+/// Filled pixels of the row `y` of a frame.
+fn filled_row(data: &[u8], y: usize) -> usize {
+    let row = data[y * 400..(y + 1) * 400].as_chunks::<4>().0;
+    row.iter().filter(|pixel| pixel[2] > 127).count()
+}
+
+/// `GraphDraw.cs` files the memory under the identifier of the item, not its place.
+#[test]
+fn a_chart_keeps_its_memory_when_the_list_changes_deduced() {
+    let mut scene = Scene::new(history(&[]), &[("full", 100.0), ("empty", 0.0)]);
+    let full = DisplayItem::Bar(bar("full"));
+    let mut lower = bar("empty");
+    lower.base.y = 20;
+    let empty = DisplayItem::Bar(lower);
+    scene.bytes(&[full.clone(), empty.clone()]);
+    scene.preview = false;
+    scene.now += Duration::from_millis(66);
+    let alone = scene.bytes(std::slice::from_ref(&empty));
+    assert_eq!(filled_row(&alone, 20), 0, "takes over its neighbour");
+    scene.now += Duration::from_millis(66);
+    scene.bytes(&[full.clone(), empty.clone()]);
+    scene.now += Duration::from_millis(66);
+    let pushed_down = [DisplayItem::Text(TextItem::default()), full];
+    assert_eq!(scene.filled(&pushed_down), 100, "starts again from zero");
+}

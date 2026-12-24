@@ -1,8 +1,13 @@
+use super::ItemId;
 use super::slot::Slot;
 
 /// What every display item has (`DisplayItem`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// Two are equal when their properties are, whatever their identities.
+#[derive(Debug, Clone)]
 pub struct ItemBase {
+    /// Which item this is, while the program runs.
+    pub id: ItemId,
     /// Label in the list, and the text of a text item.
     pub name: String,
     /// Not drawn.
@@ -17,9 +22,29 @@ pub struct ItemBase {
     pub rotation: i32,
 }
 
+impl PartialEq for ItemBase {
+    fn eq(&self, other: &Self) -> bool {
+        // Taken apart, so that a new property cannot be left out.
+        let Self {
+            id: _,
+            name,
+            hidden,
+            x,
+            y,
+            is_locked,
+            rotation,
+        } = other;
+        (&self.name, self.hidden, self.x, self.y) == (name, *hidden, *x, *y)
+            && (self.is_locked, self.rotation) == (*is_locked, *rotation)
+    }
+}
+
+impl Eq for ItemBase {}
+
 impl Default for ItemBase {
     fn default() -> Self {
         Self {
+            id: ItemId::default(),
             name: "DisplayItem".to_owned(),
             hidden: false,
             x: 100,

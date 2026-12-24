@@ -10,6 +10,7 @@ pub(crate) mod enums;
 mod gauge;
 mod group;
 mod guide;
+mod identity;
 mod image;
 mod image_items;
 mod layout;
@@ -37,6 +38,7 @@ pub use enums::{GradientType, GraphType, ImageType, SensorType, SensorValueType,
 pub use gauge::{GaugeImage, GaugeItem};
 pub use group::{GroupItem, ReadCount};
 pub use guide::GuideItem;
+pub use identity::ItemId;
 pub use image::ImageProperties;
 pub use image_items::{HttpImageItem, ImageItem, SensorImageItem};
 pub use opaque::OpaqueItem;

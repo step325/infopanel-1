@@ -49,6 +49,18 @@ fn a_bar_left_alone_starts_again_from_zero() {
     assert!(first < second, "{first} {second}");
     let late = bar_value(&item, &frame(&full, &history, 9, false), &mut motion).length;
     assert!((late - first).abs() < 1e-9, "{late} {first}");
+    // The entry of the C# caches is gone once nothing in it is alive.
+    let at = Duration::from_secs;
+    assert!(!motion.is_forgotten(at(13)));
+    assert!(motion.is_forgotten(at(14)));
+    let mut scaled = bar();
+    scaled.chart.auto_value = true;
+    let samples = History::new(Duration::ZERO);
+    samples.series(&ip_eval::sensor_id(&scaled.binding).unwrap());
+    samples.sample_if_due(at(1), &full);
+    bar_value(&scaled, &frame(&full, &samples, 14, false), &mut motion);
+    assert!(!motion.is_forgotten(at(43)), "the scale lasts 30 seconds");
+    assert!(motion.is_forgotten(at(44)));
 }
 
 #[test]

@@ -37,6 +37,12 @@ fn extremes(samples: &[f64]) -> Option<(f64, f64)> {
 }
 
 impl ChartMotion {
+    /// Nothing in it is still alive, as when both caches of the C# have dropped the
+    /// item: the caller may throw it away.
+    pub fn is_forgotten(&self, now: Duration) -> bool {
+        kept(self.range, now, RANGE_LIFE).is_none() && kept(self.shown, now, VALUE_LIFE).is_none()
+    }
+
     /// `ResolveAutoRange`: new extremes widen the scale at once, it narrows slowly.
     pub(crate) fn range(
         &mut self,

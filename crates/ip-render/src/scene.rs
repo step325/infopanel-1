@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use ip_eval::{TextContent, TextContext, text_content};
-use ip_model::{DisplayItem, Guid};
+use ip_model::DisplayItem;
 use ip_sensors::History;
 use skia_safe::Canvas;
 
@@ -54,9 +54,6 @@ pub(crate) struct Painter<'a, 'c> {
     pub(crate) context: &'a FrameContext<'c>,
     pub(crate) font_scale: f32,
     pub(crate) charts: &'a mut ChartMemory,
-    pub(crate) profile: Guid,
-    /// Where the item being drawn is: its index in the list, and in each group.
-    pub(crate) place: Vec<usize>,
     pub(crate) failures: Vec<ItemFailure>,
 }
 
@@ -64,18 +61,16 @@ impl Painter<'_, '_> {
     /// Draws the visible items in order. A failure leaves out its item only, and no
     /// item can leave the canvas turned or clipped for the next.
     pub(crate) fn items(&mut self, items: &[DisplayItem]) {
-        for (index, item) in items.iter().enumerate() {
+        for item in items {
             if item.base().is_some_and(|base| base.hidden) {
                 continue;
             }
             let saved = self.canvas.save();
-            self.place.push(index);
             if let Err(error) = self.item(item) {
                 let name = item.base().map(|base| base.name.clone());
                 let name = name.unwrap_or_default();
                 self.failures.push(ItemFailure { name, error });
             }
-            self.place.pop();
             self.canvas.restore_to_count(saved);
         }
     }

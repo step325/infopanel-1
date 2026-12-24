@@ -30,8 +30,8 @@ pub use ip_dotnet::xml::Guid;
 pub use item::{
     BarItem, CalendarItem, ChartProperties, ClockItem, DisplayItem, DonutItem, GaugeImage,
     GaugeItem, GradientType, GraphItem, GraphType, GroupItem, GuideItem, HttpImageItem, ImageItem,
-    ImageProperties, ImageType, ItemBase, Layout, OpaqueItem, ReadCount, ReadRadius, SensorBinding,
-    SensorImageItem, SensorItem, SensorType, SensorValueType, ShapeItem, ShapeType,
+    ImageProperties, ImageType, ItemBase, ItemId, Layout, OpaqueItem, ReadCount, ReadRadius,
+    SensorBinding, SensorImageItem, SensorItem, SensorType, SensorValueType, ShapeItem, ShapeType,
     TableSensorItem, TextItem, TextStyle,
 };
 pub use listed::Listed;

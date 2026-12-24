@@ -125,6 +125,7 @@ pub fn custom_base() -> ItemBase {
         y: i32::MAX,
         is_locked: true,
         rotation: 270,
+        ..ItemBase::default()
     }
 }
 

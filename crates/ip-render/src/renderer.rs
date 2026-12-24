@@ -62,11 +62,10 @@ impl Renderer {
             context,
             font_scale: profile.font_scale,
             charts: &mut self.charts,
-            profile: profile.guid,
-            place: Vec::new(),
             failures: Vec::new(),
         };
         painter.items(items);
+        painter.charts.forget(context.charts.now);
         let failures = painter.failures;
         let frame = surface.frame()?;
         self.surface = Some(surface);

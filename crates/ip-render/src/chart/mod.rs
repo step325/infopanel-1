@@ -84,7 +84,7 @@ impl<'c> Painter<'_, 'c> {
     /// A line graph or a histogram: nothing at all until there is a sample.
     pub(crate) fn graph(&mut self, item: &GraphItem) -> Result<(), RenderError> {
         let frame = self.chart_frame();
-        let motion = self.charts.motion(self.profile, &self.place);
+        let motion = self.charts.motion(item.base.id);
         let Some(values) = graph_values(item, &frame, motion) else {
             return Ok(());
         };
@@ -96,7 +96,7 @@ impl<'c> Painter<'_, 'c> {
     /// A bar, drawn also without a reading.
     pub(crate) fn bar(&mut self, item: &BarItem) -> Result<(), RenderError> {
         let frame = self.chart_frame();
-        let motion = self.charts.motion(self.profile, &self.place);
+        let motion = self.charts.motion(item.base.id);
         let value = bar_value(item, &frame, motion);
         self.bitmap(&item.base, &item.chart, |canvas| {
             bar::draw(canvas, item, value);
@@ -107,7 +107,7 @@ impl<'c> Painter<'_, 'c> {
     /// A donut: nothing at all until there is a sample.
     pub(crate) fn donut(&mut self, item: &DonutItem) -> Result<(), RenderError> {
         let frame = self.chart_frame();
-        let motion = self.charts.motion(self.profile, &self.place);
+        let motion = self.charts.motion(item.base.id);
         let Some(percentage) = donut_value(item, &frame, motion) else {
             return Ok(());
         };
