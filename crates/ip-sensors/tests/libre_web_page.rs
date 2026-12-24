@@ -108,6 +108,18 @@ fn the_releases_that_declare_no_version_are_read() {
     assert_eq!(readings(samples::ITALIAN).len(), IDS.len());
 }
 
+/// Observed: the tree of a program with every category of hardware switched off stops at
+/// the computer. It is connected, with nothing to show.
+#[test]
+fn a_computer_with_no_sensors_is_an_empty_list() {
+    for body in [samples::NO_SENSORS, samples::NO_SENSORS_096] {
+        let (catalog, readings) = WebPage::parse(body).unwrap().into_readings(1);
+
+        assert!(catalog.hardware.is_empty() && catalog.sensors.is_empty());
+        assert!(readings.is_empty());
+    }
+}
+
 #[test]
 fn the_hardware_keeps_its_type_and_its_owner() {
     let page = WebPage::parse(CURRENT).unwrap();

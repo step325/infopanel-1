@@ -33,6 +33,10 @@ fn expected() -> Vec<(String, String, String, f64)> {
         ("/gpu-nvidia/0/smalldata/1", "SmallData", "", 2048.5),
         ("/gpu-nvidia/0/smalldata/3", "SmallData", "", 0.5),
         ("/nvme/0/data/22", "Data", "GB", 20000.25),
+        // The space of a disk is in decimal gigabytes in that build: observed with its
+        // converter.
+        ("/nvme/0/data/31", "Data", "GB", 250.0),
+        ("/nvme/0/data/32", "Data", "GB", f64::from(1_000.204_9_f32)),
         (
             "/nic/%7B8A1F-guid%7D/data/2",
             "Data",
@@ -49,11 +53,42 @@ fn the_build_of_the_profiles_is_read_as_it_is() {
     assert_eq!(rows(COUNTERS), expected());
 }
 
+/// A later build rounds the bytes of a disk to a float before they can be turned back into
+/// gigabytes: the last bit of the result can differ.
+fn close(got: f64, expected: f64) -> bool {
+    (got - expected).abs() <= expected.abs() * f64::from(f32::EPSILON)
+}
+
+/// Value, minimum and maximum of a reading.
+fn numbers(reading: &ip_sensors::Reading) -> [f64; 3] {
+    match reading.value {
+        Value::Number(n) => [n.now, n.min, n.max],
+        ref other => panic!("not a number: {other:?}"),
+    }
+}
+
 /// Same names, identifiers, units and numbers, minimum and maximum included.
 #[test]
 fn a_later_build_that_counts_bytes_reads_like_the_build_of_the_profiles() {
-    assert_eq!(rows(COUNTERS_BYTES), expected());
-    assert_eq!(readings(COUNTERS_BYTES), readings(COUNTERS));
+    let (got, expected) = (rows(COUNTERS_BYTES), expected());
+    assert_eq!(got.len(), expected.len());
+    for (got, expected) in got.iter().zip(&expected) {
+        assert_eq!(
+            (&got.0, &got.1, &got.2),
+            (&expected.0, &expected.1, &expected.2)
+        );
+        assert!(close(got.3, expected.3), "{got:?} is not {expected:?}");
+    }
+
+    let pairs = readings(COUNTERS_BYTES).into_iter().zip(readings(COUNTERS));
+    for ((id, later), (same, profiles)) in pairs {
+        assert_eq!((&id, &later.name), (&same, &profiles.name));
+        let close = numbers(&later)
+            .into_iter()
+            .zip(numbers(&profiles))
+            .all(|(got, expected)| close(got, expected));
+        assert!(close, "{id}: {later:?} is not {profiles:?}");
+    }
 }
 
 /// The text shows the same unit in both builds: only the number tells them apart.

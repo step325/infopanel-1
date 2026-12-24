@@ -16,6 +16,8 @@ use crate::{Reading, SensorId};
 const VERSION_WIDTH: usize = 32;
 /// The releases that declare no version and have no raw values either.
 const UNDECLARED_OLD: &str = "0.9.4 or earlier";
+/// The icon of the node of the computer, the same in every release.
+const COMPUTER_ICON: &str = "images_icon/computer.png";
 
 /// What one `data.json` holds. The name of the computer is not part of it.
 #[derive(Debug, Default)]
@@ -37,6 +39,7 @@ impl WebPage {
         let mut root: Node =
             serde_json::from_str(body).map_err(|_| WebError::Format("it is not its JSON"))?;
         let version = root.version.take();
+        let computer = root.children.iter().any(|c| c.image == COMPUTER_ICON);
         let mut page = Self {
             version: version.map(|v| v.chars().take(VERSION_WIDTH).collect()),
             ..Self::default()
@@ -44,8 +47,9 @@ impl WebPage {
         for child in root.children {
             page.take(child, None)?;
         }
-        // Not every release declares a version: the sensors are what tells the tree.
-        if page.sensors.is_empty() {
+        // Not every release declares a version, and with every category of hardware switched
+        // off there are no sensors: the node of the computer or a sensor tells the tree.
+        if !computer && page.sensors.is_empty() {
             return Err(WebError::Format("there is no tree of sensors"));
         }
         if page.in_bytes {

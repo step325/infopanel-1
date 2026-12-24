@@ -1,4 +1,6 @@
 // A made up computer. Its name is a sentinel: the Rust side must never keep it.
+using BlackSharp.Core.Converters;
+using BlackSharp.Core.Converters.Enums;
 using LibreHardwareMonitor.Hardware;
 
 namespace LibreWebOracle;
@@ -28,7 +30,10 @@ internal static class Tree
     }
 
     // The memory, data and traffic counters, whose unit changed with 677a3a56: the same
-    // computer as the build of the profiles (GB and MB) or a later one (bytes) sees it.
+    // computer as the build of the profiles or a later one (bytes) sees it. The space of a
+    // disk comes from bytes through the converter of the library, as StorageDevice.cs of
+    // the two builds does. For every other sensor the factor between the two builds is
+    // written here, deduced from the diff of 677a3a56: 2^30 for GB, 2^20 for MB.
     public static Node Counters(UnitManager units)
     {
         var root = new Node("ORACLE-PC");
@@ -45,8 +50,16 @@ internal static class Tree
         Sensors(nic, units, SensorType.Data, giga, (2, "Data Uploaded", 0.00048828125f * giga));
         var disk = Hardware(root, HardwareType.Storage, "Demo SSD", "nvme", "0");
         Sensors(disk, units, SensorType.Data, giga, (22, "Data Written", 20000.25f * giga));
+        // Decimal gigabytes: the minimum and the maximum are 10^9 bytes away.
+        Sensors(disk, units, SensorType.Data, units.ByteData ? 1e9f : 1,
+            (31, "Free Space", Space(units, 250_000_000_000)),
+            (32, "Total Space", Space(units, 1_000_204_886_016)));
         return root;
     }
+
+    private static float Space(UnitManager units, ulong bytes) => units.ByteData
+        ? bytes
+        : (float)DataUnitConverter.ToGigaByte(bytes, DataUnit.Byte);
 
     private static HardwareNode Hardware(Node owner, HardwareType type, string name, params string[] id)
     {
@@ -62,8 +75,10 @@ internal static class Tree
     private static void Sensors(HardwareNode owner, UnitManager units, SensorType type, float step,
         params (int Index, string Name, float? Value)[] sensors)
     {
-        var group = new TypeNode(type);
-        owner.Nodes.Add(group);
+        // One group for each type, as the tree of the window.
+        var group = owner.Nodes.OfType<TypeNode>().FirstOrDefault(g => g.SensorType == type);
+        if (group is null)
+            owner.Nodes.Add(group = new TypeNode(type));
         foreach (var (index, name, value) in sensors)
             group.Nodes.Add(new SensorNode(new ISensor(owner.Hardware, type, index, name, value, step), units));
     }

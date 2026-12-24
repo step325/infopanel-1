@@ -9,6 +9,27 @@ if [ ${#crates[@]} -eq 0 ]; then
   mapfile -t crates < <(find crates -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
 fi
 
+# L'aiutante di LibreHardwareMonitor è C#: i controlli di ip-sensors compilano ed eseguono
+# anche le sue prove e la catena vera aiutante-client, con hardware simulato.
+saltato=""
+aiutante_libre() {
+  echo "== aiutante LibreHardwareMonitor (C#)"
+  if ! command -v dotnet >/dev/null; then
+    saltato=" (SALTATO: aiutante C#, dotnet non trovato)"
+    echo "SALTATO: dotnet non trovato, aiutante C# non compilato né provato"
+    return
+  fi
+  local progetto
+  for progetto in InfoPanel.Sensors.Libre.Tests InfoPanel.Sensors.Libre; do
+    dotnet build -c Release "dotnet/$progetto" --nologo -v quiet --disable-build-servers
+  done
+  local uscita="bin/Release/net8.0/win-x64"
+  dotnet "dotnet/InfoPanel.Sensors.Libre.Tests/$uscita/InfoPanel.Sensors.Libre.Tests.dll"
+  IP_LIBRE_SIMULATE=1 \
+    IP_LIBRE_HELPER="$PWD/dotnet/InfoPanel.Sensors.Libre/$uscita/InfoPanel.Sensors.Libre.dll" \
+    cargo test -p ip-sensors -j 4 --test libre_live -- --ignored
+}
+
 echo "== fmt"
 cargo fmt --all -- --check
 
@@ -17,6 +38,9 @@ for crate in "${crates[@]}"; do
   cargo clippy -p "$crate" --all-targets -j 4 -- -D warnings
   echo "== test $crate"
   cargo test -p "$crate" -j 4
+  if [ "$crate" = ip-sensors ]; then
+    aiutante_libre
+  fi
 done
 
 echo "== audit"
@@ -29,4 +53,4 @@ if [ -n "$lunghi" ]; then
   echo "ERRORE: file oltre 200 righe" >&2
   exit 1
 fi
-echo "TUTTO VERDE: ${crates[*]}"
+echo "TUTTO VERDE: ${crates[*]}$saltato"

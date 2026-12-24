@@ -33,6 +33,10 @@ Write("libre_web_097_counters.json", Copied.DataJson(Tree.Counters(new UnitManag
 Write("libre_web_bytes_counters.json",
     Copied.DataJson(Tree.Counters(new UnitManager { ByteData = true }), version));
 
+// Every category of hardware switched off: the tree stops at the computer.
+Write("libre_web_097_no_sensors.json", Copied.DataJson(new Node("ORACLE-PC"), version));
+Write("libre_web_096_no_sensors.json", Copied.V096.DataJson(new Node("ORACLE-PC")));
+
 // The Basic header HttpListener of Windows reads back: it decodes the bytes as Latin-1
 // (dotnet/runtime v8.0.0, HttpListener.Windows.cs, WebHeaderEncoding).
 File.WriteAllLines(Path.Combine(output, "libre_web_basic.tsv"),

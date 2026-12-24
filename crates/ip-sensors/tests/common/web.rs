@@ -17,8 +17,12 @@ pub const RUSSIAN: &str = include_str!("../data/libre_web_096_ru-RU.json");
 pub const OLDEST: &str = include_str!("../data/libre_web_094.json");
 /// Memory, disk and network counters of 0.9.7-pre742: `Data` in GB, `SmallData` in MB.
 pub const COUNTERS: &str = include_str!("../data/libre_web_097_counters.json");
-/// The same computer after commit 677a3a56: everything is `Data`, in bytes.
+/// The same computer after commit 677a3a56: everything is `Data`, in bytes. The space of the
+/// disk comes from the converter of the library; the other factors are deduced from the diff.
 pub const COUNTERS_BYTES: &str = include_str!("../data/libre_web_bytes_counters.json");
+/// Every category of hardware switched off, with and without `Version`.
+pub const NO_SENSORS: &str = include_str!("../data/libre_web_097_no_sensors.json");
+pub const NO_SENSORS_096: &str = include_str!("../data/libre_web_096_no_sensors.json");
 /// User, password and `Authorization` value, computed by .NET.
 pub const BASIC: &str = include_str!("../data/libre_web_basic.tsv");
 

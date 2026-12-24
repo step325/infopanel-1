@@ -14,4 +14,8 @@
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
+  <!-- The unit converter of the library, in the version 0.9.7-pre742 pulls. -->
+  <ItemGroup>
+    <PackageReference Include="BlackSharp.Core" Version="1.2.0" />
+  </ItemGroup>
 </Project>

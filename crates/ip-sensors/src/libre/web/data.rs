@@ -1,9 +1,10 @@
 //! The `Data` sensors, whose unit changed after 0.9.7-pre742.
 //!
 //! Commit 677a3a56 of LibreHardwareMonitor counts them in bytes and folds `SmallData` (the
-//! memory of the GPUs, in MB) into them, keeping the indexes. The declared version does not
-//! tell the two apart: both say 0.9.7. The profiles come from the build before, so its
-//! types, identifiers and units are given back.
+//! memory of the GPUs, in MB of 2^20 bytes) into them, keeping the indexes. The declared
+//! version does not tell the two apart: both say 0.9.7. The profiles come from the build
+//! before, so its types, identifiers and units are given back. That build has two kinds of
+//! GB: 2^30 bytes, but 10^9 for the free and total space of a disk.
 
 use super::number::{formatted, number};
 use super::tree::Node;
@@ -11,6 +12,9 @@ use crate::libre::{LibreHardware, LibreSensor};
 
 const MEGA: f32 = 1_048_576.0;
 const GIGA: f32 = 1_073_741_824.0;
+const DECIMAL_GIGA: f32 = 1_000_000_000.0;
+/// `Free Space` and `Total Space` of a disk, in `StorageDevice.cs`.
+const DISK_SPACE: [i32; 2] = [31, 32];
 
 /// Whether this `Data` sensor, on this type of hardware, can only come from a build that
 /// counts bytes: a GPU had none before, and the texts no longer match the numbers.
@@ -43,7 +47,12 @@ pub(super) fn restore(sensors: &mut [(LibreSensor, [Option<f32>; 3])], hardware:
                 sensor.id = format!("{start}/smalldata/{index}").into();
             }
         }
-        let unit = if gpu { MEGA } else { GIGA };
+        let disk = owner.is_some_and(|h| &*h.kind == "Storage");
+        let unit = match (gpu, disk && DISK_SPACE.contains(&sensor.index)) {
+            (true, _) => MEGA,
+            (false, true) => DECIMAL_GIGA,
+            (false, false) => GIGA,
+        };
         *numbers = numbers.map(|n| n.map(|n| n / unit));
     }
 }
