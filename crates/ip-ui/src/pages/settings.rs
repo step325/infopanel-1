@@ -6,6 +6,7 @@ pub(crate) mod remote;
 mod sensors;
 
 use eframe::egui::Ui;
+use ip_editor::same_value;
 
 use crate::Change;
 use crate::pages::Screen;
@@ -19,7 +20,7 @@ pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>) {
     panel::show(ui, settings);
     sensors::show(ui, screen);
     remote::show(ui, screen);
-    if screen.state.settings != before {
+    if !same_value(&screen.state.settings, &before) {
         screen.state.record(Change::Settings);
     }
 }

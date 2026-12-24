@@ -1,10 +1,11 @@
 //! One card for each profile (`ProfilePageItemView.xaml`).
 
-use eframe::egui::{self, Align2, Rect, Role, Sense, Ui, Vec2, WidgetInfo, pos2};
+use eframe::egui::{Role, Sense, Ui, Vec2, WidgetInfo};
 use ip_model::Guid;
 
 use crate::dialog::Dialog;
 use crate::pages::Screen;
+use crate::picture::paint;
 use crate::text::{dialogs, profiles as text};
 use crate::widgets::tiles;
 use crate::{Notice, PREVIEW_SIZE, UiError};
@@ -26,12 +27,6 @@ enum Asked {
     Delete,
 }
 
-/// The largest rectangle with the shape of `picture` in the middle of `area`.
-fn fitted(area: Rect, picture: Vec2) -> Rect {
-    let scale = (area.width() / picture.x).min(area.height() / picture.y);
-    Align2::CENTER_CENTER.align_size_within_rect(picture * scale, area)
-}
-
 /// The preview the program made last, or an empty area.
 fn preview(ui: &mut Ui, screen: &mut Screen<'_>, card: &Card) -> bool {
     let size = Vec2::new(PREVIEW_SIZE[0] as f32, PREVIEW_SIZE[1] as f32);
@@ -43,12 +38,9 @@ fn preview(ui: &mut Ui, screen: &mut Screen<'_>, card: &Card) -> bool {
     let frame = screen.state.previews.get(&card.guid);
     let pictures = &mut screen.view.pictures;
     if let Some(frame) = frame
-        && let Some(texture) = pictures.texture(ui.ctx(), card.guid, frame)
+        && let Some(texture) = pictures.texture(ui.ctx(), &card.guid, frame)
     {
-        let whole = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
-        let place = fitted(area, texture.resolution_vec2());
-        ui.painter()
-            .image(texture.id(), place, whole, egui::Color32::WHITE);
+        paint(ui, area, texture);
     }
     response.clicked()
 }

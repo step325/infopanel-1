@@ -5,6 +5,7 @@ pub(crate) mod about;
 pub(crate) mod charts;
 pub(crate) mod design;
 pub(crate) mod dialogs;
+pub(crate) mod hotkeys;
 pub(crate) mod logs;
 pub(crate) mod media;
 pub(crate) mod menu;

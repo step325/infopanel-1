@@ -3,6 +3,7 @@
 
 mod images;
 mod picks;
+mod preview;
 
 use eframe::egui::Ui;
 use ip_model::{DisplayItem, GaugeItem};
@@ -73,6 +74,9 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut Gaug
             );
             motion(ui, at, item);
         }
-        Half::Second => images::show(ui, screen, at, item),
+        Half::Second => {
+            images::show(ui, screen, at, item);
+            preview::show(ui, screen, at, item);
+        }
     });
 }

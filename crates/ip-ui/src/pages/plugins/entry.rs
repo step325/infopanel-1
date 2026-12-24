@@ -1,6 +1,6 @@
 //! One plugin of the catalogue: whether it is installed, and its releases.
 
-use eframe::egui::Ui;
+use eframe::egui::{Button, Ui};
 use ip_plugins::{
     Origin, PluginPackage, RegistryEntry, Release, Status, latest_release, status_of,
 };
@@ -25,8 +25,25 @@ fn latest<'a>(screen: &'a Screen<'_>, repo: &str) -> Option<&'a Release> {
     }
 }
 
-/// The version installed, the update there is and the removal.
-fn installed(ui: &mut Ui, screen: &mut Screen<'_>, package: &PluginPackage, status: &Status) {
+/// Whether the program is working on the folder of the plugin.
+fn busy(screen: &Screen<'_>, repo: &str, package: &PluginPackage) -> bool {
+    let plugins = &screen.state.plugins;
+    let of_folder = |card: &crate::PluginCard| card.package.state_key == package.state_key;
+    plugins.catalog.installing.contains(repo)
+        || plugins
+            .cards
+            .iter()
+            .any(|card| of_folder(card) && card.busy)
+}
+
+/// The version installed, the update there is and the removal, which waits while `busy`.
+fn installed(
+    ui: &mut Ui,
+    screen: &mut Screen<'_>,
+    package: &PluginPackage,
+    status: &Status,
+    busy: bool,
+) {
     match status {
         Status::UpdateAvailable { installed, latest } => {
             ui.label(text::update_available(installed, latest));
@@ -39,7 +56,8 @@ fn installed(ui: &mut Ui, screen: &mut Screen<'_>, package: &PluginPackage, stat
             ui.label(text::installed_version(version));
         }
     }
-    if package.origin == Origin::External && ui.button(text::UNINSTALL).clicked() {
+    let remove = Button::new(text::UNINSTALL);
+    if package.origin == Origin::External && ui.add_enabled(!busy, remove).clicked() {
         screen.view.dialog = Some(Dialog::Uninstall {
             key: package.state_key.clone(),
             name: package.display_name().to_owned(),
@@ -68,10 +86,11 @@ pub(super) fn show(
     ui.group(|ui| {
         about(ui, entry);
         let status = status_of(entry, packages, latest(screen, &entry.repo));
+        let busy = package.is_some_and(|package| busy(screen, &entry.repo, package));
         if let Some(package) = package {
-            installed(ui, screen, package, &status);
+            installed(ui, screen, package, &status, busy);
         }
-        releases::show(ui, screen, entry, &status);
+        releases::show(ui, screen, entry, &status, busy);
         if ui.button(text::GITHUB).clicked() {
             let page = format!("https://github.com/{}", entry.repo);
             screen.backend.open_link(&page);

@@ -7,6 +7,7 @@ mod entry;
 mod module;
 mod releases;
 mod setting;
+mod stopwatch;
 
 use std::time::Duration;
 

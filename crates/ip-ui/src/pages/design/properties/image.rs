@@ -4,10 +4,13 @@
 mod details;
 mod source;
 
+pub(super) use source::sensor_address;
+
 use eframe::egui::Ui;
 use ip_model::{DisplayItem, ImageProperties, ItemBase};
 
 use super::chart::{self, At, Half};
+use super::thumbnail;
 use crate::number::Rule;
 use crate::pages::Screen;
 use crate::text::{media as text, properties};
@@ -45,6 +48,9 @@ fn sizes(ui: &mut Ui, at: At, image: &ImageProperties) {
     );
 }
 
+/// `Width` and `Height` of the picture of the panel.
+const PICTURE: [u32; 2] = [200, 110];
+
 fn looks(ui: &mut Ui, at: At, item: &mut DisplayItem) {
     let Some((base, image)) = parts(item) else {
         return;
@@ -62,6 +68,9 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut Disp
         Half::First => {
             source::show(ui, screen, at, item);
             looks(ui, at, item);
+            let shown = thumbnail::of_item(screen, item);
+            let label = text::IMAGE_PREVIEW;
+            thumbnail::show(ui, screen, at, label, shown, PICTURE);
         }
         Half::Second => details::show(ui, at, item),
     });

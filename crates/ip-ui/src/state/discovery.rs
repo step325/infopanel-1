@@ -63,6 +63,26 @@ impl AppState {
         with_family!(choice.family, M => self.give_panel::<M>(choice, chosen));
     }
 
+    /// A question whose entry is gone has nothing to choose: what the search found for
+    /// it is added as new panels.
+    pub(crate) fn settle_choices<M: Family>(&mut self) {
+        let devices = M::devices(&mut self.settings.devices);
+        let saved = |choice: &PanelChoice| {
+            devices.iter().filter_map(Listed::known).any(|device| {
+                device.base.device_id == choice.saved_id
+                    && device.base.device_location == choice.saved_location
+            })
+        };
+        let choices = std::mem::take(&mut self.panels.choices).into_iter();
+        let (kept, gone): (Vec<_>, Vec<_>) =
+            choices.partition(|choice| choice.family != M::FAMILY || saved(choice));
+        self.panels.choices = kept;
+        let found: Vec<_> = gone.into_iter().flat_map(|c| c.candidates).collect();
+        if !found.is_empty() {
+            self.merge_panels::<M>(found);
+        }
+    }
+
     /// Nothing is done if the entry was removed meanwhile.
     fn give_panel<M: Family>(&mut self, choice: PanelChoice, chosen: FoundPanel) {
         let devices = M::devices(&mut self.settings.devices).iter_mut();

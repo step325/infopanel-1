@@ -4,10 +4,11 @@ use ip_platform::Monitor;
 use ip_sensors::pawnio;
 
 use crate::dialog::Dialog;
-use crate::pages::{DesignView, PluginsView, settings_addresses};
+use crate::logs::Log;
+use crate::pages::{DesignView, HotkeyForm, PluginsView, settings_addresses};
 use crate::picture::Pictures;
 use crate::toast::Toasts;
-use crate::{Backend, Page};
+use crate::{Backend, Page, Thumbnail};
 
 /// The state of the interface itself.
 #[derive(Default)]
@@ -15,10 +16,12 @@ pub(crate) struct View {
     pub toasts: Toasts,
     pub dialog: Option<Dialog>,
     pub pictures: Pictures,
+    pub thumbnails: Pictures<Thumbnail>,
     pub design: DesignView,
+    pub hotkey: HotkeyForm,
     pub plugins: PluginsView,
     /// The text of the Logs page, read when it is entered.
-    pub log: Option<String>,
+    pub log: Option<Log>,
     /// The properties of the selected profile are shown.
     pub detail_open: bool,
     pub monitors: Vec<Monitor>,

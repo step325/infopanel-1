@@ -1,0 +1,58 @@
+//! The global hotkeys section of the USB panels page.
+
+use eframe::egui::{Key, Modifiers, accesskit::Role};
+use egui_kittest::kittest::{NodeT, Queryable};
+use ip_model::{Listed, ThermalrightPanelModel, TuringPanelModel};
+
+use super::{TempDir, Ui, click, device, panels_page};
+
+pub fn ctrl_alt() -> Modifiers {
+    Modifiers::CTRL | Modifiers::ALT
+}
+
+/// The page with a Turzx and a Thermalright panel saved and the section open.
+pub fn hotkeys_page(dir: &TempDir) -> Ui {
+    let mut ui = panels_page(dir, |state| {
+        let turing = device(TuringPanelModel::Usb88Inch, "T1", "p1");
+        state.settings.devices.turing.push(turing);
+        let right = device(ThermalrightPanelModel::Unidentified, "R1", "p2");
+        state.settings.devices.thermalright.push(right);
+    });
+    click(&mut ui, "Global Hotkeys");
+    ui
+}
+
+/// Clicks a capture box and presses a chord.
+pub fn capture(ui: &mut Ui, label: &str, modifiers: Modifiers, key: Key) {
+    ui.get_by_role_and_label(Role::TextInput, label).click();
+    ui.run();
+    ui.key_press_modifiers(modifiers, key);
+    ui.run();
+}
+
+/// What a capture box shows.
+pub fn captured(ui: &Ui, label: &str) -> String {
+    let found = ui.get_by_role_and_label(Role::TextInput, label);
+    found.accesskit_node().value().unwrap_or_default()
+}
+
+/// The lists of the form are the last of their name: the cards are above.
+pub fn pick_in_form(ui: &mut Ui, list: &str, entry: &str) {
+    let lists = ui.get_all_by_role_and_label(Role::ComboBox, list);
+    lists.last().unwrap().click();
+    ui.run();
+    ui.get_all_by_label(entry).last().unwrap().click();
+    ui.run();
+}
+
+/// The bindings saved, as `modifiers|key|type|id|location`.
+pub fn bindings(ui: &Ui) -> Vec<String> {
+    let list = &ui.state().state().settings.hotkey_bindings;
+    let known = list.iter().filter_map(Listed::known);
+    let line = |b: &ip_model::HotkeyBinding| {
+        let (mods, pressed) = (&b.modifier_keys, &b.key);
+        let (kind, id) = (&b.device_type, &b.device_id);
+        format!("{mods}|{pressed}|{kind}|{id}|{}", b.device_location)
+    };
+    known.map(line).collect()
+}

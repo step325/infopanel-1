@@ -114,3 +114,12 @@ pub(crate) fn update_available(installed: &str, latest: &str) -> String {
 pub(crate) fn latest(version: &str) -> String {
     format!("Latest version {version}")
 }
+
+/// A release in the list of the others: a test release is said to be one.
+pub(crate) fn release_name(version: &str, test: bool) -> String {
+    if test {
+        format!("{version} (pre-release)")
+    } else {
+        version.to_owned()
+    }
+}

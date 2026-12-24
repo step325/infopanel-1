@@ -34,6 +34,7 @@ pub struct Fake {
     pub processes: Vec<String>,
     pub addresses: Vec<Ipv4Addr>,
     pub pawnio: pawnio::Status,
+    pub windows_down: bool,
     pub file: Option<PathBuf>,
     pub files: Vec<PathBuf>,
     pub folder: Option<PathBuf>,
@@ -57,6 +58,7 @@ impl Default for Fake {
             processes: vec!["steam".into(), "chrome".into(), "Code".into()],
             addresses: Vec::new(),
             pawnio: pawnio::Status::NotInstalled,
+            windows_down: false,
             file: None,
             files: Vec::new(),
             folder: None,
@@ -110,6 +112,10 @@ impl Backend for Fake {
 
     fn pawnio_status(&mut self) -> pawnio::Status {
         self.pawnio
+    }
+
+    fn windows_key_down(&mut self) -> bool {
+        self.windows_down
     }
 
     /// Every item but a group covers 100 by 20 from its position; a shape its size.

@@ -38,6 +38,7 @@ fn the_log_is_shown_copied_and_read_again() {
     let other = ("other.log", "not a log of the program");
     let (mut ui, folder) = logs_page(&dir, &[("infopanel-20241224.log", lines), other]);
     assert_eq!(text(&ui), lines);
+    assert!(!says(&ui, "Only the end of this log is shown"));
     ui.get_by_label("Copy to Clipboard").click();
     ui.step();
     let commands = &ui.output().platform_output.commands;
@@ -46,7 +47,20 @@ fn the_log_is_shown_copied_and_read_again() {
     click(&mut ui, "Refresh");
     assert_eq!(text(&ui), "more\n");
     click(&mut ui, "Open Folder");
-    assert_eq!(ui.state().backend().opened_folders, [folder]);
+    assert_eq!(
+        ui.state().backend().opened_folders,
+        std::slice::from_ref(&folder)
+    );
+    // A long log is shown from its end only, which is said, and is copied whole.
+    let long = format!("FIRST LINE\n{}", "a line of the run\n".repeat(40_000));
+    fs::write(folder.join("infopanel-20241224.log"), &long).unwrap();
+    click(&mut ui, "Refresh");
+    assert!(!text(&ui).contains("FIRST LINE"));
+    assert!(says(&ui, "Only the end of this log is shown"));
+    ui.get_by_label("Copy to Clipboard").click();
+    ui.step();
+    let commands = &ui.output().platform_output.commands;
+    assert!(commands.contains(&OutputCommand::CopyText(long)));
 }
 
 #[test]

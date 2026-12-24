@@ -14,6 +14,7 @@ mod app;
 mod backend;
 mod color;
 mod dialog;
+mod hotkeys;
 mod library;
 mod logs;
 mod number;
@@ -34,8 +35,8 @@ pub use backend::{Backend, Change, Waker};
 pub use ip_editor::{Bounds, HwInfoRow, PluginRow};
 pub use state::{
     AppState, FoundPanel, Notice, NoticeKind, PREVIEW_SIZE, Page, PanelFamily, PanelKey,
-    PanelModelInfo, PanelProblem, PanelStatus, Panels, PluginCard, PluginReplacement,
-    PluginRequest, Plugins, Request, Sensors, UiError, Warning,
+    PanelModelInfo, PanelProblem, PanelStatus, Panels, PictureSource, PluginCard,
+    PluginReplacement, PluginRequest, Plugins, Request, Sensors, Thumbnail, UiError, Warning,
 };
 pub use text::GUIDE_URL;
 pub use updates::RELEASES_URL;

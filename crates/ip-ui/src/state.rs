@@ -6,12 +6,14 @@ mod autosave;
 mod catalog;
 mod design;
 mod discovery;
+mod hotkeys;
 mod notice;
 mod page;
 mod panels;
 mod plugins;
 mod request;
 mod sensors;
+mod thumbnails;
 mod updates;
 
 use std::collections::HashMap;
@@ -33,8 +35,10 @@ pub(crate) use plugins::Loading;
 pub use plugins::{PluginCard, PluginReplacement, PluginRequest, Plugins};
 pub use request::Request;
 pub use sensors::Sensors;
+pub use thumbnails::{PictureSource, Thumbnail};
 
 use autosave::Writer;
+use hotkeys::Hotkeys;
 
 use crate::Change;
 
@@ -67,6 +71,9 @@ pub struct AppState {
     /// The picture of a profile at its own size, for the canvas of the Design page,
     /// filled by the program.
     pub canvas: HashMap<Guid, Frame>,
+    /// The pictures of the property panels, filled by the program for
+    /// [`AppState::wanted_thumbnails`].
+    pub thumbnails: HashMap<Thumbnail, Frame>,
     /// What the sensor sources publish, for the trees of the Design page.
     pub sensors: Sensors,
     /// The state of the USB panels.
@@ -84,10 +91,12 @@ pub struct AppState {
     /// When the process started: the Logs page shows what was written since then, or
     /// all of the newest log while it is not said.
     pub started: Option<SystemTime>,
+    pub(crate) hotkeys: Hotkeys,
     pub(crate) page: Page,
     pub(crate) selected: Option<Guid>,
     pub(crate) wanted_previews: Vec<Guid>,
     pub(crate) wanted_canvas: Option<Guid>,
+    pub(crate) wanted_thumbnails: Vec<Thumbnail>,
     pub(crate) autosave: Writer,
     pub(crate) changes: Vec<Change>,
     pub(crate) requests: Vec<Request>,
@@ -110,6 +119,7 @@ impl AppState {
             sessions: HashMap::new(),
             previews: HashMap::new(),
             canvas: HashMap::new(),
+            thumbnails: HashMap::new(),
             sensors: Sensors::default(),
             panels: Panels::default(),
             plugins: Plugins::default(),
@@ -118,10 +128,12 @@ impl AppState {
             tray_available: false,
             version: env!("CARGO_PKG_VERSION").to_owned(),
             started: None,
+            hotkeys: Hotkeys::default(),
             page: Page::Home,
             selected: None,
             wanted_previews: Vec::new(),
             wanted_canvas: None,
+            wanted_thumbnails: Vec::new(),
             autosave: Writer::default(),
             changes: Vec::new(),
             requests: Vec::new(),

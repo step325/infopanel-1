@@ -2,6 +2,7 @@
 //! writes it.
 
 use eframe::egui::{ScrollArea, Ui};
+use ip_editor::same_value;
 use ip_model::Guid;
 
 use crate::Notice;
@@ -39,7 +40,7 @@ fn fields(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
     let mut profile = before.clone();
     placement::show(ui, screen, &mut profile);
     appearance::show(ui, screen, &mut profile);
-    if profile != before {
+    if !same_value(&profile, &before) {
         screen.state.apply_profile(profile);
     }
 }

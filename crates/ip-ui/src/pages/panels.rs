@@ -2,10 +2,14 @@
 
 mod advanced;
 mod card;
+mod form;
+mod hotkeys;
+mod targets;
 
 use std::time::Duration;
 
 use eframe::egui::{Button, Ui};
+use ip_editor::same_value;
 use ip_model::Listed;
 
 use crate::pages::Screen;
@@ -14,6 +18,8 @@ use crate::panels::rules::is_lian_li;
 use crate::text::panels as text;
 use crate::widgets::help;
 use crate::{Change, PanelFamily};
+
+pub(crate) use form::HotkeyForm;
 
 const FAMILIES: [PanelFamily; 8] = [
     PanelFamily::Beada,
@@ -89,6 +95,7 @@ fn family<M: Family>(ui: &mut Ui, screen: &mut Screen<'_>) {
     header::<M>(ui, screen);
     choices(ui, screen, M::FAMILY);
     devices::<M>(ui, screen);
+    screen.state.settle_choices::<M>();
 }
 
 pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>) {
@@ -103,7 +110,8 @@ pub(crate) fn show(ui: &mut Ui, screen: &mut Screen<'_>) {
             with_family!(of, M => family::<M>(ui, screen));
         });
     }
-    if screen.state.settings != before {
+    hotkeys::show(ui, screen);
+    if !same_value(&screen.state.settings, &before) {
         screen.state.record(Change::Settings);
     }
 }

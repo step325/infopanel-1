@@ -8,6 +8,7 @@ mod catalog;
 mod design;
 mod folder;
 mod harness;
+mod hotkeys;
 mod pages;
 mod panels;
 mod plugins;
@@ -21,6 +22,7 @@ pub use harness::{
     Ui, choose, click, click_last, clicking, enter, enter_and_leave, frame, harness, key_pressed,
     menu, on_page, same_frame, says, shows, told, type_in, type_number, write, write_number,
 };
+pub use hotkeys::*;
 pub use pages::{detail, first, settings, settings_page};
 pub use panels::*;
 pub use plugins::*;

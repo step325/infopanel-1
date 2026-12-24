@@ -96,8 +96,7 @@ impl<B: Backend> UiApp<B> {
         }
         // Nothing is on the screen: no preview is needed.
         if facts.minimized || self.window.hidden() {
-            self.state.wanted_previews.clear();
-            self.state.wanted_canvas = None;
+            self.state.want_no_picture();
         }
         // The original drops the selection when the window is minimized.
         if facts.minimized {
@@ -139,8 +138,7 @@ impl<B: Backend> UiApp<B> {
 
     /// Draws the window.
     pub fn show(&mut self, ui: &mut Ui) {
-        self.state.wanted_previews.clear();
-        self.state.wanted_canvas = None;
+        self.state.want_no_picture();
         let ctx = ui.ctx().clone();
         number::before_drawing(&ctx, &mut self.state, self.drawn);
         menu::show(ui, &mut self.state);

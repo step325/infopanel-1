@@ -72,6 +72,11 @@ file = "crates/ip-ui/src/pages/panels.rs"
 cerca = "PanelFamily::{valore},"
 
 [[concetto.consumatore]]
+nome = "Interfaccia: DeviceType dei tasti globali"
+file = "crates/ip-ui/src/hotkeys.rs"
+cerca = "PanelFamily::{valore} =>"
+
+[[concetto.consumatore]]
 nome = "Interfaccia: titoli e testi delle famiglie"
 file = "crates/ip-ui/src/text/panels.rs"
 cerca = "PanelFamily::{valore} =>"

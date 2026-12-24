@@ -51,7 +51,7 @@ fn background(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid, rect: Rect) {
         return;
     };
     let picture = &mut screen.view.design.picture;
-    if let Some(texture) = picture.texture(ui.ctx(), guid, frame) {
+    if let Some(texture) = picture.texture(ui.ctx(), &guid, frame) {
         let whole = Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0));
         painter.image(texture.id(), rect, whole, Color32::WHITE);
     }

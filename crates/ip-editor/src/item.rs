@@ -46,3 +46,9 @@ pub fn kind(item: &DisplayItem) -> &'static str {
         DisplayItem::Opaque(_) => "",
     }
 }
+
+/// Whether two values are the same. A NaN read from a file is not equal to itself, and
+/// would count as a change every time it is compared.
+pub fn same_value<T: PartialEq + std::fmt::Debug>(one: &T, other: &T) -> bool {
+    one == other || format!("{one:?}") == format!("{other:?}")
+}

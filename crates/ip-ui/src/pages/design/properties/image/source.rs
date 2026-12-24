@@ -2,7 +2,7 @@
 
 use eframe::egui::{Color32, Ui};
 use ip_eval::{Locale, http_image_address};
-use ip_model::{DisplayItem, Guid, ImageProperties, ImageType};
+use ip_model::{DisplayItem, Guid, HttpImageItem, ImageProperties, ImageType};
 
 use super::super::chart::{self, At};
 use super::super::pick;
@@ -81,24 +81,27 @@ fn said(ui: &mut Ui, refusal: Option<Refusal>) {
     }
 }
 
-/// The address the sensor of an HTTP image gives now, which cannot be typed over.
-fn from_sensor(ui: &mut Ui, screen: &Screen<'_>, at: At, item: &DisplayItem) {
-    let DisplayItem::HttpImage(http) = item else {
-        return;
-    };
+/// The address the sensor of an HTTP image gives now.
+pub(in crate::pages::design::properties) fn sensor_address(
+    screen: &Screen<'_>,
+    http: &HttpImageItem,
+) -> Option<String> {
     let locale = Locale {
         name: Default::default(),
         numbers: screen.state.numbers.clone(),
         dates: screen.state.dates.clone(),
     };
-    let address = http_image_address(http, &screen.state.sensors.readings, &locale);
-    read_only(ui, text::HTTP_URL, address.as_deref().unwrap_or_default());
-    let judged = ImageProperties {
-        image_type: ImageType::Url,
-        http_url: address,
-        ..ImageProperties::default()
+    http_image_address(http, &screen.state.sensors.readings, &locale)
+}
+
+/// That address, which cannot be typed over.
+fn from_sensor(ui: &mut Ui, screen: &Screen<'_>, at: At, item: &DisplayItem) {
+    let DisplayItem::HttpImage(http) = item else {
+        return;
     };
-    said(ui, refusal::image(&judged));
+    let address = sensor_address(screen, http);
+    read_only(ui, text::HTTP_URL, address.as_deref().unwrap_or_default());
+    said(ui, address.as_deref().and_then(refusal::from_sensor));
     refresh(ui, at, http.image.refresh_interval);
 }
 

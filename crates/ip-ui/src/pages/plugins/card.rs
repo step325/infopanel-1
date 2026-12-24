@@ -3,7 +3,7 @@
 use eframe::egui::{Checkbox, Color32, Ui};
 use ip_plugins::{HostState, Origin};
 
-use super::module;
+use super::{module, stopwatch};
 use crate::PluginCard;
 use crate::dialog::Dialog;
 use crate::pages::Screen;
@@ -83,15 +83,22 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, card: &PluginCard) {
         about(ui, screen, card);
         running(ui, screen, card);
         switches(ui, screen, card);
+        // Also while the plugin is off, as in the original.
+        if card.package.display_name() == stopwatch::PACKAGE {
+            ui.add_enabled_ui(!card.busy, |ui| stopwatch::show(ui, screen));
+        }
         if !card.enabled {
             ui.weak(text::NOT_LOADED);
             return;
         }
-        for module in &card.modules {
-            let id = module.id.clone();
-            ui.push_id(id, |ui| {
-                module::show(ui, screen, &card.package.state_key, module);
-            });
-        }
+        // `ControlEnabled` of the original: the whole card waits.
+        ui.add_enabled_ui(!card.busy, |ui| {
+            for module in &card.modules {
+                let id = module.id.clone();
+                ui.push_id(id, |ui| {
+                    module::show(ui, screen, &card.package.state_key, module);
+                });
+            }
+        });
     });
 }

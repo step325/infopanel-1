@@ -171,6 +171,18 @@ fn an_http_image_shows_what_its_sensor_says_and_changes_no_source() {
     write_number(&mut ui, "Refresh every (s), 0 = never", "5");
     let item = read!(&ui, DisplayItem::HttpImage);
     assert_eq!(item.image.refresh_interval, 5);
+    // A plugin draws its image in shared memory: the renderer takes this address.
+    say(&mut ui, "plugin-image://weather/map");
+    assert!(shows_value(
+        &ui,
+        "HTTP/HTTPS URL",
+        "plugin-image://weather/map"
+    ));
+    assert!(!says(&ui, "Path refused"));
+    say(&mut ui, "HTTPS://host/cover.png");
+    assert!(!says(&ui, "Path refused"));
+    say(&mut ui, "plugin-image://no-image-named");
+    assert!(says(&ui, "not a web address"), "nothing is drawn");
     // What the sensor says is not filtered by the model, and is not opened.
     say(&mut ui, r"\\server\share\a.png");
     assert!(says(&ui, "not a web address"));

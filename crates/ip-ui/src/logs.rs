@@ -106,17 +106,51 @@ fn session(log: &str, since: Option<SystemTime>) -> String {
     kept
 }
 
-/// The text of the page.
-pub(crate) fn load(folder: &Path, started: Option<SystemTime>) -> String {
-    let found = latest(folder).and_then(|log| match log {
-        Some(log) => read(&log, SHOWN_BYTES).map(Some),
-        None => Ok(None),
-    });
-    match found {
-        Ok(Some(log)) => session(&log, started),
-        Ok(None) => text::NO_LOG.to_owned(),
-        Err(error) => text::failed(&error.to_string()),
+/// The log as the page shows it.
+pub(crate) struct Log {
+    pub text: String,
+    /// The run started before what is shown.
+    pub cut: bool,
+}
+
+/// Whether `log` holds a line written before the run started.
+fn reaches_back(log: &str, since: Option<SystemTime>) -> bool {
+    let since = since.and_then(|since| since.duration_since(UNIX_EPOCH).ok());
+    since.is_some_and(|since| {
+        let mut dates = log.lines().filter_map(stamp);
+        dates.any(|at| u128::try_from(at).is_ok_and(|at| at < since.as_millis()))
+    })
+}
+
+fn within(folder: &Path, started: Option<SystemTime>, limit: u64) -> io::Result<Option<Log>> {
+    let Some(path) = latest(folder)? else {
+        return Ok(None);
+    };
+    let long = fs::metadata(&path)?.len() > limit;
+    let end = read(&path, limit)?;
+    Ok(Some(Log {
+        cut: long && !reaches_back(&end, started),
+        text: session(&end, started),
+    }))
+}
+
+fn shown(folder: &Path, started: Option<SystemTime>, limit: u64) -> Log {
+    let said = |text| Log { text, cut: false };
+    match within(folder, started, limit) {
+        Ok(Some(log)) => log,
+        Ok(None) => said(text::NO_LOG.to_owned()),
+        Err(error) => said(text::failed(&error.to_string())),
     }
+}
+
+/// The text of the page: the end of a long log.
+pub(crate) fn load(folder: &Path, started: Option<SystemTime>) -> Log {
+    shown(folder, started, SHOWN_BYTES)
+}
+
+/// The whole run, read again for the clipboard.
+pub(crate) fn whole(folder: &Path, started: Option<SystemTime>) -> String {
+    shown(folder, started, u64::MAX).text
 }
 
 #[cfg(test)]

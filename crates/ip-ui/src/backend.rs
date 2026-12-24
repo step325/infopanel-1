@@ -87,6 +87,10 @@ pub trait Backend {
     /// The IPv4 addresses of the Ethernet and Wi-Fi adapters.
     fn listen_addresses(&mut self) -> Vec<Ipv4Addr>;
 
+    /// Whether a Windows key is held, which `egui` never says (`GetAsyncKeyState` of
+    /// `VK_LWIN` and `VK_RWIN`); asked while a hotkey is being captured.
+    fn windows_key_down(&mut self) -> bool;
+
     /// The PawnIO driver of this computer.
     fn pawnio_status(&mut self) -> pawnio::Status;
 

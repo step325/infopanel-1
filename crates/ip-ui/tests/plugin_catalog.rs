@@ -113,6 +113,9 @@ fn an_installed_plugin_offers_the_update_and_the_removal() {
         asked_plugins(&ui)[2],
         PluginRequest::Install { .. }
     ));
+    // The removal waits for the end of the install.
+    ui.state_mut().state_mut().install_finished(&repo(&clock()));
+    ui.run();
     click(&mut ui, "Uninstall");
     click_last(&mut ui, "Uninstall");
     let key = "key-InfoPanel.Clock".to_owned();

@@ -2,7 +2,7 @@
 //! the switches of the profile (`DisplayItems.xaml:176-482`).
 
 use eframe::egui::{Button, Ui};
-use ip_editor::{AutosaveState, EditSession, ListEnd, ListStep};
+use ip_editor::{AutosaveState, EditSession, ListEnd, ListStep, same_value};
 use ip_model::{Guid, Profile};
 
 use crate::number;
@@ -111,7 +111,7 @@ pub(super) fn switches(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
         ui.checkbox(&mut profile.resize, text::RESIZE)
             .on_hover_text(profiles::RESIZE_HINT);
     });
-    if profile != before {
+    if !same_value(&profile, &before) {
         screen.state.apply_profile(profile);
     }
 }

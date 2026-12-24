@@ -4,7 +4,7 @@ use eframe::egui::{Button, ScrollArea, Ui};
 use ip_model::{GaugeImage, GaugeItem, ImageItem};
 
 use super::super::chart::At;
-use super::super::pick;
+use super::super::{pick, thumbnail};
 use crate::Notice;
 use crate::pages::Screen;
 use crate::text::media as text;
@@ -14,6 +14,8 @@ use crate::widgets::help;
 const MOST: usize = 101;
 /// `MaxHeight` of the list.
 const HEIGHT: f32 = 220.0;
+/// `Width` and `Height` of the picture of a row.
+const SMALL: [u32; 2] = [35, 35];
 
 /// The values the image at `index` of `count` stands for
 /// (`CustomStepIndexConverter.cs:13-50`).
@@ -80,28 +82,32 @@ fn buttons(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut GaugeItem) {
     }
 }
 
-fn row(ui: &mut Ui, image: &GaugeImage, picked: bool) -> bool {
+/// The picture of an image, then its file, which picks it.
+fn row(ui: &mut Ui, screen: &mut Screen<'_>, at: At, image: &GaugeImage, picked: bool) -> bool {
     let GaugeImage::Image(it) = image else {
         ui.weak(text::NOT_AN_IMAGE);
         return false;
     };
     let path = it.image.file_path.as_deref().unwrap_or_default();
+    let source = thumbnail::of_image(&it.image);
+    thumbnail::show(ui, screen, at, &text::picture_of(path), source, SMALL);
     ui.add(Button::selectable(picked, path)).clicked()
 }
 
-fn list(ui: &mut Ui, screen: &mut Screen<'_>, images: &[GaugeImage]) {
-    let picks = &mut screen.view.design.images;
+fn list(ui: &mut Ui, screen: &mut Screen<'_>, at: At, images: &[GaugeImage]) {
     let modifiers = ui.input(|input| input.modifiers);
     ui.strong(text::STEP);
     ScrollArea::vertical()
         .id_salt("gauge images")
         .max_height(HEIGHT)
         .show(ui, |ui| {
-            for (at, image) in images.iter().enumerate() {
+            for (index, image) in images.iter().enumerate() {
                 ui.horizontal(|ui| {
-                    ui.label(step_label(at, images.len()));
-                    if row(ui, image, picks.holds(image)) {
-                        picks.click(images, at, modifiers.command, modifiers.shift);
+                    ui.label(step_label(index, images.len()));
+                    let picked = screen.view.design.images.holds(image);
+                    if row(ui, screen, at, image, picked) {
+                        let picks = &mut screen.view.design.images;
+                        picks.click(images, index, modifiers.command, modifiers.shift);
                     }
                 });
             }
@@ -111,7 +117,7 @@ fn list(ui: &mut Ui, screen: &mut Screen<'_>, images: &[GaugeImage]) {
 pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, at: At, item: &mut GaugeItem) {
     help(ui, text::IMAGES_HINT);
     buttons(ui, screen, at, item);
-    list(ui, screen, &item.images);
+    list(ui, screen, at, &item.images);
 }
 
 #[cfg(test)]

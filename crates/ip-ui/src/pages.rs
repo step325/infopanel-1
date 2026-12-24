@@ -13,6 +13,7 @@ mod updates;
 use eframe::egui::{ScrollArea, Ui};
 
 pub(crate) use design::{DesignView, damaged_question, glow_question, leave, restore_question};
+pub(crate) use panels::HotkeyForm;
 pub(crate) use plugins::PluginsView;
 pub(crate) use settings::remote::listed as settings_addresses;
 

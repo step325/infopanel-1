@@ -44,6 +44,27 @@ fn a_name_shared_by_two_bridges_is_left_to_the_user() {
     assert!(!says(&ui, "Several panels answer to"));
 }
 
+/// The entry the question is about is gone: what the search found is not lost.
+#[test]
+fn removing_the_entry_of_a_question_adds_what_was_found() {
+    let dir = TempDir::new();
+    let mut ui = panels_page(&dir, |state| {
+        let saved = device(VmaxPanelModel::Vmax46Inch, r"USB\VID_345F&PID_9132\", "");
+        state.settings.devices.vmax.push(saved);
+        state.settings.multi_device.vmax = true;
+        let both = vec![bridge("MI_00&A", "p1"), bridge("MI_00&B", "p2")];
+        state.found_panels(PanelFamily::Vmax, both);
+    });
+    click(&mut ui, "Remove Device");
+    assert!(!says(&ui, "Several panels answer to"));
+    let ids: Vec<_> = devices(&ui)
+        .vmax
+        .iter()
+        .map(|d| d.known().unwrap().base.device_id.clone())
+        .collect();
+    assert_eq!(ids, ["MI_00&A", "MI_00&B"]);
+}
+
 /// The bridge another entry names by its interface is not offered to the shared name.
 #[test]
 fn a_bridge_saved_by_its_own_name_is_not_offered_to_another_entry() {

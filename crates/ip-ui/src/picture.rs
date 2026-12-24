@@ -1,8 +1,12 @@
 //! Frames made by the program, as textures of the interface.
 
 use std::collections::HashMap;
+use std::fmt::Debug;
+use std::hash::Hash;
 
-use eframe::egui::{ColorImage, Context, TextureHandle, TextureOptions};
+use eframe::egui::{
+    Align2, Color32, ColorImage, Context, Rect, TextureHandle, TextureOptions, Ui, Vec2, pos2,
+};
 use ip_frame::{AlphaType, Frame, PixelFormat};
 use ip_model::Guid;
 
@@ -27,28 +31,47 @@ pub(crate) fn color_image(frame: &Frame) -> Option<ColorImage> {
     }
 }
 
-/// The textures of the previews, made again only when a frame changes.
-#[derive(Default)]
-pub(crate) struct Pictures(HashMap<Guid, (u64, TextureHandle)>);
+/// The largest rectangle with the shape of `picture` in the middle of `area`.
+fn fitted(area: Rect, picture: Vec2) -> Rect {
+    let scale = (area.width() / picture.x).min(area.height() / picture.y);
+    Align2::CENTER_CENTER.align_size_within_rect(picture * scale, area)
+}
 
-impl Pictures {
+/// Draws a texture as large as it fits in `area`, keeping its shape.
+pub(crate) fn paint(ui: &Ui, area: Rect, texture: &TextureHandle) {
+    let whole = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+    let place = fitted(area, texture.resolution_vec2());
+    ui.painter()
+        .image(texture.id(), place, whole, Color32::WHITE);
+}
+
+/// The textures of pictures the program makes, made again only when a frame changes.
+pub(crate) struct Pictures<K = Guid>(HashMap<K, (u64, TextureHandle)>);
+
+impl<K> Default for Pictures<K> {
+    fn default() -> Self {
+        Self(HashMap::new())
+    }
+}
+
+impl<K: Clone + Eq + Hash + Debug> Pictures<K> {
     pub(crate) fn texture(
         &mut self,
         ctx: &Context,
-        guid: Guid,
+        of: &K,
         frame: &Frame,
     ) -> Option<&TextureHandle> {
         let fresh = |(version, _): &(u64, TextureHandle)| *version == frame.version();
-        if !self.0.get(&guid).is_some_and(fresh) {
+        if !self.0.get(of).is_some_and(fresh) {
             // The graphics card refuses larger textures.
             let limit = ctx.input(|input| input.max_texture_side);
             let side = frame.width().max(frame.height()) as usize;
             let image = color_image(frame).filter(|_| side <= limit)?;
-            let name = format!("preview {guid}");
+            let name = format!("picture {of:?}");
             let texture = ctx.load_texture(name, image, TextureOptions::LINEAR);
-            self.0.insert(guid, (frame.version(), texture));
+            self.0.insert(of.clone(), (frame.version(), texture));
         }
-        self.0.get(&guid).map(|(_, texture)| texture)
+        self.0.get(of).map(|(_, texture)| texture)
     }
 }
 

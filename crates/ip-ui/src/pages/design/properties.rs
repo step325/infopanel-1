@@ -19,11 +19,12 @@ mod sensor;
 mod shape;
 mod table;
 mod text;
+mod thumbnail;
 
 use std::time::Instant;
 
 use eframe::egui::{CentralPanel, Panel, ScrollArea, Ui};
-use ip_editor::{ItemId, Node, kind};
+use ip_editor::{ItemId, Node, kind, same_value};
 use ip_model::{DisplayItem, Guid};
 
 use crate::pages::Screen;
@@ -123,7 +124,7 @@ pub(super) fn show(ui: &mut Ui, screen: &mut Screen<'_>, guid: Guid) {
             ui.push_id((guid, id), |ui| panels(ui, screen, (guid, id), &mut item));
         });
     });
-    if item != before
+    if !same_value(&item, &before)
         && let Some(session) = screen.state.sessions.get_mut(&guid)
     {
         session.update_item(id, Instant::now(), |current| *current = item);

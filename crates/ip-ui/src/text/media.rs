@@ -49,3 +49,10 @@ pub(crate) const COPY_FAILED: &str = "File not added";
 pub(crate) fn unsupported(name: &str) -> String {
     format!("{name} is not one of the supported types.")
 }
+
+pub(crate) const IMAGE_PREVIEW: &str = "Image preview";
+pub(crate) const GAUGE_PREVIEW: &str = "Gauge preview";
+
+pub(crate) fn picture_of(file: &str) -> String {
+    format!("Picture {file}")
+}

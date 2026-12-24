@@ -50,7 +50,7 @@ pub use creation::{NewItem, SensorShape};
 pub use drop::DropAt;
 pub use error::EditorError;
 pub use geometry::{Bounds, Measure, Point, contains};
-pub use item::{base_mut, kind};
+pub use item::{base_mut, kind, same_value};
 pub use keyboard::EditKey;
 pub use node::{ItemId, Node};
 pub use order::{ListEnd, ListStep};

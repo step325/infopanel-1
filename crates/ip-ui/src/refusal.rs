@@ -3,6 +3,7 @@
 
 use ip_model::{ImageProperties, ImageType};
 use ip_paths::{is_plain_name, is_remote_or_device};
+use ip_plugins::plugin_image_uri;
 
 use crate::text::media as text;
 
@@ -71,4 +72,14 @@ pub(crate) fn image(image: &ImageProperties) -> Option<Refusal> {
         return (!is_plain_name(written)).then_some(Refusal::NotPlain);
     }
     address(written)
+}
+
+/// The address a sensor gives an HTTP image, judged as the renderer takes it: the picture
+/// of a plugin, or an address of the web, whatever the case of its scheme.
+pub(crate) fn from_sensor(address: &str) -> Option<Refusal> {
+    let lower = address.trim().to_ascii_lowercase();
+    if plugin_image_uri(address).is_some() || has_scheme(&lower, WEB) {
+        return None;
+    }
+    (!address.is_empty()).then_some(Refusal::NotWeb)
 }
