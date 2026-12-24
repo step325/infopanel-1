@@ -56,3 +56,15 @@ xml_enum! {
         Average = "AVERAGE",
     }
 }
+
+xml_enum! {
+    /// Which source an image shows (`ImageDisplayItem.ImageType`).
+    ImageType {
+        /// A file.
+        File = "FILE",
+        /// A web address.
+        Url = "URL",
+        /// A video stream.
+        Rtsp = "RTSP",
+    }
+}

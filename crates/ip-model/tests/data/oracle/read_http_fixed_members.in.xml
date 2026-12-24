@@ -1,0 +1,1 @@
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><DisplayItem xsi:type="HttpImageDisplayItem"><Type>FILE</Type><ReadOnly>false</ReadOnly><HttpUrl>http://old.test/</HttpUrl></DisplayItem></ArrayOfDisplayItem>

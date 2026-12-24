@@ -3,7 +3,7 @@
 mod common;
 
 use common::{forget, load, saved_as, text_of};
-use ip_model::{DisplayItem, FileFormat};
+use ip_model::{DisplayItem, FileFormat, GaugeImage, read_display_items};
 
 /// The items of a case, with the font the oracle gives an item that names none.
 fn items_of(case: &str) -> Vec<DisplayItem> {
@@ -79,5 +79,99 @@ fn what_dotnet_refuses_becomes_an_opaque_item() {
             panic!("{case}: {:?}", list.items);
         };
         assert!(opaque.problem().is_some(), "{case}");
+    }
+}
+
+/// Observed: the image and gauge items without elements.
+#[test]
+fn image_elements_are_read_like_dotnet() {
+    for case in ["image_no_elements", "image_both_intervals"] {
+        assert_read_like_dotnet(case, items_of(case));
+    }
+}
+
+/// Observed, except the color: the setters of the addresses, of the interval, of
+/// `ReadOnly` and of `LayerColor`.
+#[test]
+fn image_setters_apply_as_in_dotnet() {
+    let mut items = items_of("image_setters");
+    let Some(DisplayItem::Image(first)) = items.first_mut() else {
+        panic!("{items:?}");
+    };
+    assert_eq!(first.image.layer_color, "123456");
+    first.image.layer_color = "#123456".into();
+    assert_read_like_dotnet("image_setters", items);
+}
+
+/// Deduced: the Windows program reads no `RefreshIntervalSeconds` (observed, it saves
+/// 0); this port reads it, as the Linux port does.
+#[test]
+fn the_linux_name_of_the_interval_is_read() {
+    let items = items_of("image_linux_interval");
+    let Some(DisplayItem::Image(image)) = items.first() else {
+        panic!("{items:?}");
+    };
+    assert_eq!(image.image.refresh_interval, 30);
+}
+
+/// Observed, except `HttpUrl`: the program rewrites it from the sensor, the model keeps
+/// the text until someone changes it.
+#[test]
+fn the_fixed_members_of_an_http_image_ignore_the_file() {
+    let mut items = items_of("http_fixed_members");
+    let Some(DisplayItem::HttpImage(http)) = items.first_mut() else {
+        panic!("{items:?}");
+    };
+    assert_eq!(http.image.http_url.as_deref(), Some("http://old.test/"));
+    http.image.http_url = None;
+    assert_read_like_dotnet("http_fixed_members", items);
+}
+
+/// Observed: the images of a gauge. An element .NET ignores is kept by this port.
+#[test]
+fn gauge_images_are_read_like_dotnet() {
+    let mut items = items_of("gauge_images");
+    let Some(DisplayItem::Gauge(gauge)) = items.first_mut() else {
+        panic!("{items:?}");
+    };
+    assert!(matches!(gauge.images.get(1), Some(GaugeImage::Opaque(o))
+        if o.element().name() == "Stranger"));
+    gauge.images.remove(1);
+    assert_read_like_dotnet("gauge_images", items);
+}
+
+/// Observed: .NET refuses the file; here only that image stays opaque.
+#[test]
+fn a_bad_image_of_a_gauge_becomes_opaque() {
+    assert_eq!(text_of("oracle/read_gauge_bad_image.out.xml"), "error");
+    let items = load("oracle/read_gauge_bad_image.in.xml").items;
+    let Some(DisplayItem::Gauge(gauge)) = items.first() else {
+        panic!("{items:?}");
+    };
+    assert!(matches!(gauge.images.first(), Some(GaugeImage::Opaque(o)) if o.problem().is_some()));
+}
+
+/// Observed: which texts `LayerColor` takes (`Colors.cs`); a refused one keeps the
+/// default.
+#[test]
+fn layer_colors_are_accepted_like_dotnet() {
+    let table = text_of("oracle/layer_colors.tsv");
+    for line in table.lines() {
+        let (input, kept) = line.rsplit_once('\t').unwrap();
+        let input = input.replace("\\t", "\t").replace("\\n", "\n");
+        let xml = format!(
+            "<ArrayOfDisplayItem xmlns:xsi=\"x\"><DisplayItem xsi:type=\"ImageDisplayItem\">\
+             <LayerColor>{input}</LayerColor></DisplayItem></ArrayOfDisplayItem>"
+        );
+        let items = read_display_items(xml.as_bytes()).unwrap().items;
+        let Some(DisplayItem::Image(image)) = items.first() else {
+            panic!("{items:?}");
+        };
+        let expected = if kept == "accepted" {
+            input.as_str()
+        } else {
+            "#77FFFFFF"
+        };
+        assert_eq!(image.image.layer_color, expected, "{line}");
     }
 }

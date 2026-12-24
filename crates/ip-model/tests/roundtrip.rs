@@ -21,7 +21,7 @@ fn the_linux_sample_is_kept_byte_for_byte() {
     assert!(matches!(items[0], DisplayItem::Text(_)));
     assert!(matches!(items[1], DisplayItem::Text(_)));
     assert!(
-        matches!(&items[2], DisplayItem::Opaque(o) if o.type_name() == Some("GaugeDisplayItem"))
+        matches!(&items[2], DisplayItem::Gauge(g) if g.base.name == "Pin 5" && g.images.is_empty())
     );
 }
 
@@ -31,6 +31,17 @@ fn oracle_files_are_kept_byte_for_byte() {
     for kind in ["text", "sensor", "clock", "calendar", "table"] {
         assert_identical(&format!("oracle/{kind}_default.xml"));
         assert_identical(&format!("oracle/{kind}_custom.xml"));
+    }
+    for kind in ["image", "http", "sensor_image", "gauge"] {
+        assert_identical(&format!("oracle/{kind}_default.xml"));
+        assert_identical(&format!("oracle/{kind}_custom.xml"));
+    }
+    for name in [
+        "image_empty_texts",
+        "http_plugin_image",
+        "gauge_derived_images",
+    ] {
+        assert_identical(&format!("oracle/{name}.xml"));
     }
     for name in ["escaping", "escaping_lf", "empty_list", "unknown"] {
         assert_identical(&format!("oracle/{name}.xml"));

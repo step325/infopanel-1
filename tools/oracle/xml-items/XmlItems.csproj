@@ -7,16 +7,24 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>disable</Nullable>
+    <NoWarn>CS0436;CS8632</NoWarn>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Only SKColor.Parse, which is managed code, for the setter of LayerColor. The
+         types of Stubs.cs take the place of the ones of the package (warning CS0436). -->
+    <PackageReference Include="SkiaSharp" Version="3.119.2" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../../InfoPanel/Models/DisplayItem.cs" Link="Models/DisplayItem.cs" />
     <Compile Include="../../../InfoPanel/Models/TextDisplayItem.cs" Link="Models/TextDisplayItem.cs" />
     <Compile Include="../../../InfoPanel/Models/SensorDisplayItem.cs" Link="Models/SensorDisplayItem.cs" />
     <Compile Include="../../../InfoPanel/Models/TableSensorDisplayItem.cs" Link="Models/TableSensorDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/ImageDisplayItem.cs" Link="Models/ImageDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/SensorImageDisplayItem.cs" Link="Models/SensorImageDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/HttpImageDisplayItem.cs" Link="Models/HttpImageDisplayItem.cs" />
+    <Compile Include="../../../InfoPanel/Models/GaugeDisplayItem.cs" Link="Models/GaugeDisplayItem.cs" />
     <Compile Include="../../../InfoPanel/Models/ISensorItem.cs" Link="Models/ISensorItem.cs" />
     <Compile Include="../../../InfoPanel/Models/SensorReading.cs" Link="Models/SensorReading.cs" />
     <Compile Include="../../../InfoPanel/Enums/SensorType.cs" Link="Enums/SensorType.cs" />

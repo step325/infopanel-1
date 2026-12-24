@@ -3,8 +3,8 @@
 #![allow(dead_code, clippy::unwrap_used, clippy::panic)]
 
 use ip_model::{
-    DisplayItem, DisplayItems, FileFormat, ItemBase, Layout, TextStyle, read_display_items,
-    write_display_items,
+    DisplayItem, DisplayItems, FileFormat, GaugeImage, ImageItem, ItemBase, Layout, TextStyle,
+    read_display_items, write_display_items,
 };
 
 /// The bytes of a file under `tests/data`.
@@ -16,6 +16,11 @@ pub fn data(name: &str) -> Vec<u8> {
 /// Reads a file under `tests/data`.
 pub fn load(name: &str) -> DisplayItems {
     read_display_items(&data(name)).unwrap_or_else(|error| panic!("{name}: {error}"))
+}
+
+/// Reads a document built by a test.
+pub fn parse(source: &str) -> DisplayItems {
+    read_display_items(source.as_bytes()).unwrap_or_else(|error| panic!("{error}"))
 }
 
 /// The text Windows would save for these items.
@@ -40,6 +45,17 @@ pub fn forget(mut item: DisplayItem) -> DisplayItem {
         DisplayItem::Clock(it) => it.layout = Layout::default(),
         DisplayItem::Calendar(it) => it.layout = Layout::default(),
         DisplayItem::TableSensor(it) => it.layout = Layout::default(),
+        DisplayItem::Image(it) => it.layout = Layout::default(),
+        DisplayItem::HttpImage(it) => it.layout = Layout::default(),
+        DisplayItem::SensorImage(it) => it.layout = Layout::default(),
+        DisplayItem::Gauge(it) => {
+            it.layout = Layout::default();
+            for image in &mut it.images {
+                if let GaugeImage::Image(image) = image {
+                    image.layout = Layout::default();
+                }
+            }
+        }
         DisplayItem::Opaque(_) => {}
     }
     item
@@ -91,4 +107,13 @@ pub fn custom_style() -> TextStyle {
         glow_color: "#00FF00".into(),
         glow_blend_mode: "Screen".into(),
     }
+}
+
+/// An image as the program creates it for a gauge.
+pub fn frame(name: &str) -> ImageItem {
+    let mut image = ImageItem::default();
+    image.base.name = name.into();
+    image.image.file_path = Some(name.into());
+    image.image.relative_path = true;
+    image
 }

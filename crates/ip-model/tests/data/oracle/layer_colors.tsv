@@ -1,0 +1,43 @@
+#123	accepted
+123	accepted
+#1234	accepted
+#12345	refused
+#123456	accepted
+123456	accepted
+#1234567	refused
+#12345678	accepted
+#123456789	refused
+#aBcDeF	accepted
+	refused
+#	refused
+##123456	accepted
+###123	accepted
+ #123456	refused
+#123456 	accepted
+ 123456 	refused
+# 123456	refused
+# 12345	accepted
+#12345 	refused
+#12 456	refused
+#\t123456	refused
+#123456\n	accepted
+ #123456	refused
+# 123456	refused
+#1234 	accepted
+#12345g	refused
+#gggggg	refused
+red	refused
+#\t12345	accepted
+#\n12345	accepted
+#  1234	accepted
+# 1234567	accepted
+#\t12	refused
+#-12345	refused
++12345	refused
++123456	refused
+0x123456	refused
+#0x1234	refused
+#１２３	refused
+# 12	refused
+# 123	refused
+#12 	refused

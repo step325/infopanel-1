@@ -33,6 +33,24 @@ namespace SkiaSharp
     }
 }
 
+namespace InfoPanel.Extensions
+{
+    internal static class Unused { }
+}
+
+namespace InfoPanel
+{
+    // No image is ever loaded: the sizes are not serialized.
+    internal static class Cache
+    {
+        public sealed class Loaded { public int Width = 0; public int Height = 0; }
+
+        public static Loaded GetLocalImage(Models.ImageDisplayItem item, bool initialise) => null;
+
+        public static void InvalidateImage(string path) { }
+    }
+}
+
 namespace InfoPanel.Drawing
 {
     internal class SkiaGraphics
@@ -57,7 +75,13 @@ namespace InfoPanel.Models
     {
         public static SensorReading? ReadHwInfoSensor(int remote, uint id, uint instance, uint entry) => null;
         public static SensorReading? ReadLibreSensor(string id) => null;
-        public static SensorReading? ReadPluginSensor(string id) => null;
+        // What HttpImageDisplayItem writes as HttpUrl is the text of its sensor.
+        public static SensorReading? ReadPluginSensor(string id) => id switch
+        {
+            "/plugin/url" => new SensorReading("http://example.test/a.png?x=1&y=2"),
+            "/plugin/image" => new SensorReading("plugin-image://weather/map"),
+            _ => null,
+        };
     }
 
     // The other concrete types: DisplayItem.cs names them, and the serializer is given
@@ -73,13 +97,9 @@ namespace InfoPanel.Models
     }
 
     public class GroupDisplayItem : StubItem { public List<DisplayItem> DisplayItems = new(); }
-    public class GaugeDisplayItem : StubItem { public List<DisplayItem> Images = new(); }
     public class BarDisplayItem : StubItem { }
     public class GraphDisplayItem : StubItem { }
     public class DonutDisplayItem : StubItem { }
-    public class SensorImageDisplayItem : StubItem { }
-    public class ImageDisplayItem : StubItem { }
-    public class HttpImageDisplayItem : StubItem { }
     public class ShapeDisplayItem : StubItem { }
     public class GuideDisplayItem : StubItem { }
 }

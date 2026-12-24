@@ -2,7 +2,12 @@
 
 mod base;
 mod binding;
+mod color;
 mod enums;
+mod gauge;
+mod image;
+mod image_items;
+mod other_name;
 mod properties;
 mod sensor;
 mod slot;
@@ -15,7 +20,10 @@ use crate::xml::{XmlContent, XmlElement};
 
 pub use base::ItemBase;
 pub use binding::SensorBinding;
-pub use enums::{SensorType, SensorValueType};
+pub use enums::{ImageType, SensorType, SensorValueType};
+pub use gauge::{GaugeImage, GaugeItem};
+pub use image::ImageProperties;
+pub use image_items::{HttpImageItem, ImageItem, SensorImageItem};
 pub use properties::Layout;
 pub use sensor::SensorItem;
 pub use style::TextStyle;
@@ -62,6 +70,14 @@ pub enum DisplayItem {
     Calendar(CalendarItem),
     /// `TableSensorDisplayItem`.
     TableSensor(TableSensorItem),
+    /// `ImageDisplayItem`.
+    Image(ImageItem),
+    /// `HttpImageDisplayItem`.
+    HttpImage(HttpImageItem),
+    /// `SensorImageDisplayItem`.
+    SensorImage(SensorImageItem),
+    /// `GaugeDisplayItem`.
+    Gauge(GaugeItem),
     /// Anything else, kept untouched.
     Opaque(OpaqueItem),
 }
@@ -75,11 +91,15 @@ impl DisplayItem {
             Self::Clock(item) => Some(&item.base),
             Self::Calendar(item) => Some(&item.base),
             Self::TableSensor(item) => Some(&item.base),
+            Self::Image(item) => Some(&item.base),
+            Self::HttpImage(item) => Some(&item.base),
+            Self::SensorImage(item) => Some(&item.base),
+            Self::Gauge(item) => Some(&item.base),
             Self::Opaque(_) => None,
         }
     }
 
-    /// The text style of the items of the text family.
+    /// The text style of the items of the text family; `None` for the others.
     pub fn style_mut(&mut self) -> Option<&mut TextStyle> {
         match self {
             Self::Text(item) => Some(&mut item.style),
@@ -87,6 +107,7 @@ impl DisplayItem {
             Self::Clock(item) => Some(&mut item.style),
             Self::Calendar(item) => Some(&mut item.style),
             Self::TableSensor(item) => Some(&mut item.style),
+            Self::Image(_) | Self::HttpImage(_) | Self::SensorImage(_) | Self::Gauge(_) => None,
             Self::Opaque(_) => None,
         }
     }
@@ -98,6 +119,10 @@ impl DisplayItem {
             Some("ClockDisplayItem") => properties::read(element).map(Self::Clock),
             Some("CalendarDisplayItem") => properties::read(element).map(Self::Calendar),
             Some("TableSensorDisplayItem") => properties::read(element).map(Self::TableSensor),
+            Some("ImageDisplayItem") => properties::read(element).map(Self::Image),
+            Some("HttpImageDisplayItem") => properties::read(element).map(Self::HttpImage),
+            Some("SensorImageDisplayItem") => properties::read(element).map(Self::SensorImage),
+            Some("GaugeDisplayItem") => properties::read(element).map(Self::Gauge),
             _ => return Self::opaque(element, None),
         };
         typed.unwrap_or_else(|problem| Self::opaque(element, Some(problem)))
@@ -110,6 +135,10 @@ impl DisplayItem {
             Self::Clock(item) => ("ClockDisplayItem", properties::write(item)),
             Self::Calendar(item) => ("CalendarDisplayItem", properties::write(item)),
             Self::TableSensor(item) => ("TableSensorDisplayItem", properties::write(item)),
+            Self::Image(item) => ("ImageDisplayItem", properties::write(item)),
+            Self::HttpImage(item) => ("HttpImageDisplayItem", properties::write(item)),
+            Self::SensorImage(item) => ("SensorImageDisplayItem", properties::write(item)),
+            Self::Gauge(item) => ("GaugeDisplayItem", properties::write(item)),
             Self::Opaque(item) => return item.element.clone(),
         };
         let attributes = vec![(TYPE.to_owned(), kind.to_owned())];

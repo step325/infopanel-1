@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <Type>FILE</Type>
+    <ReadOnly>false</ReadOnly>
+    <RelativePath>false</RelativePath>
+    <Cache>true</Cache>
+    <RefreshInterval>0</RefreshInterval>
+    <Scale>100</Scale>
+    <Layer>false</Layer>
+    <LayerColor>#77FFFFFF</LayerColor>
+    <ShowPanel>false</ShowPanel>
+    <Volume>0</Volume>
+    <Width>0</Width>
+    <Height>0</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="HttpImageDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <Type>URL</Type>
+    <ReadOnly>true</ReadOnly>
+    <RelativePath>false</RelativePath>
+    <Cache>true</Cache>
+    <RefreshInterval>0</RefreshInterval>
+    <Scale>100</Scale>
+    <Layer>false</Layer>
+    <LayerColor>#77FFFFFF</LayerColor>
+    <ShowPanel>false</ShowPanel>
+    <Volume>0</Volume>
+    <Width>0</Width>
+    <Height>0</Height>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+  </DisplayItem>
+  <DisplayItem xsi:type="SensorImageDisplayItem">
+    <Name>DisplayItem</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <Type>FILE</Type>
+    <ReadOnly>false</ReadOnly>
+    <RelativePath>false</RelativePath>
+    <Cache>true</Cache>
+    <RefreshInterval>0</RefreshInterval>
+    <Scale>100</Scale>
+    <Layer>false</Layer>
+    <LayerColor>#77FFFFFF</LayerColor>
+    <ShowPanel>false</ShowPanel>
+    <Volume>0</Volume>
+    <Width>0</Width>
+    <Height>0</Height>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <ValueType>NOW</ValueType>
+    <Threshold1>0</Threshold1>
+    <Threshold2>100</Threshold2>
+  </DisplayItem>
+  <DisplayItem xsi:type="GaugeDisplayItem">
+    <Name>Gauge</Name>
+    <Hidden>false</Hidden>
+    <X>100</X>
+    <Y>100</Y>
+    <IsLocked>false</IsLocked>
+    <Rotation>0</Rotation>
+    <_valueType>NOW</_valueType>
+    <SensorName />
+    <SensorType>HwInfo</SensorType>
+    <HwInfoRemoteIndex>-1</HwInfoRemoteIndex>
+    <Id>0</Id>
+    <Instance>0</Instance>
+    <EntryId>0</EntryId>
+    <LibreSensorId />
+    <PluginSensorId />
+    <FlipX>false</FlipX>
+    <ValueType>NOW</ValueType>
+    <MinValue>0</MinValue>
+    <MaxValue>100</MaxValue>
+    <Scale>100</Scale>
+    <AnimationSpeed>0</AnimationSpeed>
+    <Images />
+    <Width>0</Width>
+    <Height>0</Height>
+  </DisplayItem>
+</ArrayOfDisplayItem>

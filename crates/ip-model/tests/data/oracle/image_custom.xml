@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>Named</Name>
+    <Hidden>true</Hidden>
+    <X>-7</X>
+    <Y>2147483647</Y>
+    <IsLocked>true</IsLocked>
+    <Rotation>270</Rotation>
+    <Type>RTSP</Type>
+    <ReadOnly>false</ReadOnly>
+    <FilePath>C:\pics\a &amp; b.png</FilePath>
+    <RelativePath>true</RelativePath>
+    <RtspUrl>RTSP://camera/1</RtspUrl>
+    <HttpUrl>https://example.test/i.png</HttpUrl>
+    <Cache>false</Cache>
+    <RefreshInterval>30</RefreshInterval>
+    <Scale>150</Scale>
+    <Layer>true</Layer>
+    <LayerColor>#80112233</LayerColor>
+    <ShowPanel>true</ShowPanel>
+    <Volume>40</Volume>
+    <Width>320</Width>
+    <Height>64</Height>
+  </DisplayItem>
+</ArrayOfDisplayItem>
