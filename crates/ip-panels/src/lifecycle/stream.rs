@@ -4,7 +4,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::time::Duration;
 
-use ip_frame::{Frame, JpegError};
+use ip_frame::{Frame, JpegError, Rotation};
 
 use super::PanelJob;
 use super::backoff::Backoff;
@@ -32,11 +32,7 @@ pub(super) fn stream(
         let started = context.clock.now();
         let settings = job.feed.settings();
         shown.apply(session, settings, context)?;
-        let plan = session.frame_plan(settings.rotation);
-        if let Some(frame) = draw(job.feed, &plan)?
-            && shown.is_due(session, &frame)
-            && let Some(took) = offer(job.observer, session, &mut shown, &frame, context)?
-        {
+        if let Some(took) = show(job, session, &mut shown, settings.rotation, context)? {
             backoff.reset();
             if !by_turns {
                 report(job.observer, &mut counter, context.clock.now(), took);
@@ -58,6 +54,28 @@ pub(super) fn stream(
         }
     }
     Ok(())
+}
+
+/// Draws and offers the picture of one turn; a turn that sends nothing lets the
+/// session speak for itself. Returns the time of the transfer, if any.
+fn show(
+    job: &mut PanelJob<'_>,
+    session: &mut dyn PanelSession,
+    shown: &mut Shown,
+    rotation: Rotation,
+    context: RunContext<'_>,
+) -> Result<Option<Duration>, PanelError> {
+    let plan = session.frame_plan(rotation);
+    let took = match draw(job.feed, &plan)? {
+        Some(frame) if shown.is_due(session, &frame) => {
+            offer(job.observer, session, shown, &frame, context)?
+        }
+        _ => None,
+    };
+    if took.is_none() {
+        session.idle(context)?;
+    }
+    Ok(took)
 }
 
 /// Counts a frame and tells the figures.

@@ -6,7 +6,12 @@ use std::time::Duration;
 
 use ip_transport::{Timeout, TransportError};
 
-#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+#[cfg(any(
+    feature = "jpeg-serial",
+    feature = "ms9132",
+    feature = "thermalright",
+    feature = "thermaltake"
+))]
 use crate::{PanelError, RunContext};
 
 /// The longest a message under way is carried on after a stop is seen. Our
@@ -55,7 +60,12 @@ pub(crate) fn under_way(timeout: Timeout, stopped: Duration, now: Duration) -> O
 
 /// What a failed write becomes for a message of which `sent` bytes had left and
 /// `left` had not: [`PanelError::Unfinished`] if it is known to be cut.
-#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+#[cfg(any(
+    feature = "jpeg-serial",
+    feature = "ms9132",
+    feature = "thermalright",
+    feature = "thermaltake"
+))]
 pub(crate) fn failed_write(error: TransportError, sent: usize, left: usize) -> PanelError {
     match owed(&error, sent, left) {
         Owed::Cut(waited) => PanelError::Unfinished(waited),
@@ -66,7 +76,12 @@ pub(crate) fn failed_write(error: TransportError, sent: usize, left: usize) -> P
 /// Sends `writes` as one message. A stop seen once it has begun does not cut it:
 /// each write keeps its own deadline, and all of them have [`STOP_CEILING`].
 /// Nothing may be written on the connection after a failure.
-#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+#[cfg(any(
+    feature = "jpeg-serial",
+    feature = "ms9132",
+    feature = "thermalright",
+    feature = "thermaltake"
+))]
 pub(crate) fn send_message(
     writes: &[&[u8]],
     timeout: Timeout,

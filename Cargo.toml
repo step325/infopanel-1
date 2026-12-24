@@ -24,6 +24,7 @@ jpeg-encoder = "0.7.1"
 zune-jpeg = "0.5.19"
 des = "0.9.0"
 cbc = { version = "0.2.1", default-features = false }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

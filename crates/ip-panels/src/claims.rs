@@ -2,6 +2,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
 use ip_transport::DeviceInfo;
 
 #[derive(Debug, Default)]
@@ -61,6 +62,7 @@ impl Claims {
     /// panel moved to another port has another name: it is taken if it is the
     /// only one that no driver is saved with and no session holds, and never
     /// guessed among two.
+    #[cfg(any(feature = "thermalright", feature = "thermaltake"))]
     pub(crate) fn choose(
         &self,
         found: &[DeviceInfo],
@@ -79,7 +81,15 @@ impl Claims {
         })
     }
 
+    /// Whether a driver is saved with the path.
+    #[cfg(feature = "ms9132")]
+    pub(crate) fn is_saved(&self, path: &str) -> bool {
+        let path = path.to_ascii_lowercase();
+        self.paths().saved.contains(&path)
+    }
+
     /// Whether a driver is saved with the path or a session holds it.
+    #[cfg(any(feature = "thermalright", feature = "thermaltake"))]
     fn is_taken(&self, path: &str) -> bool {
         let path = path.to_ascii_lowercase();
         let paths = self.paths();

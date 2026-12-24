@@ -1,0 +1,126 @@
+//! Whole sessions against the journal of the original C# tasks.
+
+#![cfg(feature = "ms9132")]
+#![allow(clippy::unwrap_used, reason = "tests")]
+
+mod ms9;
+
+use ip_panels::ms9132::Ms9132Kind;
+use ip_panels::{ExitBudget, PanelSession, RepeatPolicy};
+use ip_transport::{FakeDevice, TransportKind};
+use ms9::{Bench, case, fitting, journal, queue, without_probe};
+
+/// Opens with the replies of one case, sends `frames` pictures and closes.
+fn run(bench: &Bench, file: &str, name: &str, brightness: u8, frames: usize) -> Vec<String> {
+    queue(&bench.panel, &bench.edid, &case(file, name));
+    let driver = bench.driver();
+    driver.screen_switch().set(name != "half-off");
+    let mut session = bench.open_with(driver, brightness).ok().unwrap();
+    for _ in 0..frames {
+        let frame = fitting(session.as_ref());
+        session.send(&frame, bench.context()).unwrap();
+    }
+    close(bench, session);
+    assert_eq!(bench.panel.remaining_replies(), 0);
+    without_probe(journal(&bench.panel, &bench.clock))
+}
+
+fn close(bench: &Bench, session: Box<dyn PanelSession>) {
+    let context = bench.context();
+    session
+        .close(&ExitBudget::new(context.clock, context.exit_budget))
+        .unwrap();
+}
+
+#[test]
+fn the_ds339_replays_the_capture_with_video_on_after_two_pictures() {
+    let bench = Bench::new(Ms9132Kind::Ds339);
+    assert_eq!(
+        run(&bench, "ds339.txt", "native", 100, 3),
+        case("ds339.txt", "native")
+    );
+}
+
+#[test]
+fn the_ds339_dims_by_truncating_a_float() {
+    let bench = Bench::new(Ms9132Kind::Ds339);
+    assert_eq!(
+        run(&bench, "ds339.txt", "dimmed", 50, 1),
+        case("ds339.txt", "dimmed")
+    );
+}
+
+#[test]
+fn the_edid_chooses_the_mode_of_the_ds339_driver() {
+    for (name, block) in [("vmax-edid", "vmax"), ("no-edid", "zeros")] {
+        let mut bench = Bench::new(Ms9132Kind::Ds339);
+        bench.edid = ms9::edid(block);
+        assert_eq!(
+            run(&bench, "ds339.txt", name, 100, 1),
+            case("ds339.txt", name)
+        );
+    }
+}
+
+#[test]
+fn the_vmax_turns_the_screen_on_after_the_first_picture() {
+    let bench = Bench::new(Ms9132Kind::Vmax46);
+    assert_eq!(
+        run(&bench, "vmax.txt", "default", 99, 3),
+        case("vmax.txt", "default")
+    );
+}
+
+#[test]
+fn the_vmax_never_reaches_full_brightness() {
+    let bench = Bench::new(Ms9132Kind::Vmax46);
+    assert_eq!(
+        run(&bench, "vmax.txt", "full", 100, 1),
+        case("vmax.txt", "full")
+    );
+}
+
+#[test]
+fn the_vmax_screen_switched_off_is_said_after_the_first_picture() {
+    let bench = Bench::new(Ms9132Kind::Vmax46);
+    assert_eq!(
+        run(&bench, "vmax.txt", "half-off", 50, 2),
+        case("vmax.txt", "half-off")
+    );
+}
+
+#[test]
+fn the_video_interface_is_opened_before_anything_is_sent() {
+    let bench = Bench::new(Ms9132Kind::Ds339);
+    let _session = bench.open(100);
+    let openings = bench.opener.openings();
+    let seen: Vec<_> = openings.iter().map(|o| (o.kind, o.interface)).collect();
+    let wanted = [(TransportKind::Bulk, Some(3)), (TransportKind::Hid, None)];
+    assert_eq!(seen, wanted);
+}
+
+#[test]
+fn each_panel_says_what_the_renderer_has_to_give() {
+    let ds339 = Bench::new(Ms9132Kind::Ds339).open(100);
+    let vmax = Bench::new(Ms9132Kind::Vmax46).open(100);
+    for (session, size, fps) in [(&ds339, (376, 960), 60), (&vmax, (320, 960), 30)] {
+        let description = session.description();
+        assert_eq!((description.width, description.height), size);
+        assert_eq!(description.repeat, RepeatPolicy::Resend);
+        assert_eq!(description.max_fps, fps);
+    }
+}
+
+#[test]
+fn closing_drops_both_channels() {
+    let bench = Bench::new(Ms9132Kind::Vmax46);
+    let session = bench.open(100);
+    close(&bench, session);
+    let closed = |panel: &FakeDevice| {
+        let operations = panel.operations().into_iter();
+        operations
+            .filter(|op| matches!(op, ip_transport::Operation::Closed(_)))
+            .count()
+    };
+    assert_eq!(closed(&bench.panel), 2);
+}

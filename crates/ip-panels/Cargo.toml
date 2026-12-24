@@ -12,9 +12,20 @@ publish.workspace = true
 workspace = true
 
 [features]
-default = ["beada", "lianli", "thermalright", "thermaltake", "turing-serial", "turing-usb"]
+default = [
+    "beada",
+    "jpeg-serial",
+    "lianli",
+    "ms9132",
+    "thermalright",
+    "thermaltake",
+    "turing-serial",
+    "turing-usb",
+]
 beada = []
+jpeg-serial = ["dep:serde_json"]
 lianli = ["dep:cbc", "dep:des"]
+ms9132 = []
 thermalright = []
 thermaltake = []
 turing-serial = []
@@ -26,3 +37,4 @@ ip-transport.workspace = true
 thiserror.workspace = true
 cbc = { workspace = true, optional = true }
 des = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }

@@ -60,6 +60,7 @@ impl<'a> ExitBudget<'a> {
     /// The clock the budget runs on.
     #[cfg(any(
         feature = "lianli",
+        feature = "ms9132",
         feature = "thermaltake",
         feature = "turing-serial",
         feature = "turing-usb"

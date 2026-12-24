@@ -51,7 +51,12 @@ pub struct PanelDescription {
     pub max_fps: u32,
 }
 
-#[cfg(any(feature = "thermalright", feature = "thermaltake"))]
+#[cfg(any(
+    feature = "jpeg-serial",
+    feature = "ms9132",
+    feature = "thermalright",
+    feature = "thermaltake"
+))]
 impl PanelDescription {
     /// Refuses a frame that is not what the description asks for.
     pub(crate) fn require_taken(&self, frame: &Frame) -> Result<(), PanelError> {
@@ -138,6 +143,12 @@ pub trait PanelSession: Send {
     /// changed, after failing to take it whole.
     fn wants_frame(&self) -> bool {
         false
+    }
+
+    /// Called on every turn of the loop in which no picture leaves, for the
+    /// panels that go back to their own animation when left in silence.
+    fn idle(&mut self, _context: RunContext<'_>) -> Result<(), PanelError> {
+        Ok(())
     }
 
     /// Changes the brightness, in percent.
