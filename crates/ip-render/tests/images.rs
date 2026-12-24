@@ -27,14 +27,28 @@ use ip_sensors::{Snapshot, Value};
 
 /// Scene, pixels allowed over the tolerance and worst channel allowed. Scenes not listed
 /// must be identical to the reference.
-const BUDGETS: [(&str, usize, u8); 6] = [
+const BUDGETS: [(&str, usize, u8); 7] = [
     ("stills", 9, 8),
     ("halved", 50, 36),
     ("svg", 920, 63),
     ("gauge", 189, 48),
     ("features", 427, 143),
     ("natural", 40, 41),
+    ("faithful", 1121, 141),
 ];
+
+/// The cell of the picture `i` of the scene `faithful`: 40 by 30, five to a row.
+fn lit(pixels: &Pixels, i: usize) -> Option<[usize; 4]> {
+    let (left, top) = (4 + 44 * (i % 5), 4 + 34 * (i / 5));
+    let width = pixels.width() as usize;
+    let places = (top..top + 30).flat_map(|y| (left..left + 40).map(move |x| (x, y)));
+    // Brighter than the background.
+    let lit = places.filter(|&(x, y)| pixels.data()[(y * width + x) * 4 + 2] > 100);
+    lit.fold(None, |found, (x, y)| {
+        let [l, t, r, b] = found.unwrap_or([x, y, x, y]);
+        Some([l.min(x), t.min(y), r.max(x), b.max(y)])
+    })
+}
 
 /// The plugin of the oracle: 20 by 10 premultiplied RGBA.
 struct Camera;
@@ -117,4 +131,25 @@ fn every_image_scene_looks_like_the_oracle_observed() {
         failed.extend(mismatch("images", name, &actual, budget));
     }
     assert!(failed.is_empty(), "scenes that differ: {failed:?}");
+}
+
+/// The budget of the scene would let a text move by some pixels: this does not. A side
+/// of a letter drawn as an outline may light one pixel more or less.
+#[test]
+fn every_svg_is_where_the_original_puts_it_observed() {
+    let row = rows_in("images", "scenes.tsv")
+        .into_iter()
+        .find(|row| row[0] == "faithful")
+        .unwrap();
+    let actual = render(&row, &sensors());
+    let reference = fs::read(data_in("images", "faithful.png")).unwrap();
+    let reference = Pixels::from_png(&reference).unwrap();
+    for i in 0..20 {
+        let near = match (lit(&reference, i), lit(&actual, i)) {
+            (Some(a), Some(b)) => a.iter().zip(b).all(|(a, b)| a.abs_diff(b) <= 1),
+            (a, b) => a == b,
+        };
+        let found = (lit(&reference, i), lit(&actual, i));
+        assert!(near, "picture {i}: {found:?}");
+    }
 }

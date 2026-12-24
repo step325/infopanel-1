@@ -8,16 +8,17 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use super::Network;
+use super::asset::Prepared;
 use super::source::is_url;
 
 /// No picture comes close; a larger file is refused rather than held in memory.
 const LARGEST: u64 = 256 * 1024 * 1024;
 
-/// The bytes of a picture, or why there are none.
+/// A picture ready to be decoded, or why there is none.
 pub(crate) struct Loaded {
     pub(crate) key: String,
     pub(crate) ticket: u64,
-    pub(crate) bytes: Result<Vec<u8>, String>,
+    pub(crate) content: Result<Prepared, String>,
 }
 
 /// The requests in flight.
@@ -73,12 +74,12 @@ impl Loader {
         let spawned = thread::Builder::new()
             .name("image-loader".to_owned())
             .spawn(move || {
-                let bytes = fetch(&owned, network.as_ref());
+                let content = fetch(&owned, network.as_ref()).and_then(Prepared::new);
                 // The renderer may be gone, and then nobody wants the answer.
                 let _ = sender.send(Loaded {
                     key: owned,
                     ticket,
-                    bytes,
+                    content,
                 });
             });
         match spawned {
@@ -86,7 +87,7 @@ impl Loader {
             Err(error) => self.ready.push(Loaded {
                 key: key.to_owned(),
                 ticket,
-                bytes: Err(error.to_string()),
+                content: Err(error.to_string()),
             }),
         }
         ticket
@@ -123,3 +124,6 @@ impl Loader {
         true
     }
 }
+
+#[cfg(test)]
+mod tests;

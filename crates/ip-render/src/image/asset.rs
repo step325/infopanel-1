@@ -3,10 +3,27 @@
 use std::time::Duration;
 
 use super::animation::Animation;
-use super::svg::Drawing;
+use super::svg::{Drawing, Plain};
 
 /// What the C# looks at to take a file for an SVG.
 const HEAD: usize = 512;
+
+/// What the loader thread hands to the drawing thread.
+pub(crate) enum Prepared {
+    /// For the codecs of Skia.
+    Raster(Vec<u8>),
+    /// An SVG already resolved into a plain document.
+    Svg(Box<Plain>),
+}
+
+impl Prepared {
+    pub(crate) fn new(bytes: Vec<u8>) -> Result<Self, String> {
+        if is_svg(&bytes) {
+            return Plain::read(&bytes).map(|plain| Self::Svg(Box::new(plain)));
+        }
+        Ok(Self::Raster(bytes))
+    }
+}
 
 /// The content of a cache entry.
 pub(crate) enum Asset {
@@ -28,11 +45,14 @@ fn is_svg(bytes: &[u8]) -> bool {
 }
 
 impl Asset {
-    pub(crate) fn decode(bytes: &[u8], now: Duration) -> Result<Self, String> {
-        if is_svg(bytes) {
-            return Drawing::load(bytes).map(|drawing| Self::Svg(Box::new(drawing)));
+    pub(crate) fn decode(prepared: Prepared, now: Duration) -> Result<Self, String> {
+        match prepared {
+            Prepared::Svg(plain) => Drawing::new(&plain).map(|svg| Self::Svg(Box::new(svg))),
+            Prepared::Raster(bytes) => {
+                let animation = Animation::new(&bytes, now);
+                animation.map(|animation| Self::Raster(Box::new(animation)))
+            }
         }
-        Animation::new(bytes, now).map(|animation| Self::Raster(Box::new(animation)))
     }
 
     /// The size an element without one of its own takes.

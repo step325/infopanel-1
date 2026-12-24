@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDisplayItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>tiles.svg</Name><X>4</X><Y>4</Y><FilePath>tiles.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>tilescontent.svg</Name><X>48</X><Y>4</Y><FilePath>tilescontent.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>tilesuser.svg</Name><X>92</X><Y>4</Y><FilePath>tilesuser.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>tilesturned.svg</Name><X>136</X><Y>4</Y><FilePath>tilesturned.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>middle.svg</Name><X>180</X><Y>4</Y><FilePath>middle.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>hanging.svg</Name><X>4</X><Y>38</Y><FilePath>hanging.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>aligned.svg</Name><X>48</X><Y>38</Y><FilePath>aligned.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>raised.svg</Name><X>92</X><Y>38</Y><FilePath>raised.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>origin.svg</Name><X>136</X><Y>38</Y><FilePath>origin.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>originsheet.svg</Name><X>180</X><Y>38</Y><FilePath>originsheet.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>originstyle.svg</Name><X>4</X><Y>72</Y><FilePath>originstyle.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>latin.svg</Name><X>48</X><Y>72</Y><FilePath>latin.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>ascii.svg</Name><X>92</X><Y>72</Y><FilePath>ascii.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>styled.svg</Name><X>136</X><Y>72</Y><FilePath>styled.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>half.svg</Name><X>180</X><Y>72</Y><FilePath>half.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>bezier.svg</Name><X>4</X><Y>106</Y><FilePath>bezier.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>ems.svg</Name><X>48</X><Y>106</Y><FilePath>ems.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>exes.svg</Name><X>92</X><Y>106</Y><FilePath>exes.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>zero.svg</Name><X>136</X><Y>106</Y><FilePath>zero.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+  <DisplayItem xsi:type="ImageDisplayItem">
+    <Name>tiny.svg</Name><X>180</X><Y>106</Y><FilePath>tiny.svg</FilePath><RelativePath>true</RelativePath><Width>40</Width><Height>30</Height>
+  </DisplayItem>
+</ArrayOfDisplayItem>

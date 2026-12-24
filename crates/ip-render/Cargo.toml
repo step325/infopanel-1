@@ -17,6 +17,7 @@ ip-eval.workspace = true
 ip-frame.workspace = true
 ip-model.workspace = true
 ip-sensors.workspace = true
+simplecss.workspace = true
 skia-safe.workspace = true
 thiserror.workspace = true
 unicode-bidi.workspace = true

@@ -2,7 +2,7 @@
 //! profile, without rotation and without the scale of the frame. It is not always what
 //! is drawn.
 
-use ip_eval::{TableContent, TextContent, text_content};
+use ip_eval::{TableContent, TextContent, sensor_image_visible, text_content};
 use ip_model::{DisplayItem, GaugeImage, GaugeItem, ImageProperties, ItemBase};
 use ip_model::{TableSensorItem, TextStyle};
 use skia_safe::Rect;
@@ -152,13 +152,17 @@ impl Painter<'_, '_> {
         sized(base, width, height)
     }
 
-    /// Whether a selected item gets its mark: the image branch of `PanelDraw` leaves
-    /// before it for a picture that would be drawn with no size.
+    /// Whether a selected item gets its mark: the image branch of `PanelDraw` returns
+    /// before it for a picture that would be drawn with no size. A picture out of range
+    /// only breaks out of the branch, so it gets one whatever its size.
     pub(super) fn marked(&self, item: &DisplayItem, rect: Rect) -> bool {
         use DisplayItem::{HttpImage, Image, SensorImage};
         let drawn = |side: f32| position(side as i32, self.context.scale) > 0;
-        !matches!(item, Image(_) | SensorImage(_) | HttpImage(_))
-            || drawn(rect.width()) && drawn(rect.height())
+        match item {
+            SensorImage(i) if !sensor_image_visible(i, self.context.text.snapshot) => true,
+            Image(_) | SensorImage(_) | HttpImage(_) => drawn(rect.width()) && drawn(rect.height()),
+            _ => true,
+        }
     }
 
     /// With both sides set, those, without the scale; else the current image.

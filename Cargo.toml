@@ -42,6 +42,8 @@ unicode-linebreak = "0.1.5"
 # Normalizza gli SVG prima del modulo di Skia, che ne legge solo una parte.
 usvg = { version = "0.49", default-features = false, features = ["writer", "text", "system-fonts", "memmap-fonts"] }
 unicode-segmentation = "1.14"
+# Fogli di stile degli SVG: la stessa versione che usa usvg.
+simplecss = "0.2"
 unicode-bidi = { version = "0.3.18", default-features = false, features = ["hardcoded-data", "std"] }
 
 [workspace.lints.rust]

@@ -193,8 +193,67 @@ SIZES = {
 }
 
 
+SHOWN = 'width="40" height="30" viewBox="0 0 40 30"'
+BOXED = 'viewBox="0 0 30 20"'
+FILLED = '<rect width="30" height="20" fill="#dd2222"/>'
+TILE = '<rect width="6" height="6" fill="#dd2222"/>'
+LETTERS = '<text x="20" y="17" text-anchor="middle" font-family="Liberation Sans" font-size="14" fill="#dddddd"{}>Ag</text>'
+SQUARE = '<rect x="10" y="8" width="16" height="16" fill="#dd2222" {}/>'
+
+
+def tiled(attributes, body=TILE):
+    return f'<pattern id="p" {attributes}>{body}</pattern><rect x="6" y="5" width="32" height="24" fill="url(#p)"/>'
+
+
+# What must look as `Svg.Skia` draws it: patterns away from the corner, and the
+# properties it does not read.
+FAITHFUL = {
+    "tiles": (SHOWN, tiled('width="0.25" height="0.25"')),
+    "tilescontent": (SHOWN, tiled('width="0.25" height="0.25" patternContentUnits="objectBoundingBox"', '<rect width="0.125" height="0.125" fill="#dd2222"/>')),
+    "tilesuser": (SHOWN, tiled('x="3" y="2" width="10" height="10" patternUnits="userSpaceOnUse"')),
+    "tilesturned": (SHOWN, tiled('x="3" y="2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(20) scale(1.5)"')),
+    "middle": (SHOWN, LETTERS.format(' dominant-baseline="middle"')),
+    "hanging": (SHOWN, '<style>text{dominant-baseline:hanging}</style>' + LETTERS.format('')),
+    "aligned": (SHOWN, LETTERS.format(' style="alignment-baseline:middle"')),
+    # This one it does read, on a span: it stays.
+    "raised": (SHOWN, '<text x="8" y="20" font-family="Liberation Sans" font-size="14" fill="#dddddd">A<tspan baseline-shift="8">g</tspan></text>'),
+    "origin": (SHOWN, SQUARE.format('transform="rotate(30)" transform-origin="18 16"')),
+    "originsheet": (SHOWN, '<style>rect{transform-origin:18px 16px}</style>' + SQUARE.format('transform="rotate(30)"')),
+    "originstyle": (SHOWN, SQUARE.format('transform="rotate(30)" style="transform-origin: 18px 16px"')),
+}
+# How the root says its size, when not with a plain number.
+SAID = {
+    "styled": (BOXED + ' style="width:60px;height:40px"', FILLED),
+    "styledover": (BOXED + ' width="50" height="50" style="WIDTH:60px;Height:40px"', FILLED),
+    "styledjunk": (BOXED + ' width="60" height="40" style="width:abc;height:auto"', FILLED),
+    "styledpercent": (BOXED + ' style="width:50%;height:200%"', FILLED),
+    "styledimportant": (BOXED + ' style="width:60px !important;height:40px"', FILLED),
+    "auto": (BOXED + ' width="auto" height="auto"', FILLED),
+    "quarter": (BOXED + ' width="40Q" height="40Q"', FILLED),
+    "rems": (BOXED + ' width="4rem" height="4rem"', FILLED),
+    "capitals": (BOXED + ' width="60PX" height="60PX"', FILLED),
+    "half": (BOXED + ' width="24.5" height="15.5"', FILLED),
+    "bezier": ("", '<path d="M0 0C0 40 40 40 40 0Z" fill="#dd2222"/>'),
+}
+# Sizes that leave nothing drawn.
+BLANK = {
+    "ems": (BOXED + ' width="4em" height="2em"', FILLED),
+    "exes": (BOXED + ' width="4ex" height="2ex"', FILLED),
+    "zero": (BOXED + ' width="0" height="0"', FILLED),
+    "tiny": (BOXED + ' width="0.4" height="0.4"', FILLED),
+}
+
+
+def encoded():
+    """Files that declare an encoding of their own and hold letters of it."""
+    body = LETTERS.format('').replace(">Ag<", ">\u00e9\u00a9<")
+    for name, encoding in [("latin", "ISO-8859-1"), ("ascii", "US-ASCII")]:
+        text = f'<?xml version="1.0" encoding="{encoding}"?>\n<svg {NAMESPACES} {SHOWN}>\n{PADDING}\n<title>\u00e9 \u00e8</title>{body}\n</svg>\n'
+        (OUT / f"{name}.svg").write_bytes(text.encode("latin-1"))
+
+
 def cases():
-    for name, (attributes, body) in {**FEATURES, **SIZES}.items():
+    for name, (attributes, body) in {**FEATURES, **SIZES, **FAITHFUL, **SAID, **BLANK}.items():
         head = '<!DOCTYPE svg [ <!ENTITY red "#dd2222"> ]>\n' if name == "entity" else ""
         (OUT / f"{name}.svg").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n{head}<svg {NAMESPACES} {attributes}>\n{PADDING}\n{body}\n</svg>\n')
 
@@ -204,6 +263,7 @@ gifs()
 rasters()
 svgs()
 cases()
+encoded()
 
 
 SCENES = pathlib.Path("crates/ip-render/tests/data/images")
@@ -267,6 +327,8 @@ def scenes():
         picture("line.svg", 130, 60, Width=74, Height=36),
         picture("relative.svg", 210, 60),
     )
+    names = [*FAITHFUL, "latin", "ascii", "styled", "half", "bezier", *BLANK]
+    layout("faithful", *(picture(f"{name}.svg", 4 + 44 * (i % 5), 4 + 34 * (i // 5), Width=40, Height=30) for i, name in enumerate(names)))
     layout(
         "gauge",
         gauge(4, 4, ["g0.png", "g1.png", "g2.png"], AnimationSpeed=15),
@@ -291,6 +353,7 @@ def scenes():
     rows += ["svg\tsvg\t240\t140\t#FF101418\t1\t0", "gauge\tgauge\t200\t100\t#FF101418\t1\t100", "plugin\tplugin\t150\t60\t#FF101418\t1\t0"]
     rows += [f"frames{t}\tframes\t170\t90\t#FF101418\t1\t{t}" for t in (0, 100, 101, 200, 201, 300, 450, 500, 650)]
     rows += ["features\tfeatures\t200\t90\t#FF101418\t1\t0", "natural\tnatural\t270\t120\t#FF101418\t1\t0"]
+    rows += ["faithful\tfaithful\t230\t142\t#FF101418\t1\t0"]
     (SCENES / "scenes.tsv").write_text("\n".join(rows) + "\n")
 
 

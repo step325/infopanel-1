@@ -510,6 +510,7 @@ dependencies = [
  "ip-frame",
  "ip-model",
  "ip-sensors",
+ "simplecss",
  "skia-safe",
  "thiserror",
  "unicode-bidi",

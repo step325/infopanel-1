@@ -88,8 +88,12 @@ impl ImageStore {
     }
 
     fn accept(&mut self, loaded: Loaded, now: Duration) {
-        let Loaded { key, ticket, bytes } = loaded;
-        let mut asset = bytes.and_then(|bytes| Asset::decode(&bytes, now));
+        let Loaded {
+            key,
+            ticket,
+            content,
+        } = loaded;
+        let mut asset = content.and_then(|content| Asset::decode(content, now));
         let first = self.pending.get(&key).filter(|p| p.ticket == ticket);
         let failure = if let Some(pending) = first {
             let (asked, persistent) = (pending.asked, pending.persistent);

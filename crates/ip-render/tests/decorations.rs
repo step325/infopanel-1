@@ -13,21 +13,24 @@ use chart_common::snapshot;
 use common::context;
 use ip_eval::Locale;
 use ip_model::{DisplayItem, GradientType, GroupItem, GuideItem, HttpImageItem, ImageItem};
-use ip_model::{ItemId, Profile, SensorType};
+use ip_model::{ItemId, Profile, SensorImageItem, SensorType};
 use ip_model::{ShapeItem, ShapeType};
 use ip_render::{Decorations, Grid, RenderError, Rendered, Renderer, Selection};
 use ip_sensors::{Snapshot, Value};
 
-fn draw(items: &[DisplayItem], decorations: &Decorations<'_>) -> Rendered {
-    let profile = Profile {
+fn profile() -> Profile {
+    Profile {
         width: 100,
         height: 40,
         background_color: "#FF000000".to_owned(),
         ..Profile::default()
-    };
+    }
+}
+
+fn draw(items: &[DisplayItem], decorations: &Decorations<'_>) -> Rendered {
     let (snapshot, locale) = (Snapshot::default(), Locale::INVARIANT);
     Renderer::new()
-        .render_decorated(&profile, items, &context(&snapshot, &locale), decorations)
+        .render_decorated(&profile(), items, &context(&snapshot, &locale), decorations)
         .unwrap()
 }
 
@@ -145,15 +148,20 @@ fn an_unknown_shape_is_nothing_and_an_unknown_gradient_a_plain_color_deduced() {
     assert_eq!(plain(&[DisplayItem::Shape(odd)]), solid);
 }
 
-/// Deduced from `PanelDraw`, which leaves the image branch before the mark.
+/// Deduced from `PanelDraw`, which returns before the mark for a picture of no size, but
+/// only breaks out of its branch for one out of range (as without a sensor): the grid shows.
 #[test]
-fn a_picture_of_no_size_gets_no_rectangle_deduced() {
+fn a_picture_of_no_size_gets_no_rectangle_unless_out_of_range_deduced() {
     let mut image = ImageItem::default();
     (image.base.x, image.base.y) = (20, 20);
     image.image.height = 10;
     let id = [image.base.id];
     let items = [DisplayItem::Image(image)];
     assert_eq!(pixels(&items, &selecting(&id, Some(GRID))), plain(&items));
+    let unseen = SensorImageItem::default();
+    let id = [unseen.base.id];
+    let items = [DisplayItem::SensorImage(unseen)];
+    assert_ne!(pixels(&items, &selecting(&id, Some(GRID))), plain(&items));
 }
 
 /// Its size is that of the picture at the address its sensor says.
@@ -175,15 +183,9 @@ fn the_rectangle_of_a_web_picture_follows_the_address_of_its_sensor() {
     let readings = snapshot([("address".to_owned(), address)]);
     let locale = Locale::INVARIANT;
     let frame_context = context(&readings, &locale);
-    let profile = Profile {
-        width: 100,
-        height: 40,
-        background_color: "#FF000000".to_owned(),
-        ..Profile::default()
-    };
     let mut draw = |decorations: &Decorations<'_>| {
         let rendered = renderer
-            .render_decorated(&profile, &items, &frame_context, decorations)
+            .render_decorated(&profile(), &items, &frame_context, decorations)
             .unwrap();
         assert!(renderer.wait_for_images(Duration::from_secs(20)));
         rendered.frame.data().to_vec()
