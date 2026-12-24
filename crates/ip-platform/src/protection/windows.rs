@@ -17,7 +17,8 @@ use windows_sys::Win32::UI::Shell::{
 };
 use windows_sys::core::GUID;
 
-use super::{Disk, Element, MAX_ENTRIES, Security, local_path};
+use super::listing::gathered;
+use super::{Disk, Element, Security, local_path};
 use crate::PlatformError;
 use crate::error::system;
 
@@ -95,10 +96,8 @@ impl Disk for System {
     }
 
     fn list(&self, folder: &Path) -> Option<Vec<PathBuf>> {
-        let entries = fs::read_dir(folder).ok()?.take(MAX_ENTRIES + 1);
-        entries
-            .map(|entry| entry.ok().map(|found| found.path()))
-            .collect()
+        let entries = fs::read_dir(folder).ok()?;
+        gathered(entries.map(|entry| entry.map(|found| found.path())))
     }
 
     fn read(&self, path: &Path) -> Option<Element> {

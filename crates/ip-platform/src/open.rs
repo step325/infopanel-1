@@ -7,6 +7,7 @@
 //! rights of an administrator, and so has what it opens.
 
 use std::fs;
+use std::net::Ipv6Addr;
 use std::path::{Path, PathBuf};
 
 use ip_paths::is_remote_or_device;
@@ -87,18 +88,39 @@ fn is_address(target: &str) -> bool {
     })
 }
 
-/// Whether `target` is `https://`, written so, then a host of ASCII letters, digits,
-/// dots and dashes with nothing else before the path (no user, password or port), all of
-/// visible ASCII without quotes and no longer than [`MAX_ADDRESS`].
+/// Whether `text` is nothing, or `:` and a port of one to five digits.
+fn is_port(text: &str) -> bool {
+    let number = |port: &str| {
+        let digits = port.len() <= 5 && port.bytes().all(|b| b.is_ascii_digit());
+        digits && port.parse::<u16>().is_ok()
+    };
+    text.is_empty() || text.strip_prefix(':').is_some_and(number)
+}
+
+/// Whether `authority` is a host of ASCII letters, digits, dots and dashes, or an IPv6
+/// address in brackets, then an optional port: no user and no password.
+fn is_authority(authority: &str) -> bool {
+    if let Some(bracketed) = authority.strip_prefix('[') {
+        let address =
+            |(host, port): (&str, &str)| host.parse::<Ipv6Addr>().is_ok() && is_port(port);
+        return bracketed.split_once(']').is_some_and(address);
+    }
+    let end = authority.find(':').unwrap_or(authority.len());
+    let (host, port) = authority.split_at(end);
+    let in_host = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-');
+    !host.is_empty() && host.chars().all(in_host) && is_port(port)
+}
+
+/// Whether `target` is a well formed `https` address: the scheme in any case, `://`, an
+/// authority ([`is_authority`]) and the rest, all of visible ASCII without quotes and no
+/// longer than [`MAX_ADDRESS`].
 fn is_https(target: &str) -> bool {
     let visible = |c: char| c.is_ascii_graphic() && !matches!(c, '"' | '\'' | '`');
-    let in_host = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-');
-    let Some(rest) = target.strip_prefix("https://") else {
+    let Some((scheme, rest)) = target.split_once("://") else {
         return false;
     };
     let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
-    let host = &rest[..end];
-    let formed = !host.is_empty() && host.chars().all(in_host);
+    let formed = scheme.eq_ignore_ascii_case("https") && is_authority(&rest[..end]);
     formed && target.len() <= MAX_ADDRESS && target.chars().all(visible)
 }
 

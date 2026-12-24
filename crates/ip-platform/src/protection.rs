@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 use crate::PlatformError;
 
 mod judge;
+#[cfg(any(windows, test))]
+mod listing;
 mod tree;
 #[cfg(windows)]
 #[allow(unsafe_code)]
@@ -45,6 +47,7 @@ const ADD_FILE: u32 = 0x2;
 const ADD_FOLDER: u32 = 0x4;
 const WRITE_EA: u32 = 0x10;
 const DELETE_CHILD: u32 = 0x40;
+const WRITE_ATTRIBUTES: u32 = 0x100;
 const DELETE: u32 = 0x1_0000;
 const WRITE_DAC: u32 = 0x4_0000;
 const WRITE_OWNER: u32 = 0x8_0000;
@@ -53,13 +56,18 @@ const GENERIC_WRITE: u32 = 0x4000_0000;
 
 /// What lets one take over an object, whatever it is.
 const TAKE: u32 = WRITE_DAC | WRITE_OWNER | GENERIC_ALL;
-/// On the executable: writing it or removing it. On a file `ADD_FILE` and `ADD_FOLDER`
-/// are the rights to write and to append; writing the attributes alone is harmless.
-const ON_PROGRAM: u32 = TAKE | ADD_FILE | ADD_FOLDER | WRITE_EA | DELETE | GENERIC_WRITE;
+/// What changes a file or a folder itself. `WRITE_ATTRIBUTES` alone is enough to set a
+/// reparse point, which makes an empty folder a junction to anywhere (MS-FSA,
+/// `FSCTL_SET_REPARSE_POINT`).
+const CHANGE: u32 = TAKE | ADD_FILE | ADD_FOLDER | WRITE_ATTRIBUTES | DELETE | GENERIC_WRITE;
+/// On the executable and every file: writing it or removing it. On a file `ADD_FILE` and
+/// `ADD_FOLDER` are the rights to write and to append.
+const ON_PROGRAM: u32 = CHANGE | WRITE_EA;
 /// On its folder, where Windows looks for libraries too.
-const ON_FOLDER: u32 = TAKE | ADD_FILE | ADD_FOLDER | DELETE_CHILD | DELETE | GENERIC_WRITE;
+const ON_FOLDER: u32 = CHANGE | DELETE_CHILD;
 /// On the folders above: moving away what leads to the program. Creating beside is
-/// allowed, as Windows does at the root of the disk.
+/// allowed, as Windows does at the root of the disk, and so are the attributes: these
+/// folders are never empty.
 const ON_ABOVE: u32 = TAKE | DELETE_CHILD | DELETE;
 /// The root of a disk cannot be renamed.
 const ON_ROOT: u32 = TAKE | DELETE_CHILD;

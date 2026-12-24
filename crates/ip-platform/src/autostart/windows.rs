@@ -18,7 +18,8 @@ use windows_sys::Win32::Security::Authentication::Identity::{GetUserNameExW, Nam
 #[cfg(test)]
 mod tests;
 
-use super::refusal::Scheduler;
+use super::command::command_of;
+use super::refusal::{Registered, Scheduler};
 use super::{Autostart, task_xml};
 use crate::error::system;
 use crate::{PlatformError, check_protected};
@@ -125,6 +126,24 @@ pub(super) fn exists(name: &str) -> std::result::Result<bool, PlatformError> {
     })
 }
 
+/// What the task starts, from its definition as the scheduler keeps it.
+pub(super) fn registered(name: &str) -> std::result::Result<Registered, PlatformError> {
+    with_folder("read the task", |folder| {
+        // SAFETY: the name outlives the call.
+        match unsafe { folder.GetTask(&BSTR::from(name)) } {
+            Ok(task) => {
+                // SAFETY: a task just got, used on the thread that got it.
+                let xml = unsafe { task.Xml() }?;
+                let xml = String::from_utf16_lossy(&xml);
+                let program = |command: String| Registered::Program(command.into());
+                Ok(command_of(&xml).map_or(Registered::Other, program))
+            }
+            Err(error) if error.code() == NOT_FOUND => Ok(Registered::Nothing),
+            Err(error) => Err(error),
+        }
+    })
+}
+
 impl Scheduler for Autostart {
     fn check(&self, program: &Path) -> std::result::Result<std::path::PathBuf, PlatformError> {
         check_protected(program)
@@ -142,7 +161,7 @@ impl Scheduler for Autostart {
         delete(&self.name)
     }
 
-    fn exists(&self) -> std::result::Result<bool, PlatformError> {
-        exists(&self.name)
+    fn registered(&self) -> std::result::Result<Registered, PlatformError> {
+        registered(&self.name)
     }
 }

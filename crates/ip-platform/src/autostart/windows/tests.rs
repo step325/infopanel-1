@@ -6,7 +6,10 @@
 
 #![allow(clippy::unwrap_used)]
 
-use super::{delete, exists, register};
+use std::path::Path;
+
+use super::super::refusal::Registered;
+use super::{delete, exists, register, registered};
 use crate::{Autostart, PlatformError, TASK_NAME};
 
 /// Removes the task also when an assertion fails.
@@ -30,6 +33,26 @@ fn the_task_is_created_updated_and_removed() {
     assert!(exists(&task.0).unwrap());
     delete(&task.0).unwrap();
     assert!(!exists(&task.0).unwrap());
+}
+
+/// Wine writes the definition anew without the command (seen with Wine 11.23), so there
+/// the task is only known not to be that of the program. That real Windows gives the
+/// command back is to be observed on Windows only, where this test asks for it.
+#[test]
+fn the_task_is_read_as_there_and_on_windows_with_its_program() {
+    let task = Removed(format!("{TASK_NAME}-test-read-{}", std::process::id()));
+    assert_eq!(registered(&task.0).unwrap(), Registered::Nothing);
+    let windows = std::env::var_os("windir").unwrap();
+    let wine = Path::new(&windows).join(r"system32\winecfg.exe").exists();
+    let odd = Path::new(r"C:\Program Files\a & b's\x.exe");
+    for program in [std::env::current_exe().unwrap().as_path(), odd] {
+        register(&task.0, program, 5).unwrap();
+        let expected = match wine {
+            true => Registered::Other,
+            false => Registered::Program(program.to_path_buf()),
+        };
+        assert_eq!(registered(&task.0).unwrap(), expected);
+    }
 }
 
 /// Nothing of a test passes the check, under Wine or in the folder of a build.

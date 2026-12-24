@@ -37,30 +37,40 @@ const WRITE_OWNER: u32 = 0x8_0000;
 const GENERIC_ALL: u32 = 0x1000_0000;
 const GENERIC_WRITE: u32 = 0x4000_0000;
 
-pub const FORBIDDEN_PROGRAM: [u32; 8] = [
+pub const FORBIDDEN_PROGRAM: [u32; 9] = [
     WRITE_DATA,
     ADD_FOLDER,
     WRITE_EA,
+    // With it alone a file gets a reparse point, an empty folder becomes a junction.
+    WRITE_ATTRIBUTES,
     DELETE,
     WRITE_DAC,
     WRITE_OWNER,
     GENERIC_WRITE,
     GENERIC_ALL,
 ];
-pub const ALLOWED_PROGRAM: [u32; 2] = [READ, WRITE_ATTRIBUTES];
-pub const FORBIDDEN_FOLDER: [u32; 8] = [
+pub const ALLOWED_PROGRAM: [u32; 1] = [READ];
+pub const FORBIDDEN_FOLDER: [u32; 9] = [
     WRITE_DATA,
     ADD_FOLDER,
     DELETE_CHILD,
+    WRITE_ATTRIBUTES,
     DELETE,
     WRITE_DAC,
     WRITE_OWNER,
     GENERIC_WRITE,
     GENERIC_ALL,
 ];
-pub const ALLOWED_FOLDER: [u32; 2] = [READ, WRITE_ATTRIBUTES];
+pub const ALLOWED_FOLDER: [u32; 1] = [READ];
 pub const FORBIDDEN_ABOVE: [u32; 5] = [DELETE_CHILD, DELETE, WRITE_DAC, WRITE_OWNER, GENERIC_ALL];
-pub const ALLOWED_ABOVE: [u32; 4] = [READ, WRITE_DATA, ADD_FOLDER, GENERIC_WRITE];
+// The folders above are never empty, so their attributes do not make them a junction.
+pub const ALLOWED_ABOVE: [u32; 5] = [
+    READ,
+    WRITE_DATA,
+    ADD_FOLDER,
+    WRITE_ATTRIBUTES,
+    GENERIC_WRITE,
+];
 pub const FORBIDDEN_ROOT: [u32; 4] = [DELETE_CHILD, WRITE_DAC, WRITE_OWNER, GENERIC_ALL];
 pub const ALLOWED_ROOT: [u32; 4] = [READ, ADD_FOLDER, DELETE, GENERIC_WRITE];
 

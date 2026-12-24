@@ -62,7 +62,8 @@ fn a_subfolder_of_another_owner_refuses() {
 }
 
 /// Each file has the rule of the executable, each folder that of its folder:
-/// `WRITE_EA` (0x10) matters only on the first, `DELETE_CHILD` (0x40) on the second.
+/// `WRITE_EA` (0x10) matters only on the first, `DELETE_CHILD` (0x40) on the second,
+/// `WRITE_ATTRIBUTES` (0x100) on both: it is enough to make an empty folder a junction.
 #[test]
 fn files_and_folders_inside_have_their_own_rules() {
     for (path, attributes, mask, refused) in [
@@ -70,6 +71,8 @@ fn files_and_folders_inside_have_their_own_rules() {
         (DLL, ARCHIVE, 0x40, false),
         (INNER, DIRECTORY, 0x40, true),
         (INNER, DIRECTORY, 0x10, false),
+        (INNER, DIRECTORY, 0x100, true),
+        (DLL, ARCHIVE, 0x100, true),
     ] {
         let mut fake = tree();
         fake.set(path, attributes, open_to_users(path, mask));

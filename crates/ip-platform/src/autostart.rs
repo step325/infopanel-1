@@ -8,6 +8,8 @@ use std::path::Path;
 use crate::PlatformError;
 
 #[cfg(any(windows, test))]
+mod command;
+#[cfg(any(windows, test))]
 mod refusal;
 #[cfg(windows)]
 #[allow(unsafe_code)]
@@ -91,8 +93,9 @@ impl Autostart {
     ///
     /// The task is written only if [`crate::check_protected`] accepts `program`, and
     /// with the path it gives: the task runs it with the rights of an administrator
-    /// unasked. When it refuses, the task written before is removed too and the refusal
-    /// is returned; [`PlatformError::TaskNotRemoved`] says that the task is still there.
+    /// unasked. When it refuses, or the task cannot be written, the task written before
+    /// is removed too and the error is returned; [`PlatformError::TaskNotRemoved`] says
+    /// that the task is still there.
     pub fn enable(&self, program: &Path, delay_seconds: i32) -> Result<(), PlatformError> {
         #[cfg(windows)]
         {
@@ -109,6 +112,11 @@ impl Autostart {
     /// that is running, and tells whether it did. `ip-app` calls it at every start,
     /// whatever the settings say, and after `true` shows the user why: what
     /// [`crate::check_protected`] says of `program`. With no task nothing is judged.
+    ///
+    /// When `program` passes, a task that starts another program, or whose program
+    /// cannot be read, is removed as well, with `false`: there is nothing to say about
+    /// `program`, and [`Self::enable`] writes the task again if `AutoStart` is on. So
+    /// the call of this function at a start comes before that of [`Self::enable`].
     pub fn revoke_unless_protected(&self, program: &Path) -> Result<bool, PlatformError> {
         #[cfg(windows)]
         {

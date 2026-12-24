@@ -65,7 +65,8 @@ pub enum PlatformError {
          folder", .0.display()
     )]
     PercentInPath(PathBuf),
-    /// A start was refused and the task written before could not be removed.
+    /// A start was refused, or the task could not be written, and the task written
+    /// before could not be removed.
     #[error(
         "{refusal}. The task that starts the program at logon could not be removed \
          either ({source}): remove it in the Task Scheduler"

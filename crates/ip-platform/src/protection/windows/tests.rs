@@ -12,7 +12,7 @@ use windows_sys::Win32::Security::{
     INHERIT_ONLY_ACE, InitializeAcl, PSID,
 };
 
-use super::acl::{grants, owner_text, translate};
+use super::acl::{grants, listed, owner_text, translate};
 use crate::Grant;
 
 const USERS: &str = "S-1-5-32-545";
@@ -107,6 +107,18 @@ fn an_identifier_must_be_valid_and_fit_in_its_entry() {
         let found = one(size, revision, parts);
         assert!(found.is_err(), "{size} {revision} {parts}: {found:?}");
     }
+}
+
+/// No list at all grants everything to everyone: it must not read as an empty one, which
+/// grants nothing.
+#[test]
+fn an_absent_list_is_not_an_empty_one() {
+    // SAFETY: null is allowed.
+    assert_eq!(unsafe { listed(ptr::null()) }.unwrap(), None);
+    let one = list(0, |_, _| {});
+    // SAFETY: a buffer that holds the whole list, aligned and alive.
+    let found = unsafe { listed(one.as_ptr().cast()) }.unwrap();
+    assert_eq!(found, Some(vec![users(0x2, false)]));
 }
 
 #[test]

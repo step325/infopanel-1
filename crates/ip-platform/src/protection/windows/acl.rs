@@ -121,6 +121,20 @@ pub(super) unsafe fn grants(list: *const ACL) -> io::Result<Vec<Grant>> {
     (0..count).filter_map(|at| entry(at).transpose()).collect()
 }
 
+/// What the list grants. With no list at all, which grants everything to everyone,
+/// `None`: not to be taken for an empty list, which grants nothing.
+///
+/// # Safety
+/// `list` is null or as [`grants`] wants it.
+pub(super) unsafe fn listed(list: *const ACL) -> io::Result<Option<Vec<Grant>>> {
+    if list.is_null() {
+        return Ok(None);
+    }
+    // SAFETY: not null, so by the contract above a list.
+    unsafe { grants(list) }.map(Some)
+}
+
+/// The owner and the granting entries that Windows has for `path`.
 pub(super) fn query(path: &Path) -> io::Result<Security> {
     let name: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
     let (mut owner, mut list) = (ptr::null_mut(), ptr::null_mut::<ACL>());
@@ -145,10 +159,7 @@ pub(super) fn query(path: &Path) -> io::Result<Security> {
     let _owned = Local(descriptor);
     // SAFETY: the owner in the descriptor, or null.
     let owner = unsafe { owner_text(owner) }?;
-    let grants = match list.is_null() {
-        true => None,
-        // SAFETY: a list of the descriptor, alive while `_owned` is.
-        false => Some(unsafe { grants(list) }?),
-    };
+    // SAFETY: the list in the descriptor, alive while `_owned` is, or null.
+    let grants = unsafe { listed(list) }?;
     Ok(Security { owner, grants })
 }
