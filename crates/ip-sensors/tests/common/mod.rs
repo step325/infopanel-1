@@ -2,6 +2,8 @@
 // Each test binary uses only part of this module.
 #![allow(dead_code)]
 
+pub mod monitor;
+
 pub const LIVE: u32 = 0x5369_5748;
 pub const DEAD: u32 = 0x4445_4144;
 pub const HEADER: usize = 44;
@@ -85,4 +87,17 @@ pub fn block(groups: &[Group], rows: &[Row<'_>]) -> Vec<u8> {
         put_bytes(&mut block, at + 284, &row.value.to_le_bytes());
     }
     block
+}
+
+/// Writes the original name of group `group` into a block made by [`block`].
+pub fn name_group(block: &mut [u8], group: usize, name: &[u8]) {
+    put_bytes(block, HEADER + group * GROUP + 8, name);
+}
+
+/// A live memory with one group called `group` and one reading (group 7, entry 1).
+pub fn pc(group: &str, value: f64) -> Vec<u8> {
+    let groups = [Group { id: 7, instance: 0 }];
+    let mut bytes = block(&groups, &[row(0, 1, "CPU", value)]);
+    name_group(&mut bytes, 0, group.as_bytes());
+    bytes
 }

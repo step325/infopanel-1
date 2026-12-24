@@ -20,3 +20,4 @@ lines.Add(HwHashCopy.Relink(-1, 1, 2, 3, "Duplicate name"));
 lines.Add(HwHashCopy.Relink(1, 1, 2, 3, "CPU Fan"));
 File.WriteAllLines(Path.Combine(output, "hwinfo_sample.tsv"), lines);
 File.WriteAllLines(Path.Combine(output, "code_pages.tsv"), CodePages.Dump());
+File.WriteAllLines(Path.Combine(output, "connections.tsv"), Connections.Dump());

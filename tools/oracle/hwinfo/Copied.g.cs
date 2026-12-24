@@ -228,6 +228,49 @@ internal static partial class HwHashCopy
             return OrderedList;
         }
 
+    // --- HWHash.cs:525-565
+        /// <summary>
+        /// Returns a list of available connections (local + remotes) with display names.
+        /// </summary>
+        public static List<(int remoteIndex, string name)> GetAvailableConnections()
+        {
+            var result = new List<(int, string)>();
+            List<ShmConnection> snapshot;
+            lock (_connections)
+            {
+                snapshot = new List<ShmConnection>(_connections);
+            }
+
+            foreach (var conn in snapshot.OrderBy(c => c.RemoteIndex))
+            {
+                if (conn.RemoteIndex == -1)
+                {
+                    result.Add((-1, "Local"));
+                }
+                else
+                {
+                    string name = $"Remote {conn.RemoteIndex}";
+                    if (conn.HeaderDict.Count > 0 && conn.HeaderDict.TryGetValue(0, out var header))
+                    {
+                        var displayName = header.NameDefault;
+                        // Extract [Desktop-ID] portion if present (format: "[Desktop-ID] System: ...")
+                        if (displayName.StartsWith('['))
+                        {
+                            var endBracket = displayName.IndexOf(']');
+                            if (endBracket > 1)
+                            {
+                                displayName = displayName.Substring(1, endBracket - 1);
+                            }
+                        }
+                        name = $"Remote {conn.RemoteIndex}: {displayName}";
+                    }
+                    result.Add((conn.RemoteIndex, name));
+                }
+            }
+
+            return result;
+        }
+
     // --- HWHash.cs:600-641
         public struct HWHashStats
         {

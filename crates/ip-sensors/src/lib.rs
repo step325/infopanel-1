@@ -1,6 +1,7 @@
-//! Sensor identities, readings, history and the HWiNFO shared memory parser.
+//! Sensor identities, readings, history and the HWiNFO shared memory reader.
 //!
-//! This crate is pure logic: nothing here talks to the operating system.
+//! All of it is pure logic except the opening of the shared memory on Windows, which lives
+//! in a `cfg(windows)` module, the only place where `unsafe` is allowed.
 
 mod history;
 pub mod hwinfo;

@@ -24,6 +24,27 @@ internal static partial class HwHashCopy
         return conn;
     }
 
+    private static readonly List<ShmConnection> _connections = new();
+
+    // Remote n (1, 2, ...) has firstGroups[n - 1] as the name of its group 0; remote -1 is the local PC.
+    public static IEnumerable<string> ConnectionNames(string?[] firstGroups)
+    {
+        _connections.Clear();
+        _connections.Add(new ShmConnection { RemoteIndex = -1 });
+        for (var i = 0; i < firstGroups.Length; i++)
+        {
+            var conn = new ShmConnection { RemoteIndex = i + 1 };
+            if (firstGroups[i] is { } name) conn.HeaderDict.Add(0, new HWHASH_HEADER { NameDefault = name });
+            _connections.Add(conn);
+        }
+
+        foreach (var (remote, display) in GetAvailableConnections())
+        {
+            var group = remote < 1 ? null : firstGroups[remote - 1];
+            yield return string.Join('\t', "connection", remote, group is null ? "-" : "+", group ?? "", display);
+        }
+    }
+
     public static IEnumerable<string> Dump(byte[] block, int remote)
     {
         var conn = Open(block, remote);
