@@ -7,7 +7,7 @@ use skia_safe::Image;
 use super::asset::Asset;
 use super::draw::{self, Placement};
 use super::plugin;
-use super::source::{NOT_LOCAL, NOT_PLAIN, Origin, is_stream, is_url, is_video};
+use super::source::{NOT_LOCAL, NOT_PLAIN, NOT_WEB, Origin, is_stream, is_url, is_video};
 use super::store::Wanted;
 use crate::RenderError;
 use crate::placement::mirror;
@@ -54,6 +54,12 @@ impl Painter<'_, '_> {
             source: written.to_owned(),
             reason,
         };
+        // An element of the web goes to the web only. The original does not even keep
+        // another value in that field (`ImageDisplayItem.HttpUrl`), so no file is read
+        // from it there either.
+        if image.image_type == ImageType::Url && !is_url(written) {
+            return refused(NOT_WEB);
+        }
         if !relative {
             // Addresses of the web and streams are not files.
             let file = !is_url(written) && !is_stream(written);
@@ -67,7 +73,7 @@ impl Painter<'_, '_> {
             return refused(NOT_PLAIN);
         }
         match self.assets.as_ref() {
-            Some(folder) => Origin::Path(folder.join(written).to_string_lossy().into_owned()),
+            Some(folder) => Origin::Asset(folder.join(written).to_string_lossy().into_owned()),
             None => Origin::Nothing,
         }
     }
@@ -79,14 +85,21 @@ impl Painter<'_, '_> {
         wanted: Wanted,
     ) -> Result<Option<Found>, RenderError> {
         let now = self.context.charts.now;
+        let from_assets = matches!(origin, Origin::Asset(_));
         match origin {
             Origin::Nothing => Ok(None),
             Origin::Refused { source, reason } => {
                 self.images.store.refuse(source, reason);
                 Ok(None)
             }
-            Origin::Path(key) if is_video(&key) => Err(RenderError::NotDrawnYet("video")),
-            Origin::Path(key) => {
+            Origin::Path(key) | Origin::Asset(key) if is_video(&key) => {
+                Err(RenderError::NotDrawnYet("video"))
+            }
+            Origin::Path(key) | Origin::Asset(key) => {
+                let wanted = Wanted {
+                    from_assets,
+                    ..wanted
+                };
                 let asset = self.images.store.get(&key, wanted, now);
                 let size = asset.map(|asset| asset.size());
                 Ok(size.map(|size| Found::Stored { key, size }))

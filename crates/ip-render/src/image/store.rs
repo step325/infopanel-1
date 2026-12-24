@@ -30,6 +30,9 @@ pub(crate) struct Wanted {
     pub(crate) persistent: bool,
     /// Seconds between downloads, 0 for never.
     pub(crate) refresh_interval: i32,
+    /// The path was made by the program from the assets folder, not taken from the
+    /// profile.
+    pub(crate) from_assets: bool,
 }
 
 /// A first load that has not arrived.
@@ -64,7 +67,7 @@ impl ImageStore {
             self.pending
                 .entry(key.to_owned())
                 .or_insert_with(|| Pending {
-                    ticket: loader.request(key),
+                    ticket: loader.request(key, wanted.from_assets),
                     asked: now,
                     persistent: wanted.persistent,
                 });
@@ -72,7 +75,7 @@ impl ImageStore {
         };
         entry.used = now;
         if entry.due(key, wanted.refresh_interval, now) {
-            entry.refresh(self.loader.request(key), wanted.persistent, now);
+            entry.refresh(self.loader.request(key, false), wanted.persistent, now);
         }
         Some(&mut entry.asset)
     }

@@ -55,6 +55,7 @@ impl Painter<'_, '_> {
         let wanted = Wanted {
             persistent: true,
             refresh_interval: image.image.refresh_interval,
+            from_assets: false,
         };
         let origin = self.origin(&image.image);
         self.find(origin, wanted)

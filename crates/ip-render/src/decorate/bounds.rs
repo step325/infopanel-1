@@ -124,7 +124,7 @@ impl Painter<'_, '_> {
             return (0, 0);
         }
         match origin {
-            Origin::Path(key) => {
+            Origin::Path(key) | Origin::Asset(key) => {
                 let asset = self.images.store.asset(&key);
                 asset.map_or((0, 0), |asset| asset.size())
             }

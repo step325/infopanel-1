@@ -17,6 +17,7 @@ use ip_model::{DisplayItem, ImageItem, Profile};
 
 const NOT_PLAIN: &str = "the image name is not a plain file name";
 const NOT_LOCAL: &str = "network and device paths are not opened; use a drive letter";
+const NOT_WEB: &str = "only http and https addresses are downloaded";
 
 /// A folder of its own with `assets/<profile>` inside.
 fn folder(name: &str) -> (PathBuf, PathBuf) {
@@ -97,8 +98,44 @@ fn a_network_or_device_path_is_not_opened() {
     for path in paths {
         assert_refused(&root, absolute(path), path, NOT_LOCAL);
     }
-    // The last check is made where the file is opened, whatever names it.
-    assert_refused(&root, web_image(&doubled), &doubled, NOT_LOCAL);
+}
+
+/// An element of the web goes to the web only: the original does not even keep another
+/// value in that field.
+#[test]
+fn a_web_image_reads_nothing_from_the_disk() {
+    let (root, assets) = folder("web");
+    let file = assets.join("a.png");
+    fs::write(&file, solid(BLUE)).unwrap();
+    let local = file.display().to_string();
+    let doubled = format!("/{local}");
+    let addresses = [
+        local.as_str(),
+        &doubled,
+        &format!("file://{local}"),
+        "\\\\server\\share\\a.png",
+        "a.png",
+        "rtsp://camera/live",
+    ];
+    for address in addresses {
+        assert_refused(&root, web_image(address), address, NOT_WEB);
+    }
+}
+
+/// The assets folder is the program's own choice: a data folder on a share works.
+#[cfg(unix)]
+#[test]
+fn a_plain_name_is_opened_in_assets_that_are_on_a_share() {
+    for assets in ["\\\\server\\dati\\assets", "//server/dati/assets"] {
+        let mut studio = Studio::new();
+        studio.renderer.set_assets_folder(PathBuf::from(assets));
+        let items = [DisplayItem::Image(sized(file_image("a.png")))];
+        studio.loaded(&items);
+        let errors = studio.renderer.take_image_errors();
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        // It got as far as the disk, where there is no such server here.
+        assert!(errors[0].reason.contains("No such file"), "{errors:?}");
+    }
 }
 
 #[test]

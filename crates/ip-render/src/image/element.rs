@@ -70,6 +70,7 @@ impl Painter<'_, '_> {
         let wanted = Wanted {
             persistent: false,
             refresh_interval: image.refresh_interval,
+            from_assets: false,
         };
         let found = self.find(origin, wanted)?;
         let natural = found.as_ref().map_or((0, 0), Found::size);

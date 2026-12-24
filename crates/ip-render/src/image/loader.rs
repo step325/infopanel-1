@@ -62,10 +62,15 @@ fn read_file(path: &str) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
-fn fetch(key: &str, network: Option<&Arc<dyn Network>>) -> Result<Vec<u8>, String> {
+fn fetch(
+    key: &str,
+    from_assets: bool,
+    network: Option<&Arc<dyn Network>>,
+) -> Result<Vec<u8>, String> {
     if !is_url(key) {
-        // The last check before the disk, whatever brought the path here.
-        if is_remote_or_device(key) {
+        // The last check before the disk for what a profile names. The assets folder
+        // is where the program put it, a share included.
+        if !from_assets && is_remote_or_device(key) {
             return Err(NOT_LOCAL.to_owned());
         }
         return read_file(key);
@@ -74,8 +79,9 @@ fn fetch(key: &str, network: Option<&Arc<dyn Network>>) -> Result<Vec<u8>, Strin
 }
 
 impl Loader {
-    /// Starts loading `key`; the answer carries the number returned here.
-    pub(crate) fn request(&mut self, key: &str) -> u64 {
+    /// Starts loading `key`; the answer carries the number returned here. `from_assets`
+    /// says that the program made the path, as a plain name in the assets folder.
+    pub(crate) fn request(&mut self, key: &str, from_assets: bool) -> u64 {
         self.tickets += 1;
         let ticket = self.tickets;
         let (sender, network) = (self.sender.clone(), self.network.clone());
@@ -83,7 +89,7 @@ impl Loader {
         let spawned = thread::Builder::new()
             .name("image-loader".to_owned())
             .spawn(move || {
-                let content = fetch(&owned, network.as_ref())
+                let content = fetch(&owned, from_assets, network.as_ref())
                     .and_then(|bytes| Prepared::new(bytes, svg.as_ref()));
                 // The renderer may be gone, and then nobody wants the answer.
                 let _ = sender.send(Loaded {

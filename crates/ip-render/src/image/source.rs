@@ -9,6 +9,9 @@ pub(crate) const NOT_PLAIN: &str = "the image name is not a plain file name";
 /// Why a path to another computer or to a device is not opened.
 pub(crate) const NOT_LOCAL: &str = "network and device paths are not opened; use a drive letter";
 
+/// Why an element of the web that names something else loads nothing.
+pub(crate) const NOT_WEB: &str = "only http and https addresses are downloaded";
+
 /// The download of web images, called from threads of its own.
 pub trait Network: Send + Sync {
     /// The body of `url`, asked with [`USER_AGENT`]. Anything but a successful and
@@ -53,6 +56,9 @@ pub(crate) enum Origin {
     Nothing,
     /// A file or a web address, which is also its key in the cache.
     Path(String),
+    /// A file of the assets of the profile: a plain name in a folder the program chose,
+    /// wherever that folder is. Its path is also its key.
+    Asset(String),
     /// An image of a plugin.
     Plugin { plugin: String, image: String },
     /// A name or path that is not opened, and why.
