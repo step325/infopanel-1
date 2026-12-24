@@ -3,39 +3,16 @@
 
 #![allow(clippy::unwrap_used)]
 
-use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+mod fake_folders;
 
+use std::path::Path;
+
+use fake_folders::{WINDOWS, found, found_at, system, variables};
 use ip_platform::{AppFolders, PlatformError};
 use ip_store::Platform;
 
-const WINDOWS: [(&str, &str); 2] = [("LOCALAPPDATA", "/local"), ("ProgramData", "/all")];
 /// Where the added plugins of an elevated program are: only administrators write there.
 const PROTECTED: &str = "/all/infopanel-rs/plugins";
-
-fn variables<'a>(set: &'a [(&str, &str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
-    |name| {
-        let found = set.iter().find(|(key, _)| *key == name);
-        found.map(|(_, value)| OsString::from(value))
-    }
-}
-
-fn program() -> &'static Path {
-    Path::new("/apps/infopanel-rs/infopanel-rs.exe")
-}
-
-fn found(platform: Platform, set: &[(&str, &str)]) -> Result<AppFolders, PlatformError> {
-    AppFolders::find(platform, variables(set), program(), None)
-}
-
-/// The same with a data folder asked for.
-fn found_at(
-    platform: Platform,
-    set: &[(&str, &str)],
-    data: impl Into<PathBuf>,
-) -> Result<AppFolders, PlatformError> {
-    AppFolders::find(platform, variables(set), program(), Some(data.into()))
-}
 
 #[test]
 fn windows_keeps_the_added_plugins_in_program_data_and_not_in_the_data_folder() {
@@ -138,6 +115,15 @@ fn a_data_folder_that_a_link_leads_to_the_protected_one_is_refused() {
     symlink(&all, &link).unwrap();
     let text = |path: &Path| path.to_str().unwrap().to_owned();
     let (all, link) = (text(&all), text(&link));
+    // A link that leads nowhere: what it will lead to once made cannot be told.
+    let dangling = scratch.join("dangling");
+    symlink(format!("{all}/infopanel-rs"), &dangling).unwrap();
+    let set = [("LOCALAPPDATA", "/local"), ("ProgramData", all.as_str())];
+    for data in [dangling.clone(), dangling.join("x")] {
+        let found = found_at(Platform::Windows, &set, data);
+        let unclear = matches!(found, Err(PlatformError::UnclearDataFolder(_)));
+        assert!(unclear, "{found:?}");
+    }
     let mut refused = Vec::new();
     // The protected folder is not there yet, and then it is.
     for _ in 0..2 {
@@ -164,7 +150,7 @@ fn a_missing_variable_or_an_executable_without_folder_is_an_error() {
     assert!(found(Platform::Windows, &[("ProgramData", "/all")]).is_err());
     let set = [("HOME", "/home/x")];
     let alone = Path::new("alone");
-    assert!(AppFolders::find(Platform::Linux, variables(&set), alone, None).is_err());
+    assert!(AppFolders::find(Platform::Linux, variables(&set), alone, None, &system()).is_err());
 }
 
 #[test]

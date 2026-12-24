@@ -1,0 +1,129 @@
+//! A made up Windows computer with a data folder to upgrade, for the tests of the
+//! elevated program.
+
+#![allow(dead_code, clippy::unwrap_used)]
+
+use std::fs;
+use std::os::unix::fs::symlink;
+use std::path::PathBuf;
+use std::sync::mpsc::channel;
+
+use ip_app::AppError;
+use ip_app::app::{Wiring, run_window};
+use ip_app::logging::Log;
+use ip_app::session::Event;
+use ip_app::startup::{Mode, load_settings, open_store};
+use ip_model::{DisplayItem, DisplayItems, Guid, ImageItem, Listed, Profile, Profiles};
+use ip_platform::{AppFolders, SystemFolders};
+use ip_store::{DataDir, Platform, Store, fresh_settings};
+
+use crate::common::{Scratch, built_programs, files};
+use crate::windows_fake::fake_windows;
+
+pub const PROFILE: [u8; 16] = [7; 16];
+
+pub struct Machine {
+    pub scratch: Scratch,
+    pub folders: AppFolders,
+}
+
+/// A computer whose user has a data folder with settings that still name absolute paths
+/// and a profile that names a picture of that user.
+pub fn machine() -> Machine {
+    let scratch = Scratch::new();
+    let root = scratch.path().to_path_buf();
+    for folder in ["local", "all/infopanel-rs/plugins", "program", "user"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let picture = root.join("user/private.png");
+    fs::write(&picture, "private").unwrap();
+    let system = SystemFolders {
+        profile: Some(root.clone()),
+        program_files: vec![root.join("Program Files")],
+        windows: Some(root.join("Windows")),
+    };
+    let variables = |name: &str| match name {
+        "LOCALAPPDATA" => Some(root.join("local").into()),
+        "ProgramData" => Some(root.join("all").into()),
+        _ => None,
+    };
+    let program = root.join("program/infopanel-rs.exe");
+    let found = AppFolders::find(Platform::Windows, variables, &program, None, &system);
+    let mut folders = found.unwrap();
+    let store = Store::new(DataDir::new(folders.data.clone()));
+    let mut settings = fresh_settings();
+    settings.version = 114;
+    store.save_settings(&settings).unwrap();
+    let mut image = ImageItem::default();
+    image.image.file_path = Some(picture.to_str().unwrap().to_owned());
+    let items = DisplayItems {
+        items: vec![DisplayItem::Image(image)],
+        ..DisplayItems::default()
+    };
+    store
+        .save_items(&Guid::from_bytes(PROFILE), &items)
+        .unwrap();
+    let profile = Profile {
+        guid: Guid::from_bytes(PROFILE),
+        name: "Mine".to_owned(),
+        active: true,
+        width: 100,
+        height: 50,
+        ..Profile::default()
+    };
+    let list = Profiles {
+        profiles: vec![Listed::Known(profile)],
+        ..Profiles::default()
+    };
+    store.save_profiles(&list).unwrap();
+    // What the program reads beside itself, as the helper of the SVG files.
+    folders.program = built_programs();
+    Machine { scratch, folders }
+}
+
+impl Machine {
+    pub fn data(&self, path: &str) -> PathBuf {
+        self.folders.data.join(path)
+    }
+
+    /// Every file of the computer that is not of the data folder.
+    pub fn outside(&self) -> Vec<(PathBuf, Vec<u8>)> {
+        let mut found = files(self.scratch.path());
+        let beside = self.scratch.path().join("local");
+        found.retain(|(path, _)| !path.starts_with(&beside));
+        found
+    }
+
+    /// Makes `data/path` a link to `to`, a folder of the computer.
+    pub fn lead(&self, path: &str, to: &str) -> PathBuf {
+        let to = self.scratch.path().join(to);
+        fs::create_dir_all(&to).unwrap();
+        let at = self.data(path);
+        fs::create_dir_all(at.parent().unwrap()).unwrap();
+        symlink(to, &at).unwrap();
+        at
+    }
+
+    /// As the program starts, up to the settings.
+    pub fn start(&self) -> Result<(), AppError> {
+        let (store, _) = open_store(&self.folders)?;
+        load_settings(&store, Mode::Run, &Log::silent())?;
+        Ok(())
+    }
+
+    pub fn wiring(&self) -> Wiring {
+        Wiring {
+            folders: self.folders.clone(),
+            demo_sensors: true,
+            owns_process: false,
+        }
+    }
+
+    /// The whole program, asked to end as soon as its windows are there.
+    pub fn run(&self) -> Result<(), AppError> {
+        let events = channel();
+        let quit = events.0.clone();
+        let windows = fake_windows(move |_| drop(quit.send(Event::Quit)));
+        run_window(&self.wiring(), events, windows)
+    }
+}

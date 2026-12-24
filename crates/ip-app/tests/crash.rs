@@ -19,7 +19,8 @@ fn a_panic_leaves_a_report_and_a_line_in_the_log_and_old_reports_go() {
         let old = format!("crash-19990101-0000{number:02}-1-0.log");
         fs::write(reports.join(old), b"old").unwrap();
     }
-    ip_app::crash::install(&reports, Log::to_folder(&reports, Limits::default()));
+    let log = Log::to_folder(&reports, Limits::default());
+    ip_app::crash::install(ip_store::DataDir::new(&reports), &reports, log);
     let thread = std::thread::Builder::new().name("victim".to_owned());
     let joined = thread.spawn(|| panic!("boom {}", 7)).unwrap().join();
     drop(std::panic::take_hook());

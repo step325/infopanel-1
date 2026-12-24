@@ -10,6 +10,7 @@ use ip_eval::Locale;
 
 use crate::app::Wiring;
 use crate::logging::{Limits, Log};
+use crate::startup;
 
 pub use devices::list_devices;
 pub use render_once::render_once;
@@ -19,7 +20,8 @@ pub use sensors::dump_sensors;
 /// makes one.
 fn log_of(wiring: &Wiring) -> Log {
     if wiring.folders.data.is_dir() {
-        Log::to_folder(&wiring.folders.logs, Limits::default())
+        let data = startup::data_dir(&wiring.folders);
+        Log::in_data(data, &wiring.folders.logs, Limits::default())
     } else {
         Log::silent()
     }

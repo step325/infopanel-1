@@ -87,15 +87,37 @@ fn a_list_that_is_not_valid_is_refused() {
 }
 
 /// The words of one entry: header (kind, flags, size), mask, and the identifier.
-fn one(size: u32, revision: u32, parts: u32) -> std::io::Result<Option<Grant>> {
+fn of_kind(kind: u32, size: u32, revision: u32, parts: u32) -> std::io::Result<Option<Grant>> {
     let mut words = [0_u32; 32];
-    words[0] = size << 16;
+    words[0] = size << 16 | kind;
     words[1] = 0x2;
     words[2] = revision | parts << 8;
     words[3] = 0x0500_0000;
     words[4] = 18;
     // SAFETY: an aligned entry, all of whose bytes are in `words`.
     unsafe { translate(words.as_ptr().cast::<c_void>()) }
+}
+
+/// An allowing entry.
+fn one(size: u32, revision: u32, parts: u32) -> std::io::Result<Option<Grant>> {
+    of_kind(0, size, revision, parts)
+}
+
+/// `ACCESS_ALLOWED_CALLBACK` (9), with a condition, is laid out as a plain allowing
+/// entry and grants as much. The denials of the other shapes (1, 6, 10, 12) grant
+/// nothing.
+#[test]
+fn a_conditional_allowing_entry_grants_and_the_denials_do_not() {
+    let granted = of_kind(9, 20, 1, 1).unwrap().unwrap();
+    let wanted = Grant {
+        sid: "S-1-5-18".to_owned(),
+        mask: 0x2,
+        inherit_only: false,
+    };
+    assert_eq!(granted, wanted);
+    for kind in [1, 6, 10, 12] {
+        assert_eq!(of_kind(kind, 20, 1, 1).unwrap(), None, "{kind}");
+    }
 }
 
 #[test]

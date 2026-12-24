@@ -16,6 +16,9 @@ use ip_store::{Folders, Platform, resolved};
 use crate::PlatformError;
 use crate::error::system;
 
+mod place;
+pub use place::SystemFolders;
+
 /// The folders of the program. Nothing is created by asking.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppFolders {
@@ -58,26 +61,38 @@ impl AppFolders {
         } else {
             Platform::Linux
         };
-        Self::find(platform, |name| env::var_os(name), &executable, data)
+        let system = SystemFolders::of_this_machine();
+        Self::find(
+            platform,
+            |name| env::var_os(name),
+            &executable,
+            data,
+            &system,
+        )
     }
 
-    /// The folders, given how to read an environment variable and where the executable
-    /// is. `data` takes the place of the data folder: what is inside follows it, the
-    /// protected folder of the plugins stays where it is.
+    /// The folders, given how to read an environment variable, where the executable is
+    /// and what the system tells of its own folders. `data`, of `--data-dir`, takes the
+    /// place of the data folder: what is inside follows it, the protected folder of the
+    /// plugins stays where it is.
     ///
-    /// Refuses a data folder that is, holds or is inside `<ProgramData>\infopanel-rs`:
-    /// the program writes in its data folder what the user gave it. Only the folder that
-    /// will be used is judged, so another one is the way out of that of the user.
+    /// On Windows, where the program is elevated, refuses a data folder that is, holds
+    /// or is inside `<ProgramData>\infopanel-rs`, the program folder, Windows or the
+    /// program folders, one whose way cannot be told and, without `data`, one that does
+    /// not lead inside the folder of the user. Only the folder that will be used is
+    /// judged, so another one is the way out of that of the user.
     pub fn find(
         platform: Platform,
         variable: impl Fn(&str) -> Option<OsString>,
         executable: &Path,
         data: Option<PathBuf>,
+        system: &SystemFolders,
     ) -> Result<Self, PlatformError> {
         let Folders {
             data: usual,
             original,
         } = Folders::find(platform, &variable)?;
+        let asked = data.is_some();
         let data = data.unwrap_or(usual);
         let plugins = match platform {
             Platform::Windows => variable("ProgramData")
@@ -92,23 +107,17 @@ impl AppFolders {
             .parent()
             .filter(|folder| !folder.as_os_str().is_empty())
             .ok_or_else(|| PlatformError::NoProgramFolder(executable.to_path_buf()))?;
-        Self {
+        let folders = Self {
             logs: data.join("logs"),
             plugins,
             data,
             original,
             program: program.to_path_buf(),
             protected_plugins: platform == Platform::Windows,
+        };
+        if folders.protected_plugins {
+            place::judge(&folders, system, asked)?;
         }
-        .apart()
-    }
-
-    /// The check of [`Self::find`] on the two folders.
-    fn apart(self) -> Result<Self, PlatformError> {
-        let protected = self.plugins.parent().filter(|_| self.protected_plugins);
-        if protected.is_some_and(|protected| meet(&self.data, protected)) {
-            return Err(PlatformError::DataAmongPlugins(self.data));
-        }
-        Ok(self)
+        Ok(folders)
     }
 }

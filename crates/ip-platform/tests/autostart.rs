@@ -1,6 +1,6 @@
 //! The scheduled task that starts the program at logon (`ConfigModel.cs:370-409`). The
 //! XML is deduced from the properties the original sets; that the system accepts it is
-//! tried in `autostart_windows.rs`.
+//! tried in `src/autostart/windows/tests.rs`.
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 

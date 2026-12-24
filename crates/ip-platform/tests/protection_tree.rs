@@ -1,5 +1,5 @@
 //! The walk of the whole folder of the program, on a made up disk. That Windows lists
-//! the folder and tells a reparse point is in `src/protection/windows/tests.rs`.
+//! the folder and tells a reparse point is in `src/protection/windows/system_tests.rs`.
 
 #![allow(clippy::unwrap_used, clippy::panic)]
 
@@ -136,9 +136,27 @@ fn more_elements_than_the_limit_are_refused() {
     }
     assert_eq!(refused_at(&fake), None);
     fake.folder(PLUGINS);
+    assert_crowded(&fake);
+    // Neither of two folders is over the limit, both together are.
+    let mut fake = Fake::installed();
+    for folder in ["one", "two"] {
+        for number in 0..MAX_ENTRIES / 2 {
+            fake.file(&format!("{FOLDER}/{folder}/{number}.png"));
+        }
+    }
+    assert_crowded(&fake);
+}
+
+/// The folder is under `Program Files` already: what helps is to take out of it what is
+/// not of the program.
+fn assert_crowded(fake: &Fake) {
     let found = fake.judge(PROGRAM);
     assert!(
         matches!(&found, Err(PlatformError::CrowdedProgramFolder(at)) if at == &PathBuf::from(FOLDER)),
         "{found:?}"
     );
+    let said = found.unwrap_err().to_string();
+    assert!(said.contains("not of the program"), "{said}");
+    assert!(said.contains("new, empty folder"), "{said}");
+    assert!(!said.contains("copy the folder"), "{said}");
 }

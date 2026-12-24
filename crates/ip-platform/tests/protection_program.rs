@@ -113,7 +113,6 @@ fn a_refusal_says_to_copy_the_folder_and_names_the_element() {
     for refusal in [
         PlatformError::UnprotectedProgram(at.clone()),
         PlatformError::OutsideProgramFiles(at.clone()),
-        PlatformError::CrowdedProgramFolder(at.clone()),
     ] {
         let said = refusal.to_string();
         for part in [
@@ -126,6 +125,9 @@ fn a_refusal_says_to_copy_the_folder_and_names_the_element() {
             assert!(said.contains(part), "{part} missing from {said}");
         }
     }
+    // A crowded folder is under `Program Files` already: see `protection_tree.rs`.
+    let said = PlatformError::CrowdedProgramFolder(at.clone()).to_string();
+    assert!(said.contains("/somewhere/a.exe"), "{said}");
     let said = PlatformError::PercentInPath(at).to_string();
     assert!(
         said.contains('%') && said.contains("/somewhere/a.exe"),

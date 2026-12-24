@@ -8,6 +8,7 @@
 use std::fs;
 use std::os::windows::fs::symlink_dir;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 
 use super::System;
 use crate::{Disk, Element, PlatformError, Security, ensure_judged, judge_program, judge_tree};
@@ -79,6 +80,42 @@ fn the_system_tells_the_program_folders_the_disk_and_what_is_listed() {
     assert!(
         matches!(found, Err(PlatformError::OutsideProgramFiles(_))),
         "{found:?}"
+    );
+}
+
+/// The variable that tells the child of the test below which folder it was given.
+const GIVEN: &str = "IP_PLATFORM_PROGRAM_FILES_GIVEN";
+
+/// A user can set the variables that name the program folders: what the judgement holds
+/// for them is what the system tells. The test runs itself again with them changed.
+#[test]
+fn the_program_folders_are_not_those_of_the_variables() {
+    if let Some(given) = std::env::var_os(GIVEN) {
+        let given = System.resolve(Path::new(&given)).unwrap();
+        let folders = System.program_folders();
+        assert!(!folders.is_empty(), "no program folder");
+        let taken = |folder: &PathBuf| (folder.as_os_str()).eq_ignore_ascii_case(given.as_os_str());
+        assert!(!folders.iter().any(taken), "{folders:?}");
+        return;
+    }
+    let name = format!("ip-program-files-{}", std::process::id());
+    let given = Removed(std::env::temp_dir().join(name));
+    fs::create_dir_all(&given.0).unwrap();
+    let this = "protection::windows::system_tests::\
+                the_program_folders_are_not_those_of_the_variables";
+    let child = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", this, "--test-threads=1"])
+        .env(GIVEN, &given.0)
+        .env("ProgramFiles", &given.0)
+        .env("ProgramW6432", &given.0)
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&child.stdout);
+    // A name that matched no test would succeed too.
+    assert!(
+        child.status.success() && said.contains("1 passed"),
+        "{said}"
     );
 }
 

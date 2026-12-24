@@ -49,12 +49,14 @@ struct Services {
 }
 
 fn log_of(wiring: &Wiring) -> Log {
-    let log = Log::to_folder(&wiring.folders.logs, Limits::default());
+    let logs = &wiring.folders.logs;
+    let data = startup::data_dir(&wiring.folders);
+    let log = Log::in_data(data.clone(), logs, Limits::default());
     if !wiring.owns_process {
         return log;
     }
     let log = log.echoing(Level::Info);
-    crate::crash::install(&wiring.folders.logs, log.clone());
+    crate::crash::install(data, logs, log.clone());
     log
 }
 
@@ -66,7 +68,10 @@ fn read(wiring: &Wiring) -> Result<Start, AppError> {
     let data = wiring.folders.data.display();
     let started = format!("infopanel-rs {version}, data in {data}, {first:?}");
     log.info(SOURCE, &started);
-    startup::tidy(&store, &log);
+    if let Some(why) = ip_platform::junctions_followed() {
+        log.warning(SOURCE, why);
+    }
+    startup::tidy(&store, &log)?;
     let settings = startup::load_settings(&store, Mode::Run, &log)?;
     // A missing file has just been written; a damaged one was moved away.
     let settings_made_up = !store.dir().settings().is_file();

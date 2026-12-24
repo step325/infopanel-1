@@ -1,15 +1,20 @@
 //! The report of an error nobody handles: a local file, with no telemetry. The original
 //! sends these to the Sentry of its author (`App.xaml.cs:188-248`), which the fork must
 //! not use.
+//!
+//! In the data folder of the elevated program a report is written under its rule about
+//! links, and is always a new file.
 
 use std::backtrace::Backtrace;
 use std::cell::Cell;
-use std::fs;
+use std::fs::{self, File};
+use std::io::{self, Write};
 use std::panic::{self, AssertUnwindSafe, PanicHookInfo};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use ip_dotnet::DateTimeValue;
+use ip_store::DataDir;
 
 use crate::logging::{Level, Log};
 
@@ -37,7 +42,7 @@ fn stamp(time: DateTimeValue) -> String {
 /// Removes all but the newest reports of `folder`. Their names sort by the second they
 /// were written in and, within one process, by the order they were written in. The one
 /// called `written` stays whatever its name says: the clock may have gone back.
-fn forget_old(folder: &Path, written: &str) {
+fn forget_old(data: &DataDir, folder: &Path, written: &str) {
     let Ok(entries) = fs::read_dir(folder) else {
         return;
     };
@@ -51,12 +56,20 @@ fn forget_old(folder: &Path, written: &str) {
     reports.sort();
     // One place is that of the report just written.
     for old in &reports[..reports.len().saturating_sub(KEPT - 1)] {
-        drop(fs::remove_file(old));
+        if data.check_no_link(old).is_ok() {
+            drop(fs::remove_file(old));
+        }
     }
 }
 
+/// Makes the report at `path`, which nothing is at.
+fn make_report(data: &DataDir, path: &Path, text: &str) -> io::Result<()> {
+    data.prepare_write(path).map_err(io::Error::other)?;
+    File::create_new(path)?.write_all(text.as_bytes())
+}
+
 /// Writes the report of `message` and says where it is.
-fn write_report(folder: &Path, message: &str) -> String {
+fn write_report(data: &DataDir, folder: &Path, message: &str) -> String {
     static NEXT: AtomicU32 = AtomicU32::new(0);
     let thread = std::thread::current();
     let thread = thread.name().unwrap_or("unnamed");
@@ -72,18 +85,17 @@ fn write_report(folder: &Path, message: &str) -> String {
         NEXT.fetch_add(1, Ordering::Relaxed)
     );
     // Best effort: a failure here has nowhere to go but the log.
-    let written = fs::create_dir_all(folder).and_then(|()| fs::write(folder.join(&name), text));
-    match written {
+    match make_report(data, &folder.join(&name), &text) {
         Ok(()) => {
-            forget_old(folder, &name);
+            forget_old(data, folder, &name);
             format!("report in {name}")
         }
         Err(error) => format!("no report: {error}"),
     }
 }
 
-fn report(folder: &Path, log: &Log, message: &str) {
-    let where_it_is = write_report(folder, message);
+fn report(data: &DataDir, folder: &Path, log: &Log, message: &str) {
+    let where_it_is = write_report(data, folder, message);
     log.write(Level::Fatal, "crash", &format!("{message}; {where_it_is}"));
 }
 
@@ -120,28 +132,29 @@ pub(crate) fn caught(
 }
 
 /// The work of the hook. `true` when the hook that was there before is to do its own.
-pub(crate) fn on_panic(folder: &Path, log: &Log, message: &str) -> bool {
+pub(crate) fn on_panic(data: &DataDir, folder: &Path, log: &Log, message: &str) -> bool {
     match WATCH.take() {
         Watch::Caught { report } => {
-            let written = report.then(|| write_report(folder, message));
+            let written = report.then(|| write_report(data, folder, message));
             WATCH.set(Watch::Seen(written));
             false
         }
         other => {
             WATCH.set(other);
-            report(folder, log, message);
+            report(data, folder, log, message);
             true
         }
     }
 }
 
-/// Reports in `folder` and in the log every panic of the process that nobody catches,
-/// then lets the hook that was there do its own; see [`caught`] for the others.
-pub fn install(folder: &Path, log: Log) {
+/// Reports in `folder`, of the data folder `data`, and in the log every panic of the
+/// process that nobody catches, then lets the hook that was there do its own; see
+/// [`caught`] for the others.
+pub fn install(data: DataDir, folder: &Path, log: Log) {
     let folder = folder.to_path_buf();
     let before = panic::take_hook();
     panic::set_hook(Box::new(move |info| {
-        if on_panic(&folder, &log, &said(info)) {
+        if on_panic(&data, &folder, &log, &said(info)) {
             before(info);
         }
     }));

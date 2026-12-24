@@ -6,9 +6,13 @@
 
 use std::process::Command;
 
-use ip_platform::{monitors, prepare_process};
+use ip_platform::{junctions_followed, monitors, prepare_process};
 use windows_sys::Win32::System::Diagnostics::Debug::{
     GetErrorMode, SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX,
+};
+use windows_sys::Win32::System::SystemServices::PROCESS_MITIGATION_REDIRECTION_TRUST_POLICY;
+use windows_sys::Win32::System::Threading::{
+    GetCurrentProcess, GetProcessMitigationPolicy, ProcessRedirectionTrustPolicy,
 };
 
 const WANTED: u32 = SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX;
@@ -47,6 +51,39 @@ fn the_processes_started_from_here_inherit_it() {
         .status()
         .unwrap();
     assert!(status.success());
+}
+
+/// The policy on junctions does not bring the program down, whatever the system answers.
+/// Wine 11 takes the call and keeps nothing (observed), so no effect is seen there.
+#[test]
+fn asking_to_refuse_junctions_does_not_stop_the_program() {
+    prepare_process();
+    prepare_process();
+    if let Some(why) = junctions_followed() {
+        assert!(why.contains("junctions"), "{why}");
+    }
+}
+
+/// That Windows took the policy. Run on Windows 10 22H2 or newer:
+/// `cargo test -p ip-platform --test windows -- --ignored`.
+#[test]
+#[ignore = "Wine takes the policy and keeps nothing: run on Windows"]
+fn windows_refuses_the_junctions_of_others_after_the_preparation() {
+    prepare_process();
+    assert_eq!(junctions_followed(), None);
+    let mut policy = PROCESS_MITIGATION_REDIRECTION_TRUST_POLICY::default();
+    // SAFETY: this process, and the structure of this policy with its size.
+    let told = unsafe {
+        GetProcessMitigationPolicy(
+            GetCurrentProcess(),
+            ProcessRedirectionTrustPolicy,
+            (&raw mut policy).cast(),
+            size_of_val(&policy),
+        )
+    };
+    assert_ne!(told, 0);
+    // SAFETY: the flags were filled by the call above.
+    assert_eq!(unsafe { policy.Anonymous.Anonymous._bitfield } & 1, 1);
 }
 
 /// How many monitors there are depends on the machine: none under Wine without a screen.

@@ -24,6 +24,7 @@ mod instance;
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod known;
+mod linked;
 mod monitor;
 mod names;
 mod open;
@@ -40,7 +41,7 @@ pub use autostart::{Autostart, TASK_NAME, task_xml};
 pub use displays::monitors;
 pub use environment::harden_environment;
 pub use error::PlatformError;
-pub use folders::AppFolders;
+pub use folders::{AppFolders, SystemFolders};
 pub use foreground::{
     POLL_INTERVAL, foreground_process, picker_names, process_name, running_processes,
     shown_profiles,
@@ -50,6 +51,7 @@ pub use hotkeys::{
     SwitchError, hotkey_plan, modifier_bits, switch_profile, virtual_key,
 };
 pub use instance::{ANSWER_WAIT, Answer, Claim, Instance, claim, claim_within, instance_name};
+pub use linked::has_other_names;
 pub use monitor::{Monitor, Rect};
 pub use names::{apply_friendly_names, from_wide, picker_order};
 pub use open::{ADDRESSES, OpenRefusal, OpenTarget, RELEASES_PAGE, judge_target, open_in_system};
@@ -70,5 +72,5 @@ pub use service::{
     Refused, SystemCommand, SystemEvent, SystemListener, SystemOptions, SystemReady, SystemThread,
     SystemWaker,
 };
-pub use startup::prepare_process;
+pub use startup::{junctions_followed, prepare_process};
 pub use tray::{MENU, MenuCommand, MenuEntry, ORIGINAL_ICON, copy_wide, icon_image};

@@ -35,6 +35,45 @@ pub enum PlatformError {
          folder 'Local AppData' of this user", .0.display()
     )]
     DataAmongPlugins(PathBuf),
+    /// The data folder goes through a link whose end cannot be told, or is on a server
+    /// or a device: where it would lead cannot be judged.
+    #[error(
+        "the data folder {} goes through a link that leads nowhere or cannot be read, or \
+         is on a server or a device: choose a plain folder of your own with --data-dir",
+        .0.display()
+    )]
+    UnclearDataFolder(PathBuf),
+    /// The data folder is, holds or is inside the folder of the program or a folder of
+    /// Windows.
+    #[error(
+        "the data folder {} is, holds or is inside {}, which belongs to the program or to \
+         Windows and where nothing of the user is written: choose a folder of your own \
+         with --data-dir", data.display(), folder.display()
+    )]
+    DataAmongSystem {
+        /// The data folder.
+        data: PathBuf,
+        /// The folder of the program or of Windows.
+        folder: PathBuf,
+    },
+    /// Without `--data-dir`, the data folder leads out of the folder of the user.
+    #[error(
+        "the data folder {} does not lead inside the folder of this user, {}: restore the \
+         folder 'Local AppData' of this user, or give a folder of your own with --data-dir",
+        data.display(), profile.display()
+    )]
+    DataOutsideProfile {
+        /// The data folder.
+        data: PathBuf,
+        /// The folder of the user, as Windows tells it.
+        profile: PathBuf,
+    },
+    /// Windows does not tell a folder that the place of the data folder is judged by.
+    #[error(
+        "Windows does not tell which the folder {0} is, so the data folder cannot be \
+             judged"
+    )]
+    SystemFolderUnknown(&'static str),
     /// The system thread is not working.
     #[error("the system thread {0}")]
     Thread(&'static str),
@@ -65,8 +104,9 @@ pub enum PlatformError {
     OutsideProgramFiles(PathBuf),
     /// The folder of the program holds more than [`crate::MAX_ENTRIES`] elements.
     #[error(
-        "{} holds more than {} files and folders, too many to check at every start: {}",
-        .0.display(), crate::MAX_ENTRIES, COPY_ADVICE
+        "{} holds more than {} files and folders, too many to check at every start: take \
+         out of it the files that are not of the program, or unzip the program again into \
+         a new, empty folder under C:\\Program Files", .0.display(), crate::MAX_ENTRIES
     )]
     CrowdedProgramFolder(PathBuf),
     /// Others than administrators can change the folder of the added plugins, something

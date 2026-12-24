@@ -4,8 +4,15 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use ip_store::DataDir;
+
 use super::{KEPT, caught, install, report};
 use crate::logging::{Limits, Log};
+
+/// A folder of reports where nothing is judged.
+fn plain(folder: &Path) -> DataDir {
+    DataDir::new(folder)
+}
 
 fn scratch(name: &str) -> PathBuf {
     let target = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/tmp");
@@ -22,7 +29,12 @@ fn the_newest_reports_are_those_kept_even_within_a_second() {
     let folder = scratch("crash-newest");
     fs::write(folder.join("crash-19990101-000000-1-9.log"), "old").unwrap();
     for number in 0..3 * KEPT {
-        report(&folder, &Log::silent(), &format!("panic number {number}."));
+        report(
+            &plain(&folder),
+            &folder,
+            &Log::silent(),
+            &format!("panic number {number}."),
+        );
     }
     let entries = fs::read_dir(&folder).unwrap();
     let texts: Vec<String> = entries
@@ -53,10 +65,36 @@ fn the_report_just_written_is_kept_even_if_all_the_others_are_dated_after_it() {
         let later = format!("crash-29990101-0000{number:02}-1-000000.log");
         fs::write(folder.join(later), "later").unwrap();
     }
-    report(&folder, &Log::silent(), "the new one.");
+    report(&plain(&folder), &folder, &Log::silent(), "the new one.");
     let found = texts(&folder, "crash-");
     assert_eq!(found.len(), KEPT);
     assert!(found.iter().any(|text| text.contains("the new one.")));
+    drop(fs::remove_dir_all(&folder));
+}
+
+/// In the elevated program a report is written under the rule about links, and is
+/// always a new file. Seen with symbolic links of Linux.
+#[cfg(unix)]
+#[test]
+fn a_report_is_not_written_through_a_link() {
+    use std::os::unix::fs::symlink;
+
+    use super::write_report;
+
+    let folder = scratch("crash-link");
+    let outside = folder.join("outside");
+    let data = DataDir::strict(folder.join("data"));
+    fs::create_dir_all(&outside).unwrap();
+    fs::create_dir_all(data.root()).unwrap();
+    symlink(&outside, data.root().join("logs")).unwrap();
+    let said = write_report(&data, &data.root().join("logs"), "through the link.");
+    assert!(said.starts_with("no report:"), "{said}");
+    assert_eq!(fs::read_dir(&outside).unwrap().count(), 0);
+    // And a real folder takes it.
+    fs::remove_file(data.root().join("logs")).unwrap();
+    let said = write_report(&data, &data.root().join("logs"), "in its place.");
+    assert!(said.starts_with("report in crash-"), "{said}");
+    assert_eq!(texts(&data.root().join("logs"), "crash-").len(), 1);
     drop(fs::remove_dir_all(&folder));
 }
 
@@ -80,7 +118,8 @@ fn die(folder: &Path, report: bool) {
             }
         }));
     }
-    install(folder, Log::to_folder(folder, Limits::default()));
+    let log = Log::to_folder(folder, Limits::default());
+    install(plain(folder), folder, log);
     drop(caught(report, || {
         let _again = Again;
         panic!("first panic");

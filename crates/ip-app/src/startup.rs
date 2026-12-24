@@ -1,24 +1,22 @@
 //! The data folder at the start: folders, first run, settings, profiles and elements.
 //! The folder of the C# program is only ever read, and copied at the first start.
 
+mod data;
 mod first_profile;
 
 use std::path::Path;
-use std::time::Duration;
 
 use ip_model::{Listed, Profile, Profiles, Settings};
 use ip_platform::AppFolders;
-use ip_store::{
-    DataDir, FirstRun, Loaded, Peeked, Store, first_run, fresh_settings, migrate_settings,
-};
+use ip_store::{Loaded, Peeked, Store, fresh_settings, migrate_settings};
 
 use crate::AppError;
 use crate::logging::Log;
 pub use crate::scenes::Scene;
+pub use data::open_store;
+pub(crate) use data::{data_dir, tidy};
 
 const SOURCE: &str = "startup";
-/// How long what was pruned stays in the trash (`PIANO.md`).
-const TRASH_AGE: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
 /// Whether the program is starting or a command only looks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,26 +32,6 @@ pub enum Mode {
 pub fn folders(data_dir: Option<&Path>) -> Result<AppFolders, AppError> {
     let data = data_dir.map(std::path::absolute).transpose()?;
     Ok(AppFolders::from_environment(data)?)
-}
-
-/// The store of the data folder, first filled with a copy of that of the C# program if
-/// it does not exist. To be called before anything is written there, logs included.
-pub fn open_store(folders: &AppFolders) -> Result<(Store, FirstRun), AppError> {
-    let data = DataDir::new(folders.data.clone());
-    let first = first_run(&data, &folders.original)?;
-    Ok((Store::new(data), first))
-}
-
-/// Removes what an interrupted save left and the old trash. Only for the one instance.
-pub(crate) fn tidy(store: &Store, log: &Log) {
-    match store.remove_leftovers() {
-        Ok(0) => {}
-        Ok(removed) => log.info(SOURCE, &format!("{removed} leftover files removed")),
-        Err(error) => log.warning(SOURCE, &format!("leftover files not removed: {error}")),
-    }
-    if let Err(error) = store.empty_trash(TRASH_AGE) {
-        log.warning(SOURCE, &format!("old trash not removed: {error}"));
-    }
 }
 
 /// What was read, telling the log when it did not come whole from its file.

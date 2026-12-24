@@ -1,7 +1,7 @@
 //! `--render-once`: one profile drawn into a PNG, with the readings of the moment.
 
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -97,6 +97,7 @@ fn found(store: &Store, wanted: &str, log: &Log) -> Result<Profile, AppError> {
 
 fn draw(
     wiring: &Wiring,
+    assets: PathBuf,
     scene: &Scene,
     settings: &Settings,
     output: &Path,
@@ -115,8 +116,7 @@ fn draw(
         locale: locale(log),
         frame_rate: settings.target_frame_rate,
     };
-    let data = ip_store::DataDir::new(wiring.folders.data.clone());
-    let mut renderer = renderer(data.assets_root(), program);
+    let mut renderer = renderer(assets, program);
     let now = if wiring.demo_sensors {
         still.demo_history(&mut renderer, interval)
     } else {
@@ -141,7 +141,8 @@ pub fn render_once(
     let profile =
         found(&store, wanted, &log).inspect_err(|error| log.error(SOURCE, &error.to_string()))?;
     let scene = startup::load_scene(&store, &profile, Mode::Tool, &log)?;
-    let (mut renderer, failures) = draw(wiring, &scene, &settings, output, &log)?;
+    let assets = store.dir().assets_root();
+    let (mut renderer, failures) = draw(wiring, assets, &scene, &settings, output, &log)?;
     let pictures = renderer.take_image_errors().into_iter();
     let pictures = pictures.map(|e| picture_not_loaded(&e));
     let elements = failures.into_iter();

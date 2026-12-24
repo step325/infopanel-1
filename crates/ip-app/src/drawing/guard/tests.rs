@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ip_model::Guid;
+use ip_store::DataDir;
 
 use super::{IN_A_ROW, IN_ALL, Outcome, Panics, SameDrawing};
 use crate::crash::on_panic;
@@ -148,7 +149,8 @@ fn a_caught_panic_leaves_one_report_for_each_profile() {
     let mut told = Vec::new();
     for second in 0..u64::from(IN_A_ROW) {
         let outcome = panics.guard(PROFILE, &scene, at(second * 100), || {
-            assert!(!on_panic(&folder, &Log::silent(), "boom"));
+            let data = DataDir::new(&folder);
+            assert!(!on_panic(&data, &folder, &Log::silent(), "boom"));
             panic!("boom");
         });
         told.extend(outcome.say);

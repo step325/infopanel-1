@@ -1,9 +1,13 @@
 //! The log: one file a day, a new one at the size limit, the newest files kept, and the
 //! shape of the lines of the original (`App.xaml.cs:102-109`). A log that cannot be
 //! written never stops the program.
+//!
+//! The log of the data folder of the elevated program follows its rule about links: one
+//! that is refused gives no log file, which is told to the console once.
 
 mod echo;
 mod files;
+mod line;
 
 use std::io::Write;
 use std::path::Path;
@@ -11,9 +15,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use ip_dotnet::DateTimeValue;
+use ip_store::DataDir;
 
 use echo::Echo;
 use files::Files;
+use line::line;
 
 /// How grave a line is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -83,7 +89,14 @@ impl Log {
 
     /// A log in the files of `folder`, created at the first line.
     pub fn to_folder(folder: &Path, limits: Limits) -> Self {
-        Self::with(Some(Files::new(folder, limits)))
+        Self::in_data(DataDir::new(folder), folder, limits)
+    }
+
+    /// The same for a `folder` of the data folder `data`, asked before anything is
+    /// written: in its strict mode a link on the way, or a file with another name,
+    /// gives no log file.
+    pub fn in_data(data: DataDir, folder: &Path, limits: Limits) -> Self {
+        Self::with(Some(Files::new(data, folder, limits)))
     }
 
     /// A log that keeps nothing.
@@ -131,8 +144,17 @@ impl Log {
         self.sink(|sink| {
             let time = (sink.clock)();
             let line = line(time, level, source, message);
-            if let Some(files) = &mut sink.files {
-                files.append(time, &line);
+            if let Some(files) = &mut sink.files
+                && let Err(why) = files.append(time, &line)
+            {
+                // No file from here on, so that it is said once.
+                sink.files = None;
+                let why = format!("no log file: {why}\n");
+                match &sink.echo {
+                    Some((_, console)) => console.line(&why),
+                    // Nothing to do if there is no console either.
+                    None => drop(std::io::stderr().write_all(why.as_bytes())),
+                }
             }
             if let Some((echo, console)) = &sink.echo
                 && level >= *echo
@@ -156,28 +178,4 @@ impl Log {
     pub fn error(&self, source: &str, message: &str) {
         self.write(Level::Error, source, message);
     }
-}
-
-fn line(time: DateTimeValue, level: Level, source: &str, message: &str) -> String {
-    let sign = if time.offset_minutes < 0 { '-' } else { '+' };
-    let offset = time.offset_minutes.unsigned_abs();
-    let thread = std::thread::current();
-    // The number is only in the debug text of the identifier.
-    let id = format!("{:?}", thread.id());
-    let id: String = id.chars().filter(char::is_ascii_digit).collect();
-    format!(
-        "{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03} {sign}{:02}:{:02} [{}] [{id}] [{}] - \
-         [{source}] {message}\n",
-        time.year,
-        time.month,
-        time.day,
-        time.hour,
-        time.minute,
-        time.second,
-        time.ticks / 10_000,
-        offset / 60,
-        offset % 60,
-        level.letters(),
-        thread.name().unwrap_or_default(),
-    )
 }
