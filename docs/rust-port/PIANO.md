@@ -257,6 +257,8 @@ Emerse abbinando al codice le zone 04 (sensori) e 08 (plugin) del registro, a co
 - **Campione di diagnosi di HWiNFO**: `save_sample` esiste ma nessun comando lo offre; serve un'opzione dell'eseguibile perché l'amico possa mandarlo (mostrando prima all'utente i testi non ripuliti).
 
 - **Aiutante degli SVG**: `infopanel-svg.exe` va nello zip accanto all'eseguibile; `ip-app` passa il suo percorso al disegno (`Renderer::set_svg_reader`). Senza, gli SVG non si vedono e l'errore finisce nel log.
+- **Aiutante degli SVG che cade**: un SVG costruito apposta fa abortire l'aiutante, ed è l'esito voluto. Su Windows il programma deve chiamare all'avvio `SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX)` (in `ip-platform`; i processi figli lo ereditano), così la caduta non apre nessuna finestra di errore. Da provare sul PC Windows con uno dei file di `crates/ip-svg/tests/hostile.rs`: l'immagine non appare, il programma resta aperto, nessuna finestra.
+- **Percorsi rifiutati**: quando un'immagine o un video viene rifiutato perché è un percorso di rete o di dispositivo (`ip-paths`), l'interfaccia deve dirlo accanto all'elemento, non solo nel log.
 
 ## Da provare sul PC Windows per `ip-render`
 
