@@ -265,6 +265,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "ip-paths"
+version = "0.1.0"
+
+[[package]]
 name = "ip-plugins"
 version = "0.1.0"
 dependencies = [
@@ -309,6 +313,7 @@ name = "ip-video"
 version = "0.1.0"
 dependencies = [
  "ip-frame",
+ "ip-paths",
  "thiserror",
 ]
 

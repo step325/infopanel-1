@@ -1,0 +1,90 @@
+//! The paths are written as Windows reads them, and judged alike on every system.
+
+use ip_paths::{is_plain_name, is_remote_or_device};
+
+#[test]
+fn network_and_device_paths_are_told_apart_from_local_ones() {
+    for path in [
+        r"\\server\share\a.mp4",
+        "//server/share/a.mp4",
+        r"\/server\a.mp4",
+        r"/\server\a.mp4",
+        r"\\server",
+        r"\\?\C:\a.mp4",
+        r"\\.\pipe\x",
+        r"\\?\UNC\server\share\a.mp4",
+        r"\??\C:\a.mp4",
+        r"\??\UNC\server\share",
+        "file://server/share/a.mp4",
+        "FILE://Server/share/a.mp4",
+        r"file:\\server\share\a.mp4",
+        // No host, and a UNC path after it.
+        "file:////server/share/a.mp4",
+        r"file:///\\server\share\a.mp4",
+        "file://localhost//server/share/a.mp4",
+    ] {
+        assert!(is_remote_or_device(path), "{path:?}");
+    }
+    for path in [
+        r"C:\v\a.mp4",
+        "C:/v/a.mp4",
+        "a.mp4",
+        r"sub\a.mp4",
+        r"..\a.mp4",
+        r"\v\a.mp4",
+        "/home/user/a.mp4",
+        r"C:\v\\a.mp4",
+        "file:///C:/a.mp4",
+        "file://localhost/C:/a.mp4",
+        "file://LocalHost/C:/a.mp4",
+        "file:/C:/a.mp4",
+        "file:a.mp4",
+        "file:",
+        "http://host/a.mp4",
+        "profile://server/a.mp4",
+        "",
+        r"\",
+        "é",
+        "fileé",
+    ] {
+        assert!(!is_remote_or_device(path), "{path:?}");
+    }
+}
+
+#[test]
+fn a_plain_name_cannot_lead_elsewhere() {
+    for name in [
+        "a.mp4",
+        "a b.png",
+        ".hidden",
+        "é.png",
+        "CONSOLE.txt",
+        "COM0",
+    ] {
+        assert!(is_plain_name(name), "{name:?}");
+    }
+    for name in [
+        "",
+        ".",
+        "..",
+        "a..b",
+        r"..\a.mp4",
+        r"sub\a.mp4",
+        "sub/a.mp4",
+        "/a",
+        r"\\server\a",
+        "C:a.mp4",
+        "a.mp4:stream",
+        "a.",
+        "a ",
+        "a\nb",
+        "a\0",
+        "CON",
+        "nul.txt",
+        "Com1.png",
+        "LPT9",
+        "AUX .x",
+    ] {
+        assert!(!is_plain_name(name), "{name:?}");
+    }
+}
