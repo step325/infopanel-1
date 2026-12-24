@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the original does with the files of the plugins: PluginInfo.ini, plugins.bin,
+       the names of the ZIP archives and the versions. From the workspace root:
+         dotnet build -c Release tools/oracle/plugin-files
+         dotnet tools/oracle/plugin-files/bin/Release/net8.0/plugin-files.dll crates/ip-plugins/tests/data -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../InfoPanel.Plugins.Loader/PluginInfo.cs" />
+  </ItemGroup>
+  <!-- The version of InfoPanel.Plugins.Loader. -->
+  <ItemGroup>
+    <PackageReference Include="ini-parser-netstandard" Version="2.5.3" />
+  </ItemGroup>
+</Project>

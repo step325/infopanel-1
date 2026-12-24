@@ -1,0 +1,9 @@
+<Project>
+  <!-- Stops the root props, which force win-x64: the oracle runs on the build host. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+</Project>

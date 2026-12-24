@@ -1,6 +1,6 @@
 [package]
 name = "ip-plugins"
-description = "Plugin di InfoPanel: protocollo JSON-RPC e processi dell'host .NET dei plugin."
+description = "Plugin di InfoPanel: protocollo e processi dell'host .NET, file dei plugin e catalogo."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -31,6 +31,10 @@ serde.workspace = true
 # `float` of the host is rounded once, straight to `f32`.
 serde_json = { workspace = true, features = ["raw_value"] }
 thiserror.workspace = true
+# HTTPS of the plugin catalogue with the TLS of the system: SChannel on Windows, OpenSSL
+# elsewhere. No TLS code to build.
+ureq = { workspace = true, features = ["native-tls-no-default"] }
+zip.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [

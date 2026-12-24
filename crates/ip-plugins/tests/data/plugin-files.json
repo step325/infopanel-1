@@ -1,0 +1,508 @@
+{
+  "ini": [
+    {
+      "name": "plain",
+      "text": "[PluginInfo]\r\nName=A\r\nDescription=B\r\nAuthor=C\r\nVersion=1.2\r\nWebsite=https://x.example/?a=1\r\n",
+      "error": null,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "1.2",
+        "https://x.example/?a=1"
+      ]
+    },
+    {
+      "name": "spaces",
+      "text": "  [PluginInfo]  \n  Name  =  A B  \n\tVersion\t=\t1.0\t\n",
+      "error": null,
+      "fields": [
+        "A B",
+        null,
+        null,
+        "1.0",
+        null
+      ]
+    },
+    {
+      "name": "bom",
+      "text": "\uFEFF[PluginInfo]\nName=Citt\u00E0\n",
+      "error": null,
+      "fields": [
+        "Citt\u00E0",
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "utf8-without-bom",
+      "text": "[PluginInfo]\nName=Citt\u00E0\n",
+      "error": null,
+      "fields": [
+        "Citt??",
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "comments",
+      "text": "; top\n[PluginInfo]\n;Name=no\nName=A ; tail\n# Version=no\nVersion=1.0 # tail\n",
+      "error": null,
+      "fields": [
+        "A ; tail",
+        null,
+        null,
+        "1.0 # tail",
+        null
+      ]
+    },
+    {
+      "name": "quotes",
+      "text": "[PluginInfo]\nName=\u0022A\u0022\nDescription=\u0027B\u0027\n",
+      "error": null,
+      "fields": [
+        "\u0022A\u0022",
+        "\u0027B\u0027",
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "empty-value",
+      "text": "[PluginInfo]\nName=\nVersion=1.0\n",
+      "error": null,
+      "fields": [
+        "",
+        null,
+        null,
+        "1.0",
+        null
+      ]
+    },
+    {
+      "name": "key-case",
+      "text": "[PluginInfo]\nname=a\nVERSION=2\n",
+      "error": null,
+      "fields": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "section-case",
+      "text": "[plugininfo]\nName=a\n",
+      "error": null,
+      "fields": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "section-spaces",
+      "text": "[ PluginInfo ]\nName=a\n",
+      "error": null,
+      "fields": [
+        "a",
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "no-section",
+      "text": "Name=a\nVersion=1.0\n",
+      "error": null,
+      "fields": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "other-section",
+      "text": "[Other]\nName=no\n[PluginInfo]\nName=yes\n[More]\nName=no\n",
+      "error": null,
+      "fields": [
+        "yes",
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "duplicate-key",
+      "text": "[PluginInfo]\nName=first\nName=second\n",
+      "error": "ParsingException",
+      "fields": null
+    },
+    {
+      "name": "duplicate-section",
+      "text": "[PluginInfo]\nName=first\n[PluginInfo]\nVersion=2\n",
+      "error": "ParsingException",
+      "fields": null
+    },
+    {
+      "name": "junk-line",
+      "text": "[PluginInfo]\nName=a\nthis is not a key\nVersion=1\n",
+      "error": "ParsingException",
+      "fields": null
+    },
+    {
+      "name": "no-key",
+      "text": "[PluginInfo]\n=value\nName=a\n",
+      "error": "ParsingException",
+      "fields": null
+    },
+    {
+      "name": "cr-only",
+      "text": "[PluginInfo]\rName=a\rVersion=1\r",
+      "error": null,
+      "fields": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "empty-file",
+      "text": "",
+      "error": null,
+      "fields": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "text": "",
+      "lines": []
+    },
+    {
+      "text": "a\r\nb\r\n",
+      "lines": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "text": "a\nb",
+      "lines": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "text": "a\rb\r",
+      "lines": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "text": "\r\n\r\n",
+      "lines": [
+        "",
+        ""
+      ]
+    },
+    {
+      "text": "a\r\n\r\nb\r\n",
+      "lines": [
+        "a",
+        "",
+        "b"
+      ]
+    },
+    {
+      "text": "\uFEFFa\r\n",
+      "lines": [
+        "a"
+      ]
+    },
+    {
+      "text": "a\r\n ",
+      "lines": [
+        "a",
+        " "
+      ]
+    }
+  ],
+  "written": [
+    {
+      "lines": [],
+      "hex": ""
+    },
+    {
+      "lines": [
+        "plugins\\InfoPanel.Extras\\InfoPanel.Extras.dll",
+        "C:\\ProgramData\\InfoPanel\\plugins\\InfoPanel.Citt\u00E0\\InfoPanel.Citt\u00E0.dll"
+      ],
+      "hex": "706C7567696E735C496E666F50616E656C2E4578747261735C496E666F50616E656C2E4578747261732E646C6C0D0A433A5C50726F6772616D446174615C496E666F50616E656C5C706C7567696E735C496E666F50616E656C2E43697474C3A05C496E666F50616E656C2E43697474C3A02E646C6C0D0A"
+    }
+  ],
+  "versions": [
+    {
+      "latest": "1.0.1",
+      "installed": "1.0.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "1.0.0",
+      "installed": "1.0.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "1.0",
+      "installed": "1.0.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "1.0.0",
+      "installed": "1.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "1.10.0",
+      "installed": "1.9.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "2.0",
+      "installed": "1.9.9.9",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "v1.1",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "1.1",
+      "installed": "v1.0",
+      "latestParses": true,
+      "installedParses": false,
+      "update": false
+    },
+    {
+      "latest": "1.1.0-beta",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "2",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "1.2.3.4.5",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": " 1.1 ",
+      "installed": "1.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "1. 1",
+      "installed": "1.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "\u002B1.1",
+      "installed": "1.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "-1.1",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "01.02",
+      "installed": "1.1",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    },
+    {
+      "latest": "",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "1.2147483648",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "1..1",
+      "installed": "1.0",
+      "latestParses": false,
+      "installedParses": true,
+      "update": false
+    },
+    {
+      "latest": "1.1.0.1",
+      "installed": "1.1.0",
+      "latestParses": true,
+      "installedParses": true,
+      "update": true
+    }
+  ],
+  "zips": [
+    {
+      "file": "InfoPanel.Demo.zip",
+      "entries": [
+        "InfoPanel.Demo/InfoPanel.Demo.dll"
+      ],
+      "peeked": "InfoPanel.Demo",
+      "extracted": "InfoPanel.Demo",
+      "error": null
+    },
+    {
+      "file": "download.zip",
+      "entries": [
+        "InfoPanel.Demo/",
+        "InfoPanel.Demo/InfoPanel.Demo.dll"
+      ],
+      "peeked": "InfoPanel.Demo",
+      "extracted": "InfoPanel.Demo",
+      "error": null
+    },
+    {
+      "file": "InfoPanel.Demo.zip",
+      "entries": [
+        "InfoPanel.Demo.dll",
+        "PluginInfo.ini"
+      ],
+      "peeked": "InfoPanel.Demo",
+      "extracted": "InfoPanel.Demo",
+      "error": null
+    },
+    {
+      "file": "InfoPanel.Demo-v1.0.0.zip",
+      "entries": [
+        "InfoPanel.Demo.dll"
+      ],
+      "peeked": null,
+      "extracted": null,
+      "error": null
+    },
+    {
+      "file": "InfoPanel.My.Plugin.zip",
+      "entries": [
+        "InfoPanel.My.Plugin/a.dll"
+      ],
+      "peeked": null,
+      "extracted": null,
+      "error": null
+    },
+    {
+      "file": "x.zip",
+      "entries": [
+        "InfoPanel.My-Plugin/a.dll"
+      ],
+      "peeked": null,
+      "extracted": null,
+      "error": null
+    },
+    {
+      "file": "x.zip",
+      "entries": [
+        "InfoPanel.Citt\u00E0/a.dll"
+      ],
+      "peeked": null,
+      "extracted": null,
+      "error": null
+    },
+    {
+      "file": "x.zip",
+      "entries": [
+        "other/InfoPanel.Demo/a.dll"
+      ],
+      "peeked": "InfoPanel.Demo",
+      "extracted": "InfoPanel.Demo",
+      "error": null
+    },
+    {
+      "file": "InfoPanel.Demo.zip",
+      "entries": [
+        "InfoPanel.Demo\\InfoPanel.Demo.dll"
+      ],
+      "peeked": "InfoPanel.Demo",
+      "extracted": "InfoPanel.Demo",
+      "error": null
+    },
+    {
+      "file": "x.zip",
+      "entries": [
+        "InfoPanel.Demo/a.dll",
+        "../escaped.txt"
+      ],
+      "peeked": "InfoPanel.Demo",
+      "extracted": null,
+      "error": "IOException"
+    },
+    {
+      "file": "InfoPanel.Demo.zip",
+      "entries": [],
+      "peeked": null,
+      "extracted": null,
+      "error": "ArgumentOutOfRangeException"
+    }
+  ]
+}
