@@ -2,8 +2,9 @@
 
 use ip_transport::{BulkTransport, DeviceInfo, Endpoint, OutEndpoint, TransportKind};
 
-use super::choice::{Taken, take};
+use super::choice::take;
 use super::discovery::Ms9132Links;
+use super::opening::Taken;
 use super::session::{Ms9132Session, describe};
 use super::startup::{Started, start};
 use super::video::Video;

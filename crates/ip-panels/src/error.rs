@@ -20,6 +20,10 @@ pub enum PanelError {
     /// The panel is there, but another session of the application holds it.
     #[error("panel in use by another session")]
     Busy,
+    /// The bridge saved is behind a panel of the other family, which this
+    /// driver never drives.
+    #[error("the panel is of the other family: choose it again from the list")]
+    OtherFamily,
     /// The transport failed.
     #[error("transport: {0}")]
     Transport(#[from] TransportError),

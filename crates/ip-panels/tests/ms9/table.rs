@@ -38,6 +38,8 @@ pub struct Row {
     pub held: Option<String>,
     /// The first opening of an interface fails.
     pub broken: bool,
+    /// The fake that must get nothing at all, 1 or 2.
+    pub untouched: Option<usize>,
 }
 
 pub fn row(
@@ -56,7 +58,25 @@ pub fn row(
         reserved: Vec::new(),
         held: None,
         broken: false,
+        untouched: None,
     }
+}
+
+/// The block of the oracle, or for `WxH` that of the DS339 with that size.
+fn block_of(name: &str) -> Vec<u8> {
+    let sized = name
+        .split_once('x')
+        .filter(|_| name.starts_with(char::is_numeric));
+    let Some((width, height)) = sized else {
+        return edid(name);
+    };
+    let mut block = edid("ds339");
+    for (at, side) in [(0x38, width), (0x3b, height)] {
+        let side: u32 = side.parse().unwrap();
+        block[at] = side as u8;
+        block[at + 2] = block[at + 2] & 0x0f | (side >> 4) as u8 & 0xf0;
+    }
+    block
 }
 
 fn driver(bench: &Bench, kind: Ms9132Kind, saved: &str) -> Ms9132Driver {
@@ -80,7 +100,7 @@ impl Row {
                 fake.push_read_error(TransportError::Timeout { transferred: 0 });
                 queue_startup(fake, &edid("ds339"), &startup);
             } else {
-                queue(fake, &edid(block), &startup);
+                queue(fake, &block_of(block), &startup);
             }
         }
         let saved = self.reserved.iter();
@@ -94,6 +114,9 @@ impl Row {
         }
         let before = fakes.each_ref().map(|fake| fake.sent().len());
         let opened = bench.open_with(driver(&bench, self.kind, &self.saved), 100);
+        if let Some(n) = self.untouched {
+            assert_eq!(fakes[n - 1].sent().len(), before[n - 1], "{}", self.what);
+        }
         let started: Vec<usize> = (0..2)
             .filter(|&at| fakes[at].sent().len() - before[at] > 5)
             .map(|at| at + 1)

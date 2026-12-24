@@ -6,7 +6,7 @@
 
 mod ms9;
 
-use ip_panels::PanelError::{Ambiguous, NotFound, Transport};
+use ip_panels::PanelError::{Ambiguous, OtherFamily, Transport};
 use ip_panels::ms9132::Ms9132Kind;
 use ip_transport::{DeviceInfo, TransportError};
 use ms9::table::{BARE, Row, check, hid, name, row, video};
@@ -38,9 +38,12 @@ fn serialless() -> Vec<DeviceInfo> {
 
 #[test]
 fn a_ds339_and_a_vmax_without_serial_numbers_stay_apart() {
-    let mut ds339 = mixed(row("bare name", serialless(), name(""), Ok(1)));
+    // The DS339 is saved by the other driver with its own identifier, and the
+    // name is of two bridges: it is left to that driver.
+    let wanted = Err(OtherFamily);
+    let mut ds339 = mixed(row("bare name", serialless(), name(""), wanted));
     ds339.reserved = vec![id("", "usb-1")];
-    let wanted = Err(NotFound);
+    let wanted = Err(OtherFamily);
     let mut vmax = mixed(row(
         "VMAX saved with the DS339",
         serialless(),
@@ -83,7 +86,7 @@ fn a_name_of_a_bridge_not_surely_put_together_opens_nothing() {
 }
 
 #[test]
-fn a_homonym_that_does_not_open_does_not_hide_the_right_one() {
+fn a_homonym_that_cannot_be_judged_is_not_passed_over() {
     let driverless = vec![
         hid(1, "SAME", "p1"),
         video(1, "SAME", "p1"),
@@ -91,7 +94,8 @@ fn a_homonym_that_does_not_open_does_not_hide_the_right_one() {
     ];
     let driverless = row("homonym without video", driverless, name("SAME"), Ok(1));
     let twins = pair(["SAME", "SAME"], ["p1", "p2"]);
-    let mut broken = row("homonym that does not open", twins, name("SAME"), Ok(2));
+    let denied = Err(Transport(TransportError::AccessDenied));
+    let mut broken = row("homonym that does not open", twins, name("SAME"), denied);
     broken.broken = true;
     check(vec![driverless, broken]);
 }
@@ -106,7 +110,7 @@ fn the_named_bridge_is_not_replaced_when_it_cannot_be_driven() {
         "the named one is a VMAX",
         both(),
         name("SER1"),
-        Err(NotFound),
+        Err(OtherFamily),
     );
     foreign.edids = ["vmax", "ds339"];
     check(vec![broken, foreign]);
@@ -126,7 +130,7 @@ fn an_edid_of_no_family_does_not_stop_the_named_bridge() {
         row
     };
     let mut v360 = one("a Valkyrie is of another family", "v360");
-    v360.expected = Err(NotFound);
+    v360.expected = Err(OtherFamily);
     check(vec![
         one("EDID that cannot be read", "zeros"),
         one("probe that gets no reply", "silent"),

@@ -16,6 +16,7 @@ mod edid;
 mod handles;
 mod mode;
 mod model;
+mod opening;
 mod picture;
 mod probe;
 mod session;

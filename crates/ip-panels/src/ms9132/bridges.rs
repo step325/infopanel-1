@@ -23,6 +23,10 @@ fn of_one_device(interfaces: &[&DeviceInfo]) -> bool {
 /// only one with its serial number. A single video interface also takes those
 /// that may be its own, if they may all be of one device. Returns what could not
 /// be given.
+///
+/// Two HID interfaces that nothing tells apart beside one video interface are
+/// both given to it, whichever devices they are of: the real list of devices
+/// has to tell their places (`PIANO.md`, the MS9132 bridges, point 8).
 fn share(bulks: &[DeviceInfo], hids: Vec<DeviceInfo>) -> (Vec<Vec<DeviceInfo>>, Vec<DeviceInfo>) {
     let mut own = vec![Vec::new(); bulks.len()];
     let mut rest = Vec::new();
@@ -83,13 +87,19 @@ impl Bridges {
         self.orphans.iter().any(named)
     }
 
-    /// The bridge, if nothing listed says there is more than one.
+    /// The bridge, if nothing listed says there is more than one. The serial
+    /// numbers of its two interfaces may differ.
     pub fn only(&self) -> Option<&Candidate> {
         let [bridge] = self.list.as_slice() else {
             return None;
         };
-        let all: Vec<&DeviceInfo> = bridge.interfaces().chain(&self.orphans).collect();
-        of_one_device(&all).then_some(bridge)
+        let mut own: Vec<&DeviceInfo> = bridge.hids.iter().collect();
+        if own.is_empty() {
+            own.extend(&bridge.bulk);
+        }
+        let orphans: Vec<&DeviceInfo> = self.orphans.iter().collect();
+        let ours = |orphan: &&DeviceInfo| own.iter().all(|mine| !apart(orphan, mine));
+        (of_one_device(&orphans) && orphans.iter().all(ours)).then_some(bridge)
     }
 }
 

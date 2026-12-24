@@ -5,7 +5,7 @@
 
 mod ms9;
 
-use ip_panels::PanelError::{Ambiguous, Busy, NotFound};
+use ip_panels::PanelError::{Ambiguous, Busy, NotFound, OtherFamily};
 use ip_transport::DeviceInfo;
 use ms9::table::{BARE, Row, check, hid, name, row, video};
 
@@ -87,6 +87,7 @@ fn a_panel_in_use_is_never_replaced_by_another() {
         Ok(2),
     );
     twin.held = Some(id("SAME", "usb-1"));
+    twin.reserved = vec![id("SAME", "usb-1")];
     check(vec![held, twin]);
 }
 
@@ -95,7 +96,7 @@ fn a_name_of_no_bridge_is_taken_by_the_only_one_of_the_family() {
     let gone = || name("GONE");
     let one = || single("SER1", "p1", "p1");
     let fits = row("only bridge", one(), gone(), Ok(1));
-    let mut other = row("only bridge, a VMAX", one(), gone(), Err(NotFound));
+    let mut other = row("only bridge, a VMAX", one(), gone(), Err(OtherFamily));
     other.edids = ["vmax", "ds339"];
     let mut unread = row("only bridge, EDID unread", one(), gone(), Ok(1));
     unread.edids = ["zeros", "ds339"];

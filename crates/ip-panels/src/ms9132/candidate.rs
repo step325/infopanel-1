@@ -1,6 +1,6 @@
 //! One bridge and the names it may have been saved by.
 
-use ip_transport::DeviceInfo;
+use ip_transport::{DeviceInfo, TransportKind};
 
 use crate::claims::{Claim, Claims};
 use crate::siblings::{location, serial};
@@ -59,6 +59,13 @@ impl Candidate {
         paths.collect()
     }
 
+    /// Whether a driver is saved with one of its interfaces, a name no other
+    /// bridge has.
+    pub fn is_saved_by_interface(&self, claims: &Claims) -> bool {
+        let mut interfaces = self.interfaces();
+        interfaces.any(|info| claims.is_saved(&info.instance_id))
+    }
+
     /// The identifier of one interface, which no other bridge has.
     pub fn instance_id(&self) -> Option<&str> {
         let first = self.interfaces().next();
@@ -84,9 +91,12 @@ fn serial_id(interface: &DeviceInfo) -> Option<String> {
 pub(super) fn names(interfaces: &[&DeviceInfo]) -> Vec<String> {
     let ids = interfaces.iter().copied();
     let serials: Vec<String> = ids.clone().filter_map(serial_id).collect();
-    // What the C# saves for a device without serial number
-    // (`JonsboPanelHelper.cs:74-85`).
-    let bare = serials.is_empty().then(|| NAME.to_owned());
+    // What the C# saves when the HID interface has no serial number, whatever
+    // the video one has (`JonsboPanelHelper.cs:74-85`).
+    let mut hids = ids.clone().filter(|info| info.kind == TransportKind::Hid);
+    let bare = hids
+        .all(|hid| serial(hid).is_none())
+        .then(|| NAME.to_owned());
     let instances = ids.map(|info| info.instance_id.clone());
     serials.into_iter().chain(bare).chain(instances).collect()
 }

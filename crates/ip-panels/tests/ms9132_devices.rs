@@ -40,7 +40,7 @@ fn a_saved_bridge_of_another_family_is_not_replaced_by_the_other_one() {
     queue(&bench.panel, &edid("ds339"), &[]);
     queue(&other, &edid("vmax"), &case("vmax.txt", "default"));
     let opened = bench.open_with(bench.driver(), 100);
-    assert_eq!(opened.err(), Some(PanelError::NotFound));
+    assert_eq!(opened.err(), Some(PanelError::OtherFamily));
     // Nothing but the probe reached the DS339.
     assert_eq!((bench.panel.sent().len(), other.sent().len()), (5, 0));
 }
@@ -85,7 +85,9 @@ fn without_the_video_interface_nothing_is_powered_on() {
     let opened = bench.open_with(bench.driver(), 100);
     let denied = PanelError::Transport(TransportError::AccessDenied);
     assert_eq!(opened.err(), Some(denied));
-    assert!(bench.panel.sent().is_empty());
+    // The EDID is still asked for, to tell whose panel it is; nothing else is.
+    let sent = bench.panel.sent();
+    assert!(sent.iter().all(|report| report[..2] == [0xb5, 0xc0]));
 }
 
 #[test]

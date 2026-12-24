@@ -1,0 +1,96 @@
+//! Opening one bridge and telling by its EDID whose panel it is.
+
+use ip_transport::BulkTransport;
+
+use super::candidate::Candidate;
+use super::control::Control;
+use super::discovery::{Ms9132Links, OPEN_TIMEOUT};
+use super::edid::family;
+use super::{EdidFamily, Ms9132Kind, VIDEO_INTERFACE};
+use crate::claims::Claim;
+use crate::{PanelError, RunContext, siblings};
+
+/// A bridge with both interfaces open.
+pub(super) struct Taken {
+    pub bulk: Box<dyn BulkTransport>,
+    pub control: Control,
+    /// Serial number of the device.
+    pub serial: Option<String>,
+    /// One for each of its interfaces.
+    pub claims: Vec<Claim>,
+}
+
+/// What the EDID of a bridge says to the driver of one panel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Edid {
+    Mine,
+    /// Of the other panel, or of a third one: never driven.
+    Foreign,
+    /// Not read, or of a size sold behind several panels.
+    Unknown,
+}
+
+fn edid_of(kind: Ms9132Kind, size: Option<(u32, u32)>) -> Edid {
+    let Some(size) = size else {
+        return Edid::Unknown;
+    };
+    // The only size of each panel that says which it is.
+    let (mine, other) = match kind {
+        Ms9132Kind::Ds339 => ((376, 960), (320, 960)),
+        Ms9132Kind::Vmax46 => ((320, 960), (376, 960)),
+    };
+    if size == mine {
+        Edid::Mine
+    } else if size == other || family(size) == EdidFamily::ValkyrieV360 {
+        Edid::Foreign
+    } else {
+        Edid::Unknown
+    }
+}
+
+/// What came of opening one bridge.
+pub(super) enum Opened {
+    /// Another driver holds it.
+    Held,
+    Foreign,
+    Mine(Taken),
+    Unknown(Taken),
+}
+
+/// Opens the video interface first: without it nothing is powered on. The EDID
+/// is read even if it does not open: a bridge of the other panel is left out
+/// all the same.
+pub(super) fn open(
+    links: &mut Ms9132Links,
+    kind: Ms9132Kind,
+    candidate: &Candidate,
+    context: RunContext<'_>,
+) -> Result<Opened, PanelError> {
+    let Some(claims) = candidate.hold(&links.claims) else {
+        return Ok(Opened::Held);
+    };
+    let Some(video) = &candidate.bulk else {
+        return Err(PanelError::NoVideoInterface);
+    };
+    let bulk = links.opener.open_bulk(video, VIDEO_INTERFACE, OPEN_TIMEOUT);
+    let control = links.control(candidate, context);
+    if matches!(control, Err(PanelError::Stopped)) {
+        return Err(PanelError::Stopped);
+    }
+    let edid = control.as_ref().map(|(_, size)| edid_of(kind, *size));
+    if edid == Ok(Edid::Foreign) {
+        return Ok(Opened::Foreign);
+    }
+    let bulk = bulk?;
+    let (control, size) = control?;
+    let taken = Taken {
+        bulk,
+        control,
+        serial: siblings::serial(video).map(str::to_owned),
+        claims,
+    };
+    Ok(match edid_of(kind, size) {
+        Edid::Mine => Opened::Mine(taken),
+        _ => Opened::Unknown(taken),
+    })
+}
