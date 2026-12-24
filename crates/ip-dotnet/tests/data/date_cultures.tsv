@@ -1,0 +1,108 @@
+	day_names	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday
+	abbreviated_day_names	Sun	Mon	Tue	Wed	Thu	Fri	Sat
+	month_names	January	February	March	April	May	June	July	August	September	October	November	December
+	month_genitive_names	January	February	March	April	May	June	July	August	September	October	November	December
+	abbreviated_month_names	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec
+	abbreviated_month_genitive_names	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec
+	am_designator	AM
+	pm_designator	PM
+	era_name	A.D.
+	date_separator	/
+	time_separator	:
+	short_date_pattern	MM/dd/yyyy
+	long_date_pattern	dddd, dd MMMM yyyy
+	short_time_pattern	HH:mm
+	long_time_pattern	HH:mm:ss
+	full_date_time_pattern	dddd, dd MMMM yyyy HH:mm:ss
+	month_day_pattern	MMMM dd
+	year_month_pattern	yyyy MMMM
+en-US	day_names	Sunday	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday
+en-US	abbreviated_day_names	Sun	Mon	Tue	Wed	Thu	Fri	Sat
+en-US	month_names	January	February	March	April	May	June	July	August	September	October	November	December
+en-US	month_genitive_names	January	February	March	April	May	June	July	August	September	October	November	December
+en-US	abbreviated_month_names	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec
+en-US	abbreviated_month_genitive_names	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec
+en-US	am_designator	AM
+en-US	pm_designator	PM
+en-US	era_name	AD
+en-US	date_separator	/
+en-US	time_separator	:
+en-US	short_date_pattern	M/d/yyyy
+en-US	long_date_pattern	dddd, MMMM d, yyyy
+en-US	short_time_pattern	h:mm tt
+en-US	long_time_pattern	h:mm:ss tt
+en-US	full_date_time_pattern	dddd, MMMM d, yyyy h:mm:ss tt
+en-US	month_day_pattern	MMMM d
+en-US	year_month_pattern	MMMM yyyy
+it-IT	day_names	domenica	lunedì	martedì	mercoledì	giovedì	venerdì	sabato
+it-IT	abbreviated_day_names	dom	lun	mar	mer	gio	ven	sab
+it-IT	month_names	gennaio	febbraio	marzo	aprile	maggio	giugno	luglio	agosto	settembre	ottobre	novembre	dicembre
+it-IT	month_genitive_names	gennaio	febbraio	marzo	aprile	maggio	giugno	luglio	agosto	settembre	ottobre	novembre	dicembre
+it-IT	abbreviated_month_names	gen	feb	mar	apr	mag	giu	lug	ago	set	ott	nov	dic
+it-IT	abbreviated_month_genitive_names	gen	feb	mar	apr	mag	giu	lug	ago	set	ott	nov	dic
+it-IT	am_designator	AM
+it-IT	pm_designator	PM
+it-IT	era_name	d.C.
+it-IT	date_separator	/
+it-IT	time_separator	:
+it-IT	short_date_pattern	dd/MM/yyyy
+it-IT	long_date_pattern	dddd d MMMM yyyy
+it-IT	short_time_pattern	HH:mm
+it-IT	long_time_pattern	HH:mm:ss
+it-IT	full_date_time_pattern	dddd d MMMM yyyy HH:mm:ss
+it-IT	month_day_pattern	d MMMM
+it-IT	year_month_pattern	MMMM yyyy
+de-DE	day_names	Sonntag	Montag	Dienstag	Mittwoch	Donnerstag	Freitag	Samstag
+de-DE	abbreviated_day_names	So	Mo	Di	Mi	Do	Fr	Sa
+de-DE	month_names	Januar	Februar	März	April	Mai	Juni	Juli	August	September	Oktober	November	Dezember
+de-DE	month_genitive_names	Januar	Februar	März	April	Mai	Juni	Juli	August	September	Oktober	November	Dezember
+de-DE	abbreviated_month_names	Jan	Feb	Mär	Apr	Mai	Jun	Jul	Aug	Sep	Okt	Nov	Dez
+de-DE	abbreviated_month_genitive_names	Jan.	Feb.	März	Apr.	Mai	Juni	Juli	Aug.	Sept.	Okt.	Nov.	Dez.
+de-DE	am_designator	AM
+de-DE	pm_designator	PM
+de-DE	era_name	n. Chr.
+de-DE	date_separator	.
+de-DE	time_separator	:
+de-DE	short_date_pattern	dd.MM.yyyy
+de-DE	long_date_pattern	dddd, d. MMMM yyyy
+de-DE	short_time_pattern	HH:mm
+de-DE	long_time_pattern	HH:mm:ss
+de-DE	full_date_time_pattern	dddd, d. MMMM yyyy HH:mm:ss
+de-DE	month_day_pattern	d. MMMM
+de-DE	year_month_pattern	MMMM yyyy
+fr-FR	day_names	dimanche	lundi	mardi	mercredi	jeudi	vendredi	samedi
+fr-FR	abbreviated_day_names	dim.	lun.	mar.	mer.	jeu.	ven.	sam.
+fr-FR	month_names	janvier	février	mars	avril	mai	juin	juillet	août	septembre	octobre	novembre	décembre
+fr-FR	month_genitive_names	janvier	février	mars	avril	mai	juin	juillet	août	septembre	octobre	novembre	décembre
+fr-FR	abbreviated_month_names	janv.	févr.	mars	avr.	mai	juin	juil.	août	sept.	oct.	nov.	déc.
+fr-FR	abbreviated_month_genitive_names	janv.	févr.	mars	avr.	mai	juin	juil.	août	sept.	oct.	nov.	déc.
+fr-FR	am_designator	AM
+fr-FR	pm_designator	PM
+fr-FR	era_name	ap. J.-C.
+fr-FR	date_separator	/
+fr-FR	time_separator	:
+fr-FR	short_date_pattern	dd/MM/yyyy
+fr-FR	long_date_pattern	dddd d MMMM yyyy
+fr-FR	short_time_pattern	HH:mm
+fr-FR	long_time_pattern	HH:mm:ss
+fr-FR	full_date_time_pattern	dddd d MMMM yyyy HH:mm:ss
+fr-FR	month_day_pattern	d MMMM
+fr-FR	year_month_pattern	MMMM yyyy
+x-test	day_names	Day1	Day2	Day3	Day4	Day5	Day6	Day7
+x-test	abbreviated_day_names	D1	D2	D3	D4	D5	D6	D7
+x-test	month_names	Month1	Month2	Month3	Month4	Month5	Month6	Month7	Month8	Month9	Month10	Month11	Month12
+x-test	month_genitive_names	OfMonth1	OfMonth2	OfMonth3	OfMonth4	OfMonth5	OfMonth6	OfMonth7	OfMonth8	OfMonth9	OfMonth10	OfMonth11	OfMonth12
+x-test	abbreviated_month_names	M1	M2	M3	M4	M5	M6	M7	M8	M9	M10	M11	M12
+x-test	abbreviated_month_genitive_names	oM1	oM2	oM3	oM4	oM5	oM6	oM7	oM8	oM9	oM10	oM11	oM12
+x-test	am_designator	
+x-test	pm_designator	xy
+x-test	era_name	A.D.
+x-test	date_separator	--
+x-test	time_separator	..
+x-test	short_date_pattern	d/M/yy
+x-test	long_date_pattern	dddd d MMMM yyyy
+x-test	short_time_pattern	H:mm
+x-test	long_time_pattern	h:mm:ss t
+x-test	full_date_time_pattern	MMMM yyyy, HH:mm
+x-test	month_day_pattern	MMMM, d
+x-test	year_month_pattern	yyyy/MMM

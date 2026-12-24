@@ -26,3 +26,23 @@ pub enum FormatError {
     #[error("unsupported numeric format: {0:?}")]
     Unsupported(String),
 }
+
+/// A date format that .NET refuses with a `FormatException`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum DateFormatError {
+    /// A single character that names no standard pattern.
+    #[error("unknown standard date format: {0:?}")]
+    UnknownStandard(char),
+    /// A quoted text without its closing quote.
+    #[error("unterminated quote in a date format")]
+    UnterminatedQuote,
+    /// A backslash with nothing after it.
+    #[error("date format ends with a backslash")]
+    TrailingBackslash,
+    /// `%` at the end of the format or before another `%`.
+    #[error("misplaced percent sign in a date format")]
+    MisplacedPercent,
+    /// More than seven `f` or `F`.
+    #[error("more than seven decimals of a second in a date format")]
+    FractionTooLong,
+}

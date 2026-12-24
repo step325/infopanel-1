@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oracle for crates/ip-dotnet (date module): prints what .NET 8 really does with
+       DateTime.ToString. Arguments: an output directory and an optional count of random
+       formats. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../numbers/Tsv.cs" Link="Tsv.cs" />
+  </ItemGroup>
+</Project>
