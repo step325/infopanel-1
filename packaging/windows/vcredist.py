@@ -21,6 +21,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -46,7 +47,9 @@ def fetch(url, file):
     if not (file.exists() and source.exists()):
         with urllib.request.urlopen(url, timeout=600) as answer:
             final = answer.geturl()
-            if not final.startswith("https://") or "microsoft.com" not in final.split("/")[2]:
+            host = urllib.parse.urlsplit(final).hostname or ""
+            ours = host == "microsoft.com" or host.endswith(".microsoft.com")
+            if not final.startswith("https://") or not ours:
                 fail(f"{url} leads to {final}")
             file.write_bytes(answer.read())
         source.write_text(final)
@@ -60,18 +63,41 @@ def run(*command):
     return done.stdout
 
 
-def signed_part(data):
-    """The PKCS#7 blob of a PE file and the Authenticode SHA-256 of what it signs."""
+def certificate_table(data):
+    """Where the signature of a PE file starts, after the fields of the header it leaves
+    out of what it signs. The table is one entry that ends where the file ends: nothing
+    of the file is outside both the signature and the table."""
     optional = struct.unpack_from("<I", data, 0x3C)[0] + 24
     wide = struct.unpack_from("<H", data, optional)[0] == 0x20B
     entry = optional + (112 if wide else 96) + 4 * 8
-    checksum = optional + 64
     at, size = struct.unpack_from("<II", data, entry)
-    if not at or at + size > len(data):
-        fail("the file is not signed")
+    if not at or size < 8 or at + size != len(data):
+        fail("the file is not signed, or its certificate table is not at its end")
     length = struct.unpack_from("<I", data, at)[0]
-    covered = (data[:checksum], data[checksum + 4 : entry], data[entry + 8 : at], data[at + size :])
-    return data[at + 8 : at + length], hashlib.sha256(b"".join(covered)).digest()
+    if length < 8 or (length + 7) & ~7 != size or any(data[at + length :]):
+        fail("the certificate table holds more than one entry")
+    return optional + 64, entry, at, length
+
+
+def der_length(blob):
+    """The bytes the DER sequence at the start of `blob` takes, header included."""
+    if len(blob) < 2 or blob[0] != 0x30 or blob[1] == 0x80:
+        fail("the signature is not a DER sequence")
+    if blob[1] < 0x80:
+        return 2 + blob[1]
+    count = blob[1] & 0x7F
+    return 2 + count + int.from_bytes(blob[2 : 2 + count], "big")
+
+
+def signed_part(data):
+    """The PKCS#7 blob of a PE file and the Authenticode SHA-256 of what it signs."""
+    checksum, entry, at, length = certificate_table(data)
+    blob = data[at + 8 : at + length]
+    taken = der_length(blob)
+    if taken > len(blob) or any(blob[taken:]):
+        fail("the signature does not take the whole of its entry")
+    covered = (data[:checksum], data[checksum + 4 : entry], data[entry + 8 : at])
+    return blob, hashlib.sha256(b"".join(covered)).digest()
 
 
 def verify(exe, work):
@@ -97,8 +123,11 @@ def verify(exe, work):
 
 def cabinets(exe, work):
     """The two x64 cabinets of the bundle, held to the hashes of its manifest."""
-    parts = work / "bundle"
-    run("cabextract", "-q", "-d", parts, exe)
+    parts, signed = work / "bundle", work / "signed.exe"
+    # cabextract looks for archives anywhere in a file: it gets the signed bytes alone.
+    data = exe.read_bytes()
+    signed.write_bytes(data[: certificate_table(data)[2]])
+    run("cabextract", "-q", "-d", parts, signed)
     # Parsed only after verify(): the manifest is part of the file Microsoft signed.
     manifest = ET.parse(parts / "0").getroot()
     space = manifest.tag.split("}")[0] + "}"
