@@ -4,7 +4,7 @@
 #[cfg(test)]
 mod tests;
 
-use eframe::egui::{Context, ViewportBuilder, ViewportCommand};
+use eframe::egui::{Context, IconData, ViewportBuilder, ViewportCommand};
 use ip_model::InterfaceSettings;
 
 use crate::AppState;
@@ -159,6 +159,12 @@ impl Window {
     }
 }
 
+/// The icon of the original: the largest image of its file, which is a PNG.
+fn icon() -> Option<IconData> {
+    let image = ip_platform::icon_image(ip_platform::ORIGINAL_ICON, 256)?;
+    eframe::icon_data::from_png_bytes(image).ok()
+}
+
 /// The window as it is opened: the saved size, never below the smallest.
 pub(crate) fn viewport(state: &AppState) -> ViewportBuilder {
     let settings = &state.settings.ui;
@@ -167,8 +173,12 @@ pub(crate) fn viewport(state: &AppState) -> ViewportBuilder {
         settings.ui_width.max(MIN_SIZE[0]),
         settings.ui_height.max(MIN_SIZE[1]),
     ];
-    ViewportBuilder::default()
+    let window = ViewportBuilder::default()
         .with_title(format!("{} - v{}", menu::APP_NAME, state.version))
         .with_inner_size(size)
-        .with_min_inner_size(MIN_SIZE)
+        .with_min_inner_size(MIN_SIZE);
+    match icon() {
+        Some(icon) => window.with_icon(icon),
+        None => window,
+    }
 }

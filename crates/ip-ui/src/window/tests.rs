@@ -1,7 +1,9 @@
 use eframe::egui::ViewportCommand as Command;
-use ip_model::InterfaceSettings;
+use ip_model::{InterfaceSettings, Profiles, Settings};
+use ip_store::{DataDir, Store};
 
-use super::{Facts, Window};
+use super::{Facts, Window, viewport};
+use crate::AppState;
 use crate::state::WindowRequest;
 
 fn settings(to_tray: bool, close_to_minimize: bool, start_minimized: bool) -> InterfaceSettings {
@@ -145,4 +147,20 @@ fn only_the_size_of_a_normal_window_is_remembered() {
     assert!(!window.remember(size(1300.0, 900.0, false), &mut settings));
     assert!(window.remember(size(1000.0, 700.0, false), &mut settings));
     assert_eq!((settings.ui_width, settings.ui_height), (1000.0, 700.0));
+}
+
+/// The title bar and the taskbar show the icon of the original.
+#[test]
+fn the_window_is_opened_with_the_icon_of_the_original() {
+    // Nothing is read or written there.
+    let store = Store::new(DataDir::new(std::env::temp_dir().join("ip-ui-no-data")));
+    let profiles = Profiles {
+        profiles: Vec::new(),
+        format: Default::default(),
+    };
+    let state = AppState::new(store, Settings::default(), profiles);
+    let icon = viewport(&state).icon.unwrap_or_default();
+    assert!(icon.width > 0 && icon.height > 0);
+    let pixels = usize::try_from(4 * icon.width * icon.height);
+    assert_eq!(Ok(icon.rgba.len()), pixels);
 }
