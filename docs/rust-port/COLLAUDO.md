@@ -28,8 +28,8 @@ Annota: se l'antivirus toglie o blocca qualcosa.
 
 ### 2. Primo avvio
 Fai: doppio clic su `infopanel-rs.exe` (senza clic destro).
-Vedi: l'avviso di Windows su un programma non firmato («Ulteriori informazioni», «Esegui comunque»), poi la richiesta di conferma da amministratore; dopo «Sì» si aprono la finestra del programma, una finestra nera e i profili attivi sul desktop. Se sul PC manca il driver PawnIO compare anche la domanda «PawniO is not installed»: per ora rispondi **Cancel** (ci torniamo al passo 21).
-Annota: se manca la richiesta di conferma, se compare un errore su una DLL mancante, quanti secondi ci mette. (UI-02, 11-39, 12-40)
+Vedi: l'avviso di Windows su un programma non firmato («Ulteriori informazioni», «Esegui comunque»), poi la richiesta di conferma da amministratore; dopo «Sì» si aprono la finestra del programma e i profili attivi sul desktop; una finestra nera può comparire per un attimo e chiudersi da sola. Nella barra delle applicazioni e sul file `infopanel-rs.exe` c'è l'icona di InfoPanel. Se sul PC manca il driver PawnIO compare anche la domanda «PawniO is not installed»: per ora rispondi **Cancel** (ci torniamo al passo 21).
+Annota: se manca la richiesta di conferma, se compare un errore su una DLL mancante, se resta aperta una finestra nera, se l'icona è un'altra, quanti secondi ci mette. (UI-02, 11-39, 12-40, 11-44)
 
 ### 3. I tuoi dati copiati
 Fai: apri la pagina **Profiles** e confronta con l'originale.
