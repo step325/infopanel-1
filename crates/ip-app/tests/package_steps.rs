@@ -83,7 +83,7 @@ fn the_console_window_is_said_to_go_away_by_itself() {
     let start = flat(&part("AVVIARE"));
     assert!(!start.contains("chiuderla chiude il programma"));
     assert!(start.contains("per un attimo") && start.contains("si chiude da sola"));
-    assert!(start.contains("da un terminale"));
+    assert!(start.contains("da un terminale") && start.contains("già aperto come amministratore"));
 }
 
 #[test]

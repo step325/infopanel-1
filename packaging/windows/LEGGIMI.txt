@@ -26,8 +26,8 @@ AVVIARE
    «Ulteriori informazioni» e poi «Esegui comunque». Nella richiesta di conferma
    l'autore risulta sconosciuto: rispondi «Sì».
 4. Si apre la finestra del programma. Può comparire per un attimo anche una finestra
-   nera: si chiude da sola. Se invece avvii il programma da un terminale (la finestra
-   dei comandi), il terminale resta e mostra il registro in diretta.
+   nera: si chiude da sola. Solo se avvii il programma da un terminale (la finestra
+   dei comandi) già aperto come amministratore, il registro in diretta compare lì.
 5. Se sul PC manca il driver PawnIO (vedi SENSORI), a ogni avvio compare la domanda
    «PawniO is not installed». Con "Open download page" si apre il sito ufficiale; con
    "Cancel" si va avanti: il resto del programma funziona. La domanda non compare se
