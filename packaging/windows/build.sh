@@ -4,16 +4,30 @@
 #   <out>/infopanel-rs-windows-x64.zip that one folder, to be sent
 # Usage: packaging/windows/build.sh [out]                              (default: dist)
 #
-# Needs cargo-xwin, the .NET SDK 8, python3, openssl, cabextract and llvm-readobj. The DLLs
+# Needs cargo-xwin, the .NET SDK 8, python3, openssl, cabextract, llvm-readobj and llvm-rc
+# (the icon of the program; without it the program builds all the same, with none, so this
+# script stops). The DLLs
 # of Visual C++ come from the official redistributable of Microsoft and nowhere else
 # (vcredist.py), and only those the programs import are shipped (runtime.sh).
 #
 #   WITHOUT_VCREDIST=1  build without them, on purpose: the PC then needs the Visual C++
 #                     Redistributable of Microsoft, and LEGGIMI.txt says so
+#   WITHOUT_ICON=1      build with no llvm-rc, on purpose: the program has no icon
+#   LLVM_RC=<program>   the llvm-rc to use, as for crates/ip-app/build.rs
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 here="$root/packaging/windows"
+
+# Asked first, before anything is made: build.rs would only warn.
+if ! command -v "${LLVM_RC:-llvm-rc}" >/dev/null; then
+  if [ -z "${WITHOUT_ICON:-}" ]; then
+    echo "ERROR: ${LLVM_RC:-llvm-rc} is not found: the program would have no icon." >&2
+    echo "Install llvm-rc (LLVM) or name it with LLVM_RC; WITHOUT_ICON=1 builds without." >&2
+    exit 1
+  fi
+  echo "NOTE: no llvm-rc: the program is built with no icon" >&2
+fi
 mkdir -p "${1:-$root/dist}/windows"
 out=$(cd "${1:-$root/dist}" && pwd)
 package="$out/windows/infopanel-rs"
