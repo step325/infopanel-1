@@ -14,13 +14,14 @@ const MADE_UP: &str = r"
 import struct
 AT = 0x200
 def der(n): return b'\x30\x82' + struct.pack('>H', n) + b'\x55' * n
-def pe(blob=der(20), pad=None, after=b'', size=None, extra=0):
+def pe(blob=der(20), pad=None, after=b'', size=None, extra=0, checksum=0):
     length = 8 + len(blob) + extra
     table = struct.pack('<IHH', length, 0x200, 2) + blob + bytes(extra)
     table += pad if pad is not None else bytes((-len(table)) % 8)
     head = bytearray(AT)
     struct.pack_into('<I', head, 0x3C, 0x40)
     struct.pack_into('<H', head, 0x58, 0x20B)
+    struct.pack_into('<I', head, 0x58 + 64, checksum)
     struct.pack_into('<II', head, 0x58 + 144, AT, size or len(table))
     return bytes(head) + table + after
 def refused(data, why):
@@ -72,7 +73,7 @@ import pathlib, tempfile
 with tempfile.TemporaryDirectory() as folder:
     work = pathlib.Path(folder)
     exe = work / 'whole.exe'
-    exe.write_bytes(pe())
+    exe.write_bytes(pe(checksum=0xDEADBEEF))
     seen = []
     def run(*command):
         seen.append(pathlib.Path(command[-1]).read_bytes())
@@ -82,7 +83,10 @@ with tempfile.TemporaryDirectory() as folder:
         vcredist.cabinets(exe, work)
     except SystemExit:
         pass
-    assert seen == [pe()[:AT]], [len(data) for data in seen]
+    # The fields the digest leaves out are blank: the checksum and the entry.
+    wanted = bytearray(pe()[:AT])
+    wanted[0x58 + 144 : 0x58 + 152] = bytes(8)
+    assert seen == [bytes(wanted)], [len(data) for data in seen]
 ",
     );
 }
@@ -112,6 +116,24 @@ with tempfile.TemporaryDirectory() as folder:
     for number, final in enumerate(['https://microsoft.com/a', 'https://download.microsoft.com/a']):
         answering(final)
         assert vcredist.fetch('https://aka.ms/x', pathlib.Path(folder) / ('ok' + str(number))) == final
+",
+    );
+}
+
+#[test]
+fn the_digest_covers_every_byte_but_the_checksum_and_the_entry() {
+    holds(
+        r"
+def digest(data): return vcredist.signed_part(data)[1]
+whole = digest(pe())
+for at in (0, 0x58 + 63, 0x58 + 68, 0x58 + 143, 0x58 + 152, AT - 1):
+    changed = bytearray(pe())
+    changed[at] ^= 1
+    assert digest(bytes(changed)) != whole, hex(at)
+assert digest(pe(checksum=0xDEADBEEF)) == whole
+# A longer table: another size in the entry, the same bytes signed.
+assert pe(blob=der(100))[0x58 + 144 : 0x58 + 152] != pe()[0x58 + 144 : 0x58 + 152]
+assert digest(pe(blob=der(100))) == whole
 ",
     );
 }

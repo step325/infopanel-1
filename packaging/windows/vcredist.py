@@ -9,6 +9,8 @@ Needs openssl and cabextract. The download is kept in <folder> and verified at e
 Verified: the Authenticode digest of the file, its signature, and the chain of the signer
 up to the Microsoft Root Certificate Authority 2011, pinned by its SHA-256. The time of
 the countersignature is not verified, so neither is the expiry of the certificates.
+The revocation of the certificates is not verified either, and the version of the
+redistributable is not pinned: whatever the address gives, signed by Microsoft, is taken.
 The two cabinets of the DLLs are then held to the hashes of the manifest of the bundle,
 which is part of the signed file.
 """
@@ -124,9 +126,14 @@ def verify(exe, work):
 def cabinets(exe, work):
     """The two x64 cabinets of the bundle, held to the hashes of its manifest."""
     parts, signed = work / "bundle", work / "signed.exe"
-    # cabextract looks for archives anywhere in a file: it gets the signed bytes alone.
+    # cabextract looks for archives anywhere in a file: it gets the signed bytes alone,
+    # with the two fields of the header that the digest leaves out made blank.
     data = exe.read_bytes()
-    signed.write_bytes(data[: certificate_table(data)[2]])
+    checksum, entry, at, _ = certificate_table(data)
+    copy = bytearray(data[:at])
+    copy[checksum : checksum + 4] = bytes(4)
+    copy[entry : entry + 8] = bytes(8)
+    signed.write_bytes(copy)
     run("cabextract", "-q", "-d", parts, signed)
     # Parsed only after verify(): the manifest is part of the file Microsoft signed.
     manifest = ET.parse(parts / "0").getroot()
