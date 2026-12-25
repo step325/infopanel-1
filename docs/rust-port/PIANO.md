@@ -244,9 +244,23 @@ Crate `ip-frame`, `ip-transport`, `ip-panels`: le famiglie Beada, Turing seriale
 
 Crate `ip-plugins` e host dei plugin compilato dagli stessi sorgenti .NET. **Controlli**: vedi fase 4; `ip-plugins` rieseguito sul ramo unito, 174 test, 0 falliti, 4 ignorati, con l'host C# vero avviato sotto Wine. **Mai provato**: plugin su Windows vero; la pagina e l'avvio dal programma sono nel compito 10.5.
 
-### Fasi 7, 8 e 9 — in corso
+### Fasi 7, 8 e 9 — chiuse il 25/12/2026
 
-Chiusi e uniti: `ip-editor` (7.1, 7.2), `ip-web` (8.1), `ip-video` (9.1). In corso: `ip-ui` (7.3-7.6, copia `interfaccia`), video nel disegno (10.1, copia `svg-rev`). Da fare: collegamento del programma (10.2-10.5), resto di `ip-platform` (8.2), pacchetto e `COLLAUDO.md` (8.3). Gli esiti si scrivono qui alla chiusura.
+**Fase 7 (editor e pagine)**: `ip-editor` (7.1, 7.2) e `ip-ui` (7.3-7.6) uniti in `rust`; il programma si usa da solo: pagine, editor sulla tela e sull'overlay, campi numerici, cattura dei tasti. Collegato al programma dai compiti 10.2-10.5 (corsia 8 di `STATO.md`).
+
+**Fase 8 (pagina web, icona, tasti globali, avvio con Windows, pacchetto)**: `ip-web` (8.1), resto di `ip-platform` (8.2), collegamento finale (8.3a, 8.3c, 8.3d) e pacchetto con `COLLAUDO.md` (8.3b). Aggiornamenti: solo avviso con collegamento alle release del fork; installatore rimandato a dopo il collaudo (riga «Prima consegna»).
+
+**Fase 9 (video)**: `ip-video` (9.1) e video nel disegno (10.1), con `ffmpeg.exe` e `ffprobe.exe` messi dall'utente nella cartella del programma.
+
+**Revisione**: ogni gruppo di compiti è stato rivisto da un agente Opus diverso da chi ha scritto il codice, fino a tre giri; i giri di chiusura dell'orchestratore hanno avuto due riletture Opus indipendenti, superate. Dettaglio, commit ed esiti: righe 8 e 9 della tabella delle corsie in [STATO.md](STATO.md).
+
+**Controlli finali** dell'orchestratore su `62141bd`: tutti i 19 crate, uno alla volta, ognuno «TUTTO VERDE» (formato, clippy senza avvisi, test, clippy e test per Windows sotto Wine dove previsti, audit, righe per file): **3255 test passati, 0 falliti, 21 ignorati** (passati/falliti/ignorati: ip-app 582/0/3; ip-ui 346/0/0; ip-platform 413/0/7; ip-plugins 178/0/4; ip-store 148/0/1; ip-video 86/0/0; ip-render 197/0/0; ip-panels 357/0/0; ip-sensors 145/0/2; ip-editor 115/0/0; ip-transport 227/0/0; ip-overlay 166/0/2; ip-model 107/0/0; ip-dotnet 34/0/0; ip-eval 23/0/0; ip-frame 45/0/0; ip-paths 3/0/0; ip-svg 36/0/0; ip-web 47/0/2).
+
+**Pacchetto**: `dist/infopanel-rs-windows-x64.zip`, 146562040 byte, sha256 `1aec4a966265102e823fd41f15b0fe311460f5adc3b89ccc65664d70a8e2ece5`: `infopanel-rs.exe` compilato con cargo-xwin, `infopanel-svg.exe`, l'aiutante .NET dei sensori (`dotnet/sensors`), l'host dei plugin (`dotnet/host`), i due plugin inclusi, le DLL di Visual C++ dal pacchetto ufficiale Microsoft con firma verificata, LEGGIMI, licenze. Sotto Wine, dall'eseguibile estratto dallo zip: `--version` uscita 0 e `--render-once` del profilo di prova con tutti i 15 tipi di elemento, uscita 0, PNG guardato.
+
+**Registro delle funzioni**: 815 voci, 598 fatte, 84 rimandate con il motivo, 133 da provare solo su Windows, nessuna da fare; ogni voce «solo Windows» ha un passo in `COLLAUDO.md`.
+
+**Mai provato**: nulla su un Windows vero. Finestra vera con eframe e OpenGL, overlay su più monitor, hardware (pannelli USB, sensori, PawnIO), host .NET avviati dal programma su Windows, permessi reali di `%ProgramData%\infopanel-rs` e della voce `HKLM\SOFTWARE\infopanel-rs`, giunzioni e «redirection trust», distacco della console, icona nell'area di notifica, tasti globali veri, attività pianificata, sospensione e fine sessione con pannelli veri: è il contenuto di `COLLAUDO.md`.
 
 ## Da ricordare per `ip-dotnet`
 
