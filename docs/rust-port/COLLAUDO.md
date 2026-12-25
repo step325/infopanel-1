@@ -187,12 +187,12 @@ Annota: fotogrammi al secondo, strisce, colori invertiti, blocchi. (06-38, 06-62
 ### 28. Sospensione
 Fai: con il pannello acceso, sospendi il PC e risveglialo. Poi ripeti con la finestra di scelta file aperta (**Profiles**, **Import Profile**) e chiudila dopo il risveglio.
 Vedi: il pannello si spegne e riparte da solo circa un secondo dopo il risveglio; nel secondo caso riparte quando chiudi la finestra di scelta.
-Annota: pannello che resta spento o acceso. (11-05)
+Annota: pannello che resta spento o acceso. (11-05, UI-10, 05-24, 06-32, 07-05)
 
 ### 29. Spegnere il PC
 Fai: con il pannello acceso, cambia un'impostazione e subito esci da Windows o spegni.
 Vedi: il pannello si spegne, Windows non si lamenta del programma e al riavvio l'impostazione c'è.
-Annota: il contrario. (11-06)
+Annota: il contrario. (11-06, UI-11, 05-25, 06-33, 07-06)
 
 ## Plugin
 
@@ -236,17 +236,17 @@ Annota: quali restano. (P08-11, P08-28, 12-27)
 ### 37. Tasti del cronometro
 Fai: aggiungi a un profilo il valore del cronometro (come al passo 30); pagina **Plugins**, plugin StopWatch acceso, sotto **Global hotkeys** clicca il riquadro di **Start** e premi per esempio Ctrl+Alt+S; fallo anche per **Stop** e **Reset**. Con un altro programma in primo piano, premi le combinazioni. Poi prova nel riquadro un tasto con AltGr, uno del tastierino, uno col tasto Windows e Alt+F4.
 Vedi: il cronometro parte, si ferma e si azzera; il riquadro mostra la combinazione premuta davvero; Alt+F4 nel riquadro non chiude il programma.
-Annota: combinazioni scritte diverse da quelle premute, la tua tastiera. (UI-79)
+Annota: combinazioni scritte diverse da quelle premute, la tua tastiera. (UI-79, UI-91, P08-36, 10-31, 12-33)
 
 ### 38. Tasti per i pannelli (se ne hai)
 Fai: pagina **USB Panels**, in fondo **Global Hotkeys**: scegli combinazione, pannello e profilo, **Add**. Premila. Prova anche una combinazione già usata da un altro programma.
 Vedi: il pannello cambia profilo; quella occupata risulta «(not registered)».
-Annota: il contrario.
+Annota: il contrario. (UI-78, 10-30, 10-33, 05-17, 06-29, 07-12)
 
 ### 39. Profilo per un programma
 Fai: **Settings**, **Enable program-specific panels**; in un profilo con **Active** acceso scrivi `notepad` in **Trigger apps**. Apri Blocco note, poi un altro programma.
 Vedi: il profilo compare solo con Blocco note in primo piano.
-Annota: ritardi o mancata comparsa.
+Annota: ritardi o mancata comparsa. (UI-62, 10-26)
 
 ## Pagina web
 
@@ -258,19 +258,19 @@ Annota: gli indirizzi proposti, se ne manca uno. (11-17)
 ## Icona, chiusura, avvio con Windows
 
 ### 41. Icona vicino all'orologio
-Fai: con **Minimize to tray** acceso, riduci a icona; clicca l'icona; tasto destro e prova le voci, fra cui **Open**. In Gestione attività riavvia «Esplora risorse».
-Vedi: la finestra sparisce e torna; il menu porta alle pagine; dopo il riavvio di Esplora l'icona ricompare.
-Annota: icona che manca.
+Fai: con **Minimize to tray** acceso, riduci a icona; clicca l'icona; tasto destro e prova le voci, fra cui **Open**. In Gestione attività riavvia «Esplora risorse». Poi accendi **Start minimised**, chiudi il programma e riaprilo; ripeti con **Minimize to tray** spento.
+Vedi: la finestra sparisce e torna; il menu porta alle pagine; dopo il riavvio di Esplora l'icona ricompare. Con **Start minimised** il programma parte senza finestra: con **Minimize to tray** acceso c'è solo l'icona vicino all'orologio, con **Minimize to tray** spento è ridotto nella barra delle applicazioni.
+Annota: icona che manca, finestra che non torna. Alla fine spegni **Start minimised**. (UI-21, UI-23, UI-25, UI-26, UI-27, UI-28, CFG-12, 12-32)
 
 ### 42. Chiusura
-Fai: menu dell'icona, **Exit**. Poi riapri e chiudi con la X (con **Close to minimize** spento).
-Vedi: spariscono finestra, profili e icona; in Gestione attività non resta niente del programma.
+Fai: menu dell'icona, **Exit**. Poi riapri e chiudi con la X (con **Close to minimize** spento). Infine riapri, accendi **Close to minimize** e chiudi con la X.
+Vedi: nei primi due casi spariscono finestra, profili e icona, e in Gestione attività non resta niente del programma; con **Close to minimize** acceso la X riduce soltanto la finestra e il programma resta aperto.
 Annota: processi rimasti.
 
 ### 43. Avvio con Windows
 Fai: chiudi il programma, COPIA la cartella `infopanel-rs` in `C:\Program Files`, avvialo da lì; in **Settings** accendi **Run on startup**, con **Startup delay (secs):** 30. Esci da Windows e rientra.
 Vedi: l'interruttore resta acceso; dopo circa 30 secondi il programma parte da solo, senza chiedere conferma.
-Annota: messaggio di rifiuto (copialo), richieste di conferma, tempo effettivo. (11-41, UI-16)
+Annota: messaggio di rifiuto (copialo), richieste di conferma, tempo effettivo. (11-41, UI-16, UI-15, CFG-10, 12-35)
 
 ### 44. Cambi ripetuti
 Fai: accendi e spegni subito **Run on startup** più volte, cambia il ritardo, lascialo acceso. Apri «Utilità di pianificazione» e cerca l'attività `infopanel-rs`.
@@ -280,7 +280,7 @@ Annota: il contrario. Alla fine lascialo come preferisci.
 ### 45. Aggiornamenti
 Fai: pagina **Updates**, **Check for updates**.
 Vedi: per ora dice che non ci sono aggiornamenti (non abbiamo ancora pubblicato versioni), oppure che non riesce a controllare: annota quale dei due. La notifica con il rimando alla pagina si proverà con la prima pubblicazione.
-Annota: errori di rete o notifiche inattese. (11-32)
+Annota: errori di rete o notifiche inattese. (11-32, UI-100, 12-36)
 
 ### 46. I log
 Fai: pagina **Logs**, **Open Folder**; apri l'ultimo file.
