@@ -178,14 +178,10 @@ impl Panels {
         self.brake.clone()
     }
 
-    /// Stops every panel and waits `limit` for them; nothing starts until
-    /// [`Self::resume`].
+    /// Stops every panel and waits `limit` for them; nothing starts until the brake
+    /// is released.
     pub(crate) fn suspend_within(&mut self, limit: Duration) {
         self.running.clear();
         self.brake.pull(limit);
-    }
-
-    pub(crate) fn resume(&mut self) {
-        self.brake.release();
     }
 }

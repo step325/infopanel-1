@@ -76,10 +76,9 @@ fn a_saved_panel_follows_the_settings_while_the_program_runs() {
     });
 }
 
-/// 05-09, 05-10: one panel saved twice is opened once; suspend and resume, which the
-/// events of Windows will call, stop and start all of them.
+/// 05-09, 05-10: one panel saved twice is opened once.
 #[test]
-fn one_panel_is_opened_once_and_all_can_be_suspended() {
+fn one_panel_saved_twice_is_opened_once() {
     let scratch = Scratch::new();
     let (bench, _port) = with_turing("panel-a");
     let wiring = program(&scratch, &bench, |settings| {
@@ -92,13 +91,6 @@ fn one_panel_is_opened_once_and_all_can_be_suspended() {
         runs(window);
         wait(window, Duration::from_millis(1500));
         assert_eq!(openings(&bench), 1);
-        window.state_mut().backend_mut().suspend_panels();
-        until(window, "still running", |state| status(state).is_none());
-        wait(window, Duration::from_millis(1500));
-        assert_eq!(openings(&bench), 1, "nothing starts while suspended");
-        window.state_mut().backend_mut().resume_panels();
-        runs(window);
-        assert_eq!(openings(&bench), 2);
     });
 }
 

@@ -7,7 +7,7 @@ use ip_model::{Listed, ThermalrightPanelModel};
 use ip_ui::{AppState, PanelFamily, PanelModelInfo};
 
 use super::{Program, SOURCE};
-use crate::panels::{Found, SUSPEND_LIMIT, entries, model_info};
+use crate::panels::{Found, entries, model_info};
 
 /// The state of the panels changes this often at most in the page (CFG-17).
 const TOLD_EVERY: Duration = Duration::from_secs(1);
@@ -95,17 +95,5 @@ impl Program {
             }
         }
         Some(info)
-    }
-
-    /// Stops every panel and waits a short while; none starts until
-    /// [`resume_panels`](Program::resume_panels). The suspend of the system does the
-    /// same from its own thread, which does not wait for the interface.
-    pub fn suspend_panels(&mut self) {
-        self.panels.suspend_within(SUSPEND_LIMIT);
-    }
-
-    /// Lets the panels start again, at the next round.
-    pub fn resume_panels(&mut self) {
-        self.panels.resume();
     }
 }
