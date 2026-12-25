@@ -160,7 +160,9 @@ fn the_end_of_the_session_waits_for_a_stuck_panel_once() {
     };
     // Now the system thread is waiting for the panels.
     thread::sleep(Duration::from_millis(100));
-    panels.supervise(entries(&settings, &HashSet::new()));
+    let changed = panels.supervise(entries(&settings, &HashSet::new()));
+    // Nothing is looked after any more: what stops the panels is not the interface.
+    assert_eq!((changed, panels.running.len()), (false, 1));
     let free = asked.elapsed();
     assert!(
         free < Duration::from_millis(700),
