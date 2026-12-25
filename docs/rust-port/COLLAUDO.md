@@ -264,11 +264,11 @@ Annota: icona che manca, finestra che non torna. Alla fine spegni **Start minimi
 
 ### 42. Chiusura
 Fai: menu dell'icona, **Exit**. Poi riapri e chiudi con la X (con **Close to minimize** spento). Infine riapri, accendi **Close to minimize** e chiudi con la X.
-Vedi: nei primi due casi spariscono finestra, profili e icona, e in Gestione attività non resta niente del programma; con **Close to minimize** acceso la X riduce soltanto la finestra e il programma resta aperto.
+Vedi: nei primi due casi spariscono finestra, profili e icona, e in Gestione attività non resta niente del programma; con **Close to minimize** acceso la X riduce soltanto la finestra e il programma resta aperto. Alla fine spegni **Close to minimize**.
 Annota: processi rimasti.
 
 ### 43. Avvio con Windows
-Fai: chiudi il programma, COPIA la cartella `infopanel-rs` in `C:\Program Files`, avvialo da lì; in **Settings** accendi **Run on startup**, con **Startup delay (secs):** 30. Esci da Windows e rientra.
+Fai: chiudi il programma con **Exit** dall'icona vicino all'orologio (deve sparire anche l'icona), COPIA la cartella `infopanel-rs` in `C:\Program Files`, avvialo da lì; in **Settings** accendi **Run on startup**, con **Startup delay (secs):** 30. Esci da Windows e rientra.
 Vedi: l'interruttore resta acceso; dopo circa 30 secondi il programma parte da solo, senza chiedere conferma.
 Annota: messaggio di rifiuto (copialo), richieste di conferma, tempo effettivo. (11-41, UI-16, UI-15, CFG-10, 12-35)
 
