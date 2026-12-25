@@ -25,12 +25,14 @@ AVVIARE
 3. Il programma non è firmato. Windows può dire «Windows ha protetto il PC»: scegli
    «Ulteriori informazioni» e poi «Esegui comunque». Nella richiesta di conferma
    l'autore risulta sconosciuto: rispondi «Sì».
-4. Si aprono la finestra del programma e una finestra nera. La finestra nera è il
-   registro in diretta: non chiuderla, chiuderla chiude il programma.
+4. Si apre la finestra del programma. Può comparire per un attimo anche una finestra
+   nera: si chiude da sola. Se invece avvii il programma da un terminale (la finestra
+   dei comandi), il terminale resta e mostra il registro in diretta.
 5. Se sul PC manca il driver PawnIO (vedi SENSORI), a ogni avvio compare la domanda
    «PawniO is not installed». Con "Open download page" si apre il sito ufficiale; con
    "Cancel" si va avanti: il resto del programma funziona. La domanda non compare se
-   nell'originale avevi spento LibreHardwareMonitor.
+   nell'originale avevi spento LibreHardwareMonitor. Se PawnIO c'è ma è più vecchio
+   della versione 2.0.0.0, la domanda dice «PawniO is outdated».
 
 Al primo avvio il programma COPIA i dati di InfoPanel (%LOCALAPPDATA%\InfoPanel) nella
 sua cartella, %LOCALAPPDATA%\infopanel-rs. L'originale non viene mai modificato. Prima
@@ -62,11 +64,14 @@ copia. Vale anche per i file aggiunti dopo (per esempio ffmpeg): copiali, non sp
 PRIMA di cancellare o spostare la cartella, spegni "Run on startup".
 L'avvio con Windows usa sempre la cartella dei dati solita: non passa --data-dir (vedi
 COMANDI).
+Se l'avvio con Windows viene rifiutato, "Run on startup" si spegne da solo e il
+programma dice il motivo. Avviare una volta con un altro --data-dir, o con il file delle
+impostazioni rovinato, toglie l'avvio con Windows: riaccendi l'interruttore.
 
 
 VIDEO
 Per i video servono ffmpeg.exe e ffprobe.exe, che non sono nel pacchetto. Senza di loro
-tutto il resto funziona.
+tutto il resto funziona e al posto del video resta un riquadro vuoto.
 1. Vai su https://ffmpeg.org/download.html, sezione Windows: «Windows builds from
    gyan.dev».
 2. Scarica ffmpeg-release-essentials.zip.
@@ -94,6 +99,9 @@ PLUGIN
 - Impostazioni e log dei plugin stanno in C:\ProgramData\infopanel-rs\hosts (leggibili
   solo da amministratore). Non aprirla da Esplora file premendo «Continua»: ne
   cambierebbe i permessi.
+- Se in C:\ProgramData c'è già una cartella infopanel-rs non creata dal programma, lui
+  la mette da parte, ne crea una nuova e te lo dice: i plugin che c'erano dentro vanno
+  aggiunti di nuovo.
 - Il programma annota nel registro di sistema (HKLM\SOFTWARE\infopanel-rs) quale
   cartella ha creato in C:\ProgramData.
 - I plugin girano con i diritti di amministratore: aggiungi solo quelli di cui ti fidi.
@@ -112,8 +120,10 @@ COSA NON C'È RISPETTO ALL'ORIGINALE
 - Niente modalità OpenGL.
 - Niente account, voti e conteggi dei plugin; niente negozio, donazioni, Discord, Reddit.
 - Niente effetto Mica; il tema è quello scelto nel programma, non quello di Windows.
-- Nei menu e negli elenchi ci sono parole al posto delle icone.
-- Gli aggiornamenti si segnalano soltanto: nulla viene scaricato o installato da solo.
+- Nei menu e negli elenchi ci sono parole al posto delle icone. Nel catalogo dei plugin
+  non ci sono le icone dei plugin.
+- Gli aggiornamenti si segnalano soltanto, con un fumetto vicino all'orologio (cliccalo
+  per aprire la pagina "Updates"): nulla viene scaricato o installato da solo.
 - Non c'è un installatore.
 - Alcune cose descritte nella guida dell'originale (Ctrl+D per duplicare, trascinare i
   sensori sul disegno, annulla senza limiti) non ci sono: non c'erano nemmeno là.
@@ -121,17 +131,29 @@ Piccole differenze: la griglia e i riquadri di selezione si vedono solo sul prof
 modifica (non su pannelli e pagina web); le frecce non muovono gli elementi bloccati; la
 posizione di una finestra spostata si salva da sola; il file di configurazione di un
 plugin aggiunto si salva solo con un editor aperto come amministratore; alcuni pannelli
-Thermalright appena trovati si chiamano «Unknown» finché non li accendi; se la finestra
-principale si guasta, il programma lascia un rapporto e si chiude.
+Thermalright appena trovati si chiamano «Unknown» finché non li accendi.
+
+
+COSE CHE POSSONO SORPRENDERE
+- Un errore imprevisto nella finestra chiude il programma. Nella cartella dei log (vedi
+  sotto) resta un file che inizia con crash-.
+- Con aperta una finestra per scegliere un file, dopo la sospensione i pannelli
+  ripartono solo quando la chiudi; spegnendo il PC così, le ultime modifiche non si
+  salvano.
+- Le immagini .bmp e .ico non si possono aggiungere a un profilo.
+- Se hai spostato delle cartelle con collegamenti speciali (giunzioni), il programma può
+  non raggiungerle.
 
 
 SE QUALCOSA NON VA: MANDARCI I LOG
 1. Pagina "Logs", pulsante "Open Folder" (oppure scrivi
    %LOCALAPPDATA%\infopanel-rs\logs nella barra di Esplora file).
 2. Copia i file infopanel-DATA.log e, se ci sono, quelli che iniziano con crash-.
-3. Aprili con Blocco note prima di mandarli. Il programma non ci scrive password, ma ci
-   possono essere il nome del tuo utente Windows (nei percorsi) e i nomi di profili,
-   file e dispositivi: cancella o sostituisci quello che non vuoi dire.
+3. Aprili con Blocco note prima di mandarli. Il programma nasconde le password scritte
+   negli indirizzi, ma non può riconoscerle tutte: se ne trovi una, cancellala dal file
+   prima di mandarlo. Ci possono essere anche il nome del tuo utente Windows (nei
+   percorsi) e i nomi di profili, file e dispositivi: cancella o sostituisci quello che
+   non vuoi dire.
 Niente viene inviato da solo, a nessuno.
 
 
@@ -149,7 +171,10 @@ di serie. Se la cartella del programma è altrove, scrivi quel percorso dopo cd 
 Se il programma rifiuta la cartella dei dati solita (per esempio perché sta in
 OneDrive), puoi dargliene un'altra, a ogni avvio:
 
-  infopanel-rs.exe --data-dir D:\infopanel-dati
+  infopanel-rs.exe --data-dir C:\infopanel-dati
+
+La prima volta indica una cartella che non esiste ancora: la crea il programma e ci
+copia i dati dell'originale.
 
 
 TOGLIERE IL PROGRAMMA

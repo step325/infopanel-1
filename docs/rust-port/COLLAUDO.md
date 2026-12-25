@@ -148,7 +148,7 @@ Annota: quanto ci mettono. (04-02)
 ### 21. LibreHardwareMonitor senza il driver
 Fai: con PawnIO non installato, chiudi e riapri il programma. In **Settings** l'interruttore **Enable LibreHardwareMonitor** è già acceso (se l'avevi spento nell'originale, accendilo e riavvia).
 Vedi: a ogni avvio la domanda su PawnIO; **Open download page** apre il sito ufficiale nel browser, **Cancel** la chiude.
-Annota: se PawnIO c'era già: la domanda non deve comparire. (04-14, 04-16)
+Annota: se PawnIO c'era già ed è aggiornato la domanda non deve comparire; se è vecchio compare «PawniO is outdated»: annota la versione. (04-14, 04-16)
 
 ### 22. LibreHardwareMonitor con il driver
 Fai: a programma aperto installa PawnIO dal sito ufficiale; in **Settings** premi **Check Status**.
@@ -198,7 +198,7 @@ Annota: il contrario. (11-06, UI-11, 05-25, 06-33, 07-06)
 
 ### 30. Quelli inclusi
 Fai: pagina **Plugins**, controlla che l'interruttore **Enabled** sia acceso sui due inclusi (di solito lo è già: se è spento, accendilo); in **Design**, scheda **Plugins**, aggiungi un loro valore al profilo. In Gestione attività guarda i processi.
-Vedi: compaiono CPU e memoria di ciascuno (simili a quelle di Gestione attività) e i valori; un `InfoPanel.Plugins.Host.exe` per ogni plugin acceso; nessuna finestra di console in più. Partono entro mezzo minuto.
+Vedi: compaiono CPU e memoria di ciascuno (simili a quelle di Gestione attività) e i valori; un `InfoPanel.Plugins.Host.exe` per ogni plugin acceso; nessuna finestra di console in più. Partono entro mezzo minuto. Non deve restare aperta nessuna finestra nera, nemmeno dopo aver ridotto il programma a icona vicino all'orologio.
 Annota: «Failed», «Still starting...», valori mancanti. (P08-09, P08-10, P08-12, P08-42, 11-53, 12-25, UI-83)
 
 ### 31. I loro log
