@@ -99,14 +99,20 @@ impl Panels {
         Search::new(self.links.clone(), self.ending.clone())
     }
 
-    /// Ends the searches and stops every panel, waiting `limit` for them.
+    /// Ends the searches and stops every panel, waiting `limit` for them. With the brake
+    /// already pulled, at a suspend or at the end of the session, nothing is waited for:
+    /// whoever pulled it does.
     pub(crate) fn shutdown(&mut self, limit: Duration) {
         // The program stops twice on the way out: a stuck panel is waited for once.
         if self.ending.is_stopped() {
             return;
         }
         self.ending.stop();
-        self.suspend_within(limit);
+        if self.brake.is_pulled() {
+            self.running.clear();
+        } else {
+            self.suspend_within(limit);
+        }
     }
 
     /// The profiles the enabled panels show, which are to be drawn.
@@ -116,8 +122,11 @@ impl Panels {
     }
 
     /// Makes the running panels those of `entries`; true if some started or
-    /// stopped.
+    /// stopped. Nothing at the end of the session, whose wait holds the threads.
     pub(crate) fn supervise(&mut self, entries: Vec<Entry>) -> bool {
+        if self.brake.is_ending() {
+            return false;
+        }
         self.wanted = entries;
         let entries = std::mem::take(&mut self.wanted);
         let wanted = each(&entries);

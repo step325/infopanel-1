@@ -10,6 +10,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use ip_model::{JonsboDevice, JonsboPanelModel, Listed, Settings, VmaxDevice};
+use ip_platform::SystemEvent;
 use ip_render::SharedFrames;
 use ip_transport::{DeviceEnumerator, DeviceOpener, FakeEnumerator, FakeOpener};
 
@@ -18,6 +19,8 @@ use crate::logging::Log;
 use crate::mail::mailbox;
 use crate::panels::Hardware;
 use crate::panels::wanted::entries;
+use crate::session::Event;
+use crate::shell::listener;
 
 const BRIDGE: &str = r"USB\VID_345F&PID_9132\SER1";
 
@@ -128,6 +131,47 @@ fn a_suspend_waits_for_a_stuck_panel_no_longer_than_it_is_given() {
     assert!(!started.unwrap_or(true), "nothing starts while pulled");
     let held = panels.brake.set().ids();
     assert_eq!(held, ["stuck"], "still held: never two of them");
+    // The end of a program whose brake is pulled does not wait for it again.
+    let asked = Instant::now();
+    panels.shutdown(Duration::from_secs(10));
+    assert!(asked.elapsed() < Duration::from_secs(1));
+}
+
+/// At the end of the session the interface hears of it at once, does not wait for the
+/// panels on its way out, and a stuck one is waited for once in all.
+#[test]
+fn the_end_of_the_session_waits_for_a_stuck_panel_once() {
+    let (mail, inbox) = mailbox();
+    let hardware = Arc::new(Nothing::default());
+    let mut panels = Panels::new(hardware, SharedFrames::new(), Log::silent(), mail.clone());
+    let settings = bridge_settings(true, true);
+    assert_eq!(supervised(&mut panels, &settings).1, 1);
+    let stuck = |_: &ip_transport::StopSignal| thread::sleep(Duration::from_secs(20));
+    assert!(panels.brake.start("stuck", stuck).unwrap_or(false));
+    let brake = panels.brake();
+    let asked = Instant::now();
+    let system = thread::spawn(move || listener(mail, brake)(SystemEvent::SessionEnding));
+    let done = loop {
+        match inbox.events.recv_timeout(Duration::from_secs(5)) {
+            Ok(Event::System { done, .. }) => break done,
+            Ok(_) => {}
+            Err(error) => panic!("{error}"),
+        }
+    };
+    // Now the system thread is waiting for the panels.
+    thread::sleep(Duration::from_millis(100));
+    panels.supervise(entries(&settings, &HashSet::new()));
+    let free = asked.elapsed();
+    assert!(
+        free < Duration::from_millis(700),
+        "the interface waited: {free:?}"
+    );
+    panels.shutdown(SUSPEND_LIMIT);
+    assert!(done.is_some_and(|done| done.send(()).is_ok()));
+    assert!(system.join().is_ok());
+    let all = asked.elapsed();
+    assert!(all >= SUSPEND_LIMIT - Duration::from_millis(100), "{all:?}");
+    assert!(all < SUSPEND_LIMIT + Duration::from_millis(800), "{all:?}");
 }
 
 /// Shorter than the stop at the end, and than what Windows gives a suspend.

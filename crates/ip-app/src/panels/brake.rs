@@ -18,6 +18,8 @@ struct Shared {
     set: Mutex<PanelSet>,
     /// Raised before the panels are stopped: none starts while it is.
     pulled: AtomicBool,
+    /// The session is ending: the thread of the program does not wait for the panels.
+    ending: AtomicBool,
     log: Log,
 }
 
@@ -30,6 +32,7 @@ impl Brake {
         Self(Arc::new(Shared {
             set: Mutex::default(),
             pulled: AtomicBool::new(false),
+            ending: AtomicBool::new(false),
             log,
         }))
     }
@@ -41,6 +44,17 @@ impl Brake {
 
     pub(super) fn is_pulled(&self) -> bool {
         self.0.pulled.load(Ordering::SeqCst)
+    }
+
+    pub(super) fn is_ending(&self) -> bool {
+        self.0.ending.load(Ordering::SeqCst)
+    }
+
+    /// The session ends: no panel starts any more. To be said before the program is
+    /// told of it; who says it then waits for the panels with [`Brake::pull`].
+    pub(crate) fn end(&self) {
+        self.0.ending.store(true, Ordering::SeqCst);
+        self.0.pulled.store(true, Ordering::SeqCst);
     }
 
     /// Starts the panel `id`; false while the brake is pulled, and while its earlier
