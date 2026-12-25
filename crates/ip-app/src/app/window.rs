@@ -52,6 +52,8 @@ struct Start {
     log: Log,
 }
 
+/// The log of the run. The process of the program also echoes it to the console, reports
+/// its panics and, its paths being absolute by now, works in its own folder.
 fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
     let logs = &wiring.folders.logs;
     let log = Log::in_data(data.clone(), logs, Limits::default());
@@ -60,6 +62,7 @@ fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
     }
     let log = log.echoing(Level::Info);
     crate::crash::install(data.clone(), logs, log.clone());
+    startup::work_beside(&wiring.folders.program, &log);
     log
 }
 
