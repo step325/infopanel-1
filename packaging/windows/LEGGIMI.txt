@@ -65,8 +65,9 @@ PRIMA di cancellare o spostare la cartella, spegni "Run on startup".
 L'avvio con Windows usa sempre la cartella dei dati solita: non passa --data-dir (vedi
 COMANDI).
 Se l'avvio con Windows viene rifiutato, "Run on startup" si spegne da solo e il
-programma dice il motivo. Avviare una volta con un altro --data-dir, o con il file delle
-impostazioni rovinato, toglie l'avvio con Windows: riaccendi l'interruttore.
+programma dice il motivo. Avviare una volta con un altro --data-dir può togliere l'avvio
+con Windows: torna da solo al successivo avvio normale del programma. Con il file delle
+impostazioni rovinato, invece, riaccendi l'interruttore.
 
 
 VIDEO

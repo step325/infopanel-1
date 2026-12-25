@@ -107,7 +107,9 @@ fn the_readme_tells_what_would_stop_a_user() {
     let text = flat(&readme());
     for said in [
         "si spegne da solo",
-        "toglie l'avvio con Windows",
+        "può togliere l'avvio con Windows",
+        "torna da solo al successivo avvio normale del programma",
+        "impostazioni rovinato, invece, riaccendi l'interruttore",
         "un fumetto vicino all'orologio",
         "che inizia con crash-",
         "Nel catalogo dei plugin non ci sono le icone",
