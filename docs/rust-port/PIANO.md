@@ -172,6 +172,8 @@ Le fasi 4, 5 e 6 non dipendono tra loro e possono andare in parallelo. Fino alla
 
 ## Esiti delle fasi
 
+Per ogni fase, gli agenti che hanno scritto il codice e quelli, diversi, che lo hanno rivisto sono elencati con il loro identificativo in [REVISIONI.md](REVISIONI.md). I controlli finali di tutte le fasi sono in fondo a questa sezione.
+
 ### Fase 1 — chiusa il 24/12/2026
 
 Crate `ip-dotnet`, `ip-model`, `ip-store`: otto compiti, tutti chiusi con i controlli verdi.
@@ -279,6 +281,8 @@ Crate `ip-video` (9.1) e video nel disegno (10.1, in `ip-render` e `ip-app`), co
 ### Controlli finali di tutte le fasi — 25/12/2026
 
 Giro dell'orchestratore su `21673ad`, un crate alla volta e mai due compilazioni insieme: 19 crate, ognuno con uscita 0 e «TUTTO VERDE». In tutto **3255 test passati, 0 falliti, 21 ignorati**. Per ogni crate: `cargo fmt --all -- --check` senza differenze, `cargo clippy --all-targets -- -D warnings` senza avvisi, `cargo test`, `cargo audit` su 446 dipendenze senza segnalazioni, nessun file oltre 200 righe; per i crate con una parte Windows anche clippy e test compilati con cargo-xwin ed eseguiti sotto Wine. Saltate: due prove di `ip-overlay` che aprono finestre vere. I log sono in `.session-logs/corsia-9/runner-logs/` (fuori da git).
+
+Il 25/12, sul commit `750b670`, l'orchestratore ha rieseguito a mano fase per fase `cargo fmt --all -- --check`, `cargo clippy -p <crate> --all-targets -j 4 -- -D warnings`, `cargo test -p <crate> -j 4` e `cargo audit`, un crate alla volta: uscita 0 per ogni comando di ogni fase, nessuna riga `test result` diversa da `ok`.
 
 | Fase | Crate (passati/falliti/ignorati) | fmt, clippy, audit, righe |
 |---|---|---|
