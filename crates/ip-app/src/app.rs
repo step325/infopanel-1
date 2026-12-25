@@ -27,6 +27,8 @@ use crate::startup;
 pub use refused::run_hardened;
 pub use window::{Channel, run_window};
 
+use window::run_moved;
+
 /// Windows ends a program five seconds after its console is closed.
 const CLOSING: Duration = Duration::from_millis(4500);
 
@@ -63,7 +65,9 @@ fn main_window(state: AppState, program: Program) -> Result<(), AppError> {
     Ok(())
 }
 
-fn start_program(wiring: &Wiring) -> Result<(), AppError> {
+/// The run of the process of the program; `stayed` says why it does not work beside
+/// itself, if it does not.
+fn start_program(wiring: &Wiring, stayed: Option<std::io::Error>) -> Result<(), AppError> {
     let (events, heard) = crate::mailbox();
     let ended = Cancel::default();
     let (quit, done) = (events.clone(), ended.clone());
@@ -73,7 +77,8 @@ fn start_program(wiring: &Wiring) -> Result<(), AppError> {
             done.wait(CLOSING);
         }
     });
-    let ran = run_window(wiring, (events, heard), Overlays::start, main_window);
+    let channel = (events, heard);
+    let ran = run_moved(wiring, stayed, channel, Overlays::start, main_window);
     ended.cancel();
     ran
 }
@@ -105,7 +110,11 @@ fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
         Command::Run => {
             // Before anything is started: from here on nothing needs a console.
             crate::system::leave_own_console();
-            start_program(&wiring(true)?)?;
+            let wiring = wiring(true)?;
+            // Its paths are absolute now: a second start, which may ask the user with a
+            // window of the system, is beside the program too.
+            let stayed = startup::work_in(&wiring.folders.program).err();
+            start_program(&wiring, stayed)?;
         }
     }
     Ok(())

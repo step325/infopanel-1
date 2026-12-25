@@ -18,7 +18,7 @@ use crate::logging::Log;
 pub use crate::scenes::Scene;
 pub use data::open_store;
 pub(crate) use data::tidy;
-pub(crate) use place::work_beside;
+pub(crate) use place::{not_changed, work_beside, work_in};
 pub(crate) use told::damaged_list;
 use told::{looked, told};
 

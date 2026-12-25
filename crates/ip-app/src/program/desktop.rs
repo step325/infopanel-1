@@ -8,6 +8,9 @@ use std::path::{Path, PathBuf};
 
 use super::Program;
 use super::online::Answer;
+use crate::app::Wiring;
+use crate::logging::Log;
+use crate::startup;
 
 /// What is said of a choice on a server or on a device.
 const NOT_LOCAL: &str = "Only files and folders of this computer can be chosen.";
@@ -27,8 +30,52 @@ pub(super) trait Dialogs {
     fn folder(&mut self) -> Option<PathBuf>;
 }
 
+/// The windows of `shown`, each followed by `back`.
+struct Returning<D> {
+    shown: D,
+    back: Box<dyn FnMut()>,
+}
+
+impl<D: Dialogs> Dialogs for Returning<D> {
+    fn file(&mut self, extensions: &[&str]) -> Option<PathBuf> {
+        let chosen = self.shown.file(extensions);
+        (self.back)();
+        chosen
+    }
+
+    fn files(&mut self, extensions: &[&str]) -> Vec<PathBuf> {
+        let chosen = self.shown.files(extensions);
+        (self.back)();
+        chosen
+    }
+
+    fn folder(&mut self) -> Option<PathBuf> {
+        let chosen = self.shown.folder();
+        (self.back)();
+        chosen
+    }
+}
+
 /// Those of the system.
-pub(super) struct System;
+struct System;
+
+/// Those of the system, after each of which the process works in the folder of the
+/// program again: rfd, for a folder and for several files, replaces the options of the
+/// window of Windows and loses `FOS_NOCHANGEDIR`, so that the choice of the user can
+/// become the current folder. None for a program of a test, which moves nowhere.
+pub(super) fn system(wiring: &Wiring, log: &Log) -> Box<dyn Dialogs> {
+    let program = wiring.owns_process.then(|| wiring.folders.program.clone());
+    let log = log.clone();
+    let back = move || {
+        if let Some(program) = &program {
+            startup::work_beside(program, &log);
+        }
+    };
+    Box::new(Returning {
+        shown: System,
+        back: Box::new(back),
+    })
+}
 
 #[cfg(windows)]
 fn dialog(extensions: &[&str]) -> rfd::FileDialog {

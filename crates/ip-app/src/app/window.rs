@@ -1,5 +1,6 @@
 //! The program with its windows, from the claim of the data folder to the end.
 
+use std::io;
 use std::sync::PoisonError;
 use std::time::{Duration, SystemTime};
 
@@ -9,7 +10,7 @@ use ip_store::{DataDir, Store};
 use ip_ui::{AppState, Warning};
 
 use super::Wiring;
-use super::claim::claim_data;
+use super::claim::{Number, claim_data};
 use crate::AppError;
 use crate::logging::{Level, Limits, Log};
 use crate::mail::{Inbox, Mail};
@@ -24,22 +25,6 @@ const CONSOLE_WAIT: Duration = Duration::from_millis(500);
 /// The events of the program: who tells them and who hears them ([`crate::mailbox`]).
 pub type Channel = (Mail, Inbox);
 
-/// The number of this process beside the data folder, taken away when dropped: before
-/// the claim is given up, so that it is never that of another run.
-struct Number {
-    data: DataDir,
-    log: Log,
-}
-
-impl Drop for Number {
-    fn drop(&mut self) {
-        if let Err(error) = ip_platform::forget_process(&self.data) {
-            let why = format!("process number left behind: {error}");
-            self.log.warning(SOURCE, &why);
-        }
-    }
-}
-
 /// What was read at the start.
 struct Start {
     store: Store,
@@ -52,8 +37,8 @@ struct Start {
     log: Log,
 }
 
-/// The log of the run. The process of the program also echoes it to the console, reports
-/// its panics and, its paths being absolute by now, works in its own folder.
+/// The log of the run. The process of the program also echoes it to the console and
+/// reports its panics.
 fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
     let logs = &wiring.folders.logs;
     let log = Log::in_data(data.clone(), logs, Limits::default());
@@ -62,7 +47,6 @@ fn log_of(wiring: &Wiring, data: &DataDir) -> Log {
     }
     let log = log.echoing(Level::Info);
     crate::crash::install(data.clone(), logs, log.clone());
-    startup::work_beside(&wiring.folders.program, &log);
     log
 }
 
@@ -175,6 +159,22 @@ where
     W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
     I: FnOnce(AppState, Program) -> Result<(), AppError>,
 {
+    run_moved(wiring, None, events, windows, interface)
+}
+
+/// [`run_window`], saying in the log why the current folder was not changed, if it was
+/// to be and was not.
+pub(super) fn run_moved<W, I>(
+    wiring: &Wiring,
+    stayed: Option<io::Error>,
+    events: Channel,
+    windows: W,
+    interface: I,
+) -> Result<(), AppError>
+where
+    W: FnOnce(Box<dyn Listener>) -> Result<Overlays, OverlayError>,
+    I: FnOnce(AppState, Program) -> Result<(), AppError>,
+{
     // Taken before anything is logged: the Logs page shows the run from here.
     let started = SystemTime::now();
     // Held until the end.
@@ -183,6 +183,9 @@ where
     let events = events;
     let (start, number) = read(wiring)?;
     let log = start.log.clone();
+    if let Some(error) = stayed {
+        startup::not_changed(&error, &log);
+    }
     let ran = serve(wiring, start, events, windows, interface, started);
     if let Err(error) = &ran {
         log.write(Level::Fatal, SOURCE, &error.to_string());

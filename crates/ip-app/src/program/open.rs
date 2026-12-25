@@ -122,6 +122,7 @@ impl Program {
     fn assembled(wiring: &Wiring, engine: Engine, state: &AppState, ties: Ties) -> Self {
         let (mail, inbox, log, ended) = ties;
         let (answers, reply) = answering(&mail);
+        let dialogs = super::desktop::system(wiring, &log);
         let (hardware, frames) = (wiring.hardware.clone(), engine.feed.frames.clone());
         Self {
             panels: Panels::new(hardware.clone(), frames, log.clone(), mail.clone()),
@@ -159,7 +160,7 @@ impl Program {
             thumbnails: HashMap::new(),
             fonts: None,
             autostart_asked: None,
-            dialogs: Box::new(super::desktop::System),
+            dialogs,
             waker: None,
             ended,
             finished: false,
