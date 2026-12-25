@@ -12,7 +12,9 @@ pub fn python(arguments: &[&str]) -> Command {
     let mut command = Command::new("python3");
     command.args(["-I", "-B"]).args(arguments);
     command.env("HOME", HOME).env_remove("CARGO_HOME");
-    command.env_remove("WITHOUT_VCREDIST");
+    command
+        .env_remove("WITHOUT_VCREDIST")
+        .env_remove("WITHOUT_ICON");
     command
 }
 

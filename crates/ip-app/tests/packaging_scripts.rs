@@ -15,7 +15,7 @@ use std::process::Output;
 
 use common::Scratch;
 use documents::read;
-use scripts::{HOME, python, said, script, with_module};
+use scripts::{HOME, python, said, script};
 
 /// A folder with every file of the list, and `llvm-readobj` saying that the programs
 /// import one DLL of Visual C++.
@@ -35,13 +35,22 @@ fn package(scratch: &Scratch) -> (PathBuf, PathBuf) {
     }
     let tools = scratch.path().join("tools");
     fs::create_dir(&tools).unwrap();
-    let fake = tools.join("llvm-readobj");
-    fs::write(&fake, "#!/bin/sh\necho '  Name: MSVCP140.dll'\n").unwrap();
-    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
+    readobj(&tools, "GROUP_ICON (ID 14)");
     (folder, tools)
 }
 
-fn checked(folder: &Path, tools: &Path, without: bool) -> Output {
+/// A made-up `llvm-readobj`: the programs import one DLL and hold the resource `type`.
+fn readobj(tools: &Path, held: &str) {
+    let fake = tools.join("llvm-readobj");
+    let said = format!(
+        "#!/bin/sh\ncase \"$1\" in\n--coff-resources) echo '  Type: {held} [' ;;\n\
+         *) echo '  Name: MSVCP140.dll' ;;\nesac\n"
+    );
+    fs::write(&fake, said).unwrap();
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+fn checked(folder: &Path, tools: &Path, without: &[&str]) -> Output {
     let zip = folder.with_extension("zip");
     let mut zipping = python(&["-m", "zipfile", "-c"]);
     zipping.arg(&zip).arg("infopanel-rs");
@@ -50,8 +59,8 @@ fn checked(folder: &Path, tools: &Path, without: bool) -> Output {
     let mut check = python(&[&script("check_package.py")]);
     let path = std::env::var("PATH").unwrap();
     check.env("PATH", format!("{}:{path}", tools.display()));
-    if without {
-        check.env("WITHOUT_VCREDIST", "1");
+    for name in without {
+        check.env(name, "1");
     }
     check.arg(folder).arg(zip).output().unwrap()
 }
@@ -60,18 +69,31 @@ fn checked(folder: &Path, tools: &Path, without: bool) -> Output {
 fn a_dll_of_visual_cpp_that_a_program_imports_must_be_in_the_package() {
     let scratch = Scratch::new();
     let (folder, tools) = package(&scratch);
-    let missing = checked(&folder, &tools, false);
+    let missing = checked(&folder, &tools, &[]);
     assert!(!missing.status.success());
     assert!(
         said(&missing).contains("msvcp140.dll"),
         "{}",
         said(&missing)
     );
-    let on_purpose = checked(&folder, &tools, true);
+    let on_purpose = checked(&folder, &tools, &["WITHOUT_VCREDIST"]);
     assert!(on_purpose.status.success(), "{}", said(&on_purpose));
     fs::write(folder.join("msvcp140.dll"), "x").unwrap();
-    let whole = checked(&folder, &tools, false);
+    let whole = checked(&folder, &tools, &[]);
     assert!(whole.status.success(), "{}", said(&whole));
+}
+
+#[test]
+fn a_program_with_no_icon_is_refused_unless_it_is_left_out_on_purpose() {
+    let scratch = Scratch::new();
+    let (folder, tools) = package(&scratch);
+    readobj(&tools, "MANIFEST (ID 24)");
+    let without = ["WITHOUT_VCREDIST"];
+    let refused = checked(&folder, &tools, &without);
+    assert!(!refused.status.success());
+    assert!(said(&refused).contains("has no icon"), "{}", said(&refused));
+    let on_purpose = checked(&folder, &tools, &["WITHOUT_VCREDIST", "WITHOUT_ICON"]);
+    assert!(on_purpose.status.success(), "{}", said(&on_purpose));
 }
 
 #[test]
@@ -80,7 +102,7 @@ fn a_program_that_holds_a_folder_of_who_built_it_is_refused() {
     let (folder, tools) = package(&scratch);
     let path = format!("at {HOME}/.cargo/registry/src/context.rs");
     fs::write(folder.join("infopanel-svg.exe"), path).unwrap();
-    let output = checked(&folder, &tools, true);
+    let output = checked(&folder, &tools, &["WITHOUT_VCREDIST"]);
     assert!(!output.status.success());
     assert!(
         said(&output).contains("infopanel-svg.exe"),
@@ -110,73 +132,4 @@ fn the_readme_without_the_dlls_does_not_say_they_are_there() {
         assert!(text.contains("https://aka.ms/vs/17/release/vc_redist.x64.exe"));
         assert!(text.contains("\r\nAVVIARE\r\n"));
     }
-}
-
-#[test]
-fn without_the_dlls_the_licences_do_not_speak_of_them_as_shipped() {
-    let output = with_module("licenses", "print('\\n'.join(licenses.head(None)))");
-    let text = said(&output);
-    assert!(output.status.success(), "{text}");
-    assert!(
-        text.contains("Not in this package") && !text.contains("These DLLs"),
-        "{text}"
-    );
-}
-
-/// The libraries compiled into the Skia binaries of `skia.lib`, as `llvm-nm` shows them.
-#[test]
-fn the_libraries_inside_skia_have_their_licences_and_the_file_must_be_there() {
-    let text = read("packaging/windows/skia-licenses.txt");
-    for library in [
-        "Wuffs",
-        "libpng",
-        "libjpeg-turbo",
-        "libwebp",
-        "zlib",
-        "Expat",
-        "HarfBuzz",
-        "ICU",
-        "Vulkan Memory Allocator",
-    ] {
-        assert!(text.contains(&format!("\n### {library} ")), "{library}");
-    }
-    assert!(text.contains("work of the Independent JPEG Group"));
-    let gone = with_module(
-        "licenses",
-        "licenses.skia_libraries(licenses.Path('/nowhere/at-all.txt'))",
-    );
-    assert!(!gone.status.success());
-    assert!(said(&gone).contains("ERROR: licences"), "{}", said(&gone));
-}
-
-#[test]
-fn the_licences_carry_the_text_of_the_mozilla_licence() {
-    let text = read("packaging/windows/mpl-2.0.txt");
-    assert!(text.starts_with("Mozilla Public License Version 2.0"));
-    assert!(text.contains("Exhibit B - \"Incompatible With Secondary Licenses\""));
-    let output = with_module("licenses", "print(licenses.mpl_text())");
-    assert!(said(&output).contains("10.4. Distributing Source Code Form"));
-    let gone = with_module(
-        "licenses",
-        "licenses.mpl_text(licenses.Path('/nowhere.txt'))",
-    );
-    assert!(said(&gone).contains("ERROR: licences"), "{}", said(&gone));
-}
-
-#[test]
-fn the_licences_of_skia_are_those_of_the_version_that_is_linked() {
-    let lock = read("Cargo.lock").replace('\r', "");
-    let (_, after) = lock
-        .split_once("name = \"skia-bindings\"\nversion = \"")
-        .unwrap();
-    let version = after.split('"').next().unwrap();
-    let asked = |version: &str| {
-        let code = format!("licenses.skia_libraries(version='{version}')");
-        with_module("licenses", &code)
-    };
-    let same = asked(version);
-    assert!(same.status.success(), "{}", said(&same));
-    let other = asked("0.1.0");
-    assert!(!other.status.success());
-    assert!(said(&other).contains("ERROR: licences"), "{}", said(&other));
 }

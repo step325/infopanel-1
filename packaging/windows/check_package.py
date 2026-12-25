@@ -4,7 +4,8 @@
 Usage: python3 -I check_package.py <package folder> <zip>
 
 The folder holds everything contents.txt lists; no symbol files; every DLL of Visual C++
-the programs import, unless WITHOUT_VCREDIST is set; no program or library with a folder
+the programs import, unless WITHOUT_VCREDIST is set; the icon in infopanel-rs.exe, unless
+WITHOUT_ICON is set; no program or library with a folder
 of this computer in it; every .NET program has its startup hooks off (an elevated program
 must not run the code an environment variable names). The zip holds that one folder and
 the same files. Then lists them with their sizes.
@@ -66,6 +67,18 @@ def runtime_there(package):
                 fail(f"{binary.name} imports {name}, which is not in the package")
 
 
+def icon_there(package):
+    """build.rs only warns when it cannot make the icon, and cargo may keep a program
+    that was built without it."""
+    if os.environ.get("WITHOUT_ICON"):
+        return
+    program = package / "infopanel-rs.exe"
+    said = subprocess.run(["llvm-readobj", "--coff-resources", str(program)],
+                          capture_output=True, text=True, check=True).stdout
+    if not any(line.strip().startswith("Type: GROUP_ICON ") for line in said.splitlines()):
+        fail(f"{program.name} has no icon")
+
+
 def no_folder_of_this_computer(package):
     """Neither the folder of the user nor those of the sources and of cargo."""
     folders = [Path.home(), Path(__file__).resolve().parents[2]]
@@ -89,6 +102,7 @@ def main(package, archive):
     if extra:
         fail(f"files that are not to be sent: {extra}")
     runtime_there(package)
+    icon_there(package)
     no_folder_of_this_computer(package)
     hooks_off(package)
     with zipfile.ZipFile(archive) as packed:
