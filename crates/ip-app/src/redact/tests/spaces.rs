@@ -29,8 +29,8 @@ fn a_user_and_a_password_with_no_scheme_are_hidden_however_they_are_written() {
 fn words_joined_as_a_password_that_read_as_a_path_hide_what_each_holds() {
     let share = r"\\srv:share and then admin:secret@cam";
     assert_eq!(words(share), r"\\srv:share and then cam");
-    let told = words(r"nome:valore C:\x a/b u:pw@host");
-    assert!(!told.contains("pw"), "{told}");
+    // With the `@` of a password, all of it reads as one address with a `/` in it.
+    assert_eq!(words(r"nome:valore C:\x a/b u:pw@host"), "***");
 }
 
 #[test]
@@ -58,4 +58,12 @@ fn a_time_or_a_name_before_a_colon_is_no_password() {
         let expected = text.replace("a@b.com", "b.com");
         assert_eq!(words(text), expected);
     }
+}
+
+/// A password cut by a space is looked for on the line of the address: the lines after it
+/// stay, each word of them judged by itself.
+#[test]
+fn what_is_cut_by_a_space_hides_its_own_line_alone() {
+    let said = "http://cam:8080/a of u@h\nC:\\pics\\b.png missing";
+    assert_eq!(words(said), "http://***\nC:\\pics\\b.png missing");
 }

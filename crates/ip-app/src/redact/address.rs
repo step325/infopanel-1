@@ -51,12 +51,18 @@ fn cut_by_a_space(address: &str) -> bool {
 }
 
 /// `address`, what follows the mark of its scheme and possibly more text. All up to the
-/// last `@` is user and password, spaces included when `address` is `whole`, opens with
-/// `user:` or may hold a password cut by a space; else only those of its first word are. With `/`, `?` or `#` among them there
+/// last `@` is user and password, spaces included when `address` is `whole` or opens with
+/// `user:`; else only those of its first word are, and a first line that may hold a
+/// password cut by a space is all hidden. With `/`, `?` or `#` among them there
 /// is no telling where the address is, and nothing is written.
 pub(super) fn one(address: &str, whole: bool) -> String {
     let first = first_word(address);
-    let span = match whole || opens_a_password(first) || cut_by_a_space(address) {
+    if !whole && !opens_a_password(first) && cut_by_a_space(address) {
+        // An `@` of this line may end a password: nothing of the line is written.
+        let end = address.find(['\n', '\r']).unwrap_or(address.len());
+        return format!("{HIDDEN}{}", words_of(&address[end..]));
+    }
+    let span = match whole || opens_a_password(first) {
         true => address,
         false => first,
     };
