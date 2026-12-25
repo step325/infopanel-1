@@ -43,6 +43,22 @@ fn compile(rc: &std::ffi::OsStr, icon: &Path, out: &Path) -> Result<PathBuf, Str
     }
 }
 
+/// What cargo is told about the icon; `out` is the folder of the build.
+pub fn icon_lines(icon: Result<PathBuf, String>, out: &Path) -> Vec<String> {
+    match icon {
+        Ok(resource) => vec![format!("cargo:rustc-link-arg-bins={}", resource.display())],
+        // A file that is never made: without it cargo would keep the program with no
+        // icon after `llvm-rc` has been installed, as nothing it watches changes.
+        Err(why) => vec![
+            format!("cargo:warning=no icon in the program file: {why}"),
+            format!(
+                "cargo:rerun-if-changed={}",
+                out.join("no-icon-yet").display()
+            ),
+        ],
+    }
+}
+
 fn main() {
     let mut cargo = std::io::stdout();
     let msvc = std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|env| env == "msvc");
@@ -59,10 +75,8 @@ fn main() {
     ];
     if msvc {
         lines.extend(asked.map(|flag| format!("cargo:rustc-link-arg-bins={flag}")));
-        lines.push(match icon_resource() {
-            Ok(resource) => format!("cargo:rustc-link-arg-bins={}", resource.display()),
-            Err(why) => format!("cargo:warning=no icon in the program file: {why}"),
-        });
+        let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default());
+        lines.extend(icon_lines(icon_resource(), &out));
     }
     // Cargo reads what a build script prints; a failure to print stops the build.
     for line in lines {
