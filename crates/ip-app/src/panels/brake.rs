@@ -6,13 +6,17 @@
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use ip_panels::PanelSet;
 use ip_transport::StopSignal;
 
 use super::observer::SOURCE;
 use crate::logging::Log;
+
+/// How often the panels waited for are looked at.
+const LOOKED_EVERY: Duration = Duration::from_millis(20);
 
 struct Shared {
     set: Mutex<PanelSet>,
@@ -22,6 +26,9 @@ struct Shared {
     ending: AtomicBool,
     log: Log,
 }
+
+#[cfg(test)]
+mod tests;
 
 /// The threads of the panels; clones share them.
 #[derive(Clone)]
@@ -74,9 +81,16 @@ impl Brake {
 
     /// Stops every panel and waits `limit` for them; none starts until
     /// [`Brake::release`]. One that has not ended by then is left to finish by itself.
+    /// The lock is taken for a look alone: the end of the session, which comes while
+    /// the end of the program is waiting, does not stay behind it.
     pub(crate) fn pull(&self, limit: Duration) {
         self.0.pulled.store(true, Ordering::SeqCst);
-        let late = self.set().stop_all(limit);
+        let deadline = Instant::now() + limit;
+        let mut late = self.set().stop_all(Duration::ZERO);
+        while !late.is_empty() && Instant::now() < deadline {
+            thread::sleep(LOOKED_EVERY.min(deadline.saturating_duration_since(Instant::now())));
+            late = self.set().stop_all(Duration::ZERO);
+        }
         for identity in late {
             let why = "did not stop in time";
             self.0.log.warning(SOURCE, &format!("{identity}: {why}"));
