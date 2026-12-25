@@ -3,17 +3,23 @@
 
 Usage: python3 -I check_package.py <package folder> <zip>
 
-The folder holds everything contents.txt lists; no symbol files; every .NET program has its
-startup hooks off (an elevated program must not run the code an environment variable
-names). The zip holds that one folder and the same files. Then lists them with their sizes.
+The folder holds everything contents.txt lists; no symbol files; every DLL of Visual C++
+the programs import, unless WITHOUT_VCREDIST is set; no program or library with a folder
+of this computer in it; every .NET program has its startup hooks off (an elevated program
+must not run the code an environment variable names). The zip holds that one folder and
+the same files. Then lists them with their sizes.
 """
 
 import json
+import os
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
 HOOKS = "System.StartupHookProvider.IsSupported"
+# What runtime.sh takes from the redistributable of Microsoft.
+VISUAL_CPP = ("msvcp", "vcruntime", "concrt", "vccorlib", "vcomp")
 
 
 def fail(why):
@@ -41,6 +47,38 @@ def hooks_off(package):
         print(f"startup hooks off: {config.relative_to(package).as_posix()}")
 
 
+def binaries(folder):
+    return sorted(f for f in folder if f.suffix.lower() in (".exe", ".dll") and f.is_file())
+
+
+def runtime_there(package):
+    """The DLLs of Visual C++ that the programs beside each other import."""
+    if os.environ.get("WITHOUT_VCREDIST"):
+        return
+    there = {f.name.lower() for f in package.iterdir()}
+    for binary in binaries(package.iterdir()):
+        said = subprocess.run(["llvm-readobj", "--coff-imports", str(binary)],
+                              capture_output=True, text=True, check=True).stdout
+        for line in said.splitlines():
+            name = line.strip().removeprefix("Name: ").lower()
+            imported = name.startswith(VISUAL_CPP) and name.endswith(".dll")
+            if imported and name not in there:
+                fail(f"{binary.name} imports {name}, which is not in the package")
+
+
+def no_folder_of_this_computer(package):
+    """Neither the folder of the user nor those of the sources and of cargo."""
+    folders = [Path.home(), Path(__file__).resolve().parents[2]]
+    folders += [Path(os.environ["CARGO_HOME"])] if os.environ.get("CARGO_HOME") else []
+    written = {str(folder).replace(old, new) + new for folder in folders
+               for old, new in (("\\", "/"), ("/", "\\"))}
+    marks = [text.encode(code) for text in written for code in ("utf-8", "utf-16-le")]
+    for binary in binaries(package.rglob("*")):
+        content = binary.read_bytes()
+        if any(mark in content for mark in marks):
+            fail(f"{binary.relative_to(package)} holds a folder of this computer")
+
+
 def main(package, archive):
     for name in wanted():
         if not (package / name).is_file():
@@ -50,6 +88,8 @@ def main(package, archive):
     extra = [name for name in files if name.endswith(".pdb") or name.startswith(".")]
     if extra:
         fail(f"files that are not to be sent: {extra}")
+    runtime_there(package)
+    no_folder_of_this_computer(package)
     hooks_off(package)
     with zipfile.ZipFile(archive) as packed:
         inside = {i.filename: i.file_size for i in packed.infolist() if not i.is_dir()}

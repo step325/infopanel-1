@@ -5,29 +5,16 @@
 
 #![allow(clippy::unwrap_used)]
 
+mod documents;
+
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
+use documents::{checklist, read, readme, root};
 use ip_app::cli::USAGE;
 use ip_plugins::{BUNDLED_FOLDER, BUNDLED_PLUGINS, HostProgram};
 use ip_sensors::libre::HelperCommand;
-
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
-fn read(path: &str) -> String {
-    fs::read_to_string(root().join(path)).unwrap()
-}
-
-fn readme() -> String {
-    read("packaging/windows/LEGGIMI.txt")
-}
-
-fn checklist() -> String {
-    read("docs/rust-port/COLLAUDO.md")
-}
 
 /// The pieces of `text` between two `mark`s on the same line.
 fn between<'a>(text: &'a str, mark: &str) -> BTreeSet<&'a str> {

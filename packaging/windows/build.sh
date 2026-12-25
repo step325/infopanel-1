@@ -38,6 +38,20 @@ if [ -z "${WITHOUT_VCREDIST:-}" ]; then
   python3 -I "$here/vcredist.py" "$runtime"
 fi
 
+# The programs keep the paths of their sources in their messages: those of this computer
+# are replaced by neutral ones, and check_package.py verifies that none is left.
+cargo_home=${CARGO_HOME:-$HOME/.cargo}
+repository=$root
+if command -v cygpath >/dev/null; then
+  cargo_home=$(cygpath -m "$cargo_home")
+  repository=$(cygpath -m "$root")
+fi
+case "$cargo_home$repository" in
+  *" "*) echo "ERROR: a space in $cargo_home or $repository: they cannot be replaced" >&2; exit 1 ;;
+esac
+remap="--remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$repository=/infopanel-rs"
+export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="${CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS:-} $remap"
+
 # One compilation at a time: the machine has little memory.
 cd "$root"
 for crate in ip-app ip-svg; do
@@ -62,15 +76,10 @@ commit=$(git -C "$root" rev-parse --short HEAD)
 
 cp "$root/LICENSE" "$package/"
 python3 -I "$here/licenses.py" "$root" "$package" "$package/LICENZE-TERZE-PARTI.txt" "${origin[@]}"
-# Notepad wants the line ends of Windows.
-{
-  cat "$here/LEGGIMI.txt"
-  printf '\nVersione %s (commit %s).\n' "$version" "$commit"
-  if [ -n "${WITHOUT_VCREDIST:-}" ]; then
-    printf '\nATTENZIONE: in questo pacchetto le DLL di Visual C++ NON ci sono. Prima di\n'
-    printf 'avviare installa https://aka.ms/vs/17/release/vc_redist.x64.exe\n'
-  fi
-} | sed 's/$/\r/' >"$package/LEGGIMI.txt"
+variant=()
+[ -z "${WITHOUT_VCREDIST:-}" ] || variant=(--without-vcredist)
+python3 -I "$here/readme.py" "$here/LEGGIMI.txt" "$package/LEGGIMI.txt" \
+  "Versione $version (commit $commit)." "${variant[@]}"
 
 (cd "$out/windows" && python3 -m zipfile -c "$archive" infopanel-rs)
 echo "== package"

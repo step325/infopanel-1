@@ -27,6 +27,10 @@ AVVIARE
    l'autore risulta sconosciuto: rispondi «Sì».
 4. Si aprono la finestra del programma e una finestra nera. La finestra nera è il
    registro in diretta: non chiuderla, chiuderla chiude il programma.
+5. Se sul PC manca il driver PawnIO (vedi SENSORI), a ogni avvio compare la domanda
+   «PawniO is not installed». Con "Open download page" si apre il sito ufficiale; con
+   "Cancel" si va avanti: il resto del programma funziona. La domanda non compare se
+   nell'originale avevi spento LibreHardwareMonitor.
 
 Al primo avvio il programma COPIA i dati di InfoPanel (%LOCALAPPDATA%\InfoPanel) nella
 sua cartella, %LOCALAPPDATA%\infopanel-rs. L'originale non viene mai modificato. Prima
@@ -56,6 +60,8 @@ modificare. Quindi:
 Una cartella spostata conserva i permessi di prima e viene rifiutata: per questo si
 copia. Vale anche per i file aggiunti dopo (per esempio ffmpeg): copiali, non spostarli.
 PRIMA di cancellare o spostare la cartella, spegni "Run on startup".
+L'avvio con Windows usa sempre la cartella dei dati solita: non passa --data-dir (vedi
+COMANDI).
 
 
 VIDEO
@@ -81,7 +87,8 @@ PLUGIN
 - Due sono già inclusi: uno dà informazioni su sistema, rete, dischi, volume e meteo,
   l'altro è un cronometro.
 - Gli altri si aggiungono dalla pagina "Plugins": "Import Plugin" con uno ZIP, oppure
-  la scheda "Discover". Finiscono in C:\ProgramData\infopanel-rs\plugins.
+  dalla scheda "Discover": scegli un plugin, premi "Show releases", aspetta che compaia
+  la versione, poi "Install". Finiscono in C:\ProgramData\infopanel-rs\plugins.
 - I plugin che usavi nel programma originale non vengono copiati: vanno aggiunti di
   nuovo.
 - Impostazioni e log dei plugin stanno in C:\ProgramData\infopanel-rs\hosts (leggibili
@@ -138,6 +145,11 @@ Start, scrivi cmd, «Esegui come amministratore», poi per esempio:
 
 I due file finiscono in C:\Utenti\Pubblica. L'elenco dei dispositivi contiene i numeri
 di serie. Se la cartella del programma è altrove, scrivi quel percorso dopo cd /d.
+
+Se il programma rifiuta la cartella dei dati solita (per esempio perché sta in
+OneDrive), puoi dargliene un'altra, a ogni avvio:
+
+  infopanel-rs.exe --data-dir D:\infopanel-dati
 
 
 TOGLIERE IL PROGRAMMA

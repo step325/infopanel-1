@@ -28,7 +28,7 @@ Annota: se l'antivirus toglie o blocca qualcosa.
 
 ### 2. Primo avvio
 Fai: doppio clic su `infopanel-rs.exe` (senza clic destro).
-Vedi: l'avviso di Windows su un programma non firmato («Ulteriori informazioni», «Esegui comunque»), poi la richiesta di conferma da amministratore; dopo «Sì» si aprono la finestra del programma, una finestra nera e i profili attivi sul desktop.
+Vedi: l'avviso di Windows su un programma non firmato («Ulteriori informazioni», «Esegui comunque»), poi la richiesta di conferma da amministratore; dopo «Sì» si aprono la finestra del programma, una finestra nera e i profili attivi sul desktop. Se sul PC manca il driver PawnIO compare anche la domanda «PawniO is not installed»: per ora rispondi **Cancel** (ci torniamo al passo 21).
 Annota: se manca la richiesta di conferma, se compare un errore su una DLL mancante, quanti secondi ci mette. (UI-02, 11-39, 12-40)
 
 ### 3. I tuoi dati copiati
@@ -92,6 +92,11 @@ Fai: pagina **Design**, scegli il profilo, **+ Text** e **+ Shape**, spostali tr
 Vedi: le modifiche restano dopo il riavvio.
 Annota: cose che non si muovono o si salvano male. Non è un errore: un semplice clic su un elemento di un gruppo non lo toglie dal gruppo (l'originale sì).
 
+### 13 bis. Campi numerici
+Fai: in **Design** aggiungi due **+ Text** e seleziona il primo. Nella casella **Fixed Width** scrivi 300 e clicca subito altrove, sul secondo elemento dell'elenco; poi torna sul primo. In **Position X** usa le frecce su e giù della tastiera, poi i pulsanti + e - accanto alla casella, e tienine premuto uno per qualche secondo. Muovi il cursore **Rotation °**. Infine in **Profiles**, nella casella **Global Font Scale**, scrivi 50 e premi Tab; dopo aver guardato rimetti 1.
+Vedi: il 300 è rimasto sul primo elemento e il secondo non è cambiato; ogni pressione cambia il numero di un passo e tenendo premuto continua da solo; il testo sulla tela segue; il cursore lo ruota; il 50 diventa 10, che è il massimo.
+Annota: numeri persi, che saltano, finiti sull'elemento sbagliato o fuori dai limiti.
+
 ### 14. Modificare direttamente sul desktop
 Fai: con la pagina **Design** aperta, premi la rotellina del mouse su un elemento del profilo sul desktop, poi trascinalo col tasto sinistro. Riprova con la finestra del programma ridotta a icona.
 Vedi: l'elemento si seleziona e si sposta. Ridotta a icona va a scatti (circa 10 al secondo): è noto.
@@ -141,8 +146,8 @@ Vedi: entro pochi secondi compaiono anche i suoi sensori.
 Annota: quanto ci mettono. (04-02)
 
 ### 21. LibreHardwareMonitor senza il driver
-Fai: in **Settings** accendi **Enable LibreHardwareMonitor**, con PawnIO non installato; riavvia il programma.
-Vedi: all'avvio la domanda su PawnIO; **Open download page** apre il sito ufficiale nel browser.
+Fai: con PawnIO non installato, chiudi e riapri il programma. In **Settings** l'interruttore **Enable LibreHardwareMonitor** è già acceso (se l'avevi spento nell'originale, accendilo e riavvia).
+Vedi: a ogni avvio la domanda su PawnIO; **Open download page** apre il sito ufficiale nel browser, **Cancel** la chiude.
 Annota: se PawnIO c'era già: la domanda non deve comparire. (04-14, 04-16)
 
 ### 22. LibreHardwareMonitor con il driver
@@ -192,7 +197,7 @@ Annota: il contrario. (11-06)
 ## Plugin
 
 ### 30. Quelli inclusi
-Fai: pagina **Plugins**, accendi **Enabled** sui due inclusi; in **Design**, scheda **Plugins**, aggiungi un loro valore al profilo. In Gestione attività guarda i processi.
+Fai: pagina **Plugins**, controlla che l'interruttore **Enabled** sia acceso sui due inclusi (di solito lo è già: se è spento, accendilo); in **Design**, scheda **Plugins**, aggiungi un loro valore al profilo. In Gestione attività guarda i processi.
 Vedi: compaiono CPU e memoria di ciascuno (simili a quelle di Gestione attività) e i valori; un `InfoPanel.Plugins.Host.exe` per ogni plugin acceso; nessuna finestra di console in più. Partono entro mezzo minuto.
 Annota: «Failed», «Still starting...», valori mancanti. (P08-09, P08-10, P08-12, P08-42, 11-53, 12-25, UI-83)
 
@@ -202,7 +207,7 @@ Vedi: un file `plugin-host-...log` per ogni plugin acceso.
 Annota: se mancano. (11-27)
 
 ### 32. Aggiungerne uno
-Fai: scheda **Discover**, **Install** su un plugin che ti interessa. Poi premi **Open Plugins Folder**.
+Fai: scheda **Discover**, scegli un plugin che ti interessa e premi **Show releases**; aspetta che compaia l'ultima versione, poi premi **Install**. Poi premi **Open Plugins Folder**.
 Vedi: il plugin compare fra i tuoi e parte; il pulsante apre `C:\ProgramData\infopanel-rs\plugins`.
 Annota: quale plugin, errori. (P08-02, P08-57, UI-90)
 
@@ -341,6 +346,7 @@ PC: ______ Windows: ______ Monitor e scale: ______ Pannello: ______ Versione (ul
 | 11 | | |
 | 12 | | |
 | 13 | | |
+| 13 bis | | |
 | 14 | | |
 | 15 | | |
 | 16 | | |

@@ -5,8 +5,8 @@ Usage: python3 -I licenses.py <repository> <package folder> <output> [<ORIGIN.tx
 
 The Rust crates are those `cargo metadata` links into the two executables; the .NET
 libraries are those of the published deps.json that bring a file, read from the NuGet
-cache; the licence of Skia is the one that travels with its binaries. No path of this
-computer is written.
+cache; the licence of Skia is the one that travels with its binaries, those of the
+libraries inside them are in skia-licenses.txt. No path of this computer is written.
 """
 
 import json
@@ -76,6 +76,16 @@ def skia_licence(repository):
     return found[-1].read_text(errors="replace").strip()
 
 
+SKIA_LIBRARIES = Path(__file__).resolve().parent / "skia-licenses.txt"
+
+
+def skia_libraries(path=SKIA_LIBRARIES):
+    """The libraries compiled into the binaries of Skia, which LICENSE_SKIA leaves out."""
+    if not path.is_file():
+        sys.exit(f"ERROR: licences: {path.name}, of the libraries inside Skia, is missing")
+    return path.read_text(encoding="utf-8").strip()
+
+
 MIT_TEXT = """Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the
 Software without restriction, including without limitation the rights to use, copy,
@@ -94,10 +104,25 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 DEALINGS IN THE SOFTWARE."""
 
 
+def visual_cpp(origin):
+    """What is said of the Microsoft DLLs: `origin` tells where those shipped come from."""
+    if not origin:
+        return ["== Microsoft Visual C++ runtime", "",
+                "Not in this package: install it from "
+                "https://aka.ms/vs/17/release/vc_redist.x64.exe"]
+    return [
+        "== Microsoft Visual C++ runtime (msvcp*.dll, vcruntime*.dll beside the program)",
+        "",
+        "These DLLs belong to Microsoft Corporation. They are unchanged files of the official",
+        "Visual C++ Redistributable, distributed under the licence terms of Visual Studio for",
+        "redistributable code (https://visualstudio.microsoft.com/license-terms/ ;",
+        "https://learn.microsoft.com/visualstudio/releases/2022/redistribution).",
+        "",
+        origin.read_text().strip(),
+    ]
+
+
 def head(origin):
-    runtime = (origin.read_text().strip() if origin else
-               "Not in this package: install it from "
-               "https://aka.ms/vs/17/release/vc_redist.x64.exe")
     return [
         "THIRD-PARTY SOFTWARE IN THIS PACKAGE / SOFTWARE DI TERZI IN QUESTO PACCHETTO",
         "",
@@ -108,14 +133,7 @@ def head(origin):
         "",
         "Not in the package: FFmpeg, PawnIO, HWiNFO.",
         "",
-        "== Microsoft Visual C++ runtime (msvcp*.dll, vcruntime*.dll beside the program)",
-        "",
-        "These DLLs belong to Microsoft Corporation. They are unchanged files of the official",
-        "Visual C++ Redistributable, distributed under the licence terms of Visual Studio for",
-        "redistributable code (https://visualstudio.microsoft.com/license-terms/ ;",
-        "https://learn.microsoft.com/visualstudio/releases/2022/redistribution).",
-        "",
-        runtime,
+        *visual_cpp(origin),
     ]
 
 
@@ -128,6 +146,8 @@ def main(repository, package, output, origin=None):
             "(plus the Rust standard library, MIT or Apache-2.0)", ""] + rust
     out += ["", "== .NET libraries and runtime in dotnet/ and plugins/", ""] + dotnet
     out += ["", "== Skia, in infopanel-rs.exe", "", skia_licence(repository)]
+    out += ["", "== Libraries inside the binaries of Skia, in infopanel-rs.exe", "",
+            skia_libraries()]
     out += ["", "== MIT License, for the libraries above that come without its text",
             "(the copyright is that of their authors)", "", MIT_TEXT]
     out += ["", "== Licence texts that come with the libraries"]
