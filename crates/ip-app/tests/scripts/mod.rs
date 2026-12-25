@@ -1,6 +1,6 @@
 //! The scripts of `packaging/windows`, run with the Python of the system.
 
-#![allow(dead_code)]
+#![allow(dead_code, clippy::unwrap_used)]
 
 use std::process::{Command, Output};
 
@@ -18,7 +18,7 @@ pub fn python(arguments: &[&str]) -> Command {
 
 pub fn script(name: &str) -> String {
     let path = root().join("packaging/windows").join(name);
-    path.to_str().unwrap_or_default().to_owned()
+    path.to_str().unwrap().to_owned()
 }
 
 pub fn said(output: &Output) -> String {
@@ -30,7 +30,5 @@ pub fn said(output: &Output) -> String {
 pub fn with_module(name: &str, code: &str) -> Output {
     let code = format!("import sys; sys.path.append(sys.argv[1]); import {name}\n{code}");
     let mut command = python(&["-c", &code, &script("")]);
-    command.output().unwrap_or_else(|error| {
-        panic!("python3: {error}");
-    })
+    command.output().unwrap()
 }
