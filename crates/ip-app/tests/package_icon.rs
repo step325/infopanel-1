@@ -26,6 +26,7 @@ fn a_build_with_no_icon_is_asked_again_at_the_next_one() {
         watched.is_some_and(|file| Path::new(file).starts_with(out)),
         "{lines:?}"
     );
-    let made = build::icon_lines(Ok(out.join("icon.res")), out);
-    assert_eq!(made, ["cargo:rustc-link-arg-bins=/nowhere/out/icon.res"]);
+    let resource = out.join("icon.res");
+    let asked = format!("cargo:rustc-link-arg-bins={}", resource.display());
+    assert_eq!(build::icon_lines(Ok(resource), out), [asked]);
 }
