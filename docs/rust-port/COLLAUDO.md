@@ -285,7 +285,7 @@ Annota: errori di rete o notifiche inattese. (11-32, UI-100, 12-36)
 ### 46. I log
 Fai: pagina **Logs**, **Open Folder**; apri l'ultimo file.
 Vedi: le righe dall'avvio; nessuna password.
-Annota: righe con «ERR» o «FTL» e file `crash-`: mandaceli.
+Annota: righe con «ERR» o «FTL» e file `crash-`: mandaceli. Cerca anche nel file le parole `does not refuse the junctions`: scrivi se la riga c'è o no (ci dice se il tuo Windows ha una protezione che il programma usa).
 
 ## Passi facoltativi di sicurezza (per chi se la sente)
 
