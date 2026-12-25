@@ -102,7 +102,11 @@ fn execute(options: Options, out: &mut dyn Write) -> Result<(), AppError> {
             }
             crate::tools::render_once(&wiring(false)?, profile, output, out)?;
         }
-        Command::Run => start_program(&wiring(true)?)?,
+        Command::Run => {
+            // Before anything is started: from here on nothing needs a console.
+            crate::system::leave_own_console();
+            start_program(&wiring(true)?)?;
+        }
     }
     Ok(())
 }

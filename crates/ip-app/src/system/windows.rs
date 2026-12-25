@@ -1,5 +1,6 @@
 //! The calls of Windows.
 
+pub(super) mod console;
 pub(super) mod hook;
 pub(super) mod locale;
 pub(super) mod process;

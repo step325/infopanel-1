@@ -102,10 +102,37 @@ pub(crate) fn on_console_end(asked: impl Fn(bool) + Send + Sync + 'static) {
     drop(asked);
 }
 
+/// Whether a console that has `processes` processes is to be left: it is, when it was
+/// opened for this program alone, as with a double click, a shortcut or the task of the
+/// start with Windows. A terminal has at least its shell beside. None is no console.
+#[cfg(any(windows, test))]
+fn leaves_console(processes: u32) -> bool {
+    processes == 1
+}
+
+/// Leaves a console opened for this program alone, which would stay on the screen as a
+/// black window that ends the program when closed. For the run with the main window:
+/// the commands write to the console.
+pub(crate) fn leave_own_console() {
+    #[cfg(windows)]
+    windows::console::leave_own();
+}
+
 /// Shows an error in a box on Windows; elsewhere the console has it already.
 pub(crate) fn notify(message: &str) {
     #[cfg(windows)]
     windows::notify(message);
     #[cfg(not(windows))]
     let _ = message;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::leaves_console;
+
+    #[test]
+    fn only_a_console_of_this_program_alone_is_left() {
+        let asked = [0, 1, 2, 5].map(leaves_console);
+        assert_eq!(asked, [false, true, false, false]);
+    }
 }

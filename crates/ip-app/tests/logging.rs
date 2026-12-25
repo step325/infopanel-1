@@ -123,6 +123,30 @@ impl Write for Frozen {
     }
 }
 
+/// A console that is gone, as after the program has left it: every write fails.
+struct Gone;
+
+impl Write for Gone {
+    fn write(&mut self, _bytes: &[u8]) -> io::Result<usize> {
+        Err(io::Error::from(io::ErrorKind::BrokenPipe))
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn a_console_that_refuses_every_line_loses_none_of_the_file() {
+    let scratch = Scratch::new();
+    let log = Log::to_folder(scratch.path(), Limits::default()).echoing_into(Level::Info, Gone);
+    log.info("test", "one");
+    log.settle(Duration::from_secs(1));
+    log.info("test", "two");
+    log.settle(Duration::from_secs(1));
+    assert_eq!(common::logged(scratch.path()).lines().count(), 2);
+}
+
 #[test]
 fn a_console_that_takes_nothing_does_not_stop_who_writes() {
     let scratch = Scratch::new();

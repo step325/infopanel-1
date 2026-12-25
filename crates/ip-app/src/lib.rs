@@ -29,7 +29,9 @@
 //!   elsewhere only Italian, English, German and French are reproduced;
 //! - the notification of a new version is a balloon of the notification icon, whose
 //!   click opens the updates page, where the original shows a toast with a button;
-//! - hidden in the notification area, the program keeps its console window;
+//! - the program is a console one, for its commands: started to show its windows in a
+//!   console opened for it alone, it leaves it; started from a terminal, it writes the
+//!   log there too;
 //! - a window that is moved or resized is saved half a second later, where the original
 //!   waits for "Save position" in its menu: there is no menu here yet;
 //! - the grid, the boxes and the hovered group are on the overlay window only, where the
