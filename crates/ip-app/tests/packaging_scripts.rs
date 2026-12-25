@@ -6,34 +6,16 @@
 
 mod common;
 mod documents;
+mod scripts;
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::Output;
 
 use common::Scratch;
-use documents::{read, root};
-
-const HOME: &str = "/home/builder-of-the-test";
-
-fn python(arguments: &[&str]) -> Command {
-    let mut command = Command::new("python3");
-    command.args(["-I", "-B"]).args(arguments);
-    command.env("HOME", HOME).env_remove("CARGO_HOME");
-    command.env_remove("WITHOUT_VCREDIST");
-    command
-}
-
-fn script(name: &str) -> String {
-    let path = root().join("packaging/windows").join(name);
-    path.to_str().unwrap().to_owned()
-}
-
-fn said(output: &Output) -> String {
-    let both = [output.stdout.as_slice(), output.stderr.as_slice()].concat();
-    String::from_utf8_lossy(&both).into_owned()
-}
+use documents::read;
+use scripts::{HOME, python, said, script, with_module};
 
 /// A folder with every file of the list, and `llvm-readobj` saying that the programs
 /// import one DLL of Visual C++.
@@ -130,15 +112,9 @@ fn the_readme_without_the_dlls_does_not_say_they_are_there() {
     }
 }
 
-/// Runs `code` with the module `licenses` imported.
-fn licences(code: &str) -> Output {
-    let code = format!("import sys; sys.path.append(sys.argv[1]); import licenses\n{code}");
-    python(&["-c", &code, &script("")]).output().unwrap()
-}
-
 #[test]
 fn without_the_dlls_the_licences_do_not_speak_of_them_as_shipped() {
-    let output = licences("print('\\n'.join(licenses.head(None)))");
+    let output = with_module("licenses", "print('\\n'.join(licenses.head(None)))");
     let text = said(&output);
     assert!(output.status.success(), "{text}");
     assert!(
@@ -165,7 +141,42 @@ fn the_libraries_inside_skia_have_their_licences_and_the_file_must_be_there() {
         assert!(text.contains(&format!("\n### {library} ")), "{library}");
     }
     assert!(text.contains("work of the Independent JPEG Group"));
-    let gone = licences("licenses.skia_libraries(licenses.Path('/nowhere/at-all.txt'))");
+    let gone = with_module(
+        "licenses",
+        "licenses.skia_libraries(licenses.Path('/nowhere/at-all.txt'))",
+    );
     assert!(!gone.status.success());
     assert!(said(&gone).contains("ERROR: licences"), "{}", said(&gone));
+}
+
+#[test]
+fn the_licences_carry_the_text_of_the_mozilla_licence() {
+    let text = read("packaging/windows/mpl-2.0.txt");
+    assert!(text.starts_with("Mozilla Public License Version 2.0"));
+    assert!(text.contains("Exhibit B - \"Incompatible With Secondary Licenses\""));
+    let output = with_module("licenses", "print(licenses.mpl_text())");
+    assert!(said(&output).contains("10.4. Distributing Source Code Form"));
+    let gone = with_module(
+        "licenses",
+        "licenses.mpl_text(licenses.Path('/nowhere.txt'))",
+    );
+    assert!(said(&gone).contains("ERROR: licences"), "{}", said(&gone));
+}
+
+#[test]
+fn the_licences_of_skia_are_those_of_the_version_that_is_linked() {
+    let lock = read("Cargo.lock").replace('\r', "");
+    let (_, after) = lock
+        .split_once("name = \"skia-bindings\"\nversion = \"")
+        .unwrap();
+    let version = after.split('"').next().unwrap();
+    let asked = |version: &str| {
+        let code = format!("licenses.skia_libraries(version='{version}')");
+        with_module("licenses", &code)
+    };
+    let same = asked(version);
+    assert!(same.status.success(), "{}", said(&same));
+    let other = asked("0.1.0");
+    assert!(!other.status.success());
+    assert!(said(&other).contains("ERROR: licences"), "{}", said(&other));
 }

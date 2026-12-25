@@ -6,11 +6,12 @@ Usage: python3 -I licenses.py <repository> <package folder> <output> [<ORIGIN.tx
 The Rust crates are those `cargo metadata` links into the two executables; the .NET
 libraries are those of the published deps.json that bring a file, read from the NuGet
 cache; the licence of Skia is the one that travels with its binaries, those of the
-libraries inside them are in skia-licenses.txt. No path of this computer is written.
+libraries inside them are in skia-licenses.txt, the Mozilla licence in mpl-2.0.txt. No path of this computer is written.
 """
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -56,9 +57,9 @@ def linked(repository):
     return sorted(found, key=lambda package: (package["name"], package["version"]))
 
 
-def rust_parts(repository, texts):
+def rust_parts(packages, texts):
     lines = []
-    for package in linked(repository):
+    for package in packages:
         name = f"{package['name']} {package['version']}"
         authors = ", ".join(a.split("<")[0].strip() for a in package["authors"])
         lines.append(f"- {name}: {package['license']}; {package['repository'] or ''}"
@@ -79,10 +80,26 @@ def skia_licence(repository):
 SKIA_LIBRARIES = Path(__file__).resolve().parent / "skia-licenses.txt"
 
 
-def skia_libraries(path=SKIA_LIBRARIES):
-    """The libraries compiled into the binaries of Skia, which LICENSE_SKIA leaves out."""
+def skia_libraries(path=SKIA_LIBRARIES, version=None):
+    """The libraries compiled into the binaries of Skia, which LICENSE_SKIA leaves out.
+    Their texts are those of one `version` of skia-bindings, the one the head names."""
     if not path.is_file():
         sys.exit(f"ERROR: licences: {path.name}, of the libraries inside Skia, is missing")
+    text = path.read_text(encoding="utf-8").strip()
+    of = re.search(r"rust-skia ([0-9.]+[0-9])", text)
+    if version and (not of or of.group(1) != version):
+        sys.exit(f"ERROR: licences: {path.name} is for rust-skia {of and of.group(1)}, "
+                 f"skia-bindings {version} is linked: renew it")
+    return text
+
+
+MPL = Path(__file__).resolve().parent / "mpl-2.0.txt"
+
+
+def mpl_text(path=MPL):
+    """The Mozilla Public License, which the libraries under it do not all bring."""
+    if not path.is_file():
+        sys.exit(f"ERROR: licences: {path.name} is missing")
     return path.read_text(encoding="utf-8").strip()
 
 
@@ -139,7 +156,9 @@ def head(origin):
 
 def main(repository, package, output, origin=None):
     texts = {}
-    rust = rust_parts(repository, texts)
+    packages = linked(repository)
+    skia = next((p["version"] for p in packages if p["name"] == "skia-bindings"), "none")
+    rust = rust_parts(packages, texts)
     dotnet = dotnet_parts(package, texts)
     out = head(origin)
     out += ["", "== Rust libraries in infopanel-rs.exe and infopanel-svg.exe",
@@ -147,9 +166,11 @@ def main(repository, package, output, origin=None):
     out += ["", "== .NET libraries and runtime in dotnet/ and plugins/", ""] + dotnet
     out += ["", "== Skia, in infopanel-rs.exe", "", skia_licence(repository)]
     out += ["", "== Libraries inside the binaries of Skia, in infopanel-rs.exe", "",
-            skia_libraries()]
+            skia_libraries(version=skia)]
     out += ["", "== MIT License, for the libraries above that come without its text",
             "(the copyright is that of their authors)", "", MIT_TEXT]
+    out += ["", "== Mozilla Public License 2.0, for the libraries above under it",
+            "(their sources are at the addresses of their lines)", "", mpl_text()]
     out += ["", "== Licence texts that come with the libraries"]
     for text, users in sorted(texts.items(), key=lambda item: sorted(item[1])):
         out += ["", "-" * 78, "Used by: " + ", ".join(sorted(set(users))), "-" * 78, "", text]
