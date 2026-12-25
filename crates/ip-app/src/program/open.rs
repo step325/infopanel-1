@@ -55,6 +55,10 @@ fn first_state(store: Store, settings: Settings, profiles: Profiles, locale: &Lo
 
 type Answers = (Sender<Answer>, Receiver<Answer>);
 
+/// What ties a program to what is around it: its mail both ways, its log and where the
+/// error it ends with is left.
+type Ties = (Mail, Inbox, Log, Ended);
+
 /// Where the answers of the threads of one call come back, and the way there.
 fn answering(mail: &Mail) -> (Answers, Reply) {
     let answers = channel();
@@ -91,7 +95,7 @@ impl Program {
         let feed = &engine.feed;
         let windows = overlays.map(|overlays| Windows::new(overlays, feed.clone(), log.clone()));
         let made_up = settings_made_up.then(|| state.settings.clone());
-        let mut program = Self::assembled(wiring, engine, &state, (mail, inbox), log, ended);
+        let mut program = Self::assembled(wiring, engine, &state, (mail, inbox, log, ended));
         program.windows = windows;
         program.grip = grip;
         program.made_up = made_up;
@@ -115,14 +119,8 @@ impl Program {
     }
 
     /// The program around a running engine, with nothing shown and nothing pending.
-    fn assembled(
-        wiring: &Wiring,
-        engine: Engine,
-        state: &AppState,
-        (mail, inbox): (Mail, Inbox),
-        log: Log,
-        ended: Ended,
-    ) -> Self {
+    fn assembled(wiring: &Wiring, engine: Engine, state: &AppState, ties: Ties) -> Self {
+        let (mail, inbox, log, ended) = ties;
         let (answers, reply) = answering(&mail);
         let (hardware, frames) = (wiring.hardware.clone(), engine.feed.frames.clone());
         Self {

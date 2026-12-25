@@ -58,6 +58,18 @@ fn plugins(
     })
 }
 
+/// What the drawing gives to those who show it, at the frame rate of the settings.
+fn feed(settings: &Settings, publisher: &Publisher) -> Feed {
+    let rate = Rate::default();
+    rate.set(settings.target_frame_rate);
+    Feed {
+        frames: SharedFrames::new(),
+        scenes: publisher.scenes.clone(),
+        meters: Meters::default(),
+        rate,
+    }
+}
+
 impl Engine {
     /// Starts the sources of the sensors and then the thread that draws.
     pub(super) fn start(
@@ -72,15 +84,8 @@ impl Engine {
         let folder = wiring.folders.program.clone();
         let settings = &state.settings;
         let sources = Sources::start(settings, &folder, wiring.demo_sensors, &sensors, log);
-        let rate = Rate::default();
-        rate.set(settings.target_frame_rate);
         let publisher = Publisher::new(state.store.dir().assets_root(), log.clone());
-        let feed = Feed {
-            frames: SharedFrames::new(),
-            scenes: publisher.scenes.clone(),
-            meters: Meters::default(),
-            rate,
-        };
+        let feed = feed(settings, &publisher);
         let studio = Studio::default();
         let plugins = plugins(wiring, state, &sensors, log, mail);
         let painting = Painting {

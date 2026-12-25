@@ -76,6 +76,27 @@ impl Window {
         self.at_once
     }
 
+    /// The commands of a request of the interface, which takes the round for itself.
+    fn asked(&mut self, request: WindowRequest) -> Vec<ViewportCommand> {
+        match request {
+            WindowRequest::Exit | WindowRequest::Leave => {
+                self.exiting = true;
+                self.at_once = request == WindowRequest::Leave;
+                vec![ViewportCommand::Close]
+            }
+            WindowRequest::Show => {
+                self.hidden = false;
+                // The system may still say "minimized" for a frame.
+                self.was_minimized = true;
+                vec![
+                    ViewportCommand::Visible(true),
+                    ViewportCommand::Minimized(false),
+                    ViewportCommand::Focus,
+                ]
+            }
+        }
+    }
+
     /// The commands that follow from what happened. `tray` says whether there is an
     /// icon to come back from: without one the window is never hidden, and one that
     /// is goes back to the taskbar.
@@ -90,23 +111,8 @@ impl Window {
         let came = tray && !self.had_tray;
         self.had_tray = tray;
         self.just_minimized = false;
-        match request {
-            Some(asked @ (WindowRequest::Exit | WindowRequest::Leave)) => {
-                self.exiting = true;
-                self.at_once = asked == WindowRequest::Leave;
-                return vec![ViewportCommand::Close];
-            }
-            Some(WindowRequest::Show) => {
-                self.hidden = false;
-                // The system may still say "minimized" for a frame.
-                self.was_minimized = true;
-                return vec![
-                    ViewportCommand::Visible(true),
-                    ViewportCommand::Minimized(false),
-                    ViewportCommand::Focus,
-                ];
-            }
-            None => {}
+        if let Some(asked) = request {
+            return self.asked(asked);
         }
         let mut commands = Vec::new();
         if self.hidden && !tray {
