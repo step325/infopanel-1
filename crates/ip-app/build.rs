@@ -6,8 +6,42 @@
 //! alone. They are loaded before the first instruction, with the `PATH` the user chose,
 //! and those of Visual C++ are not part of Windows: without this, a missing one would be
 //! taken from a folder of the user and run with the rights of an administrator.
+//!
+//! And the icon of the original in the program file, compiled with `llvm-rc` (or what
+//! `LLVM_RC` names); without it the program is built all the same, with no icon.
 
 use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// The `.res` of the icon of the original, made in the folder of the build; else why not.
+fn icon_resource() -> Result<PathBuf, String> {
+    let of_cargo = |name: &str| std::env::var_os(name).ok_or(format!("{name} is not set"));
+    let package = PathBuf::from(of_cargo("CARGO_MANIFEST_DIR")?);
+    let out = PathBuf::from(of_cargo("OUT_DIR")?);
+    let icon = package.join("../../InfoPanel/Resources/Images/favicon.ico");
+    let rc = std::env::var_os("LLVM_RC").unwrap_or_else(|| "llvm-rc".into());
+    compile(&rc, &icon, &out)
+}
+
+fn compile(rc: &std::ffi::OsStr, icon: &Path, out: &Path) -> Result<PathBuf, String> {
+    let (script, resource) = (out.join("icon.rc"), out.join("icon.res"));
+    // In the string of a script `\` escapes; Windows takes `/` as well.
+    let path = icon.display().to_string().replace('\\', "/");
+    std::fs::write(&script, format!("1 ICON \"{path}\"\n")).map_err(|e| e.to_string())?;
+    // After `--`, a path that starts with `/` is not read as an option.
+    let ended = Command::new(rc)
+        .args(["/no-preprocess", "/FO"])
+        .arg(&resource)
+        .arg("--")
+        .arg(&script)
+        .status()
+        .map_err(|error| format!("{}: {error}", rc.display()))?;
+    match ended.success() {
+        true => Ok(resource),
+        false => Err(format!("{}: {ended}", rc.display())),
+    }
+}
 
 fn main() {
     let mut cargo = std::io::stdout();
@@ -18,9 +52,17 @@ fn main() {
         // `LOAD_LIBRARY_SEARCH_APPLICATION_DIR` and `LOAD_LIBRARY_SEARCH_SYSTEM32`.
         "/DEPENDENTLOADFLAG:0xA00",
     ];
-    let mut lines = vec!["cargo:rerun-if-changed=build.rs".to_owned()];
+    let mut lines = vec![
+        "cargo:rerun-if-changed=build.rs".to_owned(),
+        "cargo:rerun-if-changed=../../InfoPanel/Resources/Images/favicon.ico".to_owned(),
+        "cargo:rerun-if-env-changed=LLVM_RC".to_owned(),
+    ];
     if msvc {
         lines.extend(asked.map(|flag| format!("cargo:rustc-link-arg-bins={flag}")));
+        lines.push(match icon_resource() {
+            Ok(resource) => format!("cargo:rustc-link-arg-bins={}", resource.display()),
+            Err(why) => format!("cargo:warning=no icon in the program file: {why}"),
+        });
     }
     // Cargo reads what a build script prints; a failure to print stops the build.
     for line in lines {
