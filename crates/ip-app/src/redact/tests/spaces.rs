@@ -20,6 +20,17 @@ fn a_user_and_a_password_with_no_scheme_are_hidden_however_they_are_written() {
     }
     let domain = r"http://DOMINIO\utente:pa ss@cam/a";
     assert_eq!(words(domain), "http://***@cam/a");
+    // A `/` in the password of a user of a domain.
+    assert_eq!(words(r"DOMINIO\utente:p/w@cam/a"), "***");
+    assert_eq!(written(r"DOMINIO\utente:p/w@cam/a"), "***");
+}
+
+#[test]
+fn words_joined_as_a_password_that_read_as_a_path_hide_what_each_holds() {
+    let share = r"\\srv:share and then admin:secret@cam";
+    assert_eq!(words(share), r"\\srv:share and then cam");
+    let told = words(r"nome:valore C:\x a/b u:pw@host");
+    assert!(!told.contains("pw"), "{told}");
 }
 
 #[test]

@@ -51,6 +51,15 @@ fn a_password_that_was_not_escaped_is_not_written_in_part() {
     ] {
         assert_eq!(written(source), "http://***", "{source}");
     }
+    // Spaces too, after what reads as a port or a path.
+    for message in [
+        "http://admin:12/34 56@cam/x",
+        "http://admin:p/w secret x@cam",
+    ] {
+        assert_eq!(words(message), "http://***", "{message}");
+    }
+    let plain = "http://cam:8080/a b";
+    assert_eq!(words(plain), plain);
 }
 
 #[test]

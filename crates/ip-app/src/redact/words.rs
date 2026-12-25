@@ -27,7 +27,8 @@ fn end_of_word(text: &str, at: usize) -> usize {
 }
 
 /// Where the piece of `text` that starts it ends: its first word, or, when that reads as
-/// `user:` and the start of a password, all up to the word with the `@` that ends it.
+/// `user:` and the start of a password, all up to the word with the `@` that ends it, if
+/// that reads as an address.
 /// With no scheme to say that an address begins, the name must hold a letter and the
 /// password must have started: `12:30` and `error:` are no such thing.
 fn piece(text: &str) -> usize {
@@ -39,7 +40,17 @@ fn piece(text: &str) -> usize {
     if !started || opening.contains('@') || !opens_a_password(opening) {
         return first;
     }
-    text.find('@').map_or(first, |at| end_of_word(text, at))
+    let Some(at) = text.find('@') else {
+        return first;
+    };
+    let end = end_of_word(text, at);
+    let joined = text[..end].trim_start_matches(SEPARATORS);
+    // What reads as a path would be written whole, with the passwords it holds: then the
+    // piece is the first word alone, and each of the others is judged by itself.
+    match is_address(joined.trim_end_matches(around)) {
+        true => end,
+        false => first,
+    }
 }
 
 /// A text with no scheme, each address in it redacted.

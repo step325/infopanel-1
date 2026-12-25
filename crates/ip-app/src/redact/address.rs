@@ -39,13 +39,24 @@ fn in_path(address: &str) -> bool {
     !host.contains([':', '@']) && address.match_indices('@').all(after_slash)
 }
 
+/// Whether the first `/`, `?` or `#` of `address` may be of a password with spaces: a
+/// `:` comes before it, outside of an IPv6 address, and an `@` after it on the same line.
+fn cut_by_a_space(address: &str) -> bool {
+    let line = address.lines().next().unwrap_or_default();
+    let end = first_word(line).find(['/', '?', '#']);
+    let (authority, after) = line.split_at(end.unwrap_or(first_word(line).len()));
+    let bracketed = authority.strip_prefix('[').and_then(|a| a.split_once(']'));
+    let outside = bracketed.map_or(authority, |(_, after)| after);
+    outside.contains(':') && after.contains('@')
+}
+
 /// `address`, what follows the mark of its scheme and possibly more text. All up to the
-/// last `@` is user and password, spaces included when `address` is `whole` or opens with
-/// `user:`; else only those of its first word are. With `/`, `?` or `#` among them there
+/// last `@` is user and password, spaces included when `address` is `whole`, opens with
+/// `user:` or may hold a password cut by a space; else only those of its first word are. With `/`, `?` or `#` among them there
 /// is no telling where the address is, and nothing is written.
 pub(super) fn one(address: &str, whole: bool) -> String {
     let first = first_word(address);
-    let span = match whole || opens_a_password(first) {
+    let span = match whole || opens_a_password(first) || cut_by_a_space(address) {
         true => address,
         false => first,
     };
@@ -101,7 +112,7 @@ fn is_path(word: &str) -> bool {
         return true;
     }
     let user = word.split_once('@').map(|(user, _)| user);
-    let password = user.is_some_and(|user| user.contains(':') && !user.contains('/'));
+    let password = user.is_some_and(|user| user.contains(':'));
     !password && word.contains('\\')
 }
 
